@@ -7,6 +7,15 @@ _Avoid_: "pixel-perfect clone", "visual clone" — V2 owns its own design (see *
 ## cheapestgo-app-v2 (V2)
 The refactored frontend using a feature-based folder structure (`src/features/`, `src/shared/`). Owns its own design, and is being brought to **Functional Parity** with V1 through the Feature Port. Connects to `cheapestgo-api-v2` (separate backend).
 
+## On Sale
+Whether a finished part of the product is offered to paying visitors on a given deployment. Built and
+on sale are different states, and the gap between them is where something waits while the commercial
+side catches up: it works, it is tested, and no customer can reach it. Golf is there now — present and
+usable on staging, with no way in at all on production. A thing not on sale is hidden completely, never
+shown as unavailable: a disabled tab invites the question that hiding it exists to avoid.
+_Avoid_: "disabled", "coming soon" — neither is what this means; the surface is absent, not refused.
+_Avoid_: deciding it per brand. Both brands sell the same catalogue; this is about readiness, not audience.
+
 ## Design Independence
 V2 has its own design and keeps it. The **Feature Port** carries capabilities across — search, quote, prebook, book, cancel, refund, amend, policies — and leaves V1's layout, components, and styling behind. V1's landing sections, RoomCard, checkout components and legal pages are read as *specifications of behaviour*, never copied as markup.
 _Avoid_: "UI Migration" — the port is not a UI migration. _Avoid_: judging a slice by whether it resembles V1 on screen; judge it by whether it does the same thing.

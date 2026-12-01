@@ -2,6 +2,7 @@ import type { NormalizedSegment } from '@/shared/types';
 import type { GolfCourse } from '@/features/golf/types';
 import { hotelSearchUrl } from '@/features/landing/lib/links';
 import { DEFAULT_NIGHTS } from '@/shared/lib/stay';
+import { golfVisible } from '@/shared/lib/features';
 
 /**
  * What the flight confirmation offers next: a hotel where the flight lands, and a tee time there.
@@ -79,6 +80,12 @@ export interface TeeTimeLink {
  * offer, of every course; no bookable course anywhere is none.
  */
 export function teeTimeLink(courses: GolfCourse[], stay: ArrivalStay, players: number): TeeTimeLink | null {
+    // Where golf is not on sale there is no tee time to offer, whatever the courses say.
+    // This is the one golf link a traveller meets without going looking for it — it is
+    // offered to them after they have booked a stay — so leaving it would hand out a 404
+    // at the most confidence-dependent moment there is.
+    if (!golfVisible()) return null;
+
     const bookable = courses.filter((c) => c.bookable);
     if (bookable.length === 0) return null;
 

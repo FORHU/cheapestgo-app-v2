@@ -34,8 +34,14 @@ import { useSectionSnap } from './useSectionSnap';
 import { StageShowcase } from './StageShowcase';
 import { HeroBackdrop } from './HeroBackdrop';
 
-/** The stop the search docks on, in `JOURNEY_STOPS`: the hero is stop 0, then a stop per stage. */
-const SEARCH_STOP = STAGES.findIndex(s => s.faces?.golf) + 1;
+/**
+ * The stop the search docks on, in `JOURNEY_STOPS`: the hero is stop 0, then a stop per stage.
+ *
+ * Found by stage id, not by its golf face. The face is only present where golf is on sale, so
+ * looking for it gave `-1 + 1 = 0` wherever it is not — docking the search on the hero and
+ * quietly ruining the landing on exactly the deployments that hide golf.
+ */
+const SEARCH_STOP = STAGES.findIndex(s => s.id === 'stays') + 1;
 
 /**
  * The landing page's Journey.

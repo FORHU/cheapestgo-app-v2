@@ -13,6 +13,8 @@
  * order the pass fills in — a stage may only write a line below the one before it.
  */
 
+import { golfVisible } from '@/shared/lib/features';
+
 export type StageId = 'stays' | 'flights' | 'golf' | 'ai';
 
 const IMG = '/images/destinations';
@@ -143,14 +145,22 @@ const ALL_STAGES: Stage[] = [
             },
             // Golf docks in the middle, so each of the three tabs has a place of its own and
             // moving between any two of them is a slide.
-            golf: {
-                id: 'golf',
-                side: 'center',
-                // A fairway at dusk, held still like the aircraft.
-                showcase: { kind: 'still', image: `${IMG}/golf-dusk.webp`, strength: 0.95 },
-                // Dusk over grass. Seen only if the photograph will not load.
-                ground: 'linear-gradient(180deg,#0b1f17 0%,#14532d 55%,#3f7d4f 100%)',
-            },
+            //
+            // Present only where golf is on sale. It is a face rather than a stage of its own,
+            // so this is what removing it means — `HIDDEN_STAGES` governs whole stages and
+            // would do nothing here. With the face gone the tab has nowhere to dock, which is
+            // why `immersive-search-bar` drops the tab from the same flag: the two have to
+            // agree or the middle tab slides the panel to a place that is not there.
+            ...(golfVisible() ? {
+                golf: {
+                    id: 'golf' as const,
+                    side: 'center' as const,
+                    // A fairway at dusk, held still like the aircraft.
+                    showcase: { kind: 'still' as const, image: `${IMG}/golf-dusk.webp`, strength: 0.95 },
+                    // Dusk over grass. Seen only if the photograph will not load.
+                    ground: 'linear-gradient(180deg,#0b1f17 0%,#14532d 55%,#3f7d4f 100%)',
+                },
+            } : {}),
         },
     },
     {
