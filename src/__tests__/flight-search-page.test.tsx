@@ -54,7 +54,20 @@ const SHOWN = { timeout: 5_000 };
 
 // ── fixtures ─────────────────────────────────────────────────────────────────
 
-const SEARCH = 'origin=MNL&destination=NRT&depart=2026-12-01&adults=1';
+/**
+ * A departure far enough ahead to still be a departure.
+ *
+ * It was the literal `2026-12-01`, which was comfortably ahead when this was written and
+ * became *today* on 2026-12-01 — at which point the page did what it is supposed to do with a
+ * date that is not in the future and moved it to +30 days, and the assertion below failed. The
+ * suite had been green on staging four days earlier, so it read as a regression in whatever
+ * branch happened to run that morning rather than as a clock running out.
+ *
+ * Computed, so the fixture ages with the calendar instead of expiring on one particular day.
+ */
+const DEPART = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+
+const SEARCH = `origin=MNL&destination=NRT&depart=${DEPART}&adults=1`;
 
 function offer(offerId: string, airlineName: string, total: number) {
     return {
@@ -108,7 +121,7 @@ describe('sent back from a checkout whose fare had gone', () => {
         expect(await screen.findByText('That fare is no longer available', undefined, SHOWN)).toBeInTheDocument();
         expect(screen.getByText(/you have not been charged/i)).toBeInTheDocument();
         expect(searchCalls()).toHaveLength(1);
-        expect(searchCalls()[0][1]).toMatchObject({ origin: 'MNL', destination: 'NRT', departureDate: '2026-12-01' });
+        expect(searchCalls()[0][1]).toMatchObject({ origin: 'MNL', destination: 'NRT', departureDate: DEPART });
     });
 
     it('says nothing of the kind on an ordinary search', async () => {
