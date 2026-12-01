@@ -1,6 +1,10 @@
 name: Deploy Production
 
-# Push to `main` -> production (cheapestgo-v2-app on the production box).
+# Push to `main` -> production, both brands: cheapestgo-v2-app and airanggo-v2-app, which
+# share the production box and differ only in the variables on their own environments.
+#
+# Adding a brand is adding a GitHub environment and a job below naming it. Nothing else here
+# knows how many there are, and a brand that is not named below is a brand that never ships.
 #
 # Thin by design: deploy-dev.yml already resolves instance, ports, container name, SSM
 # path and image architecture from the target environment's own variables, so calling it
@@ -34,6 +38,30 @@ jobs:
     uses: ./.github/workflows/deploy-dev.yml
     with:
       environment: production
+      ref: ${{ inputs.ref || '' }}
+    secrets: inherit
+    permissions:
+      id-token: write
+      contents: read
+
+  # The second brand. Same code, its own container, port, locale and currency — all read
+  # from the `production-airanggo` environment, so this job is the environment name and
+  # nothing else.
+  #
+  # It exists because without it nothing deployed AirangGo at all: the environment was
+  # reachable only by hand from deploy-dev.yml's dispatch list, so every merge shipped
+  # CheapestGo and left the Korean brand where it was. It went 28 commits behind that way,
+  # including the Korean OpenGraph metadata written for it and the hiding of golf, which
+  # stayed on sale there a fortnight after production stopped offering it.
+  #
+  # Runs beside `production`, not after it. They touch different containers on different
+  # ports of the same box, and deploy-dev.yml groups concurrency per environment, so the
+  # two neither queue behind each other nor collide. A brand that fails to build therefore
+  # does not hold back the one that built fine.
+  airanggo:
+    uses: ./.github/workflows/deploy-dev.yml
+    with:
+      environment: production-airanggo
       ref: ${{ inputs.ref || '' }}
     secrets: inherit
     permissions:
