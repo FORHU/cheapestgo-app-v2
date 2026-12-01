@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Fredoka, Open_Sans, Plus_Jakarta_Sans } from 'next/font/google';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import './globals.css';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Providers } from '@/shared/components/providers';
@@ -13,6 +13,7 @@ import { BrandProvider } from '@/shared/components/BrandProvider';
 import { BrandPreviewSwitcher } from '@/shared/components/BrandPreviewSwitcher';
 import PWAServiceWorkerRegistrar from '@/shared/components/pwa/PWAServiceWorkerRegistrar';
 import { THEME_SCRIPT } from '@/shared/lib/themeScript';
+import { ogLocale } from '@/shared/lib/seo';
 
 // Plus Jakarta Sans is the app-wide typeface: one variable family covering the
 // 400–800 range, carrying both body and display weights (see globals.css, which
@@ -49,11 +50,23 @@ export const viewport: Viewport = {
 //
 // Per request rather than a constant: a deployment with the brand preview on shows
 // whichever brand the visitor picked, and the tab title has to be that one.
+//
+// From the catalogue rather than written here, for the same reason in the other direction.
+// These two sentences were English template literals, so a Korean page rendered a Korean
+// `<title>` — `[locale]/page.tsx` sets that one — above an English `og:title` and an English
+// `og:description`, and declared `og:locale` as `en_US`. AirangGo serves Korean and nothing
+// else, so every link anyone shared of it previewed in a language the site does not use.
+// `applyBrand` has already put the right brand through the copy by the time it arrives here.
 export async function generateMetadata(): Promise<Metadata> {
-    const brand = await getBrandName();
+    const [brand, locale, t] = await Promise.all([
+        getBrandName(),
+        getLocale(),
+        getTranslations('seo'),
+    ]);
     const { favicon } = brandProfile(brand);
-    const tagline = `${brand} | Discover and Book Your Next Global Journey`;
-    const description = `Discover the best travel deals globally. Plan your flights and hotels easily, save money, and start exploring the world with ${brand} — your modern travel OS.`;
+    // In the order the title template puts them, so the share card and the tab agree.
+    const tagline = `${t('homeTitle')} | ${brand}`;
+    const description = t('homeDescription');
 
     return {
         metadataBase: new URL(SITE_URL),
@@ -79,7 +92,7 @@ export async function generateMetadata(): Promise<Metadata> {
             // No `images` here on purpose — `app/opengraph-image.tsx` supplies it. An explicit
             // entry overrides that file, and the one that used to sit here pointed at
             // the brand logo while claiming 1200×630, which that file is not: it is 875×368.
-            locale: 'en_US',
+            locale: ogLocale(locale),
             type: 'website',
         },
         twitter: {
