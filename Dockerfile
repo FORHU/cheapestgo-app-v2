@@ -39,6 +39,10 @@ ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
 # any other NEXT_PUBLIC_* value — so it is a build arg, not a runtime env var. Empty means
 # not configured, and the back office stays on the storefront.
 ARG NEXT_PUBLIC_STAFF_HOST
+# Golf is built but not on sale in production: `true` shows it, anything else — including
+# unset, which is production — hides it. A build arg because `golfVisible()` decides the
+# landing's stage faces and the search bar's tabs at module scope.
+ARG NEXT_PUBLIC_SHOW_GOLF
 
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build

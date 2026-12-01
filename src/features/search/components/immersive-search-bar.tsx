@@ -6,10 +6,14 @@ import { BRAND } from '@/shared/lib/palette';
 import { GolfSentence } from '@/features/golf/components/golf-sentence';
 import type { GolfCourse } from '@/features/golf/types';
 import { StepSearch, type StayPick } from './step-search';
+import { golfVisible } from '@/shared/lib/features';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type Mode = 'stays' | 'flights' | 'golf';
+
+/** The tabs this deployment offers, in the order they dock. */
+const MODES: Mode[] = golfVisible() ? ['stays', 'flights', 'golf'] : ['stays', 'flights'];
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -127,7 +131,11 @@ export function ImmersiveSearchBar({
 
                         {/* ── Mode tabs ── */}
                         <div style={{ display: 'inline-flex', alignSelf: 'flex-start', background: 'rgba(2,6,23,.35)', border: `1px solid ${BRAND.glassBorder}`, backdropFilter: 'blur(24px)', borderRadius: '100px', padding: '4px', gap: '2px' }}>
-                            {(['stays', 'flights', 'golf'] as Mode[]).map(m => (
+                            {/* Golf only where it is on sale — and it must match the stage's
+                                faces in `stages.ts`, which drop the golf face under the same
+                                flag. A tab with no face behind it slides the panel to a place
+                                that does not exist. */}
+                            {MODES.map(m => (
                                 <button
                                     key={m}
                                     onClick={handleSetMode(m)}
