@@ -1,7 +1,9 @@
 import { ImageResponse } from 'next/og';
 import fs from 'fs';
 import path from 'path';
-import { canonicalBrandName } from '@/shared/lib/brand';
+import { getTranslations } from 'next-intl/server';
+import { brandProfile, canonicalBrandName } from '@/shared/lib/brand';
+import { getBrandName } from '@/shared/lib/brand.server';
 
 export const runtime = 'nodejs';
 /**
@@ -33,11 +35,31 @@ export const contentType = 'image/png';
  * `openGraph.images` and `twitter.images` must stay absent from the metadata in
  * `app/layout.tsx`: an explicit entry there overrides this file, which is how the
  * mis-sized logo came to be served in the first place.
+ *
+ * The brand comes from `brandProfile`, which is where every other surface reads it. It used to
+ * come from `NEXT_PUBLIC_BRAND_LOGO` and `NEXT_PUBLIC_BRAND_TAGLINE` — two variables set in no
+ * deployment, no workflow and no `.env.example`, so both fell through to their defaults and
+ * this card rendered the **CheapestGo** wordmark and an English line on every AirangGo link
+ * ever shared. A card claiming to be one company and showing another is worse than a plain one.
+ *
+ * The line beneath is the catalogue's own `seo.homeTitle`, so it is the sentence the share
+ * card's title already says, in the language the page is served in, rather than a third string
+ * kept somewhere nobody looks.
  */
-export default function Image() {
-    const brandName = canonicalBrandName(process.env.NEXT_PUBLIC_BRAND_NAME);
-    const brandLogo = process.env.NEXT_PUBLIC_BRAND_LOGO ?? '/Web_Logo_Light.png';
-    const tagline = process.env.NEXT_PUBLIC_BRAND_TAGLINE ?? 'Book Flights & Hotels at the Lowest Price';
+export default async function Image() {
+    const [brand, t] = await Promise.all([getBrandName(), getTranslations('seo')]);
+    const brandName = canonicalBrandName(brand);
+    const brandLogo = brandProfile(brandName).logo;
+    const tagline = t('homeTitle');
+
+    // next/og draws with Satori, and the font it bundles is Noto Sans: Latin, Greek and
+    // Cyrillic, and nothing else. Korean drawn with it comes out as empty boxes, so the card
+    // shows the wordmark alone rather than a row of tofu underneath it. Nothing is lost that a
+    // reader sees — the title and description beside the image are real text in the meta tags,
+    // and those are in Korean. Putting Korean *inside* the picture means shipping or fetching
+    // a CJK face, which is a decision about page weight rather than part of this fix.
+    const drawable = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}]*$/u
+        .test(tagline);
 
     // Inlined as a data URI because Satori cannot fetch from the filesystem. A missing or
     // unreadable logo falls back to the wordmark rather than rendering an empty card.
@@ -74,9 +96,11 @@ export default function Image() {
                         {brandName}
                     </span>
                 )}
-                <span style={{ fontSize: 32, fontWeight: 600, color: '#6b7280', letterSpacing: '-0.5px' }}>
-                    {tagline}
-                </span>
+                {drawable && (
+                    <span style={{ fontSize: 32, fontWeight: 600, color: '#6b7280', letterSpacing: '-0.5px' }}>
+                        {tagline}
+                    </span>
+                )}
             </div>
         ),
         { width: 1200, height: 630 },
