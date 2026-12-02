@@ -34,7 +34,7 @@ import { AutocompleteSelectField } from '@/features/checkout/components/autocomp
 import { OptionList, SelectField } from '@/features/checkout/components/select-field';
 import { getCountryOptions } from '@/features/checkout/lib/country-options';
 import {
-    BookingFailedPanel, MultiRoomNotice, PriceMovedPanel, RoomUnavailablePanel, SettlingPanel, SupplierDownPanel,
+    BookingFailedPanel, ConfirmingRatePanel, MultiRoomNotice, PriceMovedPanel, RoomUnavailablePanel, SettlingPanel, SupplierDownPanel,
 } from '@/features/checkout/components/booking-state-panels';
 import { nightsBetween } from '@/shared/lib/stay';
 import { ACCENT_FILL, DANGER, checkoutPalette, type Palette } from '@/features/checkout/lib/palette';
@@ -1520,6 +1520,28 @@ function CheckoutContent() {
     // `dismissNotice`, leaving the step they carry on from. The bigger turns (a price that
     // moved, a room that went, a booking that failed after payment) stay panels on the page.
     const hotelFailure = hotelState.failure;
+
+    /**
+     * The guest form waits for the supplier to confirm the rate, and disappears if it won't.
+     *
+     * A quote is the only thing that knows whether a room can actually be booked: the
+     * property page can show three rooms, priced and live, for a night the supplier will
+     * then refuse to valuate — its own search and its own quote disagree, and only the
+     * quote is binding. So until it lands there is nothing honest to fill a form in for.
+     *
+     * `quotePending` is deliberately conditional on `rateKey`. Without one no quote is ever
+     * requested (see `useHotelCheckout`'s `enabled`), the phase stays `idle` for good, and a
+     * gate that waited for a quote would hide the form forever.
+     *
+     * `supplier_down` belongs in `quoteFailed` beside the other two. It was missing, which
+     * is why a refused rate drew its panel *and* a complete, fillable form underneath it —
+     * the traveller typed out their details for a room they could never have.
+     */
+    const quotePending = !!rateKey && (hotelState.phase === 'idle' || hotelState.phase === 'quoting');
+    const quoteFailed  = hotelState.phase === 'unavailable'
+        || hotelState.phase === 'supplier_down'
+        || hotelState.phase === 'failed';
+
     const hotelAlert: CheckoutAlert | null =
         hotelState.phase === 'failed' && hotelFailure?.kind === 'duplicate'
             ? {
@@ -1608,8 +1630,10 @@ function CheckoutContent() {
                         {/* On a phone the sign-in leads the summary instead (in the aside below). */}
                         <AuthBanner className="max-lg:hidden" />
 
-                        {/* Step 1: guest details */}
-                        {step === 'form' && hotelState.phase !== 'unavailable' && hotelState.phase !== 'failed' && (
+                        {step === 'form' && quotePending && <ConfirmingRatePanel palette={palette} />}
+
+                        {/* Step 1: guest details — only once the rate is confirmed. */}
+                        {step === 'form' && !quotePending && !quoteFailed && (
                             <>
                                 {/* Guest 1 — the booking holder */}
                                 <section style={{ marginBottom: 36 }}>

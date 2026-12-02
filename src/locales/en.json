@@ -419,8 +419,8 @@
       "chooseAnother": "Choose another room"
     },
     "supplierDown": {
-      "title": "We couldn't reach the hotel just now",
-      "description": "Nothing is wrong with your booking — the hotel's system didn't answer. Please try again in a moment.",
+      "title": "We couldn't confirm this room",
+      "description": "The hotel's system wouldn't confirm this rate — it may have been taken while you were booking. Another room at this hotel is the quickest way on.",
       "retry": "Try again"
     },
     "settling": {
@@ -539,14 +539,19 @@
       "reference": "Booking reference",
       "refresh": "Refresh status",
       "viewTrips": "View my trips",
-      "stillWorking": "Still working on it — this page updates by itself."
+      "stillWorking": "Still working on it — this page updates by itself.",
+      "statusUnavailable": "Nothing is wrong with your booking — we couldn't load its status just now. Try refreshing in a moment."
     },
     "alert": {
       "close": "Close",
       "fareChangedTitle": "The fare changed",
       "paymentTitle": "Your payment didn't go through"
     },
-    "loadingCheckout": "Loading checkout…"
+    "loadingCheckout": "Loading checkout…",
+    "confirmingRate": {
+      "title": "Confirming this room with the hotel",
+      "description": "We're checking the rate is still available before you fill anything in. This usually takes a few seconds."
+    }
   },
   "currencyPicker": {
     "label": "Select currency"

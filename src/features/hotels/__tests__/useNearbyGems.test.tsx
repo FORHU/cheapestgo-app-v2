@@ -15,7 +15,14 @@ const HOTEL = { lat: 37.55, lng: 126.98 };
 const feature = (id: string, name: string, rating: number) => ({
     type: 'Feature',
     geometry: { coordinates: [126.981, 37.551] },
-    properties: { name, place_id: id, category: 'cafe', rating, source: 'google', photoReference: `ref-${id}` },
+    properties: {
+        name, place_id: id, category: 'cafe', rating, source: 'google',
+        photoReference: `ref-${id}`,
+        // A real Google photo never arrives without one of these, and the hook will not show
+        // a photo that has none, so the fixture carries it.
+        photoAttributions: [`<a href="https://maps.google.com/maps/contrib/${id}">Ana Cruz</a>`],
+        mapsUri: `https://www.google.com/maps/place/?q=place_id:${id}`,
+    },
 });
 
 const json = (body: unknown, status = 200) =>
@@ -76,6 +83,31 @@ describe('useNearbyGems', () => {
         expect(result.current.gems[0].imageUrl).toContain('photo_reference=ref-g-1');
         const detailsCall = fetchMock.mock.calls.map(([u]) => new URL(String(u))).find((u) => u.pathname.endsWith('/photos/poi'));
         expect(detailsCall?.searchParams.get('placeId')).toBe('g-1');
+    });
+
+    it('names the photographer, and keeps a link to the place on Google Maps', async () => {
+        api({ nearby: () => json({ features: [feature('g-1', 'Cafe Onion', 4.5)] }), details: () => json(DETAILS) });
+
+        const { result } = renderHook(() => useNearbyGems({ coordinates: HOTEL, category: 'all' }));
+
+        await waitFor(() => expect(result.current.gems[0]?.isStub).toBe(false));
+        expect(result.current.gems[0].photoCredit).toBe('Ana Cruz');
+        expect(result.current.gems[0].mapsUri).toBe('https://www.google.com/maps/place/?q=place_id:g-1');
+    });
+
+    it('shows no photo at all when there is nobody to credit for it', async () => {
+        // Google's terms require the author to be named wherever one of its photos is shown.
+        // A photo with no attribution is therefore one we may not display — so the hook drops
+        // the image rather than rendering it uncredited.
+        const bare = feature('g-1', 'Cafe Onion', 4.5);
+        delete (bare.properties as Record<string, unknown>).photoAttributions;
+        api({ nearby: () => json({ features: [bare] }), details: () => json(DETAILS) });
+
+        const { result } = renderHook(() => useNearbyGems({ coordinates: HOTEL, category: 'all' }));
+
+        await waitFor(() => expect(result.current.gems[0]?.isStub).toBe(false));
+        expect(result.current.gems[0].imageUrl).toBe('');
+        expect(result.current.gems[0].photoCredit).toBe('');
     });
 
     it('drops a place its details rate under 3.5', async () => {

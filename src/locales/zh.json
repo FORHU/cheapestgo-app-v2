@@ -419,8 +419,8 @@
       "chooseAnother": "选择其他房型"
     },
     "supplierDown": {
-      "title": "暂时无法连接酒店",
-      "description": "您的预订没有问题，只是酒店系统未响应。请稍后重试。",
+      "title": "无法确认此房型",
+      "description": "酒店系统未能确认此价格，可能在您预订时已被他人订走。选择该酒店的其他房型是最快的方式。",
       "retry": "重试"
     },
     "settling": {
@@ -539,14 +539,19 @@
       "reference": "预订编号",
       "refresh": "刷新状态",
       "viewTrips": "查看我的行程",
-      "stillWorking": "仍在处理中，此页面会自动更新。"
+      "stillWorking": "仍在处理中，此页面会自动更新。",
+      "statusUnavailable": "您的预订没有问题，只是暂时无法加载预订状态。请稍后刷新。"
     },
     "alert": {
       "close": "关闭",
       "fareChangedTitle": "票价已变动",
       "paymentTitle": "付款未成功"
     },
-    "loadingCheckout": "正在加载结账页面…"
+    "loadingCheckout": "正在加载结账页面…",
+    "confirmingRate": {
+      "title": "正在向酒店确认房型",
+      "description": "在您填写信息前，我们正在确认价格是否仍然有效。通常只需几秒钟。"
+    }
   },
   "currencyPicker": {
     "label": "选择货币"
