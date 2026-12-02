@@ -14,7 +14,10 @@ import ko from '@/locales/ko.json';
  * deliberately exhaustive rather than a sample.
  */
 
-const DOCS: LegalDocument[] = ['terms', 'privacy', 'refund', 'cookie'];
+// `deleteAccount` is held to the same coverage as the other four, and more strictly than
+// most: Google Play reads this page to decide whether the deletion route is discoverable, so
+// a line that silently fails to render is a line that is not there when it is checked.
+const DOCS: LegalDocument[] = ['terms', 'privacy', 'refund', 'cookie', 'deleteAccount'];
 
 type Section  = Record<string, unknown>;
 type Document = Record<string, Section>;
