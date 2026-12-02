@@ -354,15 +354,32 @@ function PlaceCard({ gem, distance, active, onSelect, onDetails, detailsLabel, r
             className={`pointer-events-auto relative shrink-0 overflow-hidden rounded-2xl bg-linear-to-br shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] has-[button[data-select]:focus-visible]:outline-2 has-[button[data-select]:focus-visible]:outline-offset-2 ${categoryToBg(gem.category)}`}
             style={{ width: 192, height: 128, ...(active ? { outline: `3px solid ${BRAND.primary}`, outlineOffset: 2 } : {}), outlineColor: BRAND.primary }}
         >
-            {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the api-v2 proxy with an SVG fallback; next/image would need remotePatterns for that host */}
-            <img
-                src={gem.imageUrl}
-                alt=""
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover"
-                onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            />
+            {gem.imageUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element -- photos come from the api-v2 proxy with an SVG fallback; next/image would need remotePatterns for that host */
+                <img
+                    src={gem.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                />
+            )}
             <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent" />
+            {/* The credit, and the way to the original. Google asks for both wherever one of
+                its photos is shown: the author named, and the place reachable on Maps. The
+                hook refuses to hand back an `imageUrl` without a `photoCredit`, so this is
+                present exactly when the photo is. */}
+            {gem.imageUrl && gem.photoCredit && (
+                <a
+                    href={gem.mapsUri || undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="pointer-events-auto absolute left-0 right-0 top-0 truncate bg-linear-to-b from-black/60 to-transparent px-2 pb-3 pt-1 text-[10px] font-medium text-white/90 hover:underline"
+                >
+                    {gem.photoCredit} · Google
+                </a>
+            )}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <Icon size={34} className="text-white/20" aria-hidden />
             </div>

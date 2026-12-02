@@ -89,13 +89,23 @@ describe('RoomUnavailablePanel', () => {
 });
 
 describe('SupplierDownPanel', () => {
-    it('says nothing is wrong with the booking and offers a retry', () => {
+    it('says the rate was not confirmed, without claiming the hotel was unreachable', () => {
         const onRetry = vi.fn();
         wrap(<SupplierDownPanel palette={palette} onRetry={onRetry} />);
 
-        expect(screen.getByText(/nothing is wrong with your booking/i)).toBeInTheDocument();
+        // It used to say the hotel's system "didn't answer". It answers — it declines, and
+        // the retry it invited could not work. The copy now says what happened instead.
+        expect(screen.getByRole('alert')).toHaveTextContent(/wouldn't confirm this rate/i);
+        expect(screen.queryByText(/didn't answer/i)).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: /try again/i }));
         expect(onRetry).toHaveBeenCalledTimes(1);
+    });
+
+    it('leads with the other rooms, because a retry may have nothing to find', () => {
+        wrap(<SupplierDownPanel palette={palette} onRetry={vi.fn()} onChooseAnother={vi.fn()} />);
+
+        const [first] = screen.getAllByRole('button');
+        expect(first).toHaveTextContent(/choose another room/i);
     });
 
     it('cannot be retried while a retry is under way', () => {

@@ -22,6 +22,8 @@ interface PoiFeature {
         place_id?: string;
         mapbox_id?: string;
         photoReference?: string;
+        photoAttributions?: string[];
+        mapsUri?: string;
         source?: string;
         rating?: number | null;
         userRatingsTotal?: number;
@@ -73,7 +75,19 @@ export interface NearbyGem {
     website?: string | null;
     openingHours?: PoiOpeningHours | null;
     source?: string;
+    /**
+     * The photo, or '' where there is none to show.
+     *
+     * Empty whenever [photoCredit] is empty too. Google's terms require the author to be named
+     * wherever one of its photos appears, so a photo nobody can be credited for is one this
+     * app may not display — the two are decided together in `toGem` rather than separately
+     * wherever a card is drawn.
+     */
     imageUrl: string;
+    /** Who took the photo, as plain text. Empty when there is no photo. */
+    photoCredit: string;
+    /** The place on Google Maps: the viewer must be able to reach the original. */
+    mapsUri: string;
     icon: React.ElementType;
     coordinates: { lat: number; lng: number };
     /** Details not yet attempted or still in flight. A failed lookup settles this to false too. */
@@ -132,6 +146,22 @@ export function categoryToBg(cat: string) {
     return 'from-slate-700 to-slate-950';
 }
 
+/**
+ * The author's name out of Google's `html_attributions` entry.
+ *
+ * Deliberately small, and never rendered as HTML. The entry is one anchor written by Google,
+ * not arbitrary markup from a stranger; anything unexpected yields '' and costs the card its
+ * photo, which is the safe direction.
+ */
+function creditFrom(attributions: unknown): string {
+    if (!Array.isArray(attributions) || attributions.length === 0) return '';
+    const first = attributions[0];
+    if (typeof first !== 'string') return '';
+    const anchored = />([^<]+)</.exec(first)?.[1]?.trim();
+    if (anchored) return anchored;
+    return first.replace(/<[^>]*>/g, '').trim();
+}
+
 function toGem(f: PoiFeature, apiBase: string, details: 'all' | 'stubs'): NearbyGem {
     const name = f.properties?.name ?? '';
     const category = f.properties?.category ?? '';
@@ -140,10 +170,18 @@ function toGem(f: PoiFeature, apiBase: string, details: 'all' | 'stubs'): Nearby
     const placeId = source === 'google' ? f.properties?.place_id : undefined;
     const photoRef = f.properties?.photoReference ?? '';
 
+    // Google sends the credit as a fragment of HTML — `<a href="…">Ana</a>` — because its own
+    // clients paste it into a page. This renders it as text, never as markup, so the name is
+    // lifted out here and the anchor is discarded.
+    const photoCredit = creditFrom(f.properties?.photoAttributions);
+    // No credit, no photo. The terms require the author to be named wherever the photo is
+    // shown, so the pair is decided once, here, rather than in each card that draws one.
+    const showPhoto = Boolean(photoRef && photoCredit);
+
     const qs = new URLSearchParams({ name, lat: String(lat), lng: String(lng) });
     if (placeId)  qs.set('placeId', placeId);
     if (category) qs.set('category', category);
-    if (photoRef) qs.set('photo_reference', photoRef);
+    if (showPhoto) qs.set('photo_reference', photoRef);
 
     return {
         id:               f.properties?.place_id || name,
@@ -154,7 +192,9 @@ function toGem(f: PoiFeature, apiBase: string, details: 'all' | 'stubs'): Nearby
         userRatingsTotal: typeof f.properties?.userRatingsTotal === 'number' ? f.properties.userRatingsTotal : null,
         vicinity:         typeof f.properties?.vicinity === 'string' ? f.properties.vicinity : null,
         source,
-        imageUrl:         `${apiBase}/photos/poi?${qs.toString()}`,
+        imageUrl:         showPhoto ? `${apiBase}/photos/poi?${qs.toString()}` : '',
+        photoCredit:      showPhoto ? photoCredit : '',
+        mapsUri:          f.properties?.mapsUri ?? '',
         icon:             categoryToIcon(category),
         coordinates:      { lat, lng },
         // Waiting on details only if they will be fetched for this place.
