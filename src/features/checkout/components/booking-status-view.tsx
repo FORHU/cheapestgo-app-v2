@@ -58,7 +58,10 @@ function StatusBody({ reference, palette }: { reference: string; palette: Palett
     if (load === 'error' || !outcome) {
         return (
             <>
-                <Quiet palette={palette}>{t('supplierDown.description')}</Quiet>
+                {/* Its own string, not checkout's. This screen is only reached once a booking
+                    exists, so the failure here is a status read that did not land — telling
+                    somebody who has already paid to pick another room would be nonsense. */}
+                <Quiet palette={palette}>{t('bookingPage.statusUnavailable')}</Quiet>
                 <button type="button" onClick={() => void refresh()} style={buttonStyle()}>
                     {t('bookingPage.refresh')}
                 </button>

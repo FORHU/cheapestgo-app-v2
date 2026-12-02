@@ -419,8 +419,8 @@
       "chooseAnother": "다른 객실 선택"
     },
     "supplierDown": {
-      "title": "지금은 호텔에 연결할 수 없습니다",
-      "description": "예약에는 문제가 없습니다. 호텔 시스템이 응답하지 않았습니다. 잠시 후 다시 시도해 주세요.",
+      "title": "이 객실을 확정하지 못했습니다",
+      "description": "호텔 시스템이 이 요금을 확정하지 않았습니다. 예약하시는 동안 다른 분이 예약했을 수 있습니다. 같은 호텔의 다른 객실을 선택하시는 것이 가장 빠릅니다.",
       "retry": "다시 시도"
     },
     "settling": {
@@ -539,14 +539,19 @@
       "reference": "예약 번호",
       "refresh": "상태 새로고침",
       "viewTrips": "내 여행 보기",
-      "stillWorking": "아직 처리 중입니다. 이 페이지는 자동으로 업데이트됩니다."
+      "stillWorking": "아직 처리 중입니다. 이 페이지는 자동으로 업데이트됩니다.",
+      "statusUnavailable": "예약에는 문제가 없습니다. 지금은 예약 상태를 불러오지 못했습니다. 잠시 후 새로고침해 주세요."
     },
     "alert": {
       "close": "닫기",
       "fareChangedTitle": "요금이 변경되었습니다",
       "paymentTitle": "결제가 완료되지 않았습니다"
     },
-    "loadingCheckout": "결제 페이지를 불러오는 중…"
+    "loadingCheckout": "결제 페이지를 불러오는 중…",
+    "confirmingRate": {
+      "title": "호텔에 객실을 확인하는 중입니다",
+      "description": "정보를 입력하시기 전에 요금이 아직 유효한지 확인하고 있습니다. 보통 몇 초면 끝납니다."
+    }
   },
   "currencyPicker": {
     "label": "통화 선택"
