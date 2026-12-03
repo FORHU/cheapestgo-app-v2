@@ -17,6 +17,7 @@ import { useTheme } from '@/shared/components/ThemeContext';
 import { currencySymbol } from '@/shared/lib/format';
 import { convertCurrency } from '@/shared/lib/currency';
 import { SECTION_HEADING } from '@/shared/lib/layout';
+import { hotelImage, HOTEL_IMAGE_SIZE } from '@/shared/lib/hotel-image';
 import { DetailSectionGrid, KeyFactsRow } from './room-content';
 import { Lightbox } from './lightbox';
 import type {
@@ -792,7 +793,11 @@ function RoomDetailDialog({
                                                 )}
                                             >
                                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img src={src} alt="" className="h-full w-full object-cover" />
+                                                {/* A 64px-tall strip, several at a time: asking for
+                                                    the hero's 150KB file each was most of what this
+                                                    sheet downloaded. These are plain <img>, so the
+                                                    URL decides what the browser fetches. */}
+                                                <img src={hotelImage(src, HOTEL_IMAGE_SIZE.thumb)} alt="" className="h-full w-full object-cover" />
                                             </button>
                                         ))}
                                         {leftOver > 0 && (
@@ -1107,7 +1112,9 @@ function RoomCard({
                 <div className={cn('relative h-48 w-full overflow-hidden @lg:h-auto @lg:min-h-60', palette.imageBg)}>
                     {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                        // A card in a list, not a full-bleed hero: 640×400 covers it at twice
+                        // the pixel density and costs less than half the bytes.
+                        <img src={hotelImage(photo, HOTEL_IMAGE_SIZE.card)} alt="" className="absolute inset-0 h-full w-full object-cover" />
                     )}
                     {photoCount > 0 && (
                         <button
