@@ -138,9 +138,17 @@ const initialFlightState: FlightState = {
  *
  * The fallback is USD/US rather than the brand's, because a build that forgot to set these
  * should look obviously unconfigured rather than quietly serve another brand's currency.
+ *
+ * `||`, not `??`. These are build args, and a GitHub Actions `${{ vars.X }}` for a variable
+ * that is not set expands to the empty string, not to nothing — so Docker gets `X=` and Next
+ * inlines `""`. `??` keeps that empty string, and `userCurrency: ''` reaches
+ * `Intl.NumberFormat`, which throws `RangeError: Invalid currency code` from a `useMemo` and
+ * takes the whole search page down to its error boundary. That is how dev shipped on
+ * 2026-12-04: the variable was set on the `production` environment only. Unset and set-to-
+ * empty mean the same thing here, so both have to fall back.
  */
-const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_DEFAULT_CURRENCY ?? 'USD';
-const DEFAULT_COUNTRY  = process.env.NEXT_PUBLIC_DEFAULT_COUNTRY  ?? 'US';
+const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'USD';
+const DEFAULT_COUNTRY  = process.env.NEXT_PUBLIC_DEFAULT_COUNTRY  || 'US';
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 export const useSearchStore = create<SearchState>()(
