@@ -154,6 +154,16 @@ interface SearchMapContainerProps {
     districtName?: string;
     cityName?: string;
     onZoomChange?: (zoom: number) => void;
+    /**
+     * Where the camera came to rest, after a gesture or a move the code made itself.
+     *
+     * `onZoomChange` reports half of a camera. The search page needs the other half so that
+     * leaving for a property and coming back can put the map where it was left rather than
+     * back on the destination.
+     */
+    onCameraChange?: (camera: { lng: number; lat: number; zoom: number }) => void;
+    /** Opening zoom. Restores a remembered camera; otherwise the map's own default. */
+    defaultZoom?: number;
     showAllProperties?: boolean;
     /**
      * Whether to draw the nearby-place discs and their radius. Owned by the
@@ -177,6 +187,8 @@ export const SearchMapContainer = React.memo(({
     districtName: _districtName,
     cityName: _cityName,
     onZoomChange,
+    onCameraChange,
+    defaultZoom,
     showAllProperties,
     showPois = true,
 }: SearchMapContainerProps) => {
@@ -636,11 +648,14 @@ export const SearchMapContainer = React.memo(({
     }, [instanceHandleMapLoad]);
 
     const handleMoveEnd = useCallback(() => {
-        const zoom = mapRef.current?.getMap?.()?.getZoom?.() ?? currentZoom;
+        const map  = mapRef.current?.getMap?.();
+        const zoom = map?.getZoom?.() ?? currentZoom;
         setCurrentZoom(zoom);
         updateViewBounds();
         onZoomChange?.(zoom);
-    }, [onZoomChange, updateViewBounds]); // eslint-disable-line react-hooks/exhaustive-deps
+        const c = map?.getCenter?.();
+        if (c) onCameraChange?.({ lng: c.lng, lat: c.lat, zoom });
+    }, [onZoomChange, onCameraChange, updateViewBounds]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // `moveend` covers gestures; `idle` also covers the camera moves the code makes
     // itself — fitBounds to a district, flyTo a selection, useMapViewport. Without
@@ -934,8 +949,8 @@ export const SearchMapContainer = React.memo(({
     const initialViewState = useMemo(() => ({
         longitude: searchCenter?.lng ?? 139.6917,
         latitude:  searchCenter?.lat ?? 35.6895,
-        zoom: 12, pitch: 0, bearing: 0,
-    }), [searchCenter]);
+        zoom: defaultZoom ?? 12, pitch: 0, bearing: 0,
+    }), [searchCenter, defaultZoom]);
 
     // ── Loading pin ──────────────────────────────────────────────────────────
     // One pin at the centre of the search while its hotels are still coming in;
