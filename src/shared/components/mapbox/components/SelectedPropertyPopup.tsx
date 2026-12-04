@@ -8,6 +8,7 @@ import { useUserCurrency } from '@/shared/stores/search.store';
 import { convertCurrency } from '@/shared/lib/currency';
 import { formatCurrency } from '@/shared/lib/format';
 import { http } from '@/shared/lib/http';
+import { hotelImage, HOTEL_IMAGE_SIZE } from '@/shared/lib/hotel-image';
 
 interface SelectedPropertyPopupProps {
     selectedProperty: MappableProperty | null;
@@ -114,6 +115,32 @@ function useHotelContent(hotelId: string | null) {
     }, [hotelId]);
 
     return { content, reviewRating };
+}
+
+/**
+ * Which photos to fetch before they are asked for, around the one on screen.
+ *
+ * Two ahead and one behind. The gallery is read forwards, so the two in front are the ones a
+ * click will want; the one behind covers a change of mind. Not the whole gallery: a hotel can
+ * carry thirty room photos and this card is often closed after a glance.
+ *
+ * Wraps, because the arrows do — paging past the last photo returns to the first, and that
+ * step has to be warm like any other.
+ */
+export function galleryWindow(photos: string[], index: number): string[] {
+    if (photos.length < 2) return [];
+    const wrap = (i: number) => ((i % photos.length) + photos.length) % photos.length;
+    const here = wrap(index);
+    const out: string[] = [];
+    for (const step of [1, 2, -1]) {
+        const i = wrap(here + step);
+        // A gallery shorter than the window laps itself: over two photos, `+2` is the one
+        // already on screen and `-1` is the one `+1` just claimed. Both are dropped rather
+        // than fetched again.
+        if (i === here || out.includes(photos[i]) || !photos[i]) continue;
+        out.push(photos[i]);
+    }
+    return out;
 }
 
 // ─── Card ─────────────────────────────────────────────────────────────────────
@@ -292,7 +319,16 @@ function HotelPreviewCard({
     const currency = useUserCurrency();
 
     // Detail photos when they arrive, the pin's own thumbnail until then.
-    const photos = (content?.images?.length ? content.images : property.images ?? []).filter(Boolean);
+    //
+    // At this card's size rather than the supplier's default. These are plain `<img>` — see
+    // PhotoFrame — so the URL *is* the download, and the stored address names `1024x768`:
+    // 150KB to paint a 234px-wide card. `card` is the same photograph at 69KB.
+    const photos = React.useMemo(
+        () => (content?.images?.length ? content.images : property.images ?? [])
+            .filter(Boolean)
+            .map((u) => hotelImage(u, HOTEL_IMAGE_SIZE.card)),
+        [content?.images, property.images],
+    );
     const name = content?.name ?? property.name;
 
     // Paging the gallery. The index resets per hotel, and is taken modulo the
@@ -326,6 +362,27 @@ function HotelPreviewCard({
     }, [autoplaying, shownIndex]);
 
     const page = (step: number) => { setUserPaging(true); setPhotoIndex(shownIndex + step); };
+
+    /**
+     * The next photos, fetched while the current one is being looked at.
+     *
+     * An arrow click only changes `src`. Without this the browser had never seen that address,
+     * so the frame held the old photo for a whole cold fetch from `cdn.worldota.net` — measured
+     * at ~1.5s, against ~0.1s once the file is in the HTTP cache. The click itself was never
+     * slow; there was simply nothing to show yet. Warming the window ahead of the visitor makes
+     * the next one a cache hit, which paints on the following frame.
+     *
+     * Kept in a ref because an `Image` with nothing referencing it can be collected while its
+     * request is still in flight, cancelling the very fetch this exists to make.
+     */
+    const warming = React.useRef<HTMLImageElement[]>([]);
+    React.useEffect(() => {
+        warming.current = galleryWindow(photos, shownIndex).map((src) => {
+            const img = new window.Image();
+            img.src = src;
+            return img;
+        });
+    }, [photos, shownIndex]);
 
     // One dot per photo up to MAX_DOTS; past that the strip is a gauge and the
     // two map onto each other proportionally.
