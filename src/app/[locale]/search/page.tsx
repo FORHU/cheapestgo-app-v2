@@ -24,6 +24,7 @@ import { useIsMobile } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/lib/cn';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { SearchTopBar } from '@/features/search/components/search-top-bar';
+import { readSearchCache, writeSearchCache, readSearchView, writeSearchView } from '@/features/search/lib/search-cache';
 import type { Stay } from '@/features/search/components/stay-editor';
 import { ACCENT, SORT_OPTIONS, sortPalette, type SortValue } from '@/features/search/components/search-chrome';
 import { resolveStayDates } from '@/shared/lib/stay';
@@ -636,7 +637,7 @@ function HotelSearchContent() {
      * should replace the page rather than annotate it.
      */
     const [maintenance, setMaintenance]         = useState(false);
-    const [viewMode, setViewMode]               = useState<ViewMode>('map');
+    const [viewMode, setViewMode]               = useState<ViewMode>('map');   // reconciled with a remembered view below
     const [sortBy, setSortBy]                   = useState<SortValue>('recommended');
     const [selectedId, setSelectedId]           = useState<string | null>(null);
     const [hoveredId, setHoveredId]             = useState<string | null>(null);
@@ -676,6 +677,27 @@ function HotelSearchContent() {
         lat && lng ? { lat: Number(lat), lng: Number(lng) } : undefined
     );
     const [geocodedCoords, setGeocodedCoords]   = useState<{ lat: number; lng: number } | null>(null);
+
+    // Declared here rather than beside the stream effect that reads it: the restored view and
+    // the results cache are both keyed by it, and both are read while state is being set up.
+    const searchKey  =`${destination}|${checkIn}|${checkOut}|${adults}|${children}|${rooms}|${lat}|${lng}`;
+
+    /**
+     * The map's camera, kept in a ref rather than state.
+     *
+     * It changes on every pan and every zoom tick; as state it would re-render the list, the
+     * rail and every pin for a number only read at the moment of leaving.
+     */
+    const cameraRef = React.useRef<{ lng: number; lat: number; zoom: number } | null>(null);
+
+    /**
+     * Where this search was being looked at last time, read once on mount.
+     *
+     * Read before the first paint rather than in an effect, so the map opens on the remembered
+     * camera instead of flying to it from the destination — a flight is the animated version of
+     * the jump this exists to remove.
+     */
+    const [restored] = useState(() => (typeof window === 'undefined' ? null : readSearchView(searchKey)));
 
     const districtBbox = useMemo<[number, number, number, number] | undefined>(() => {
         if (!bboxParam) return undefined;
@@ -731,7 +753,6 @@ function HotelSearchContent() {
         document.body.classList.add('map-immersive');
         return () => document.body.classList.remove('map-immersive');
     }, [viewMode]);
-    const searchKey  =`${destination}|${checkIn}|${checkOut}|${adults}|${children}|${rooms}|${lat}|${lng}`;
 
     useEffect(() => {
         if (!destination && !lat) return;
@@ -740,10 +761,25 @@ function HotelSearchContent() {
         // Set once the server has sent `done` with more still coming. Everything after that
         // point is the collecting pass, which must not put the page back into searching.
         let collecting  = false;
+        // Set while the screen is showing stored hotels and the stream has not spoken yet.
+        // The first fresh batch then *replaces* rather than merges: a hotel that has sold out
+        // since the stored answer would otherwise sit there forever, because nothing removes
+        // it — `remove` frames only prune what the current run itself sent.
+        let showingCached = Boolean(readSearchCache(searchKey));
         const ctrl = new AbortController();
-        setStatus('loading');
+
+        // Coming back to this search paints the answer it had, before the stream is even
+        // opened. `/property/:id` is a route change, so this component unmounts and back
+        // remounts it — `setHotels([])` blanked a screen the traveller had just been reading,
+        // and the map, the pins and every card image started again from nothing.
+        //
+        // The stream is still opened underneath: these prices are a moment old and the fresh
+        // ones replace them when they land, so this buys the first paint and never the answer.
+        const cached = readSearchCache(searchKey);
+
+        setStatus(cached ? 'done' : 'loading');
         setStreamOpen(true);
-        setHotels([]);
+        setHotels(cached ?? []);
         setPricesUnavailable(false);
         setSelectedId(null);
         setMapCenter(lat && lng ? { lat: Number(lat), lng: Number(lng) } : undefined);
@@ -816,7 +852,13 @@ function HotelSearchContent() {
                             accumulated += list.length;
                             const mapped = list.map(toMappable).filter((h): h is MappableProperty => !!h && isNearby(h));
                             if (!cancelled) {
-                                setHotels(prev => { const m = new Map(prev.map(h => [h.id, h])); for (const h of mapped) m.set(h.id, h); return Array.from(m.values()); });
+                                setHotels(prev => {
+                                    const base = showingCached ? [] : prev;
+                                    const m = new Map(base.map(h => [h.id, h]));
+                                    for (const h of mapped) m.set(h.id, h);
+                                    return Array.from(m.values());
+                                });
+                                showingCached = false;
                                 // After `done` the search is answered and these are extras, so
                                 // they land on the list and map without reviving the spinner.
                                 setStatus(collecting ? 'done' : 'streaming');
@@ -867,6 +909,38 @@ function HotelSearchContent() {
         return () => { cancelled = true; ctrl.abort(); setStreamOpen(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchKey]);
+
+    /**
+     * Keeps the answer, once there is a whole one to keep.
+     *
+     * Gated on the stream having closed: stored mid-flight it would be a partial list, and the
+     * next visit would paint it as though it were everything. It deliberately runs again as
+     * late frames land — `content` patches carry the positions and photographs that arrive
+     * after the hotels do, and a stored card without them is a card that comes back blank.
+     */
+    useEffect(() => {
+        if (streamOpen || status !== 'done' || hotels.length === 0) return;
+        writeSearchCache(searchKey, hotels);
+    }, [streamOpen, status, hotels, searchKey]);
+
+    /**
+     * Puts the page back where it was left.
+     *
+     * The scroll has to wait for the list to exist — restoring it against an empty page scrolls
+     * to the top of nothing — so it is gated on the cached hotels having been painted. `view`
+     * and `selectedId` are applied at once, since neither needs layout.
+     */
+    const didRestore = React.useRef(false);
+    useEffect(() => {
+        if (!restored || didRestore.current || hotels.length === 0) return;
+        didRestore.current = true;
+        if (restored.viewMode === 'list' || restored.viewMode === 'map') setViewMode(restored.viewMode as ViewMode);
+        if (restored.selectedId) setSelectedId(restored.selectedId);
+        if (restored.scrollY > 0) {
+            // After paint, so the document is tall enough to take the offset.
+            requestAnimationFrame(() => window.scrollTo({ top: restored.scrollY, behavior: 'instant' as ScrollBehavior }));
+        }
+    }, [restored, hotels.length]);
 
     // Resolve destination → coordinates when URL has no lat/lng.
     // /hotels/destinations, not the older /hotels/suggest: same Mapbox coords, but
@@ -1043,7 +1117,22 @@ function HotelSearchContent() {
     const isLoading    = status === 'loading';
     const isStreaming  = status === 'streaming';
 
-    const handleViewDetails = useCallback((id: string) => router.push(`/property/${id}?${searchQs}`), [router, searchQs]);
+    /**
+     * Opening a property is the moment this search is left, so it is where its place is kept.
+     *
+     * Written here rather than on scroll or on every camera move: those fire constantly and the
+     * only position worth storing is this one. Coming back then restores it before the first
+     * paint, so the map does not fly from the destination to where it already was.
+     */
+    const handleViewDetails = useCallback((id: string) => {
+        writeSearchView(searchKey, {
+            camera:     cameraRef.current ?? undefined,
+            scrollY:    window.scrollY,
+            viewMode,
+            selectedId: id,
+        });
+        router.push(`/property/${id}?${searchQs}`);
+    }, [router, searchQs, searchKey, viewMode]);
 
     // A new destination invalidates the coordinates and the district scoping the
     // old one came with, so those params are dropped. Coordinates are then put
@@ -1584,7 +1673,9 @@ function HotelSearchContent() {
                     hoveredId={hoveredId}
                     onHoverId={setHoveredId}
                     onViewDetails={handleViewDetails}
-                    defaultCenter={mapCenter}
+                    defaultCenter={restored?.camera ?? mapCenter}
+                    defaultZoom={restored?.camera?.zoom}
+                    onCameraChange={(c) => { cameraRef.current = c; }}
                     searchOverlayClassName="hidden"
                     isSearching={isLoading || isStreaming}
                     districtBbox={districtBbox}
