@@ -107,7 +107,17 @@ export function PropertyFaq({
     const t = useTranslations('property.faq');
     const palette = faqPalette(tone);
     const faqs = propertyFaqs({ checkInTime, checkOutTime, facilities, importantInfo });
-    const name = propertyName;
+    const name = propertyName.trim();
+
+    // Six of these questions name the hotel, and with nothing to put there they asked “Does
+    // have parking?” — which is how a property with a thin content record reached a visitor on
+    // 2026-12-04. Nothing here can be said well without the name, and the two questions that
+    // do not use it are not worth a section on their own, so the whole block stands down.
+    //
+    // property-view refuses to draw a page at all in that state, so this is the second line
+    // rather than the first; it is here because this component is exported and could be given
+    // a nameless property by some later caller.
+    if (!name) return null;
 
     return (
         <section id="faqs" aria-labelledby="faqs-heading" className={className}>

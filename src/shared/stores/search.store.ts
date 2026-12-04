@@ -138,9 +138,52 @@ const initialFlightState: FlightState = {
  *
  * The fallback is USD/US rather than the brand's, because a build that forgot to set these
  * should look obviously unconfigured rather than quietly serve another brand's currency.
+ *
+ * `||`, not `??`. These are build args, and a GitHub Actions `${{ vars.X }}` for a variable
+ * that is not set expands to the empty string, not to nothing — so Docker gets `X=` and Next
+ * inlines `""`. `??` keeps that empty string, and `userCurrency: ''` reaches
+ * `Intl.NumberFormat`, which throws `RangeError: Invalid currency code` from a `useMemo` and
+ * takes the whole search page down to its error boundary. That is how dev shipped on
+ * 2026-12-04: the variable was set on the `production` environment only. Unset and set-to-
+ * empty mean the same thing here, so both have to fall back.
  */
-const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_DEFAULT_CURRENCY ?? 'USD';
-const DEFAULT_COUNTRY  = process.env.NEXT_PUBLIC_DEFAULT_COUNTRY  ?? 'US';
+const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'USD';
+const DEFAULT_COUNTRY  = process.env.NEXT_PUBLIC_DEFAULT_COUNTRY  || 'US';
+
+/**
+ * Which shape the stored state is in. Bumped whenever a stored value has to be repaired:
+ * zustand calls `migrate` only when the stored version differs from this one, so a fix that
+ * does not bump it never reaches a browser that already holds the bad value.
+ */
+export const SEARCH_STORE_VERSION = 2;
+
+/**
+ * Brings stored state up to [SEARCH_STORE_VERSION].
+ *
+ * v1 — `userCurrency` was hardcoded to `KRW`/`KR`, which is right for AirangGo and wrong for
+ * CheapestGo. It is persisted, so every visitor who had loaded the site was carrying the wrong
+ * currency and would have kept it forever; clearing browser data is not a fix anyone performs.
+ *
+ * v2 — the same lesson again, from the other direction. A build that inlined an empty
+ * `NEXT_PUBLIC_DEFAULT_CURRENCY` put `''` here, and `partialize` wrote it to localStorage.
+ * Correcting the build does not reach that browser: the stored empty string is merged back
+ * over the default on every load, and `Intl.NumberFormat` throws on it.
+ *
+ * The v2 repair is deliberately a repair and not a reset — a currency the visitor chose
+ * themselves survives, and only a value nothing can render is replaced. It is also left
+ * outside the version gate, so it holds for any future version rather than only for the one
+ * hop that introduced it.
+ */
+export function migrateSearchState(persisted: unknown, version: number): SearchState {
+    const state = (persisted ?? {}) as Partial<SearchState>;
+    if (version < 1) {
+        state.userCurrency = DEFAULT_CURRENCY;
+        state.userCountry  = DEFAULT_COUNTRY;
+    }
+    if (!state.userCurrency) state.userCurrency = DEFAULT_CURRENCY;
+    if (!state.userCountry)  state.userCountry  = DEFAULT_COUNTRY;
+    return state as SearchState;
+}
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 export const useSearchStore = create<SearchState>()(
@@ -326,28 +369,9 @@ export const useSearchStore = create<SearchState>()(
                 searchMode: s.searchMode,
                 flightState: s.flightState,
             }) as SearchState,
-            /**
-             * Without this, the hardcoded `KRW`/`KR` above outlives the fix.
-             *
-             * `userCurrency` is persisted, so every visitor who has already loaded the site is
-             * carrying `KRW` in localStorage and would keep it forever — on CheapestGo that is
-             * the wrong currency, and clearing browser data is not a fix anyone will perform.
-             * Bumping the version resets the two fields to this build's defaults once, and
-             * leaves recent searches and the rest of the stored state alone. v1 learned the
-             * same lesson; see the `version: 2` migration in its `src/stores/searchStore.ts`.
-             *
-             * A visitor's own pick made after this ships is kept: it is written at version 1
-             * and the migration only runs on state stored at an older version.
-             */
-            version: 1,
-            migrate: (persisted, version) => {
-                const state = (persisted ?? {}) as Partial<SearchState>;
-                if (version < 1) {
-                    state.userCurrency = DEFAULT_CURRENCY;
-                    state.userCountry  = DEFAULT_COUNTRY;
-                }
-                return state as SearchState;
-            },
+            // Both live above, next to the defaults they repair to.
+            version: SEARCH_STORE_VERSION,
+            migrate: migrateSearchState,
         }
     )
 );

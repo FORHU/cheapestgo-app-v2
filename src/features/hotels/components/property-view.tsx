@@ -377,7 +377,24 @@ function PropertyContent() {
         );
     }
 
-    if (error || !content) {
+    /**
+     * A content record that exists but has no name is not a property page.
+     *
+     * Every section here is gated on the field it draws — the hero on `images`, the heading on
+     * `name`, the map on coordinates, the rooms on rates — so a thin record does not fail, it
+     * *empties*: each section hides itself and the page renders as a blank screen carrying
+     * nothing but the amenity chips and the FAQ, which are the only two that are ungated. That
+     * is what was reported on 2026-12-04, and it reads as a broken site rather than as a
+     * property we have no content for.
+     *
+     * The FAQ made it worse by answering in a sentence with a hole in it — “Does  have
+     * parking?” — because its template interpolates the same missing name.
+     *
+     * `name` is the test because it is the one field every other part of the page assumes: the
+     * heading, the hero's alt text, the document title and all six name-bearing questions. With
+     * it we can draw a thin page honestly; without it there is nothing to draw.
+     */
+    if (error || !content?.name?.trim()) {
         return (
             <div style={{ ...rootStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
                 <p style={{ color: palette.muted, textAlign: 'center' }}>{error ?? t('v2.notFound')}</p>
