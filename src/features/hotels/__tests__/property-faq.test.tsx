@@ -61,4 +61,31 @@ describe('PropertyFaq', () => {
         await user.click(screen.getByRole('button', { name: 'What time is check-in at this property?' }));
         expect(screen.getByText('Check-in time is 2:00 PM')).toBeInTheDocument();
     });
+
+    /**
+     * Six of these questions interpolate the hotel's name, and a property whose content record
+     * carried none asked a visitor “Does  have parking?” on 2026-12-04. A question with a hole
+     * in it is worse than no question, and the two that do not name the hotel cannot carry a
+     * section by themselves — so the block stands down entirely.
+     */
+    it('says nothing at all rather than asking about a hotel it cannot name', () => {
+        const { container } = renderWithIntl(
+            <PropertyFaq tone="dark" propertyName="" checkInTime="14:00" facilities={['Free WiFi']} />,
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it('treats a name of nothing but spaces as no name', () => {
+        const { container } = renderWithIntl(
+            <PropertyFaq tone="dark" propertyName="   " checkInTime="14:00" facilities={['Free WiFi']} />,
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it('still asks when it has a name to use', () => {
+        renderWithIntl(
+            <PropertyFaq tone="dark" propertyName="Shilla Stay" checkInTime="14:00" facilities={['Free WiFi']} />,
+        );
+        expect(screen.getByRole('button', { name: 'Is WiFi available at Shilla Stay?' })).toBeInTheDocument();
+    });
 });
