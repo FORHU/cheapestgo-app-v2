@@ -1125,6 +1125,15 @@ function HotelSearchContent() {
      * paint, so the map does not fly from the destination to where it already was.
      */
     const handleViewDetails = useCallback((id: string) => {
+        // The results as well as the place, and not only once the stream has closed.
+        //
+        // The write below used to be the stream's own, gated on it having finished — which a
+        // traveller routinely beats. Pins are on screen at about 250ms and the stream runs for
+        // a second on production and eight on a cold dev search; tapping a card in between left
+        // nothing stored at all, so coming back was as slow as it had ever been. A partial list
+        // is the right thing to keep: it is what was on screen, the stream reopens on return
+        // regardless, and its first batch replaces this wholesale.
+        if (hotels.length > 0) writeSearchCache(searchKey, hotels);
         writeSearchView(searchKey, {
             camera:     cameraRef.current ?? undefined,
             scrollY:    window.scrollY,
@@ -1132,7 +1141,7 @@ function HotelSearchContent() {
             selectedId: id,
         });
         router.push(`/property/${id}?${searchQs}`);
-    }, [router, searchQs, searchKey, viewMode]);
+    }, [router, searchQs, searchKey, viewMode, hotels]);
 
     // A new destination invalidates the coordinates and the district scoping the
     // old one came with, so those params are dropped. Coordinates are then put
