@@ -156,10 +156,28 @@ function PhotoFrame({ src, alt, fallbackColor = 'var(--map-card-muted)' }: {
      */
     fallbackColor?: string;
 }) {
-    const [failed, setFailed] = React.useState(false);
-    React.useEffect(() => setFailed(false), [src]);
+    const [status, setStatus] = React.useState<'loading' | 'ready' | 'failed'>('loading');
 
-    if (!src || failed) {
+    /**
+     * Settles a photo the browser already had, which `onLoad` will not tell us about.
+     *
+     * The card warms the next photos into the HTTP cache (see `galleryWindow`), so by the time
+     * an arrow is clicked the file is usually already there. A cached image can finish before
+     * React attaches `onLoad`, and that event then never fires: `status` stays `loading`, the
+     * `<img>` stays at `opacity: 0`, and the spinner runs forever — on precisely the fast path
+     * the warming exists to create. The loader would have broken the case it was added for.
+     *
+     * `naturalWidth` is what separates the two ways an image can be `complete`: a decoded
+     * picture has a width, one that failed to load has none.
+     *
+     * A `useCallback` with no dependencies rather than an inline arrow, so React runs it once
+     * on mount instead of detaching and re-attaching it on every render.
+     */
+    const settleIfCached = React.useCallback((el: HTMLImageElement | null) => {
+        if (el?.complete) setStatus(el.naturalWidth > 0 ? 'ready' : 'failed');
+    }, []);
+
+    if (!src || status === 'failed') {
         return (
             <div style={{
                 position: 'absolute', inset: 0, color: fallbackColor,
@@ -171,19 +189,27 @@ function PhotoFrame({ src, alt, fallbackColor = 'var(--map-card-muted)' }: {
     }
 
     return (
-        // A plain <img>: next/image only permits https remotes here, and the API
-        // is reached over http in development.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-            src={src}
-            alt={alt}
-            onError={() => setFailed(true)}
-            style={{
-                position: 'absolute', inset: 0,
-                width: '100%', height: '100%',
-                objectFit: 'cover', display: 'block',
-            }}
-        />
+        <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                ref={settleIfCached}
+                src={src}
+                alt={alt}
+                onLoad={() => setStatus('ready')}
+                onError={() => setStatus('failed')}
+                style={{
+                    position: 'absolute', inset: 0,
+                    width: '100%', height: '100%', objectFit: 'cover',
+                    opacity: status === 'ready' ? 1 : 0,
+                }}
+            />
+            {status === 'loading' && (
+                <div role="progressbar" aria-label={alt}
+                    className="map-loader-in pointer-events-none absolute inset-x-0 top-[32%] flex -translate-y-1/2 justify-center">
+                    <span className="size-5 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" />
+                </div>
+            )}
+        </>
     );
 }
 
@@ -440,6 +466,7 @@ function HotelPreviewCard({
             }}
         >
             <PhotoFrame
+                key={photos[shownIndex]}
                 src={photos[shownIndex]}
                 alt={`${name} room ${shownIndex + 1}`}
                 fallbackColor="rgba(255,255,255,0.30)"
