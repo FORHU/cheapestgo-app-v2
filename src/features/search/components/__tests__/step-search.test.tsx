@@ -74,7 +74,8 @@ describe('stays — where, then when, then who', () => {
         await user.click(screen.getByRole('button', { name: 'More children' }));
         expect(push).not.toHaveBeenCalled();
         await user.click(screen.getByRole('button', { name: 'Search stays' }));
-        expect(searched()).toEqual({ path: '/property/tokyo%2F1', params: {
+        expect(searched()).toEqual({ path: '/search', params: {
+            hotelId: 'tokyo/1',
             destination: 'Hilton Tokyo', checkIn: '2026-12-12', checkOut: '2026-12-15',
             adults: '2', children: '1', rooms: '1',
         } });
@@ -91,7 +92,7 @@ describe('stays — where, then when, then who', () => {
         await user.click(screen.getByRole('button', { name: 'Next: dates' }));
         await user.click(screen.getByRole('button', { name: 'Next: guests' }));
         await user.click(screen.getByRole('button', { name: 'Search stays' }));
-        expect(searched().path).toBe('/property/2');
+        expect(searched()).toMatchObject({ path: '/search', params: { hotelId: '2' } });
     });
     it('asks where first, and offers the showcase cities as picture tiles', () => {
         renderWithIntl(<StepSearch mode="stays" picks={PICKS} />);

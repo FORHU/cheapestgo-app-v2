@@ -17,7 +17,7 @@ import {
 } from '@/features/landing/data/catalog';
 import { useBudgetStore, matchTrips } from '@/features/landing/stores/budget.store';
 import { useMoney } from '@/features/landing/lib/money';
-import { flightSearchUrl, hotelSearchUrl, isoDate, propertyUrl } from '@/features/landing/lib/links';
+import { flightSearchUrl, hotelSearchUrl, isoDate } from '@/features/landing/lib/links';
 import { TicketStub, TICKET_SURFACE } from '@/shared/components/ui/ticket-stub';
 
 type Tab = 'flights' | 'hotels' | 'budget';
@@ -234,9 +234,9 @@ export function LandingHero() {
                 countryCode: destination.countryCode,
                 code: destination.code,
                 type: destination.type,
+                hotelId: destination.type === 'hotel' ? destination.id : undefined,
         };
-        router.push(destination.type === 'hotel' && destination.id
-            ? propertyUrl(destination.id, stay) : hotelSearchUrl(stay));
+        router.push(hotelSearchUrl(stay));
     };
 
     const showMatches = () => {

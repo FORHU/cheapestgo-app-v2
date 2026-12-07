@@ -2,6 +2,8 @@
 export interface MappableProperty {
     id: string;
     name: string;
+    /** Full property lookup already supplied the popup's gallery and description. */
+    detail?: { description: string | null; address: string | null };
     price: number;
     currency: string;
     coordinates: { lat: number; lng: number };
