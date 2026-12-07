@@ -14,6 +14,10 @@ import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maint
 import { HotelFilters, type HotelFiltersState } from '@/features/hotels/components/hotel-filters';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
 import { env } from '@/shared/lib/env';
+import { http } from '@/shared/lib/http';
+import type { PropertyApiResponse } from '@/features/hotels/types/property.types';
+import { namedHotelResult } from '@/features/search/lib/named-hotel';
+import { exactDestination, stayHref } from '@/features/search/lib/stay-destination';
 import { useUserCurrency } from '@/stores/searchStore';
 import { formatCurrency } from '@/shared/lib/format';
 import { convertCurrency } from '@/shared/lib/currency';
@@ -23,10 +27,10 @@ import { useDeclareChromeTone } from '@/shared/components/ChromeToneContext';
 import { useIsMobile } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/lib/cn';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
-import type { DestinationSuggestion } from '@/features/search/api/destinations.api';
+import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { SearchTopBar } from '@/features/search/components/search-top-bar';
 import { readSearchCache, writeSearchCache, readSearchView, writeSearchView } from '@/features/search/lib/search-cache';
-import type { Stay } from '@/features/search/components/stay-editor';
+import { StayEditor, type Stay } from '@/features/search/components/stay-editor';
 import { ACCENT, SORT_OPTIONS, sortPalette, type SortValue } from '@/features/search/components/search-chrome';
 import { resolveStayDates } from '@/shared/lib/stay';
 import { BRAND, brandTheme } from '@/shared/lib/palette';
@@ -73,7 +77,7 @@ const SearchMapContainer = dynamic(
 );
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-type StreamStatus = 'idle' | 'loading' | 'streaming' | 'done' | 'error';
+type StreamStatus = 'idle' | 'loading' | 'streaming' | 'done' | 'empty' | 'error';
 type ViewMode = 'map' | 'list';
 
 /**
@@ -84,13 +88,6 @@ interface PriceUpdate {
     hotelId: string;
     price?: number;
     currency?: string;
-}
-
-/** A row from `/hotels/destinations`, narrowed by the caller to the `city` kind. */
-interface SuggestDestination {
-    type?: string;
-    lat?: number;
-    lng?: number;
 }
 
 // ─── Adapter ─────────────────────────────────────────────────────────────────
@@ -493,13 +490,14 @@ function RailCard({
  * type that is deliberately low-contrast.
  */
 function StatusScreen({
-    busy, title, lines, action, theme,
+    busy, title, lines, action, theme, footer,
 }: {
     /** Work is in flight: the badge carries a spinner. Omitted, it sits still. */
     busy?: boolean;
     title: string;
     lines: string[];
     action?: { label: string; onClick: () => void };
+    footer?: React.ReactNode;
     theme: 'light' | 'dark';
 }) {
     // The same palette the rail cards use, so the status ground is the card
@@ -568,12 +566,19 @@ function StatusScreen({
                     {action.label}
                 </button>
             )}
+            {footer}
         </div>
     );
 }
 
 // ─── Main content ─────────────────────────────────────────────────────────────
 function HotelSearchContent() {
+    const params = useSearchParams();
+    const hotelId = params.get('hotelId');
+    return <HotelSearchResults key={hotelId ? params.toString() : 'area'} hotelId={hotelId} />;
+}
+
+function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const tAll = useTranslations();
     const t = useTranslations('search');
     const searchParams = useSearchParams();
@@ -610,7 +615,8 @@ function HotelSearchContent() {
     const searchQs    = searchParams.toString();
 
     const [hotels, setHotels]                   = useState<MappableProperty[]>([]);
-    const [status, setStatus]                   = useState<StreamStatus>('idle');
+    const [status, setStatus]                   = useState<StreamStatus>(hotelId ? 'loading' : 'idle');
+    const [attempt, setAttempt] = useState(0);
     /**
      * The supplier never answered — see "Unanswered Search" in cheapest-go-app's
      * CONTEXT.md. The catalog stays on the map because nothing has been learned about
@@ -681,7 +687,7 @@ function HotelSearchContent() {
 
     // Declared here rather than beside the stream effect that reads it: the restored view and
     // the results cache are both keyed by it, and both are read while state is being set up.
-    const searchKey  =`${destination}|${checkIn}|${checkOut}|${adults}|${children}|${rooms}|${lat}|${lng}`;
+    const searchKey  =`${destination}|${checkIn}|${checkOut}|${adults}|${children}|${rooms}|${lat}|${lng}${hotelId ? `|hotel:${hotelId}` : ''}`;
 
     /**
      * The map's camera, kept in a ref rather than state.
@@ -698,14 +704,14 @@ function HotelSearchContent() {
      * camera instead of flying to it from the destination — a flight is the animated version of
      * the jump this exists to remove.
      */
-    const [restored] = useState(() => (typeof window === 'undefined' ? null : readSearchView(searchKey)));
+    const [restored] = useState(() => (hotelId || typeof window === 'undefined' ? null : readSearchView(searchKey)));
 
     const districtBbox = useMemo<[number, number, number, number] | undefined>(() => {
-        if (!bboxParam) return undefined;
+        if (hotelId || !bboxParam) return undefined;
         const parts = bboxParam.split(',').map(Number);
         if (parts.length !== 4 || parts.some(isNaN)) return undefined;
         return parts as [number, number, number, number];
-    }, [bboxParam]);
+    }, [hotelId, bboxParam]);
 
     const currency   = useUserCurrency();
     /**
@@ -756,6 +762,37 @@ function HotelSearchContent() {
     }, [viewMode]);
 
     useEffect(() => {
+        if (!hotelId) return;
+        const ctrl = new AbortController();
+        const qs = new URLSearchParams({ checkIn, checkOut, adults, children });
+        setStatus('loading');
+        setHotels([]);
+        setSelectedId(null);
+        setViewMode('map');
+        setMapFilters(EMPTY_FILTERS);
+        http.get<PropertyApiResponse>(`/hotels/property/${encodeURIComponent(hotelId)}?${qs}`, { signal: ctrl.signal })
+            .then(data => {
+                if (ctrl.signal.aborted) return;
+                if (data.maintenance) { setMaintenance(true); return; }
+                if (data.ratesFailed) { setStatus('error'); return; }
+                const hotel = namedHotelResult(hotelId, destination, data, lat && lng ? { lat: Number(lat), lng: Number(lng) } : undefined);
+                if (!hotel) { setStatus('empty'); return; }
+                setHotels([hotel]);
+                const { coordinates } = hotel;
+                if (coordinates.lat || coordinates.lng) {
+                    setMapCenter(coordinates);
+                    setSelectedId(hotel.id);
+                } else {
+                    setViewMode('list');
+                }
+                setStatus('done');
+            })
+            .catch(() => { if (!ctrl.signal.aborted) setStatus('error'); });
+        return () => ctrl.abort();
+    }, [hotelId, destination, checkIn, checkOut, adults, children, lat, lng, attempt]);
+
+    useEffect(() => {
+        if (hotelId) return;
         if (!destination && !lat) return;
         let cancelled = false;
         let accumulated = 0;
@@ -949,27 +986,22 @@ function HotelSearchContent() {
     // stock the place, so "gangnam" lands on Seoul.
     useEffect(() => {
         setGeocodedCoords(null);
-        if (lat && lng) return;
+        if (hotelId || (lat && lng && rung !== 'poi' && searchParams.get('type') !== 'hotel')) return;
         if (!destination) return;
-        const apiBase = env.NEXT_PUBLIC_API_URL;
-        if (!apiBase) return;
-        let cancelled = false;
-        fetch(`${apiBase}/hotels/destinations?query=${encodeURIComponent(destination)}`)
-            .then(r => r.json())
-            .then((data: { data?: SuggestDestination[] }) => {
-                if (cancelled) return;
-                // A type predicate, not a plain boolean: `find` carries the
-                // narrowing out to `city` only if the callback declares it, and
-                // the two `typeof` checks are what make it true.
-                const city = (data?.data ?? []).find(
-                    (d): d is SuggestDestination & { lat: number; lng: number } =>
-                        d.type === 'city' && typeof d.lat === 'number' && typeof d.lng === 'number'
-                );
-                if (city) setGeocodedCoords({ lat: city.lat, lng: city.lng });
-            })
-            .catch(() => {});
-        return () => { cancelled = true; };
-    }, [destination, lat, lng]);
+        const ctrl = new AbortController();
+        autocompleteDestinations(destination, 'hotels', undefined, ctrl.signal).then(rows => {
+            if (ctrl.signal.aborted || !rows) return;
+            // Older shared search links only carried the name or a POI coordinate.
+            const exact = exactDestination(destination, rows);
+            if (exact?.type === 'hotel' && exact.id) {
+                router.replace(stayHref(exact, new URLSearchParams(searchQs)));
+                return;
+            }
+            const city = rows.find(d => d.type === 'city' && d.lat != null && d.lng != null);
+            if (city?.lat != null && city.lng != null) setGeocodedCoords({ lat: city.lat, lng: city.lng });
+        });
+        return () => ctrl.abort();
+    }, [destination, lat, lng, hotelId, rung, router, searchQs, searchParams]);
 
     // Auto-center on geocoded coords or first hotel when no lat/lng were in the URL
     useEffect(() => {
@@ -1148,10 +1180,13 @@ function HotelSearchContent() {
     // old one came with, so those params are dropped. Coordinates are then put
     // back only when the query came from a geocoded suggestion.
     const handleSearchSubmit = useCallback((name: string, picked?: DestinationSuggestion) => {
-        if (picked?.type === 'hotel' && picked.id) { handleViewDetails(picked.id); return; }
+        if (hotelId && picked?.type === 'hotel' && picked.id === hotelId) {
+            setAttempt(n => n + 1);
+            return;
+        }
         const params = new URLSearchParams(searchParams?.toString() ?? '');
         params.set('destination', picked?.canonicalCity ?? name);
-        for (const stale of ['lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity', 'rung', 'placeId', 'destinationCode', 'destinationType', 'type', 'code']) {
+        for (const stale of ['hotelId', 'lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity', 'rung', 'placeId', 'destinationCode', 'destinationType', 'type', 'code']) {
             params.delete(stale);
         }
         if (picked?.lat != null && picked.lng != null) {
@@ -1165,8 +1200,8 @@ function HotelSearchContent() {
         if (picked?.districtName) params.set('districtName', picked.districtName);
         if (picked?.canonicalCity) params.set('canonicalCity', picked.canonicalCity);
         if (picked?.code) params.set('destinationCode', picked.code);
-        router.push(`/search?${params.toString()}`);
-    }, [router, searchParams, handleViewDetails]);
+        router.push(picked ? stayHref(picked, params) : `/search?${params}`);
+    }, [router, searchParams, hotelId]);
     // New dates or guests: the same search, re-run for the stay the traveller chose.
     // `datesAuto` goes, because these dates are no longer ours to disclose.
     const handleStayApply = useCallback((next: Stay) => {
@@ -1924,7 +1959,13 @@ function HotelSearchContent() {
             )}
 
             {/* Found nothing. */}
-            {status === 'error' && (
+            {hotelId && (status === 'empty' || status === 'error') ? (
+                <StatusScreen theme={uiTone} title={destination}
+                    lines={[tAll(status === 'empty' ? 'property.rooms.noRooms' : 'property.rooms.ratesFailed')]}
+                    action={status === 'error' ? { label: tAll('common.retry'), onClick: () => setAttempt(n => n + 1) } : undefined}
+                    footer={status === 'empty' && <StayEditor {...stayControl} tone={uiTone} actionLabel={tAll('property.rooms.changeDates')} />}
+                />
+            ) : status === 'error' && (
                 <StatusScreen
                     theme={uiTone}
                     title={tAll('search.v2.noAccommodations')}

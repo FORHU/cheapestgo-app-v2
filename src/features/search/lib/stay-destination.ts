@@ -9,7 +9,9 @@ export function exactDestination<T extends Destination>(query: string, suggestio
 }
 
 export function stayHref(destination: Destination, params: URLSearchParams): string {
-    return destination.type === 'hotel' && destination.id
-        ? `/property/${encodeURIComponent(destination.id)}?${params}`
-        : `/search?${params}`;
+    if (destination.type === 'hotel' && destination.id) {
+        params.set('hotelId', destination.id);
+        params.set('destination', destination.title);
+    }
+    return `/search?${params}`;
 }

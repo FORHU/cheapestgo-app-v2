@@ -215,8 +215,7 @@ export const SearchMapContainer = React.memo(({
             p.coordinates &&
             isFinite(p.coordinates.lat) &&
             isFinite(p.coordinates.lng) &&
-            p.coordinates.lat !== 0 &&
-            p.coordinates.lng !== 0 &&
+            (p.coordinates.lat !== 0 || p.coordinates.lng !== 0) &&
             p.coordinates.lat >= -90 &&
             p.coordinates.lat <= 90 &&
             p.coordinates.lng >= -180 &&
@@ -605,10 +604,14 @@ export const SearchMapContainer = React.memo(({
     }, []);
     // ─────────────────────────────────────────────────────────────────────────
 
+    const selectedProperty = useMemo(
+        () => mappableProperties.find(p => p.id === selectedId) ?? null,
+        [mappableProperties, selectedId]
+    );
+    const selectedLat = selectedProperty?.coordinates.lat;
+    const selectedLng = selectedProperty?.coordinates.lng;
     React.useEffect(() => {
-        if (!selectedId || !isMapLoaded) return;
-        const prop = mappableProperties.find(p => p.id === selectedId);
-        if (!prop) return;
+        if (!isMapLoaded || selectedLat == null || selectedLng == null) return;
         // Close in on the selection, but never pull back: `max` of the current
         // zoom, so picking a hotel from an already-close view holds that view
         // instead of jumping out to a fixed level.
@@ -620,14 +623,14 @@ export const SearchMapContainer = React.memo(({
         // tiles time to arrive during the move, and the ease-out means the last
         // stretch — where the destination is on screen — is the slowest part.
         mapRef.current?.easeTo({
-            center: [prop.coordinates.lng, prop.coordinates.lat],
+            center: [selectedLng, selectedLat],
             zoom,
             offset: isMobile ? [0, 0] : [0, 60],
             duration: 1100,
             easing: (t) => 1 - Math.pow(1 - t, 3),
             essential: true,
         });
-    }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [selectedId, selectedLat, selectedLng, isMapLoaded, isMobile, mapRef]);
 
     const _propertyIndexMap = useMemo(() => {
         const map: Record<string, number> = {};
@@ -669,10 +672,6 @@ export const SearchMapContainer = React.memo(({
         return () => { map.off('idle', onIdle); };
     }, [isMapLoaded, updateViewBounds]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const selectedProperty = useMemo(
-        () => mappableProperties.find((p: MappableProperty) => p.id === selectedId) ?? null,
-        [mappableProperties, selectedId]
-    );
     const hoveredProperty = useMemo(
         () => mappableProperties.find((p: MappableProperty) => p.id === hoveredId) ?? null,
         [mappableProperties, hoveredId]
@@ -1147,6 +1146,7 @@ export const SearchMapContainer = React.memo(({
                     mapRef.current?.flyTo({ center: [r.lng, r.lat], zoom: 15, pitch: 45, bearing: -10, duration: 1200 });
                     const params = new URLSearchParams(window.location.search);
                     params.set('destination', r.name);
+                    params.delete('hotelId');
                     params.set('lat', r.lat.toString());
                     params.set('lng', r.lng.toString());
                     router.push(`/search?${params.toString()}`);

@@ -565,7 +565,9 @@ export const SelectedPropertyPopup = React.memo(({
 }: SelectedPropertyPopupProps) => {
     const targetCurrency = useUserCurrency();
     // Hooks run unconditionally; the id going null is what clears the fetch.
-    const { content, reviewRating } = useHotelContent(selectedProperty?.id ?? null);
+    const fetched = useHotelContent(selectedProperty?.detail ? null : selectedProperty?.id ?? null);
+    const content = selectedProperty?.detail ?? fetched.content;
+    const reviewRating = selectedProperty?.detail ? selectedProperty.rating ?? null : fetched.reviewRating;
 
     if (!selectedProperty) return null;
 
