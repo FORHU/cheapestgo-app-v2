@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from '@/i18n/navigation';
 import { MapPin, History, Plane, Building2, Globe, X, Hotel } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -46,7 +45,6 @@ function getIcon(type: Destination['type']) {
 
 export function DestinationInput({ forceOpen, onSelect, segmentIndex, field }: DestinationInputProps) {
     const tAll = useTranslations();
-    const router = useRouter();
     const ref = useRef<HTMLDivElement>(null);
     const [localQuery, setLocalQuery] = useState('');
 
@@ -113,11 +111,6 @@ export function DestinationInput({ forceOpen, onSelect, segmentIndex, field }: D
     }, [isOpen, forceOpen, setActiveDropdown]);
 
     const handleSelect = (d: Destination) => {
-        if (d.type === 'hotel' && d.id) {
-            router.push(`/property/${d.id}`);
-            if (!forceOpen) setActiveDropdown(null);
-            return;
-        }
         if (isFlightField) {
             setFlightSegment(segmentIndex!, { [field!]: d });
             setLocalQuery('');
@@ -132,7 +125,7 @@ export function DestinationInput({ forceOpen, onSelect, segmentIndex, field }: D
 
     const handleQueryChange = (val: string) => {
         if (isFlightField) setLocalQuery(val);
-        else setDestinationQuery(val);
+        else { setDestination(null); setDestinationQuery(val); }
     };
 
     return (

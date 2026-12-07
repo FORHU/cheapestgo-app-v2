@@ -127,5 +127,5 @@ export function hotelSearchUrl(q: HotelSearchQuery): string {
 }
 
 export function propertyUrl(id: string, q: HotelSearchQuery): string {
-    return `/property/${id}?${hotelSearchUrl(q).split('?')[1]}`;
+    return `/property/${encodeURIComponent(id)}?${hotelSearchUrl(q).split('?')[1]}`;
 }

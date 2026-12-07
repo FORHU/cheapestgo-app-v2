@@ -46,6 +46,7 @@ async function pickDay(user: ReturnType<typeof userEvent.setup>, day: number) {
 }
 
 beforeEach(() => {
+    useSearchStore.getState().clearRecentSearches();
     // The calendar opens on the month of "today"; only the clock is faked, so typing still waits.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 10, 9, 0));
@@ -57,6 +58,41 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('stays — where, then when, then who', () => {
+    const hilton = { type: 'hotel', id: 'tokyo/1', title: 'Hilton Tokyo', subtitle: 'Tokyo, JP', countryCode: 'JP' };
+
+    it.each(['pick', 'submit'])('opens the named hotel on Search with the stay (%s)', async method => {
+        autocompleteDestinations.mockResolvedValue([seoulCity, hilton]);
+        const user = userEvent.setup();
+        renderWithIntl(<StepSearch mode="stays" />);
+        await user.type(screen.getByRole('combobox'), 'hilton tokyo');
+        if (method === 'pick') await user.click(await screen.findByRole('option', { name: /Hilton Tokyo/ }));
+        await user.click(screen.getByRole('button', { name: 'Next: dates' }));
+        await user.click(screen.getByRole('button', { name: 'Next month' }));
+        await pickDay(user, 12);
+        await pickDay(user, 15);
+        await user.click(screen.getByRole('button', { name: 'Next: guests' }));
+        await user.click(screen.getByRole('button', { name: 'More children' }));
+        expect(push).not.toHaveBeenCalled();
+        await user.click(screen.getByRole('button', { name: 'Search stays' }));
+        expect(searched()).toEqual({ path: '/property/tokyo%2F1', params: {
+            destination: 'Hilton Tokyo', checkIn: '2026-12-12', checkOut: '2026-12-15',
+            adults: '2', children: '1', rooms: '1',
+        } });
+    });
+
+    it('keeps identically named properties available for an explicit choice', async () => {
+        autocompleteDestinations.mockResolvedValue([hilton, { ...hilton, id: '2', subtitle: 'Osaka, JP' }]);
+        const user = userEvent.setup();
+        renderWithIntl(<StepSearch mode="stays" />);
+        await user.type(screen.getByRole('combobox'), 'Hilton Tokyo{Enter}');
+        expect(await screen.findByRole('option', { name: /Osaka/ })).toBeVisible();
+        expect(question()).toBe('Where do you want to stay?');
+        await user.click(screen.getByRole('option', { name: /Osaka/ }));
+        await user.click(screen.getByRole('button', { name: 'Next: dates' }));
+        await user.click(screen.getByRole('button', { name: 'Next: guests' }));
+        await user.click(screen.getByRole('button', { name: 'Search stays' }));
+        expect(searched().path).toBe('/property/2');
+    });
     it('asks where first, and offers the showcase cities as picture tiles', () => {
         renderWithIntl(<StepSearch mode="stays" picks={PICKS} />);
 

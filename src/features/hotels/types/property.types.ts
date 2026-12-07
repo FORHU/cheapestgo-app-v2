@@ -146,6 +146,7 @@ export interface PropertyApiResponse {
      * put a notice on the page.
      */
     maintenance?: boolean;
+    ratesFailed?: boolean;
 }
 
 export interface PropertySearchParams {

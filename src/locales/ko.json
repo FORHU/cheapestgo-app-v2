@@ -1876,6 +1876,7 @@
       "noNonRefundableRooms": "환불 불가 객실이 없습니다.",
       "noRefundableRooms": "환불 가능한 객실이 없습니다.",
       "changeDates": "날짜 변경",
+      "ratesFailed": "객실 예약 가능 여부를 확인할 수 없습니다.",
       "noRooms": "선택한 날짜에 이용 가능한 객실이 없습니다.",
       "nonRefundable": "환불 불가",
       "nonRefundablePill": "환불 불가",

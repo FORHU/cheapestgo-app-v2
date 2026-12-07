@@ -30,8 +30,9 @@ export interface Stay {
  * opened leftwards from a button that, on a narrow phone, sits at the bar's left
  * edge, and so landed off the screen.
  */
-export function StayEditor({ tone, onApply, ...stay }: Stay & {
+export function StayEditor({ tone, onApply, actionLabel, ...stay }: Stay & {
     tone: 'light' | 'dark';
+    actionLabel?: string;
     onApply: (next: Stay) => void;
 }) {
     const t = useTranslations('landing.search');
@@ -73,7 +74,7 @@ export function StayEditor({ tone, onApply, ...stay }: Stay & {
 
     const fmtShort = (s: string) => parse(s).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
     const guests = stay.adults + stay.children;
-    const label = `${fmtShort(stay.checkIn)} – ${fmtShort(stay.checkOut)} · ${tAll('property.bookingWidget.guests', { count: guests })}`;
+    const label = actionLabel ?? `${fmtShort(stay.checkIn)} – ${fmtShort(stay.checkOut)} · ${tAll('property.bookingWidget.guests', { count: guests })}`;
 
     // Clicking a day: a first click, or one on/before check-in, starts a new range.
     const pickDay = (day: string) => setDraft(d =>

@@ -8,6 +8,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/shared/lib/cn';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import SignInDropdown from '@/shared/auth/SignInDropdown';
+import type { DestinationSuggestion } from '../api/destinations.api';
 import { SearchBar } from './search-bar';
 import { StayEditor, type Stay } from './stay-editor';
 import { ACCENT, ICON_BTN, sortPalette } from './search-chrome';
@@ -52,7 +53,7 @@ export interface SearchTopBarProps {
     summary: string;
     searching: boolean;
     proximity?: { lat: number; lng: number };
-    onSearchSubmit: (name: string, coords?: { lat: number; lng: number }) => void;
+    onSearchSubmit: (name: string, destination?: DestinationSuggestion) => void;
 
     /** The stay being searched — dates and guests — editable from the bar. */
     stay?: Stay & { onApply: (next: Stay) => void };
@@ -145,8 +146,8 @@ export function SearchTopBar({
             <SearchBar
                 summary={summary}
                 searching={searching}
-                theme={tone}
                 proximity={proximity}
+                theme={tone}
                 onSubmit={onSearchSubmit}
             />
 

@@ -17,7 +17,7 @@ import {
 } from '@/features/landing/data/catalog';
 import { useBudgetStore, matchTrips } from '@/features/landing/stores/budget.store';
 import { useMoney } from '@/features/landing/lib/money';
-import { flightSearchUrl, hotelSearchUrl } from '@/features/landing/lib/links';
+import { flightSearchUrl, hotelSearchUrl, isoDate, propertyUrl } from '@/features/landing/lib/links';
 import { TicketStub, TICKET_SURFACE } from '@/shared/components/ui/ticket-stub';
 
 type Tab = 'flights' | 'hotels' | 'budget';
@@ -220,13 +220,12 @@ export function LandingHero() {
         if (!dates.checkIn || !dates.checkOut) return setError('Pick check-in and check-out dates.');
 
         setError(null);
-        setIsSearching(true);
+        setIsSearching(destination.type !== 'hotel');
         addRecentSearch(destination);
-        router.push(
-            hotelSearchUrl({
+        const stay = {
                 destination: destination.title,
-                checkIn: new Date(dates.checkIn).toISOString().slice(0, 10),
-                checkOut: new Date(dates.checkOut).toISOString().slice(0, 10),
+                checkIn: isoDate(new Date(dates.checkIn)),
+                checkOut: isoDate(new Date(dates.checkOut)),
                 adults: Math.max(1, travelers.adults),
                 children: travelers.children,
                 rooms: travelers.rooms,
@@ -235,8 +234,9 @@ export function LandingHero() {
                 countryCode: destination.countryCode,
                 code: destination.code,
                 type: destination.type,
-            })
-        );
+        };
+        router.push(destination.type === 'hotel' && destination.id
+            ? propertyUrl(destination.id, stay) : hotelSearchUrl(stay));
     };
 
     const showMatches = () => {

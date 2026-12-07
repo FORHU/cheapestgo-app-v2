@@ -1,10 +1,12 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Search } from 'lucide-react';
-import { useMapboxSearch } from '@/shared/components/mapbox/hooks/useMapboxSearch';
+import { Hotel, MapPin, Search } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { autocompleteDestinations, type DestinationSuggestion } from '../api/destinations.api';
+import { exactDestination } from '../lib/stay-destination';
 import { sortPalette } from './search-chrome';
 
 /**
@@ -20,16 +22,14 @@ import { sortPalette } from './search-chrome';
  * rather than seeding the field with it: the design's selected state is an
  * empty bar, and typing over a long summary is worse anyway.
  *
- * Suggestions come from the same debounced Mapbox geocoder the map overlay
- * uses, so picking one carries real coordinates through to the search rather
- * than a bare string the API has to re-resolve.
+ * A property suggestion carries its catalogue ID through to submission.
  */
 export function SearchBar({
     summary, searching, theme, proximity, onSubmit,
 }: {
     summary: string; searching: boolean; theme: 'light' | 'dark';
     proximity?: { lat: number; lng: number };
-    onSubmit: (name: string, coords?: { lat: number; lng: number }) => void;
+    onSubmit: (name: string, destination?: DestinationSuggestion) => void;
 }) {
     const tAll = useTranslations();
     const [focused, setFocused] = useState(false);
@@ -43,10 +43,29 @@ export function SearchBar({
      *  a constant: the id has to be unique if two bars ever share a page. */
     const listboxId = useId();
 
-    const {
-        originQuery, originResults, showOriginResults,
-        isSearching: suggesting, handleOriginSearch, clearSearch,
-    } = useMapboxSearch({ proximity });
+    const locale = useLocale();
+    const client = useQueryClient();
+    const [query, setQuery] = useState('');
+    const [debounced, setDebounced] = useState('');
+    const generation = useRef(0);
+    useEffect(() => {
+        const timer = setTimeout(() => setDebounced(query.trim()), 250);
+        return () => clearTimeout(timer);
+    }, [query]);
+    useEffect(() => () => { generation.current++; }, []);
+    const lookup = (text: string) => ({
+        queryKey: ['stay-destinations', locale, text, proximity],
+        staleTime: 300_000,
+        retry: false as const,
+        queryFn: async ({ signal }: { signal: AbortSignal }) => {
+            const rows = await autocompleteDestinations(text, 'hotels', locale, signal, proximity);
+            if (!rows) throw new Error('Destination lookup failed');
+            return rows;
+        },
+    });
+    const result = useQuery({ ...lookup(debounced), enabled: focused && debounced.length >= 2 });
+    const current = debounced === query.trim();
+    const suggesting = focused && query.trim().length >= 2 && (!current || result.isFetching);
 
     const state = focused ? 'selected' : searching ? 'searching' : summary ? 'searched' : 'inactive';
     const placeholder =
@@ -54,13 +73,14 @@ export function SearchBar({
         state === 'searched'  ? summary :
         state === 'inactive'  ? 'Where to next? Try "Phuket Town"...' : '';
 
-    const suggestions = focused && showOriginResults ? originResults : [];
+    const suggestions = focused && current ? result.data ?? [] : [];
 
     const close = useCallback(() => {
         setFocused(false);
         setActiveIndex(-1);
-        clearSearch();
-    }, [clearSearch]);
+        generation.current++;
+        setQuery('');
+    }, []);
 
     // Click-away closes the panel. Focus alone is not enough: picking a
     // suggestion uses mousedown, which fires before blur.
@@ -73,12 +93,12 @@ export function SearchBar({
         return () => document.removeEventListener('mousedown', onDown);
     }, [focused, close]);
 
-    const submit = (name: string, coords?: { lat: number; lng: number }) => {
+    const submit = (name: string, destination?: DestinationSuggestion) => {
         const trimmed = name.trim();
         if (!trimmed) return;
         inputRef.current?.blur();
         close();
-        onSubmit(trimmed, coords);
+        onSubmit(trimmed, destination);
     };
 
     const onKeyDown = (e: React.KeyboardEvent) => {
@@ -104,11 +124,21 @@ export function SearchBar({
         // 340px that pushed dates off the field's row onto one of its own.
         <div ref={wrapRef} className="relative min-w-0 lg:max-w-[470px]" style={{ flex: '1 1 0%' }}>
             <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                     e.preventDefault();
                     const picked = activeIndex >= 0 ? suggestions[activeIndex] : undefined;
-                    if (picked) submit(picked.name, { lat: picked.lat, lng: picked.lng });
-                    else submit(originQuery);
+                    if (picked) return submit(picked.title, picked);
+                    const text = query.trim();
+                    if (!text) return;
+                    if (text.length < 2) return submit(text);
+                    const version = generation.current;
+                    try {
+                        const rows = await client.fetchQuery(lookup(text));
+                        if (version !== generation.current) return;
+                        const exact = exactDestination(text, rows);
+                        if (exact) submit(exact.title, exact);
+                        else if (!rows.some(s => s.type === 'hotel')) submit(text);
+                    } catch { /* Keep the field open so the guest can retry. */ }
                 }}
                 // Shorter and smaller-typed on a phone than on the desktop bar it
                 // shares a component with. The field used to be the taller of the
@@ -124,17 +154,22 @@ export function SearchBar({
                     transition: 'box-shadow .15s',
                 }}
             >
-                <Search size={14} className="md:size-4" style={{ color: muted, flexShrink: 0 }} />
+                <button type="submit" aria-label={tAll('search.steps.searchStays')}
+                    onClick={() => { if (!focused) inputRef.current?.focus(); }}
+                    className="flex h-full shrink-0 items-center" style={{ color: muted }}>
+                    <Search size={14} className="md:size-4" />
+                </button>
                 <input
                     ref={inputRef}
-                    value={focused ? originQuery : ''}
-                    onChange={(e) => { handleOriginSearch(e.target.value); setActiveIndex(-1); }}
+                    value={focused ? query : ''}
+                    onChange={(e) => { generation.current++; setQuery(e.target.value); setActiveIndex(-1); }}
                     onFocus={() => setFocused(true)}
                     onKeyDown={onKeyDown}
                     placeholder={placeholder}
                     aria-label={tAll('search.hotelsPlaceholder')}
                     aria-expanded={suggestions.length > 0}
-                    aria-controls={listboxId}
+                    aria-controls={suggestions.length ? listboxId : undefined}
+                    aria-activedescendant={suggestions[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
                     aria-autocomplete="list"
                     role="combobox"
                     className="flex-1 min-w-0 bg-transparent outline-none text-[12px] md:text-[14px]"
@@ -148,6 +183,7 @@ export function SearchBar({
                 )}
             </form>
 
+            {focused && current && result.isError && <button className="absolute top-full z-50 rounded bg-white p-2 text-slate-900" type="button" onClick={() => result.refetch()}>{tAll('common.retry')}</button>}
             <AnimatePresence>
                 {suggestions.length > 0 && (
                     <motion.ul
@@ -165,12 +201,12 @@ export function SearchBar({
                         }}
                     >
                         {suggestions.map((r, i) => (
-                            <li key={r.id} role="option" aria-selected={i === activeIndex}>
+                            <li key={r.id ?? `${r.type}-${r.title}-${r.subtitle}-${i}`} id={`${listboxId}-${i}`} role="option" aria-selected={i === activeIndex}>
                                 <button
                                     type="button"
                                     // mousedown, not click: the input's blur would
                                     // otherwise tear the list down first.
-                                    onMouseDown={(e) => { e.preventDefault(); submit(r.name, { lat: r.lat, lng: r.lng }); }}
+                                    onMouseDown={(e) => { e.preventDefault(); submit(r.title, r); }}
                                     onMouseEnter={() => setActiveIndex(i)}
                                     className="flex w-full items-center gap-3 text-left"
                                     style={{
@@ -181,8 +217,8 @@ export function SearchBar({
                                         cursor: 'pointer',
                                     }}
                                 >
-                                    <MapPin size={14} style={{ color: muted, flexShrink: 0 }} />
-                                    <span className="truncate">{r.name}</span>
+                                    {r.type === 'hotel' ? <Hotel size={14} /> : <MapPin size={14} />}
+                                    <span className="min-w-0"><span className="block truncate">{r.title}</span><small className="block truncate">{r.subtitle}</small></span>
                                 </button>
                             </li>
                         ))}

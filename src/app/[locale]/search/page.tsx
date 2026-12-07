@@ -23,6 +23,7 @@ import { useDeclareChromeTone } from '@/shared/components/ChromeToneContext';
 import { useIsMobile } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/lib/cn';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
+import type { DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { SearchTopBar } from '@/features/search/components/search-top-bar';
 import { readSearchCache, writeSearchCache, readSearchView, writeSearchView } from '@/features/search/lib/search-cache';
 import type { Stay } from '@/features/search/components/stay-editor';
@@ -1140,24 +1141,32 @@ function HotelSearchContent() {
             viewMode,
             selectedId: id,
         });
-        router.push(`/property/${id}?${searchQs}`);
+        router.push(`/property/${encodeURIComponent(id)}?${searchQs}`);
     }, [router, searchQs, searchKey, viewMode, hotels]);
 
     // A new destination invalidates the coordinates and the district scoping the
     // old one came with, so those params are dropped. Coordinates are then put
     // back only when the query came from a geocoded suggestion.
-    const handleSearchSubmit = useCallback((name: string, coords?: { lat: number; lng: number }) => {
+    const handleSearchSubmit = useCallback((name: string, picked?: DestinationSuggestion) => {
+        if (picked?.type === 'hotel' && picked.id) { handleViewDetails(picked.id); return; }
         const params = new URLSearchParams(searchParams?.toString() ?? '');
-        params.set('destination', name);
-        for (const stale of ['lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity']) {
+        params.set('destination', picked?.canonicalCity ?? name);
+        for (const stale of ['lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity', 'rung', 'placeId', 'destinationCode', 'destinationType', 'type', 'code']) {
             params.delete(stale);
         }
-        if (coords) {
-            params.set('lat', String(coords.lat));
-            params.set('lng', String(coords.lng));
+        if (picked?.lat != null && picked.lng != null) {
+            params.set('lat', String(picked.lat));
+            params.set('lng', String(picked.lng));
         }
+        if (picked?.countryCode) params.set('countryCode', picked.countryCode);
+        if (picked?.type === 'country') params.set('destinationType', 'country');
+        if (picked?.rung) params.set('rung', picked.rung);
+        if (picked?.bbox) params.set('bbox', picked.bbox.join(','));
+        if (picked?.districtName) params.set('districtName', picked.districtName);
+        if (picked?.canonicalCity) params.set('canonicalCity', picked.canonicalCity);
+        if (picked?.code) params.set('destinationCode', picked.code);
         router.push(`/search?${params.toString()}`);
-    }, [router, searchParams]);
+    }, [router, searchParams, handleViewDetails]);
     // New dates or guests: the same search, re-run for the stay the traveller chose.
     // `datesAuto` goes, because these dates are no longer ours to disclose.
     const handleStayApply = useCallback((next: Stay) => {
@@ -1713,7 +1722,7 @@ function HotelSearchContent() {
                         tone={uiTone}
                         onBack={() => router.back()}
                         summary={destination}
-                            stay={stayControl}
+                        stay={stayControl}
                         searching={isLoading || isStreaming}
                         proximity={mapCenter}
                         onSearchSubmit={handleSearchSubmit}
