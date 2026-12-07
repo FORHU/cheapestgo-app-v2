@@ -27,6 +27,7 @@ import { cn } from '@/shared/lib/cn';
 import { SECTION_HEADING, SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { RoomSelection, ratesOf, roomPhotosOf, type SelectedOffer } from '@/features/hotels/components/room-selection';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
+import { StayEditor } from '@/features/search/components/stay-editor';
 import { useUserCurrency } from '@/stores/searchStore';
 import { checkoutMoney, checkoutExpectedTotal } from '@/features/hotels/lib/checkout-money';
 import { convertForDisplay } from '@/shared/lib/currency';
@@ -185,7 +186,7 @@ function PropertyContent() {
     const { theme, toggleTheme } = useTheme();
     const palette = propertyPalette(theme);
 
-    const hotelId  = params.id as string;
+    const hotelId = decodeURIComponent(params.id as string);
     // One derivation of the stay for the whole page: the dates the supplier is asked
     // for, and the night count anything restating the price per night divides by. A
     // link that has been sitting in a chat window names dates in the past, which the
@@ -208,6 +209,7 @@ function PropertyContent() {
     const [data, setData]                     = useState<PropertyApiResponse | null>(null);
     const [loading, setLoading]               = useState(true);
     const [error, setError]                   = useState<string | null>(null);
+    const [attempt, setAttempt]               = useState(0);
     /**
      * The offer the guest picked — a room *and* one of its rates.
      * `selectedRoomId` was not enough: the same room comes back several
@@ -226,6 +228,7 @@ function PropertyContent() {
         let cancelled = false;
         setLoading(true);
         setError(null);
+        setSelectedOffer(null);
 
         const qs = new URLSearchParams();
         qs.set('checkIn',  checkIn);
@@ -233,13 +236,13 @@ function PropertyContent() {
         if (adults)    qs.set('adults',    String(adults));
         if (children)  qs.set('children',  String(children));
 
-        http.get<PropertyApiResponse>(`/hotels/property/${hotelId}?${qs.toString()}`)
+        http.get<PropertyApiResponse>(`/hotels/property/${encodeURIComponent(hotelId)}?${qs.toString()}`)
             .then(res  => { if (!cancelled) setData(res); })
             .catch(err => { if (!cancelled) setError(err.message ?? t('v2.loadFailed')); })
             .finally(()=> { if (!cancelled) setLoading(false); });
 
         return () => { cancelled = true; };
-    }, [hotelId, checkIn, checkOut, adults, children, t]);
+    }, [hotelId, checkIn, checkOut, adults, children, t, attempt]);
 
     const content      = data?.content;
     const rooms        = useMemo(() => data?.rooms ?? [], [data?.rooms]);
@@ -398,6 +401,7 @@ function PropertyContent() {
         return (
             <div style={{ ...rootStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
                 <p style={{ color: palette.muted, textAlign: 'center' }}>{error ?? t('v2.notFound')}</p>
+                {error && <button onClick={() => setAttempt(n => n + 1)}>{tAll('common.retry')}</button>}
                 <button
                     onClick={() => router.back()}
                     style={{ padding: '10px 22px', borderRadius: 100, border: 'none', background: ACCENT, color: '#fff', fontWeight: 700, fontSize: 20, cursor: 'pointer' }}
@@ -674,6 +678,18 @@ function PropertyContent() {
                 {maintenance ? (
                     <section id="rooms-section" className="min-w-0">
                         <StaysMaintenanceNotice compact />
+                    </section>
+                ) : rooms.length === 0 ? (
+                    <section id="rooms-section" className="min-w-0 space-y-3">
+                        <p>{data?.ratesFailed ? t('rooms.ratesFailed') : t('rooms.noRooms')}</p>
+                        {data?.ratesFailed
+                            ? <button className="underline" onClick={() => setAttempt(n => n + 1)}>{tAll('common.retry')}</button>
+                            : <StayEditor tone={theme} value={{ checkIn, checkOut, adults, children, rooms: roomsWanted }}
+                                actionLabel={t('rooms.changeDates')} onApply={stay => {
+                                    const qs = new URLSearchParams(searchParams.toString());
+                                    for (const [key, value] of Object.entries(stay)) qs.set(key, String(value));
+                                    router.replace(`/property/${encodeURIComponent(hotelId)}?${qs}`);
+                                }} />}
                     </section>
                 ) : (
                 <RoomSelection

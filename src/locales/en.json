@@ -1876,6 +1876,7 @@
       "noNonRefundableRooms": "No non-refundable rooms available.",
       "noRefundableRooms": "No refundable rooms available.",
       "changeDates": "Change dates",
+      "ratesFailed": "Room availability could not be checked.",
       "noRooms": "No rooms available for the selected dates.",
       "nonRefundable": "Non-refundable",
       "nonRefundablePill": "Non-Refundable",

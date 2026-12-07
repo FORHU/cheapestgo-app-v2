@@ -14,11 +14,10 @@ import type { Destination } from '@/shared/types';
 
 /**
  * What a suggestion lookup can actually return. The shared `Destination` union
- * is wider - it also covers 'history' and 'hotel', which come from recent
- * searches and result rows, never from this call.
+ * also covers locally stored history entries.
  */
 export type DestinationSuggestion = Omit<Destination, 'type' | 'countryCode'> & {
-    type: 'city' | 'country' | 'airport';
+    type: 'city' | 'country' | 'airport' | 'hotel';
     // Always present on a suggestion: api-v2 resolves it, and airports carry an
     // empty string. Optional on the shared type only because other sources omit it.
     countryCode: string;
@@ -51,9 +50,14 @@ async function fetchDestinations(
     query: string,
     locale?: string,
     signal?: AbortSignal,
+    near?: { lat: number; lng: number },
 ): Promise<DestinationSuggestion[]> {
     const qs = new URLSearchParams({ query });
     if (locale) qs.set('locale', locale);
+    if (near) {
+        qs.set('lat', String(near.lat));
+        qs.set('lng', String(near.lng));
+    }
     const res = await http.get<{ success: boolean; data: DestinationSuggestion[] }>(
         `/hotels/destinations?${qs.toString()}`,
         { signal },
@@ -76,12 +80,13 @@ export async function autocompleteDestinations(
     mode: 'hotels' | 'flights',
     locale?: string,
     signal?: AbortSignal,
+    near?: { lat: number; lng: number },
 ): Promise<DestinationSuggestion[] | null> {
     if (query.trim().length < 2) return [];
     try {
         return mode === 'flights'
             ? await fetchAirports(query.trim(), signal)
-            : await fetchDestinations(query.trim(), locale, signal);
+            : await fetchDestinations(query.trim(), locale, signal, near);
     } catch {
         // Including an abort, which is this module's own doing and never a reason to redraw.
         return null;

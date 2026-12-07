@@ -3,7 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Clock, MapPin, PlaneTakeoff, Search } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Clock, Hotel, MapPin, PlaneTakeoff, Search } from 'lucide-react';
+import type { Destination } from '@/shared/types';
+import { exactDestination, stayHref } from '../lib/stay-destination';
 import { useRouter } from '@/i18n/navigation';
 import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
@@ -44,17 +46,6 @@ export interface StayPick {
 }
 
 /** Somewhere to stay, as the results page wants it: the name, and where it is if known. */
-interface PickedPlace {
-    name: string;
-    id?: string;
-    lat?: number;
-    lng?: number;
-    code?: string;
-    rung?: string;
-    bbox?: [number, number, number, number];
-    districtName?: string;
-    canonicalCity?: string;
-}
 
 const STEPS: Record<StepMode, StepId[]> = {
     stays:   ['where', 'when', 'who'],
@@ -103,7 +94,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     const step = steps[stepIndex]!;
 
     // ── Answers ──────────────────────────────────────────────────────────────
-    const [stay, setStay] = useState<PickedPlace | null>(null);
+    const [stay, setStay] = useState<Destination | null>(null);
     const [origin, setOrigin] = useState<string>(() => homeAirport(locale));
     const [originTouched, setOriginTouched] = useState(false);
     const [destination, setDestinationAnswer] = useState<string | null>(null);
@@ -140,7 +131,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     /** The answer the current place step holds, as the field shows it. */
     const answerOf = useCallback((id: StepId): string => {
-        if (id === 'where') return stay?.name ?? '';
+        if (id === 'where') return stay?.title ?? '';
         if (id === 'from') return origin;
         if (id === 'to') return destination ?? '';
         return '';
@@ -174,15 +165,17 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
      * The counter settles that, and the AbortController stops the loser being paid for at all.
      */
     const lookup = useRef(0);
+    const answeredQuery = useRef('');
+    const explicitHighlight = useRef(false);
     const inFlight = useRef<AbortController>();
     useEffect(() => {
         clearTimeout(debounce.current);
         const q = query.trim();
         if (!typed || q.length < 2) { setSuggestions([]); setLoading(false); return; }
         setLoading(true);
+        const mine = lookup.current;
         debounce.current = setTimeout(async () => {
             inFlight.current?.abort();
-            const mine = ++lookup.current;
             const ctl  = new AbortController();
             inFlight.current = ctl;
             try {
@@ -192,14 +185,17 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                 // `null` is "we could not find out", and the places already listed stand.
                 // Emptying the panel on a dropped request turns one flaky connection into a
                 // field that looks broken.
-                if (found && mine === lookup.current) setSuggestions(found);
+                if (found && mine === lookup.current) {
+                    answeredQuery.current = q;
+                    setSuggestions(found);
+                }
             } catch {
                 // autocompleteDestinations does not throw; this is belt and braces.
             } finally {
                 if (mine === lookup.current) setLoading(false);
             }
         }, 280);
-        return () => clearTimeout(debounce.current);
+        return () => { clearTimeout(debounce.current); inFlight.current?.abort(); };
     }, [query, typed, mode]);
 
     /** The other end of the flight, which this end can never be. */
@@ -218,11 +214,11 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         setHighlight(showTyped ? 0 : options.findIndex((o) => o.title === answerOf(step)));
     }, [options, showTyped, answerOf, step]);
 
-    const pickOption = useCallback((s: DestinationSuggestion) => {
+    const pickOption = useCallback((s: Destination) => {
+        lookup.current++;
         if (step === 'where') {
-            const name = s.canonicalCity ?? s.title;
-            setStay({ name, id: s.id, lat: s.lat, lng: s.lng, code: s.code, rung: s.rung, bbox: s.bbox, districtName: s.districtName, canonicalCity: s.canonicalCity });
-            setQuery(name);
+            setStay(s);
+            setQuery(s.title);
         } else if (step === 'from') {
             setOrigin(s.title);
             setOriginTouched(true);
@@ -236,11 +232,8 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         setPicked(true);
     }, [step]);
 
-    const pickTile = useCallback((p: StayPick) => {
-        setStay({ name: p.city });
-        setQuery(p.city);
-        setTyped(false);
-    }, []);
+    const pickCity = (city: string, countryCode = '') =>
+        pickOption({ title: city, type: 'city', subtitle: '', countryCode });
 
     /**
      * What to offer before anything is typed.
@@ -262,15 +255,15 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         // Seeded with the tiles, so nowhere is offered twice on the same panel — a chip reading
         // "Seoul" directly above a photograph of Seoul is two answers to one question.
         const seen = new Set<string>(picks.map((p) => p.city.toLowerCase()));
-        const out: Array<{ city: string; sub: string; recent: boolean }> = [];
-        const add = (city: string | undefined, sub: string, recent: boolean) => {
+        const out: Array<{ city: string; sub: string; recent: boolean; destination?: Destination }> = [];
+        const add = (city: string | undefined, sub: string, recent: boolean, destination?: Destination) => {
             const name = (city ?? '').trim();
             if (!name || seen.has(name.toLowerCase()) || out.length >= 8) return;
             seen.add(name.toLowerCase());
-            out.push({ city: name, sub, recent });
+            out.push({ city: name, sub, recent, destination });
         };
         // Theirs first: somewhere they have already been looking beats somewhere popular.
-        for (const r of recentStays.slice(0, 4)) add(r.title, r.subtitle ?? '', true);
+        for (const r of recentStays.slice(0, 4)) add(r.title, r.subtitle ?? '', true, r);
         for (const d of trending ?? []) add(d.city, d.countryName || d.countryCode, false);
         return out;
     }, [mode, picks, recentStays, trending]);
@@ -304,12 +297,13 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         if (searching) return;
         let href: string;
         if (mode === 'stays' && stay) {
-            setDestination({ title: stay.name, subtitle: '', type: 'city', countryCode: '', id: stay.id });
+            setDestination(stay);
             if (checkIn) setDates({ checkIn, checkOut: checkOut ?? undefined });
             setTravelers({ adults, children });
-            addRecentSearch({ title: stay.name, subtitle: '', type: 'city', countryCode: '', id: stay.id, lat: stay.lat, lng: stay.lng });
+            addRecentSearch(stay);
             setSearchMode('hotels');
-            const params = new URLSearchParams({ destination: stay.name });
+            const params = new URLSearchParams({ destination: stay.canonicalCity ?? stay.title });
+            if (stay.type === 'country') params.set('destinationType', 'country');
             if (checkIn)  params.set('checkIn', isoDate(checkIn));
             if (checkOut) params.set('checkOut', isoDate(checkOut));
             params.set('adults', String(adults));
@@ -321,7 +315,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
             if (stay.bbox?.length === 4)  params.set('bbox', stay.bbox.join(','));
             if (stay.districtName)        params.set('districtName', stay.districtName);
             if (stay.canonicalCity)       params.set('canonicalCity', stay.canonicalCity);
-            href = `/search?${params}`;
+            href = stayHref(stay, params);
         } else if (mode === 'flights' && destination) {
             setSearchMode('flights');
             setFlightSegment(0, {
@@ -341,12 +335,24 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         } else {
             return;
         }
-        setIsSearching(true);
+        setIsSearching(mode === 'flights' || stay?.type !== 'hotel');
         startSearch(() => router.push(href));
     }, [searching, mode, stay, origin, destination, tripType, checkIn, checkOut, adults, children, router,
         setDestination, setDates, setTravelers, setIsSearching, addRecentSearch, setSearchMode, setFlightSegment]);
 
-    const next = useCallback(() => {
+    const next = async () => {
+        if (step === 'where' && !stay && query.trim().length >= 2) {
+            const q = query.trim();
+            const generation = lookup.current;
+            const matches = answeredQuery.current === q ? suggestions : await autocompleteDestinations(q, 'hotels');
+            if (generation !== lookup.current) return;
+            const exact = exactDestination(q, matches ?? []);
+            if (exact) {
+                pickOption(exact);
+                goTo(stepIndex + 1);
+                return;
+            }
+        }
         if (!answered(step)) {
             setShake(true);
             clearTimeout(shakeT.current);
@@ -356,9 +362,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         }
         if (stepIndex === steps.length - 1) { runSearch(); return; }
         goTo(stepIndex + 1);
-        // `answered` reads the answers this render holds; listing it would only re-list them.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [step, stepIndex, steps.length, runSearch, goTo, tripType, stay, origin, destination]);
+    };
 
     // ── Dates ────────────────────────────────────────────────────────────────
     const oneWay = mode === 'flights' && tripType === 'oneway';
@@ -371,10 +375,15 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     // ── Keyboard ─────────────────────────────────────────────────────────────
     const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'ArrowDown' && options.length) { e.preventDefault(); setHighlight((h) => Math.min(options.length - 1, h + 1)); return; }
-        if (e.key === 'ArrowUp' && options.length) { e.preventDefault(); setHighlight((h) => Math.max(0, h - 1)); return; }
+        if (e.key === 'ArrowDown' && options.length) { e.preventDefault(); explicitHighlight.current = true; setHighlight((h) => Math.min(options.length - 1, h + 1)); return; }
+        if (e.key === 'ArrowUp' && options.length) { e.preventDefault(); explicitHighlight.current = true; setHighlight((h) => Math.max(0, h - 1)); return; }
         if (e.key !== 'Enter') return;
         e.preventDefault();
+        if (step === 'where' && typed && !explicitHighlight.current &&
+            (answeredQuery.current !== query.trim() || options.some(s => s.type === 'hotel'))) {
+            void next();
+            return;
+        }
         // A highlighted row is taken: a typed match, or a default the visitor arrowed onto. The
         // answer the field already holds is not taken again, so Enter on it is "next".
         const row = options[highlight];
@@ -542,7 +551,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                 {mode === 'stays' && step !== 'where' && stay && (
                     <div className="ss-context-later" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '15px', color: 'rgba(255,255,255,.78)' }}>
                         <MapPin size={18} aria-hidden />
-                        <span>{stay.name}</span>
+                        <span>{stay.title}</span>
                     </div>
                 )}
 
@@ -575,7 +584,13 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                     aria-label={question}
                                     value={query}
                                     placeholder={placeholder}
-                                    onChange={(e) => { setQuery(e.target.value); setTyped(true); setPicked(false); }}
+                                    onChange={(e) => {
+                                        lookup.current++;
+                                        explicitHighlight.current = false;
+                                        answeredQuery.current = '';
+                                        if (step === 'where') setStay(null);
+                                        setQuery(e.target.value); setTyped(true); setPicked(false);
+                                    }}
                                     onKeyDown={onKeyDown}
                                     autoComplete="off"
                                     spellCheck={false}
@@ -648,6 +663,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                                         style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: 'var(--ss-row-pad,11px) 14px', borderRadius: '12px', background: active ? BRAND.primaryWash : 'transparent' }}
                                                     >
                                                         {mode === 'flights' && code ? <CodeBadge code={code} active={active} /> : null}
+                                                        {s.type === 'hotel' && <Hotel size={17} aria-label={tAll('search.hotels')} />}
                                                         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                                                             <span style={{ fontWeight: 600, fontSize: '15px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                                 {mode === 'flights' ? cityOf(s.title) : s.title}
@@ -675,7 +691,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                     <button
                                         key={p.city}
                                         type="button"
-                                        onClick={() => pickTile({ city: p.city } as StayPick)}
+                                        onClick={() => p.destination ? pickOption(p.destination) : pickCity(p.city)}
                                         title={p.sub || undefined}
                                         style={{
                                             display: 'inline-flex', alignItems: 'center', gap: '6px',
@@ -702,14 +718,14 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                 </div>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'var(--ss-tiles,repeat(4,minmax(0,1fr)))', gap: '12px', maxWidth: '880px' }}>
                                     {picks.map((p) => {
-                                        const chosen = stay?.name === p.city;
+                                        const chosen = stay?.type === 'city' && stay.title === p.city;
                                         return (
                                             <button
                                                 key={p.city}
                                                 type="button"
                                                 className="ss-tile"
                                                 aria-pressed={chosen}
-                                                onClick={() => pickTile(p)}
+                                                onClick={() => pickCity(p.city, p.countryCode)}
                                                 style={{
                                                     position: 'relative', height: 'var(--ss-tile-h,120px)', borderRadius: '16px', overflow: 'hidden',
                                                     border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', color: '#fff',
