@@ -1180,8 +1180,10 @@ function HotelSearchContent() {
         router.push(`/search?${params.toString()}`);
     }, [router, searchParams]);
     const stayControl = {
-        checkIn, checkOut,
-        adults: Number(adults) || 2, children: Number(children) || 0, rooms: Number(rooms) || 1,
+        value: {
+            checkIn, checkOut,
+            adults: Number(adults) || 2, children: Number(children) || 0, rooms: Number(rooms) || 1,
+        },
         onApply: handleStayApply,
     };
     const handleSelect      = useCallback((id: string) => setSelectedId(prev => prev === id ? null : id), []);

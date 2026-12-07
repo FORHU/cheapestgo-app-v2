@@ -21,7 +21,7 @@ describe('StayEditor', () => {
 
     const open = async (onApply = vi.fn()) => {
         const user = userEvent.setup();
-        renderWithIntl(<StayEditor {...stay} tone="dark" onApply={onApply} />);
+        renderWithIntl(<StayEditor value={stay} tone="dark" onApply={onApply} />);
         await user.click(screen.getByRole('button', { name: /Oct 28 – Oct 30.*2 guests/ }));
         return { user, onApply };
     };
