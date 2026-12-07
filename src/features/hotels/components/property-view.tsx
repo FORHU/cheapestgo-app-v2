@@ -684,8 +684,8 @@ function PropertyContent() {
                         <p>{data?.ratesFailed ? t('rooms.ratesFailed') : t('rooms.noRooms')}</p>
                         {data?.ratesFailed
                             ? <button className="underline" onClick={() => setAttempt(n => n + 1)}>{tAll('common.retry')}</button>
-                            : <StayEditor tone={theme} checkIn={checkIn} checkOut={checkOut} adults={adults}
-                                children={children} rooms={roomsWanted} actionLabel={t('rooms.changeDates')} onApply={stay => {
+                            : <StayEditor tone={theme} value={{ checkIn, checkOut, adults, children, rooms: roomsWanted }}
+                                actionLabel={t('rooms.changeDates')} onApply={stay => {
                                     const qs = new URLSearchParams(searchParams.toString());
                                     for (const [key, value] of Object.entries(stay)) qs.set(key, String(value));
                                     router.replace(`/property/${encodeURIComponent(hotelId)}?${qs}`);

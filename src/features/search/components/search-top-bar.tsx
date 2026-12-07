@@ -56,7 +56,7 @@ export interface SearchTopBarProps {
     onSearchSubmit: (name: string, destination?: DestinationSuggestion) => void;
 
     /** The stay being searched — dates and guests — editable from the bar. */
-    stay?: Stay & { onApply: (next: Stay) => void };
+    stay?: { value: Stay; onApply: (next: Stay) => void };
 
     /** The app theme, for the toggle's own label and glyph. */
     theme: 'light' | 'dark';

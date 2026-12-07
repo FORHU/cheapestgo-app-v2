@@ -30,7 +30,8 @@ export interface Stay {
  * opened leftwards from a button that, on a narrow phone, sits at the bar's left
  * edge, and so landed off the screen.
  */
-export function StayEditor({ tone, onApply, actionLabel, ...stay }: Stay & {
+export function StayEditor({ value: stay, tone, onApply, actionLabel }: {
+    value: Stay;
     tone: 'light' | 'dark';
     actionLabel?: string;
     onApply: (next: Stay) => void;
