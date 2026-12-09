@@ -11,6 +11,7 @@ import { useRecentSearches, useSearchStore } from '@/shared/stores/search.store'
 import { type RecentItem } from '@/shared/types';
 import { convertCurrency } from '@/shared/lib/currency';
 import { formatCurrency } from '@/shared/lib/format';
+import { env } from '@/shared/lib/env';
 import { useUserCurrency, type Destination } from '@/shared/stores/search.store';
 import { IATA_TO_SLUG, findLocalDestinationImage } from '@/shared/lib/destination-images';
 import { useTranslations } from 'next-intl';
@@ -133,10 +134,10 @@ const RecentlyViewed = () => {
           const slug = IATA_TO_SLUG[search.code.toUpperCase()];
           return slug
             ? `/images/destinations/${slug}.jpg`
-            : `/api/destination-photo?iata=${encodeURIComponent(search.code)}`;
+            : `${env.NEXT_PUBLIC_API_URL}/photos/destination?iata=${encodeURIComponent(search.code)}`;
         }
         return findLocalDestinationImage(search.title)
-          ?? `/api/hotel-photo?q=${encodeURIComponent(`${search.title} travel destination`)}`;
+          ?? `${env.NEXT_PUBLIC_API_URL}/photos/destination?q=${encodeURIComponent(`${search.title} travel destination`)}`;
       })(),
       price: search.lowestPrice ?? 0,
     } as RecentItem,
