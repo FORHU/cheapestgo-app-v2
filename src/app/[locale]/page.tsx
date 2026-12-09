@@ -30,6 +30,7 @@ import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
 import { TravelpayoutsDrive } from '@/features/partners/components/travelpayouts-drive';
+import { PartnerBanner } from '@/features/partners/components/partner-banner';
 import { Journey } from '@/features/landing/journey/Journey';
 import { JourneySection } from '@/features/landing/journey/journey-section';
 
@@ -94,6 +95,10 @@ export default async function HomePage() {
             </Suspense>
 
             <div className="relative z-[1] mt-auto">
+                {/* A client component that asks api-v2 after load: the page itself is cached
+                    (revalidate) and the same for everyone, while the banner is the visitor's
+                    own campaign's. */}
+                <PartnerBanner slot="landing" className="mx-auto max-w-5xl px-4 pb-8" />
                 <LandingFooter />
             </div>
         </main>

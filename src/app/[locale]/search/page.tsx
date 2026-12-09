@@ -11,6 +11,7 @@ import type { MappableProperty, ApiHotel } from '@/shared/components/map/types';
 import { toMappable, applyContentPatch, isWithinKm, type ContentPatch } from '@/shared/components/map/toMappable';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
 import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
+import { PartnerBanner } from '@/features/partners/components/partner-banner';
 import { hotelSearchRequest } from '@/features/recommendations/lib/build-request';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
 import { HotelFilters, type HotelFiltersState } from '@/features/hotels/components/hotel-filters';
@@ -1724,6 +1725,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             onFiltersChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                             onFiltersReset={() => setListFilters(EMPTY_FILTERS)}
                         />
+                        <PartnerBanner slot="hotel_search" className="mt-8 text-slate-500 dark:text-white/60" />
                     </div>
                 </div>
             </motion.div>

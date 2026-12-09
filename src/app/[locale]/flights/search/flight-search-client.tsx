@@ -18,6 +18,7 @@ import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
 import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
+import { PartnerBanner } from '@/features/partners/components/partner-banner';
 import { flightSearchRequest } from '@/features/recommendations/lib/build-request';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
 import { FlightSearchTopBar } from '@/features/flights/components/flight-search-top-bar';
@@ -744,6 +745,7 @@ export function FlightSearchClient() {
                                         skeletonCount={8}
                                     />
                                 )}
+                                <PartnerBanner slot="flight_search" className="mt-6 text-slate-500 dark:text-white/60" />
                             </div>
                         </div>
                     )}

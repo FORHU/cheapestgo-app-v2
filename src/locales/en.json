@@ -3237,5 +3237,9 @@
       "copy": "Copy",
       "copied": "Copied"
     }
+  },
+  "partners": {
+    "bannerLabel": "Sponsored",
+    "bannerRegion": "Partner offer"
   }
 }

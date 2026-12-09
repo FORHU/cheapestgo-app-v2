@@ -3237,5 +3237,9 @@
       "copy": "복사",
       "copied": "복사됨"
     }
+  },
+  "partners": {
+    "bannerLabel": "스폰서",
+    "bannerRegion": "제휴 혜택"
   }
 }

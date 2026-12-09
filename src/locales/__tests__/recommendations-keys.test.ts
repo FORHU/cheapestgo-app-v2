@@ -5,7 +5,7 @@ import ja from '../ja.json';
 import zh from '../zh.json';
 
 /**
- * Grokbot's picks, in every language the storefront serves.
+ * Grokbot's picks and the partner banners, in every language the storefront serves.
  *
  * Every placeholder must survive translation: a Korean line that dropped `{brand}` would name
  * no partner at all, and the disclosure a sponsored pick depends on would read as ours.
@@ -41,9 +41,11 @@ const USED = [
     'recommendations.deal.copy',
     'recommendations.deal.copied',
     ...KINDS.map(k => `recommendations.partnerLine.${k}`),
+    'partners.bannerLabel',
+    'partners.bannerRegion',
 ];
 
-describe('Grokbot messages', () => {
+describe('Grokbot and partner banner messages', () => {
     it.each(USED)('%s is in English', key => {
         expect(typeof read(en, key)).toBe('string');
     });

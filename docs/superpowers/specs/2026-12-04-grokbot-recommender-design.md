@@ -1,7 +1,11 @@
 # Grokbot — Travel Recommender with Affiliate Partner Picks
 
 **Date:** 2026-12-04
-**Status:** Implemented in api-v2 (`feat/grokbot-recommender`); UI pending. Trip.com hotels was
+**Status:** Implemented in api-v2 (`feat/grokbot-recommender`). UI on app-v2 `feat/grokbot-ui`, merged
+to staging in #95 (hotel search list view, flight search, property; plan
+`docs/superpowers/plans/2026-12-07-grokbot-ui.md`). Travelpayouts Drive live on the landing page since
+2026-12-09; partner banners (Traveloka's from api-v2 by the visitor's country, the app's own list for
+Travelpayouts creatives) on `feat/partner-banners`. Trip.com hotels was
 dropped at the by-eye check (2026-12-07): its hotel list shows no results for a city name without
 Trip.com's numeric city id.
 **Repos:** `cheapestgo-api-v2` (all of the work); `cheapestgo-app-v2` (this document, and a glossary entry)

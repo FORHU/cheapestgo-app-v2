@@ -750,3 +750,13 @@ line a reader relies on to tell our picks from paid ones. Review it first. Writt
 | `recommendations.deal.code` | Code | 코드 | コード | 优惠码 |
 | `recommendations.deal.copy` | Copy | 복사 | コピー | 复制 |
 | `recommendations.deal.copied` | Copied | 복사됨 | コピーしました | 已复制 |
+
+## Partner banners
+
+The label over a partner's banner on the landing, hotel search and flight search pages, and the
+name a screen reader gives its region. Written by Claude (2026-12-09).
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `partners.bannerLabel` | Sponsored | 스폰서 | スポンサー | 赞助 |
+| `partners.bannerRegion` | Partner offer | 제휴 혜택 | 提携先のご案内 | 合作伙伴优惠 |

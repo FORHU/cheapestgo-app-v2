@@ -3237,5 +3237,9 @@
       "copy": "コピー",
       "copied": "コピーしました"
     }
+  },
+  "partners": {
+    "bannerLabel": "スポンサー",
+    "bannerRegion": "提携先のご案内"
   }
 }
