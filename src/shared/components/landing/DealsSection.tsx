@@ -9,6 +9,7 @@ import SectionHeader from './SectionHeader';
 import { type Deal } from '@/shared/types';
 import { useDragScroll } from '@/shared/hooks/useDragScroll';
 import { useTranslations } from 'next-intl';
+import { env } from '@/shared/lib/env';
 
 // ── IATA lookups ──────────────────────────────────────────────────────────────
 const AIRPORT_CITIES: Record<string, string> = {
@@ -113,7 +114,7 @@ const DealCardImpl: React.FC<DealCardProps> = ({ deal, index, variant = 'carouse
 
   const destCity   = getCity(deal.destination);
   const imageUrl   = isPlaceholderImage(deal.image)
-    ? `/api/hotel-photo?q=${encodeURIComponent(`${destCity} city travel`)}`
+    ? `${env.NEXT_PUBLIC_API_URL}/photos/destination?q=${encodeURIComponent(`${destCity} city travel`)}`
     : deal.image;
 
   const bookingUrl = buildBookingUrl(deal);
