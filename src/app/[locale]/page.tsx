@@ -29,6 +29,7 @@ import Script from 'next/script';
 import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
+import { TravelpayoutsDrive } from '@/features/partners/components/travelpayouts-drive';
 import { Journey } from '@/features/landing/journey/Journey';
 import { JourneySection } from '@/features/landing/journey/journey-section';
 
@@ -80,6 +81,8 @@ export default async function HomePage() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
             />
+            {/* Site verification for Travelpayouts. Here only: see travelpayouts-drive.tsx. */}
+            <TravelpayoutsDrive />
 
             <LandingHeader />
 

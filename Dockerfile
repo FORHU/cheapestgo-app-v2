@@ -35,6 +35,8 @@ ARG NEXT_PUBLIC_MAPBOX_TOKEN
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_SENTRY_DSN
 ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+# Travelpayouts Drive's script URL, for site verification on the landing page only. Empty is off.
+ARG NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC
 # The staff hostname (ADR-0006). Read by middleware, which Next inlines at build time like
 # any other NEXT_PUBLIC_* value — so it is a build arg, not a runtime env var. Empty means
 # not configured, and the back office stays on the storefront.

@@ -233,6 +233,7 @@ jobs:
             NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
             NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
             NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
+            NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC=${{ vars.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC }}
             NEXT_PUBLIC_STAFF_HOST=${{ vars.NEXT_PUBLIC_STAFF_HOST || vars.DEV_NEXT_PUBLIC_STAFF_HOST }}
             # Golf is built and not on sale in production. Set this to `true` on staging to
             # see it; leave it unset on production, where unset means hidden. A build arg for
