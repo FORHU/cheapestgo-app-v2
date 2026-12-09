@@ -13,6 +13,20 @@ export const publishableKeySchema = z.string().min(1).refine(
         + 'It is baked into public JavaScript; a secret or restricted key here would be exposed.' },
 );
 
+/**
+ * Travelpayouts Drive's script URL, as its dashboard gives it: `https://emrldtp.com/<id>.js?t=<project>`.
+ * Only that host is accepted, because whatever this names runs on the landing page. Empty means
+ * unset: an unset GitHub variable arrives as an empty build arg, not an absent one.
+ */
+export const driveSrcSchema = z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().url()
+        .refine((u) => u.startsWith('https://emrldtp.com/'), {
+            message: 'NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC must be the https://emrldtp.com/ script URL from the Travelpayouts dashboard.',
+        })
+        .optional(),
+);
+
 const schema = z.object({
     NEXT_PUBLIC_API_URL:                    z.string().url(),
     NEXT_PUBLIC_SITE_URL:                   z.string().url(),
@@ -20,6 +34,7 @@ const schema = z.object({
     NEXT_PUBLIC_MAPBOX_TOKEN:               z.string().optional(),
     NEXT_PUBLIC_SENTRY_DSN:                 z.string().optional(),
     NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:   z.string().optional(),
+    NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC:    driveSrcSchema,
 });
 
 /**
@@ -66,6 +81,7 @@ const parsed = schema.parse({
     NEXT_PUBLIC_MAPBOX_TOKEN:               process.env.NEXT_PUBLIC_MAPBOX_TOKEN,
     NEXT_PUBLIC_SENTRY_DSN:                 process.env.NEXT_PUBLIC_SENTRY_DSN,
     NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:   process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC:    process.env.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC,
 });
 
 

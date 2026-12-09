@@ -3146,5 +3146,37 @@
       "cancelFailed": "今はキャンセルできませんでした。変更はありません。もう一度お試しください。",
       "refunded": "{amount} を返金しました。明細に反映されるまで 5〜10 営業日かかる場合があります。"
     }
+  },
+  "recommendations": {
+    "title": "あなたの旅へのおすすめ",
+    "disclosure": "「スポンサー」と表示された項目は提携先の商品です。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。",
+    "sponsored": "スポンサー",
+    "price": {
+      "nightly": "1泊 {price}",
+      "total": "合計 {price}",
+      "from": "{price}〜"
+    },
+    "fromHint": "過去2日間の検索結果に基づく参考料金です。現在の料金や空席状況とは異なる場合があります。",
+    "cta": {
+      "hotel": "宿泊施設を見る",
+      "flight": "このフライトを選択",
+      "partner": "{brand}で見る"
+    },
+    "partnerLine": {
+      "hotel": "{brand}でほかの宿泊施設を比較",
+      "flight": "{brand}で航空券を比較",
+      "activity": "{brand}のツアー・アクティビティ",
+      "esim": "{brand}の旅行用モバイルデータ",
+      "insurance": "{brand}の旅行保険",
+      "transfer": "{brand}の空港送迎",
+      "airport_service": "{brand}のファストトラック・ラウンジ"
+    },
+    "opensNewTab": "（新しいタブで開きます）",
+    "deal": {
+      "ends": "{date}まで",
+      "code": "コード",
+      "copy": "コピー",
+      "copied": "コピーしました"
+    }
   }
 }

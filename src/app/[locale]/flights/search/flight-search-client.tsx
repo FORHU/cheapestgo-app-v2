@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
@@ -17,6 +17,8 @@ import { BRAND, brandTheme } from '@/shared/lib/palette';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
+import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
+import { flightSearchRequest } from '@/features/recommendations/lib/build-request';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
 import { FlightSearchTopBar } from '@/features/flights/components/flight-search-top-bar';
 import { PriceAlertButton } from '@/features/flights/components/PriceAlertButton';
@@ -511,6 +513,38 @@ export function FlightSearchClient() {
     // "Seoul (ICN)" from the search bar reads as "Seoul" in "Flights to …"; a bare code stays a code.
     const destinationCity = params.destination.replace(/\s*\([A-Z]{3}\)\s*$/, '') || params.destination;
 
+    const locale = useLocale();
+    /**
+     * Grokbot's request, once the fares are in. Prices go in the currency the cards print
+     * (`shownCurrency`); a fare the page cannot show in it yet is left out.
+     */
+    const recsRequest = useMemo(() => (state.status !== 'success' ? null : flightSearchRequest({
+        destinationCity,
+        destinationIata: resolveIATA(params.destination),
+        originIata:      resolveIATA(params.origin),
+        departDate:      params.departure,
+        returnDate:      params.tripType === 'round-trip' ? params.returnDate : undefined,
+        adults:          params.adults,
+        children:        params.children,
+        currency:        shownCurrency,
+        locale,
+        offers:          allOffers,
+        priceOf: (offer) => {
+            const shown = convertForDisplay(offer.price.total, offer.price.currency, userCurrency);
+            return shown.currency === shownCurrency ? shown.amount : null;
+        },
+    })), [
+        state.status, destinationCity, params.destination, params.origin, params.departure,
+        params.tripType, params.returnDate, params.adults, params.children,
+        shownCurrency, userCurrency, locale, allOffers,
+    ]);
+
+    /** An own flight picked from the strip goes through its card's select: the fare is re-checked first. */
+    const pickFlight = useCallback((offerId: string) => {
+        const offer = allOffers.find((o) => o.offerId === offerId);
+        if (offer) void handleSelect(offer);
+    }, [allOffers, handleSelect]);
+
     const failed = state.status === 'timeout' || state.status === 'error';
 
     return (
@@ -687,6 +721,7 @@ export function FlightSearchClient() {
                                     </div>
                                 )}
 
+                                <TripRecommendations request={recsRequest} onFlightPick={pickFlight} className="mb-4" />
                                 {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
                                         <h3 className="font-medium text-slate-900 dark:text-white">{tAll('flights.results.noMatch')}</h3>

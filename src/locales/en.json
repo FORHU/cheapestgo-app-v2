@@ -3146,5 +3146,37 @@
       "cancelFailed": "We couldn’t cancel this just now, and nothing has changed. Please try again.",
       "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement."
     }
+  },
+  "recommendations": {
+    "title": "Picked for your trip",
+    "disclosure": "Picks marked Sponsored are from our partners. We may earn a commission if you book with them, at no extra cost to you.",
+    "sponsored": "Sponsored",
+    "price": {
+      "nightly": "{price} / night",
+      "total": "{price} total",
+      "from": "from {price}"
+    },
+    "fromHint": "Indicative price from searches in the last 2 days. Current fares and availability may differ.",
+    "cta": {
+      "hotel": "View stay",
+      "flight": "Select flight",
+      "partner": "Open {brand}"
+    },
+    "partnerLine": {
+      "hotel": "Compare more stays on {brand}",
+      "flight": "Compare fares on {brand}",
+      "activity": "Tours and things to do on {brand}",
+      "esim": "Mobile data for your trip from {brand}",
+      "insurance": "Travel insurance from {brand}",
+      "transfer": "Airport transfers from {brand}",
+      "airport_service": "Fast track and lounges with {brand}"
+    },
+    "opensNewTab": "(opens in a new tab)",
+    "deal": {
+      "ends": "Ends {date}",
+      "code": "Code",
+      "copy": "Copy",
+      "copied": "Copied"
+    }
   }
 }
