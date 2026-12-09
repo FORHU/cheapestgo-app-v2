@@ -94,6 +94,7 @@ export function flightSearchUrl(q: FlightSearchQuery): string {
 }
 
 export interface HotelSearchQuery {
+    hotelId?: string;
     destination: string;
     checkIn: string;
     checkOut: string;
@@ -123,9 +124,10 @@ export function hotelSearchUrl(q: HotelSearchQuery): string {
     if (q.countryCode) params.set('countryCode', q.countryCode);
     if (q.code) params.set('code', q.code);
     if (q.type) params.set('type', q.type);
+    if (q.hotelId) params.set('hotelId', q.hotelId);
     return `/search?${params.toString()}`;
 }
 
 export function propertyUrl(id: string, q: HotelSearchQuery): string {
-    return `/property/${id}?${hotelSearchUrl(q).split('?')[1]}`;
+    return `/property/${encodeURIComponent(id)}?${hotelSearchUrl(q).split('?')[1]}`;
 }

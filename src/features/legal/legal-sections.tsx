@@ -40,7 +40,7 @@ export interface Translator {
 }
 
 /** The documents this module knows how to render, in the order their pages list them. */
-export type LegalDocument = 'terms' | 'privacy' | 'refund' | 'cookie';
+export type LegalDocument = 'terms' | 'privacy' | 'refund' | 'cookie' | 'deleteAccount';
 
 function isStringArray(v: unknown): v is string[] {
     return Array.isArray(v) && v.every((x) => typeof x === 'string');

@@ -11,17 +11,10 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, use } from 'react';
 import { Header } from '@/shared/components/header';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
-import { http } from '@/shared/lib/http';
+import { searchFrames, framedHotels } from '@/features/hotels/lib/search-stream';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
 import { Link } from '@/i18n/navigation';
 import { MapPin } from 'lucide-react';
-
-interface HotelSearchResponse {
-    hotels?: HotelResult[];
-    properties?: HotelResult[];
-    totalCount?: number;
-    error?: string;
-}
 
 /** Convert "bali-indonesia" -> "Bali, Indonesia" */
 function slugToDestination(slug: string): string {
@@ -63,35 +56,104 @@ export function DestinationView({ params }: Props) {
         rooms:    '1',
     }).toString();
 
+    /**
+     * The stays, as they arrive.
+     *
+     * This page used to await `/hotels/search`, which answers only once the supplier has —
+     * 7–15s, measured against production on 2026-12-04. A destination landing page showing
+     * nothing for fifteen seconds is the whole page showing nothing, because the stays are
+     * what it is for. `/hotels/search/stream` sends the ones api-v2 already holds first, in
+     * about half a second, then the supplier's prices, then what the first pass missed.
+     *
+     * The same endpoint the search page has read since before this page existed.
+     */
     useEffect(() => {
+        const ctrl = new AbortController();
         let cancelled = false;
         setLoading(true);
         setError(null);
         setHotels([]);
 
-        http
-            .post<HotelSearchResponse>('/api/hotels/search', {
-                destination,
-                checkIn,
-                checkOut,
-                adults:   2,
-                children: 0,
-                rooms:    1,
-            })
-            .then((res) => {
-                if (cancelled) return;
-                const list = res.hotels ?? res.properties ?? [];
-                setHotels(list);
-            })
-            .catch((err: Error) => {
-                if (cancelled) return;
-                setError(err.message ?? 'Search failed');
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
+        void (async () => {
+            // Kept by id, because a stay is sent more than once: unpriced first, then priced.
+            const byId = new Map<string, HotelResult>();
+            const show = () => { if (!cancelled) setHotels([...byId.values()]); };
 
-        return () => { cancelled = true; };
+            try {
+                const query = { destination, checkIn, checkOut, adults: 2, children: 0, rooms: 1 };
+                for await (const frame of searchFrames(query, { signal: ctrl.signal })) {
+                    if (cancelled) return;
+
+                    switch (frame.type) {
+                        // Off sale, which carries no stays. Read before the list, or it renders
+                        // as a destination with nothing in it.
+                        case 'maintenance':
+                            byId.clear();
+                            show();
+                            return;
+
+                        case 'instant':
+                        case 'hotels': {
+                            for (const h of framedHotels<HotelResult>(frame)) {
+                                const id = h.id ?? h.hotelId;
+                                if (id) byId.set(id, { ...byId.get(id), ...h, id });
+                            }
+                            show();
+                            // The first batch is an answer, so the page stops saying it is busy
+                            // even though more is still coming.
+                            if (!cancelled) setLoading(false);
+                            break;
+                        }
+
+                        case 'prices': {
+                            for (const p of framedHotels<HotelResult & { hotelId: string }>(frame)) {
+                                const prev = byId.get(p.hotelId);
+                                if (prev) byId.set(p.hotelId, { ...prev, ...p, id: prev.id });
+                            }
+                            show();
+                            break;
+                        }
+
+                        // The supplier had nothing for these dates.
+                        case 'remove':
+                            for (const id of frame.ids ?? []) byId.delete(String(id));
+                            show();
+                            break;
+
+                        // Names and pictures for stays the catalogue held neither for.
+                        case 'content': {
+                            const patches = frame.data;
+                            if (patches && typeof patches === 'object') {
+                                for (const [id, patch] of Object.entries(patches as Record<string, Partial<HotelResult>>)) {
+                                    const prev = byId.get(id);
+                                    if (prev) byId.set(id, { ...prev, ...patch, id: prev.id });
+                                }
+                            }
+                            show();
+                            break;
+                        }
+
+                        case 'error':
+                            throw new Error(frame.message ?? 'Search failed');
+
+                        // Emitted before the collecting pass, not after it. `collecting` means
+                        // the stream stays open; returning here would drop the rest.
+                        case 'done':
+                            if (!frame.collecting) return;
+                            break;
+                    }
+                }
+            } catch (err) {
+                // An abort is this effect being cleaned up, not a search that failed.
+                if (cancelled || ctrl.signal.aborted) return;
+                // Stays already on screen are real; only an empty failure is worth reporting.
+                if (byId.size === 0) setError((err as Error).message ?? 'Search failed');
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        })();
+
+        return () => { cancelled = true; ctrl.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [slug]);
 

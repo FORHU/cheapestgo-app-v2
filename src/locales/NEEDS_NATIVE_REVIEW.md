@@ -200,9 +200,12 @@ mistranslation in either direction is a support ticket at best.
 | `checkout.notPayableOnline.title` | This room can't be paid for online | 이 객실은 온라인으로 결제할 수 없습니다 | このお部屋はオンラインでお支払いできません | 该房型无法在线支付 |
 | `checkout.notPayableOnline.description` | The hotel collects payment for this rate itself. Choose a different room to book and pay here. | 이 요금은 호텔에서 직접 결제를 받습니다. 여기서 예약하고 결제하려면 다른 객실을 선택해 주세요. | このプランはホテルが直接お支払いを受け付けます。こちらで予約・お支払いするには、別のお部屋をお選びください。 | 此价格方案由酒店直接收款。如需在此预订并支付，请选择其他房型。 |
 | `checkout.notPayableOnline.chooseAnother` | Choose another room | 다른 객실 선택 | 別のお部屋を選ぶ | 选择其他房型 |
-| `checkout.supplierDown.title` | We couldn't reach the hotel just now | 지금은 호텔에 연결할 수 없습니다 | ただいまホテルに接続できません | 暂时无法连接酒店 |
-| `checkout.supplierDown.description` | Nothing is wrong with your booking — the hotel's system didn't answer. Please try again in a moment. | 예약에는 문제가 없습니다. 호텔 시스템이 응답하지 않았습니다. 잠시 후 다시 시도해 주세요. | ご予約に問題はありません。ホテルのシステムから応答がありませんでした。しばらくしてからもう一度お試しください。 | 您的预订没有问题，只是酒店系统未响应。请稍后重试。 |
+| `checkout.supplierDown.title` | We couldn't confirm this room | 이 객실을 확정하지 못했습니다 | このお部屋を確定できませんでした | 无法确认此房型 |
+| `checkout.supplierDown.description` | The hotel's system wouldn't confirm this rate — it may have been taken while you were booking. Another room at this hotel is the quickest way on. | 호텔 시스템이 이 요금을 확정하지 않았습니다. 예약하시는 동안 다른 분이 예약했을 수 있습니다. 같은 호텔의 다른 객실을 선택하시는 것이 가장 빠릅니다. | ホテルのシステムがこの料金を確定しませんでした。ご予約の間に他の方が予約された可能性があります。同じホテルの別のお部屋をお選びいただくのが最も早い方法です。 | 酒店系统未能确认此价格，可能在您预订时已被他人订走。选择该酒店的其他房型是最快的方式。 |
 | `checkout.supplierDown.retry` | Try again | 다시 시도 | もう一度試す | 重试 |
+| `checkout.confirmingRate.title` | Confirming this room with the hotel | 호텔에 객실을 확인하는 중입니다 | ホテルにお部屋を確認しています | 正在向酒店确认房型 |
+| `checkout.confirmingRate.description` | We're checking the rate is still available before you fill anything in. This usually takes a few seconds. | 정보를 입력하시기 전에 요금이 아직 유효한지 확인하고 있습니다. 보통 몇 초면 끝납니다. | ご入力いただく前に、料金がまだ有効かどうかを確認しています。通常は数秒で完了します。 | 在您填写信息前，我们正在确认价格是否仍然有效。通常只需几秒钟。 |
+| `checkout.bookingPage.statusUnavailable` | Nothing is wrong with your booking — we couldn't load its status just now. Try refreshing in a moment. | 예약에는 문제가 없습니다. 지금은 예약 상태를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. | ご予約に問題はありません。ただいま予約状況を読み込めませんでした。しばらくしてから更新してください。 | 您的预订没有问题，只是暂时无法加载预订状态。请稍后刷新。 |
 | `checkout.settling.title` | Confirming your booking | 예약을 확인하는 중입니다 | ご予約を確認しています | 正在确认您的预订 |
 | `checkout.settling.description` | The hotel is confirming your reservation. Please keep this page open. | 호텔에서 예약을 확정하고 있습니다. 이 페이지를 닫지 마세요. | ホテルが予約を確定しています。このページを閉じないでください。 | 酒店正在确认预订，请勿关闭此页面。 |
 | `checkout.settling.doNotPayAgain` | Please don't pay again — you won't be charged twice. | 다시 결제하지 마세요. 이중으로 결제되지 않습니다. | 再度お支払いいただく必要はありません。二重に請求されることはありません。 | 请勿重复支付，您不会被重复扣款。 |

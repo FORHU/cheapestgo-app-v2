@@ -8,6 +8,7 @@ import { useUserCurrency } from '@/shared/stores/search.store';
 import { convertCurrency } from '@/shared/lib/currency';
 import { formatCurrency } from '@/shared/lib/format';
 import { http } from '@/shared/lib/http';
+import { hotelImage, HOTEL_IMAGE_SIZE } from '@/shared/lib/hotel-image';
 
 interface SelectedPropertyPopupProps {
     selectedProperty: MappableProperty | null;
@@ -116,6 +117,32 @@ function useHotelContent(hotelId: string | null) {
     return { content, reviewRating };
 }
 
+/**
+ * Which photos to fetch before they are asked for, around the one on screen.
+ *
+ * Two ahead and one behind. The gallery is read forwards, so the two in front are the ones a
+ * click will want; the one behind covers a change of mind. Not the whole gallery: a hotel can
+ * carry thirty room photos and this card is often closed after a glance.
+ *
+ * Wraps, because the arrows do — paging past the last photo returns to the first, and that
+ * step has to be warm like any other.
+ */
+export function galleryWindow(photos: string[], index: number): string[] {
+    if (photos.length < 2) return [];
+    const wrap = (i: number) => ((i % photos.length) + photos.length) % photos.length;
+    const here = wrap(index);
+    const out: string[] = [];
+    for (const step of [1, 2, -1]) {
+        const i = wrap(here + step);
+        // A gallery shorter than the window laps itself: over two photos, `+2` is the one
+        // already on screen and `-1` is the one `+1` just claimed. Both are dropped rather
+        // than fetched again.
+        if (i === here || out.includes(photos[i]) || !photos[i]) continue;
+        out.push(photos[i]);
+    }
+    return out;
+}
+
 // ─── Card ─────────────────────────────────────────────────────────────────────
 
 /** The current photo, or the stand-in when there is none or it fails to load. */
@@ -129,10 +156,28 @@ function PhotoFrame({ src, alt, fallbackColor = 'var(--map-card-muted)' }: {
      */
     fallbackColor?: string;
 }) {
-    const [failed, setFailed] = React.useState(false);
-    React.useEffect(() => setFailed(false), [src]);
+    const [status, setStatus] = React.useState<'loading' | 'ready' | 'failed'>('loading');
 
-    if (!src || failed) {
+    /**
+     * Settles a photo the browser already had, which `onLoad` will not tell us about.
+     *
+     * The card warms the next photos into the HTTP cache (see `galleryWindow`), so by the time
+     * an arrow is clicked the file is usually already there. A cached image can finish before
+     * React attaches `onLoad`, and that event then never fires: `status` stays `loading`, the
+     * `<img>` stays at `opacity: 0`, and the spinner runs forever — on precisely the fast path
+     * the warming exists to create. The loader would have broken the case it was added for.
+     *
+     * `naturalWidth` is what separates the two ways an image can be `complete`: a decoded
+     * picture has a width, one that failed to load has none.
+     *
+     * A `useCallback` with no dependencies rather than an inline arrow, so React runs it once
+     * on mount instead of detaching and re-attaching it on every render.
+     */
+    const settleIfCached = React.useCallback((el: HTMLImageElement | null) => {
+        if (el?.complete) setStatus(el.naturalWidth > 0 ? 'ready' : 'failed');
+    }, []);
+
+    if (!src || status === 'failed') {
         return (
             <div style={{
                 position: 'absolute', inset: 0, color: fallbackColor,
@@ -144,19 +189,27 @@ function PhotoFrame({ src, alt, fallbackColor = 'var(--map-card-muted)' }: {
     }
 
     return (
-        // A plain <img>: next/image only permits https remotes here, and the API
-        // is reached over http in development.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-            src={src}
-            alt={alt}
-            onError={() => setFailed(true)}
-            style={{
-                position: 'absolute', inset: 0,
-                width: '100%', height: '100%',
-                objectFit: 'cover', display: 'block',
-            }}
-        />
+        <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                ref={settleIfCached}
+                src={src}
+                alt={alt}
+                onLoad={() => setStatus('ready')}
+                onError={() => setStatus('failed')}
+                style={{
+                    position: 'absolute', inset: 0,
+                    width: '100%', height: '100%', objectFit: 'cover',
+                    opacity: status === 'ready' ? 1 : 0,
+                }}
+            />
+            {status === 'loading' && (
+                <div role="progressbar" aria-label={alt}
+                    className="map-loader-in pointer-events-none absolute inset-x-0 top-[32%] flex -translate-y-1/2 justify-center">
+                    <span className="size-5 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" />
+                </div>
+            )}
+        </>
     );
 }
 
@@ -292,7 +345,16 @@ function HotelPreviewCard({
     const currency = useUserCurrency();
 
     // Detail photos when they arrive, the pin's own thumbnail until then.
-    const photos = (content?.images?.length ? content.images : property.images ?? []).filter(Boolean);
+    //
+    // At this card's size rather than the supplier's default. These are plain `<img>` — see
+    // PhotoFrame — so the URL *is* the download, and the stored address names `1024x768`:
+    // 150KB to paint a 234px-wide card. `card` is the same photograph at 69KB.
+    const photos = React.useMemo(
+        () => (content?.images?.length ? content.images : property.images ?? [])
+            .filter(Boolean)
+            .map((u) => hotelImage(u, HOTEL_IMAGE_SIZE.card)),
+        [content?.images, property.images],
+    );
     const name = content?.name ?? property.name;
 
     // Paging the gallery. The index resets per hotel, and is taken modulo the
@@ -326,6 +388,27 @@ function HotelPreviewCard({
     }, [autoplaying, shownIndex]);
 
     const page = (step: number) => { setUserPaging(true); setPhotoIndex(shownIndex + step); };
+
+    /**
+     * The next photos, fetched while the current one is being looked at.
+     *
+     * An arrow click only changes `src`. Without this the browser had never seen that address,
+     * so the frame held the old photo for a whole cold fetch from `cdn.worldota.net` — measured
+     * at ~1.5s, against ~0.1s once the file is in the HTTP cache. The click itself was never
+     * slow; there was simply nothing to show yet. Warming the window ahead of the visitor makes
+     * the next one a cache hit, which paints on the following frame.
+     *
+     * Kept in a ref because an `Image` with nothing referencing it can be collected while its
+     * request is still in flight, cancelling the very fetch this exists to make.
+     */
+    const warming = React.useRef<HTMLImageElement[]>([]);
+    React.useEffect(() => {
+        warming.current = galleryWindow(photos, shownIndex).map((src) => {
+            const img = new window.Image();
+            img.src = src;
+            return img;
+        });
+    }, [photos, shownIndex]);
 
     // One dot per photo up to MAX_DOTS; past that the strip is a gauge and the
     // two map onto each other proportionally.
@@ -383,6 +466,7 @@ function HotelPreviewCard({
             }}
         >
             <PhotoFrame
+                key={photos[shownIndex]}
                 src={photos[shownIndex]}
                 alt={`${name} room ${shownIndex + 1}`}
                 fallbackColor="rgba(255,255,255,0.30)"
@@ -481,7 +565,9 @@ export const SelectedPropertyPopup = React.memo(({
 }: SelectedPropertyPopupProps) => {
     const targetCurrency = useUserCurrency();
     // Hooks run unconditionally; the id going null is what clears the fetch.
-    const { content, reviewRating } = useHotelContent(selectedProperty?.id ?? null);
+    const fetched = useHotelContent(selectedProperty?.detail ? null : selectedProperty?.id ?? null);
+    const content = selectedProperty?.detail ?? fetched.content;
+    const reviewRating = selectedProperty?.detail ? selectedProperty.rating ?? null : fetched.reviewRating;
 
     if (!selectedProperty) return null;
 

@@ -419,8 +419,8 @@
       "chooseAnother": "Choose another room"
     },
     "supplierDown": {
-      "title": "We couldn't reach the hotel just now",
-      "description": "Nothing is wrong with your booking — the hotel's system didn't answer. Please try again in a moment.",
+      "title": "We couldn't confirm this room",
+      "description": "The hotel's system wouldn't confirm this rate — it may have been taken while you were booking. Another room at this hotel is the quickest way on.",
       "retry": "Try again"
     },
     "settling": {
@@ -539,14 +539,19 @@
       "reference": "Booking reference",
       "refresh": "Refresh status",
       "viewTrips": "View my trips",
-      "stillWorking": "Still working on it — this page updates by itself."
+      "stillWorking": "Still working on it — this page updates by itself.",
+      "statusUnavailable": "Nothing is wrong with your booking — we couldn't load its status just now. Try refreshing in a moment."
     },
     "alert": {
       "close": "Close",
       "fareChangedTitle": "The fare changed",
       "paymentTitle": "Your payment didn't go through"
     },
-    "loadingCheckout": "Loading checkout…"
+    "loadingCheckout": "Loading checkout…",
+    "confirmingRate": {
+      "title": "Confirming this room with the hotel",
+      "description": "We're checking the rate is still available before you fill anything in. This usually takes a few seconds."
+    }
   },
   "currencyPicker": {
     "label": "Select currency"
@@ -1679,9 +1684,62 @@
           "email": "📧 support@cheapestgo.com",
           "address": "🏢 FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · USA"
         }
+      },
+      "deleteAccount": {
+        "whichApps": {
+          "title": "Which accounts this covers",
+          "body": "This page covers accounts used with the CheapestGo and AirangGo mobile apps and websites, published by FORHU Inc. One account works across all of them, so deleting it removes your access to each."
+        },
+        "howToRequest": {
+          "title": "How to request deletion",
+          "intro": "Send us an email and we will delete the account and its data. There is nothing to install and no need to open the app.",
+          "items": [
+            "Email support@cheapestgo.com from the address your account is registered to.",
+            "Put \"Delete my account\" in the subject line.",
+            "If you cannot write from the registered address, tell us the email address on the account so we can verify it belongs to you."
+          ],
+          "note": "We confirm by email when the deletion is done. If you have a booking that has not yet been travelled, tell us in the same message and we will explain what happens to it before anything is removed."
+        },
+        "whatIsDeleted": {
+          "title": "What is deleted",
+          "intro": "Deleting the account removes the personal data held with it, including:",
+          "items": [
+            "Your name, email address, phone number and date of birth",
+            "Passenger details given for flight bookings, including passport number and expiry",
+            "Saved trips, travel preferences and search history",
+            "Support conversations and any files attached to them",
+            "Sign-in credentials and any linked Google sign-in"
+          ],
+          "note": "The account is removed outright. We do not deactivate or freeze it and keep it in the background."
+        },
+        "whatIsKept": {
+          "title": "What we have to keep, and why",
+          "intro": "Some records cannot be deleted on request because the law requires us to hold them:",
+          "items": [
+            "Booking and payment records needed for tax and accounting, kept for the period the law sets — typically seven years",
+            "Records we are required to retain to prevent fraud or to meet a regulatory obligation"
+          ],
+          "note": "What we keep is reduced to what the obligation requires, and is not used to contact you or to build a profile. Card numbers are never stored by us at any point; payments are handled by Stripe."
+        },
+        "howLong": {
+          "title": "How long it takes",
+          "body": "We action requests promptly and, in any case, delete or anonymise your personal data within 90 days of the request, except for the records named above."
+        },
+        "contact": {
+          "title": "Contact",
+          "intro": "For deletion requests, or any question about the data we hold:",
+          "email": "📧 support@cheapestgo.com",
+          "address": "🏢 FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · USA"
+        }
       }
     },
-    "scrollToContinue": "Scroll to the bottom to continue"
+    "scrollToContinue": "Scroll to the bottom to continue",
+    "deleteAccountPolicy": {
+      "title": "Delete Your Account | CheapestGo",
+      "description": "How to request deletion of your CheapestGo or AirangGo account and the data held with it.",
+      "pageTitle": "Delete Your Account",
+      "pageSubtitle": "How to ask us to delete your account and the data we hold with it."
+    }
   },
   "nav": {
     "support": "Support",
@@ -1818,6 +1876,7 @@
       "noNonRefundableRooms": "No non-refundable rooms available.",
       "noRefundableRooms": "No refundable rooms available.",
       "changeDates": "Change dates",
+      "ratesFailed": "Room availability could not be checked.",
       "noRooms": "No rooms available for the selected dates.",
       "nonRefundable": "Non-refundable",
       "nonRefundablePill": "Non-Refundable",

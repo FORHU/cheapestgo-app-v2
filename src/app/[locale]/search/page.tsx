@@ -16,6 +16,10 @@ import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maint
 import { HotelFilters, type HotelFiltersState } from '@/features/hotels/components/hotel-filters';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
 import { env } from '@/shared/lib/env';
+import { http } from '@/shared/lib/http';
+import type { PropertyApiResponse } from '@/features/hotels/types/property.types';
+import { namedHotelResult } from '@/features/search/lib/named-hotel';
+import { exactDestination, stayHref } from '@/features/search/lib/stay-destination';
 import { useUserCurrency } from '@/stores/searchStore';
 import { formatCurrency } from '@/shared/lib/format';
 import { convertCurrency } from '@/shared/lib/currency';
@@ -25,8 +29,10 @@ import { useDeclareChromeTone } from '@/shared/components/ChromeToneContext';
 import { useIsMobile } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/lib/cn';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
+import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { SearchTopBar } from '@/features/search/components/search-top-bar';
-import type { Stay } from '@/features/search/components/stay-editor';
+import { readSearchCache, writeSearchCache, readSearchView, writeSearchView } from '@/features/search/lib/search-cache';
+import { StayEditor, type Stay } from '@/features/search/components/stay-editor';
 import { ACCENT, SORT_OPTIONS, sortPalette, type SortValue } from '@/features/search/components/search-chrome';
 import { resolveStayDates } from '@/shared/lib/stay';
 import { BRAND, brandTheme } from '@/shared/lib/palette';
@@ -73,7 +79,7 @@ const SearchMapContainer = dynamic(
 );
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-type StreamStatus = 'idle' | 'loading' | 'streaming' | 'done' | 'error';
+type StreamStatus = 'idle' | 'loading' | 'streaming' | 'done' | 'empty' | 'error';
 type ViewMode = 'map' | 'list';
 
 /**
@@ -84,13 +90,6 @@ interface PriceUpdate {
     hotelId: string;
     price?: number;
     currency?: string;
-}
-
-/** A row from `/hotels/destinations`, narrowed by the caller to the `city` kind. */
-interface SuggestDestination {
-    type?: string;
-    lat?: number;
-    lng?: number;
 }
 
 // ─── Adapter ─────────────────────────────────────────────────────────────────
@@ -493,13 +492,14 @@ function RailCard({
  * type that is deliberately low-contrast.
  */
 function StatusScreen({
-    busy, title, lines, action, theme,
+    busy, title, lines, action, theme, footer,
 }: {
     /** Work is in flight: the badge carries a spinner. Omitted, it sits still. */
     busy?: boolean;
     title: string;
     lines: string[];
     action?: { label: string; onClick: () => void };
+    footer?: React.ReactNode;
     theme: 'light' | 'dark';
 }) {
     // The same palette the rail cards use, so the status ground is the card
@@ -568,12 +568,19 @@ function StatusScreen({
                     {action.label}
                 </button>
             )}
+            {footer}
         </div>
     );
 }
 
 // ─── Main content ─────────────────────────────────────────────────────────────
 function HotelSearchContent() {
+    const params = useSearchParams();
+    const hotelId = params.get('hotelId');
+    return <HotelSearchResults key={hotelId ? params.toString() : 'area'} hotelId={hotelId} />;
+}
+
+function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const tAll = useTranslations();
     const t = useTranslations('search');
     const searchParams = useSearchParams();
@@ -610,7 +617,8 @@ function HotelSearchContent() {
     const searchQs    = searchParams.toString();
 
     const [hotels, setHotels]                   = useState<MappableProperty[]>([]);
-    const [status, setStatus]                   = useState<StreamStatus>('idle');
+    const [status, setStatus]                   = useState<StreamStatus>(hotelId ? 'loading' : 'idle');
+    const [attempt, setAttempt] = useState(0);
     /**
      * The supplier never answered — see "Unanswered Search" in cheapest-go-app's
      * CONTEXT.md. The catalog stays on the map because nothing has been learned about
@@ -619,12 +627,26 @@ function HotelSearchContent() {
      */
     const [pricesUnavailable, setPricesUnavailable] = useState(false);
     /**
+     * The response body is still open.
+     *
+     * Not the same as `status`, and that is the point. The server sends `done` while it is
+     * still collecting, and `status` goes to `'done'` there on purpose so the spinner does
+     * not revive for the hotels that follow — but a `remove` chunk arrives *after* `done` and
+     * prunes stays that could not be priced. So the count settled, announced itself as final,
+     * and then fell: a client compared two screenshots of the same search and reported 132
+     * stays against 5, and asked whether the two brands shared a database. They do — the two
+     * numbers were one search, read at two moments.
+     *
+     * Only the count reads this. Everything else still keys off `status`.
+     */
+    const [streamOpen, setStreamOpen] = useState(false);
+    /**
      * Stays are off sale. Distinct from an empty result and from `pricesUnavailable`:
      * those are facts about a destination, this is a fact about us, and only this one
      * should replace the page rather than annotate it.
      */
     const [maintenance, setMaintenance]         = useState(false);
-    const [viewMode, setViewMode]               = useState<ViewMode>('map');
+    const [viewMode, setViewMode]               = useState<ViewMode>('map');   // reconciled with a remembered view below
     const [sortBy, setSortBy]                   = useState<SortValue>('recommended');
     const [selectedId, setSelectedId]           = useState<string | null>(null);
     const [hoveredId, setHoveredId]             = useState<string | null>(null);
@@ -665,12 +687,33 @@ function HotelSearchContent() {
     );
     const [geocodedCoords, setGeocodedCoords]   = useState<{ lat: number; lng: number } | null>(null);
 
+    // Declared here rather than beside the stream effect that reads it: the restored view and
+    // the results cache are both keyed by it, and both are read while state is being set up.
+    const searchKey  =`${destination}|${checkIn}|${checkOut}|${adults}|${children}|${rooms}|${lat}|${lng}${hotelId ? `|hotel:${hotelId}` : ''}`;
+
+    /**
+     * The map's camera, kept in a ref rather than state.
+     *
+     * It changes on every pan and every zoom tick; as state it would re-render the list, the
+     * rail and every pin for a number only read at the moment of leaving.
+     */
+    const cameraRef = React.useRef<{ lng: number; lat: number; zoom: number } | null>(null);
+
+    /**
+     * Where this search was being looked at last time, read once on mount.
+     *
+     * Read before the first paint rather than in an effect, so the map opens on the remembered
+     * camera instead of flying to it from the destination — a flight is the animated version of
+     * the jump this exists to remove.
+     */
+    const [restored] = useState(() => (hotelId || typeof window === 'undefined' ? null : readSearchView(searchKey)));
+
     const districtBbox = useMemo<[number, number, number, number] | undefined>(() => {
-        if (!bboxParam) return undefined;
+        if (hotelId || !bboxParam) return undefined;
         const parts = bboxParam.split(',').map(Number);
         if (parts.length !== 4 || parts.some(isNaN)) return undefined;
         return parts as [number, number, number, number];
-    }, [bboxParam]);
+    }, [hotelId, bboxParam]);
 
     const currency   = useUserCurrency();
     const locale     = useLocale();
@@ -720,18 +763,64 @@ function HotelSearchContent() {
         document.body.classList.add('map-immersive');
         return () => document.body.classList.remove('map-immersive');
     }, [viewMode]);
-    const searchKey  =`${destination}|${checkIn}|${checkOut}|${adults}|${children}|${rooms}|${lat}|${lng}`;
 
     useEffect(() => {
+        if (!hotelId) return;
+        const ctrl = new AbortController();
+        const qs = new URLSearchParams({ checkIn, checkOut, adults, children });
+        setStatus('loading');
+        setHotels([]);
+        setSelectedId(null);
+        setViewMode('map');
+        setMapFilters(EMPTY_FILTERS);
+        http.get<PropertyApiResponse>(`/hotels/property/${encodeURIComponent(hotelId)}?${qs}`, { signal: ctrl.signal })
+            .then(data => {
+                if (ctrl.signal.aborted) return;
+                if (data.maintenance) { setMaintenance(true); return; }
+                if (data.ratesFailed) { setStatus('error'); return; }
+                const hotel = namedHotelResult(hotelId, destination, data, lat && lng ? { lat: Number(lat), lng: Number(lng) } : undefined);
+                if (!hotel) { setStatus('empty'); return; }
+                setHotels([hotel]);
+                const { coordinates } = hotel;
+                if (coordinates.lat || coordinates.lng) {
+                    setMapCenter(coordinates);
+                    setSelectedId(hotel.id);
+                } else {
+                    setViewMode('list');
+                }
+                setStatus('done');
+            })
+            .catch(() => { if (!ctrl.signal.aborted) setStatus('error'); });
+        return () => ctrl.abort();
+    }, [hotelId, destination, checkIn, checkOut, adults, children, lat, lng, attempt]);
+
+    useEffect(() => {
+        if (hotelId) return;
         if (!destination && !lat) return;
         let cancelled = false;
         let accumulated = 0;
         // Set once the server has sent `done` with more still coming. Everything after that
         // point is the collecting pass, which must not put the page back into searching.
         let collecting  = false;
+        // Set while the screen is showing stored hotels and the stream has not spoken yet.
+        // The first fresh batch then *replaces* rather than merges: a hotel that has sold out
+        // since the stored answer would otherwise sit there forever, because nothing removes
+        // it — `remove` frames only prune what the current run itself sent.
+        let showingCached = Boolean(readSearchCache(searchKey));
         const ctrl = new AbortController();
-        setStatus('loading');
-        setHotels([]);
+
+        // Coming back to this search paints the answer it had, before the stream is even
+        // opened. `/property/:id` is a route change, so this component unmounts and back
+        // remounts it — `setHotels([])` blanked a screen the traveller had just been reading,
+        // and the map, the pins and every card image started again from nothing.
+        //
+        // The stream is still opened underneath: these prices are a moment old and the fresh
+        // ones replace them when they land, so this buys the first paint and never the answer.
+        const cached = readSearchCache(searchKey);
+
+        setStatus(cached ? 'done' : 'loading');
+        setStreamOpen(true);
+        setHotels(cached ?? []);
         setPricesUnavailable(false);
         setSelectedId(null);
         setMapCenter(lat && lng ? { lat: Number(lat), lng: Number(lng) } : undefined);
@@ -774,7 +863,7 @@ function HotelSearchContent() {
                 credentials: 'include',
             });
 
-            if (!res.ok || !res.body) { if (!cancelled) setStatus('error'); return; }
+            if (!res.ok || !res.body) { if (!cancelled) { setStatus('error'); setStreamOpen(false); } return; }
 
             const reader  = res.body.getReader();
             const decoder = new TextDecoder();
@@ -804,7 +893,13 @@ function HotelSearchContent() {
                             accumulated += list.length;
                             const mapped = list.map(toMappable).filter((h): h is MappableProperty => !!h && isNearby(h));
                             if (!cancelled) {
-                                setHotels(prev => { const m = new Map(prev.map(h => [h.id, h])); for (const h of mapped) m.set(h.id, h); return Array.from(m.values()); });
+                                setHotels(prev => {
+                                    const base = showingCached ? [] : prev;
+                                    const m = new Map(base.map(h => [h.id, h]));
+                                    for (const h of mapped) m.set(h.id, h);
+                                    return Array.from(m.values());
+                                });
+                                showingCached = false;
                                 // After `done` the search is answered and these are extras, so
                                 // they land on the list and map without reviving the spinner.
                                 setStatus(collecting ? 'done' : 'streaming');
@@ -843,13 +938,50 @@ function HotelSearchContent() {
                     } catch { /* skip */ }
                 }
             }
-            if (!cancelled) setStatus(accumulated > 0 ? 'done' : 'error');
+            if (!cancelled) {
+                setStatus(accumulated > 0 ? 'done' : 'error');
+                // The body has closed, so no further prune can arrive and the count is
+                // finally entitled to call itself final.
+                setStreamOpen(false);
+            }
         };
 
-        run().catch(err => { if (!cancelled && err?.name !== 'AbortError') setStatus('error'); });
-        return () => { cancelled = true; ctrl.abort(); };
+        run().catch(err => { if (!cancelled && err?.name !== 'AbortError') setStatus('error'); if (!cancelled) setStreamOpen(false); });
+        return () => { cancelled = true; ctrl.abort(); setStreamOpen(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchKey]);
+
+    /**
+     * Keeps the answer, once there is a whole one to keep.
+     *
+     * Gated on the stream having closed: stored mid-flight it would be a partial list, and the
+     * next visit would paint it as though it were everything. It deliberately runs again as
+     * late frames land — `content` patches carry the positions and photographs that arrive
+     * after the hotels do, and a stored card without them is a card that comes back blank.
+     */
+    useEffect(() => {
+        if (streamOpen || status !== 'done' || hotels.length === 0) return;
+        writeSearchCache(searchKey, hotels);
+    }, [streamOpen, status, hotels, searchKey]);
+
+    /**
+     * Puts the page back where it was left.
+     *
+     * The scroll has to wait for the list to exist — restoring it against an empty page scrolls
+     * to the top of nothing — so it is gated on the cached hotels having been painted. `view`
+     * and `selectedId` are applied at once, since neither needs layout.
+     */
+    const didRestore = React.useRef(false);
+    useEffect(() => {
+        if (!restored || didRestore.current || hotels.length === 0) return;
+        didRestore.current = true;
+        if (restored.viewMode === 'list' || restored.viewMode === 'map') setViewMode(restored.viewMode as ViewMode);
+        if (restored.selectedId) setSelectedId(restored.selectedId);
+        if (restored.scrollY > 0) {
+            // After paint, so the document is tall enough to take the offset.
+            requestAnimationFrame(() => window.scrollTo({ top: restored.scrollY, behavior: 'instant' as ScrollBehavior }));
+        }
+    }, [restored, hotels.length]);
 
     // Resolve destination → coordinates when URL has no lat/lng.
     // /hotels/destinations, not the older /hotels/suggest: same Mapbox coords, but
@@ -857,27 +989,22 @@ function HotelSearchContent() {
     // stock the place, so "gangnam" lands on Seoul.
     useEffect(() => {
         setGeocodedCoords(null);
-        if (lat && lng) return;
+        if (hotelId || (lat && lng && rung !== 'poi' && searchParams.get('type') !== 'hotel')) return;
         if (!destination) return;
-        const apiBase = env.NEXT_PUBLIC_API_URL;
-        if (!apiBase) return;
-        let cancelled = false;
-        fetch(`${apiBase}/hotels/destinations?query=${encodeURIComponent(destination)}`)
-            .then(r => r.json())
-            .then((data: { data?: SuggestDestination[] }) => {
-                if (cancelled) return;
-                // A type predicate, not a plain boolean: `find` carries the
-                // narrowing out to `city` only if the callback declares it, and
-                // the two `typeof` checks are what make it true.
-                const city = (data?.data ?? []).find(
-                    (d): d is SuggestDestination & { lat: number; lng: number } =>
-                        d.type === 'city' && typeof d.lat === 'number' && typeof d.lng === 'number'
-                );
-                if (city) setGeocodedCoords({ lat: city.lat, lng: city.lng });
-            })
-            .catch(() => {});
-        return () => { cancelled = true; };
-    }, [destination, lat, lng]);
+        const ctrl = new AbortController();
+        autocompleteDestinations(destination, 'hotels', undefined, ctrl.signal).then(rows => {
+            if (ctrl.signal.aborted || !rows) return;
+            // Older shared search links only carried the name or a POI coordinate.
+            const exact = exactDestination(destination, rows);
+            if (exact?.type === 'hotel' && exact.id) {
+                router.replace(stayHref(exact, new URLSearchParams(searchQs)));
+                return;
+            }
+            const city = rows.find(d => d.type === 'city' && d.lat != null && d.lng != null);
+            if (city?.lat != null && city.lng != null) setGeocodedCoords({ lat: city.lat, lng: city.lng });
+        });
+        return () => ctrl.abort();
+    }, [destination, lat, lng, hotelId, rung, router, searchQs, searchParams]);
 
     // Auto-center on geocoded coords or first hotel when no lat/lng were in the URL
     useEffect(() => {
@@ -1043,23 +1170,58 @@ function HotelSearchContent() {
     const isLoading    = status === 'loading';
     const isStreaming  = status === 'streaming';
 
-    const handleViewDetails = useCallback((id: string) => router.push(`/property/${id}?${searchQs}`), [router, searchQs]);
+    /**
+     * Opening a property is the moment this search is left, so it is where its place is kept.
+     *
+     * Written here rather than on scroll or on every camera move: those fire constantly and the
+     * only position worth storing is this one. Coming back then restores it before the first
+     * paint, so the map does not fly from the destination to where it already was.
+     */
+    const handleViewDetails = useCallback((id: string) => {
+        // The results as well as the place, and not only once the stream has closed.
+        //
+        // The write below used to be the stream's own, gated on it having finished — which a
+        // traveller routinely beats. Pins are on screen at about 250ms and the stream runs for
+        // a second on production and eight on a cold dev search; tapping a card in between left
+        // nothing stored at all, so coming back was as slow as it had ever been. A partial list
+        // is the right thing to keep: it is what was on screen, the stream reopens on return
+        // regardless, and its first batch replaces this wholesale.
+        if (hotels.length > 0) writeSearchCache(searchKey, hotels);
+        writeSearchView(searchKey, {
+            camera:     cameraRef.current ?? undefined,
+            scrollY:    window.scrollY,
+            viewMode,
+            selectedId: id,
+        });
+        router.push(`/property/${encodeURIComponent(id)}?${searchQs}`);
+    }, [router, searchQs, searchKey, viewMode, hotels]);
 
     // A new destination invalidates the coordinates and the district scoping the
     // old one came with, so those params are dropped. Coordinates are then put
     // back only when the query came from a geocoded suggestion.
-    const handleSearchSubmit = useCallback((name: string, coords?: { lat: number; lng: number }) => {
+    const handleSearchSubmit = useCallback((name: string, picked?: DestinationSuggestion) => {
+        if (hotelId && picked?.type === 'hotel' && picked.id === hotelId) {
+            setAttempt(n => n + 1);
+            return;
+        }
         const params = new URLSearchParams(searchParams?.toString() ?? '');
-        params.set('destination', name);
-        for (const stale of ['lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity']) {
+        params.set('destination', picked?.canonicalCity ?? name);
+        for (const stale of ['hotelId', 'lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity', 'rung', 'placeId', 'destinationCode', 'destinationType', 'type', 'code']) {
             params.delete(stale);
         }
-        if (coords) {
-            params.set('lat', String(coords.lat));
-            params.set('lng', String(coords.lng));
+        if (picked?.lat != null && picked.lng != null) {
+            params.set('lat', String(picked.lat));
+            params.set('lng', String(picked.lng));
         }
-        router.push(`/search?${params.toString()}`);
-    }, [router, searchParams]);
+        if (picked?.countryCode) params.set('countryCode', picked.countryCode);
+        if (picked?.type === 'country') params.set('destinationType', 'country');
+        if (picked?.rung) params.set('rung', picked.rung);
+        if (picked?.bbox) params.set('bbox', picked.bbox.join(','));
+        if (picked?.districtName) params.set('districtName', picked.districtName);
+        if (picked?.canonicalCity) params.set('canonicalCity', picked.canonicalCity);
+        if (picked?.code) params.set('destinationCode', picked.code);
+        router.push(picked ? stayHref(picked, params) : `/search?${params}`);
+    }, [router, searchParams, hotelId]);
     // New dates or guests: the same search, re-run for the stay the traveller chose.
     // `datesAuto` goes, because these dates are no longer ours to disclose.
     const handleStayApply = useCallback((next: Stay) => {
@@ -1073,8 +1235,10 @@ function HotelSearchContent() {
         router.push(`/search?${params.toString()}`);
     }, [router, searchParams]);
     const stayControl = {
-        checkIn, checkOut,
-        adults: Number(adults) || 2, children: Number(children) || 0, rooms: Number(rooms) || 1,
+        value: {
+            checkIn, checkOut,
+            adults: Number(adults) || 2, children: Number(children) || 0, rooms: Number(rooms) || 1,
+        },
         onApply: handleStayApply,
     };
     const handleSelect      = useCallback((id: string) => setSelectedId(prev => prev === id ? null : id), []);
@@ -1589,7 +1753,9 @@ function HotelSearchContent() {
                     hoveredId={hoveredId}
                     onHoverId={setHoveredId}
                     onViewDetails={handleViewDetails}
-                    defaultCenter={mapCenter}
+                    defaultCenter={restored?.camera ?? mapCenter}
+                    defaultZoom={restored?.camera?.zoom}
+                    onCameraChange={(c) => { cameraRef.current = c; }}
                     searchOverlayClassName="hidden"
                     isSearching={isLoading || isStreaming}
                     districtBbox={districtBbox}
@@ -1618,7 +1784,7 @@ function HotelSearchContent() {
                         tone={uiTone}
                         onBack={() => router.back()}
                         summary={destination}
-                            stay={stayControl}
+                        stay={stayControl}
                         searching={isLoading || isStreaming}
                         proximity={mapCenter}
                         onSearchSubmit={handleSearchSubmit}
@@ -1818,7 +1984,13 @@ function HotelSearchContent() {
             )}
 
             {/* Found nothing. */}
-            {status === 'error' && (
+            {hotelId && (status === 'empty' || status === 'error') ? (
+                <StatusScreen theme={uiTone} title={destination}
+                    lines={[tAll(status === 'empty' ? 'property.rooms.noRooms' : 'property.rooms.ratesFailed')]}
+                    action={status === 'error' ? { label: tAll('common.retry'), onClick: () => setAttempt(n => n + 1) } : undefined}
+                    footer={status === 'empty' && <StayEditor {...stayControl} tone={uiTone} actionLabel={tAll('property.rooms.changeDates')} />}
+                />
+            ) : status === 'error' && (
                 <StatusScreen
                     theme={uiTone}
                     title={tAll('search.v2.noAccommodations')}
@@ -1877,7 +2049,11 @@ function HotelSearchContent() {
                                         <span className="whitespace-nowrap text-[11.5px] font-semibold md:text-[13px]" style={{ color: chrome.text }}>
                                             {/* While streaming this counts places being checked, not stays found.
                                                 "107+ Stays" collapsing to 2 is the difference between the two. */}
-                                            {isStreaming ? t('v2.checkingCount', { count }) : t('v2.staysCount', { count })}
+                                            {/* `streamOpen` as well as `isStreaming`: the server
+                                                sends `done` while still collecting, and a prune
+                                                lands after it. Reading only the status let the
+                                                count announce itself as final and then fall. */}
+                                            {(isStreaming || streamOpen) ? t('v2.checkingCount', { count }) : t('v2.staysCount', { count })}
                                         </span>
                                     </div>
 

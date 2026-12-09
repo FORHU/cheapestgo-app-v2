@@ -3,11 +3,14 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, MapPin, PlaneTakeoff, Search } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Clock, Hotel, MapPin, PlaneTakeoff, Search } from 'lucide-react';
+import type { Destination } from '@/shared/types';
+import { exactDestination, stayHref } from '../lib/stay-destination';
 import { useRouter } from '@/i18n/navigation';
 import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { POPULAR_AIRPORTS } from '@/features/search/lib/popular-airports';
+import { useTrendingDestinations } from '@/features/search/hooks/useTrendingDestinations';
 import { excludeOrigin } from '@/features/search/lib/exclude-origin';
 import { isoDate } from '@/features/landing/lib/links';
 import { nightsBetween } from '@/shared/lib/stay';
@@ -43,17 +46,6 @@ export interface StayPick {
 }
 
 /** Somewhere to stay, as the results page wants it: the name, and where it is if known. */
-interface PickedPlace {
-    name: string;
-    id?: string;
-    lat?: number;
-    lng?: number;
-    code?: string;
-    rung?: string;
-    bbox?: [number, number, number, number];
-    districtName?: string;
-    canonicalCity?: string;
-}
 
 const STEPS: Record<StepMode, StepId[]> = {
     stays:   ['where', 'when', 'who'],
@@ -64,9 +56,16 @@ const STEPS: Record<StepMode, StepId[]> = {
 const HOME_AIRPORT: Record<string, string> = { ko: 'ICN', ja: 'NRT' };
 const DEFAULT_AIRPORT = 'MNL';
 
-/** How many rows a list shows: enough to choose from, few enough that the stage — heading, tabs,
- *  question, list and the button under it — still fits the screen it is docked on. */
-const MAX_OPTIONS = 3;
+/** How many rows a list holds.
+ *
+ *  Three was chosen so the stage — heading, tabs, question, list and the button under it — fit
+ *  the screen it is docked on, and the list was given a scrollbar anyway. With properties now
+ *  offered alongside places, three rows is not a tidy list, it is a filter: "new york" matched
+ *  three hotels named after the city and New York itself never reached the screen.
+ *
+ *  The panel's height is still what keeps the stage on screen; this only decides how far it
+ *  scrolls. About five and a half rows are visible at the default 320px. */
+const MAX_OPTIONS = 8;
 
 /** "Manila (MNL)" → "Manila"; anything without a code is left alone. */
 function cityOf(title: string): string {
@@ -95,7 +94,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     const step = steps[stepIndex]!;
 
     // ── Answers ──────────────────────────────────────────────────────────────
-    const [stay, setStay] = useState<PickedPlace | null>(null);
+    const [stay, setStay] = useState<Destination | null>(null);
     const [origin, setOrigin] = useState<string>(() => homeAirport(locale));
     const [originTouched, setOriginTouched] = useState(false);
     const [destination, setDestinationAnswer] = useState<string | null>(null);
@@ -132,7 +131,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     /** The answer the current place step holds, as the field shows it. */
     const answerOf = useCallback((id: StepId): string => {
-        if (id === 'where') return stay?.name ?? '';
+        if (id === 'where') return stay?.title ?? '';
         if (id === 'from') return origin;
         if (id === 'to') return destination ?? '';
         return '';
@@ -154,21 +153,49 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     }, [step]);
 
     const debounce = useRef<ReturnType<typeof setTimeout>>();
+    /**
+     * Which lookup the answer on screen is allowed to come from.
+     *
+     * A debounce thins keystrokes; it does not order the replies. Typing "ceb" then "cebu"
+     * sends two lookups, and if the first is the slower of the two it lands last and puts the
+     * answer to "ceb" under a field reading "cebu". Rare while every request took seventeen
+     * seconds and ordinary now that most take a fraction of one, because the spread between
+     * a cached reply and an uncached one is what decides it.
+     *
+     * The counter settles that, and the AbortController stops the loser being paid for at all.
+     */
+    const lookup = useRef(0);
+    const answeredQuery = useRef('');
+    const explicitHighlight = useRef(false);
+    const inFlight = useRef<AbortController>();
     useEffect(() => {
         clearTimeout(debounce.current);
         const q = query.trim();
         if (!typed || q.length < 2) { setSuggestions([]); setLoading(false); return; }
         setLoading(true);
+        const mine = lookup.current;
         debounce.current = setTimeout(async () => {
+            inFlight.current?.abort();
+            const ctl  = new AbortController();
+            inFlight.current = ctl;
             try {
-                setSuggestions(await autocompleteDestinations(q, mode === 'flights' ? 'flights' : 'hotels'));
+                const found = await autocompleteDestinations(
+                    q, mode === 'flights' ? 'flights' : 'hotels', undefined, ctl.signal,
+                );
+                // `null` is "we could not find out", and the places already listed stand.
+                // Emptying the panel on a dropped request turns one flaky connection into a
+                // field that looks broken.
+                if (found && mine === lookup.current) {
+                    answeredQuery.current = q;
+                    setSuggestions(found);
+                }
             } catch {
-                setSuggestions([]);
+                // autocompleteDestinations does not throw; this is belt and braces.
             } finally {
-                setLoading(false);
+                if (mine === lookup.current) setLoading(false);
             }
         }, 280);
-        return () => clearTimeout(debounce.current);
+        return () => { clearTimeout(debounce.current); inFlight.current?.abort(); };
     }, [query, typed, mode]);
 
     /** The other end of the flight, which this end can never be. */
@@ -187,11 +214,11 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         setHighlight(showTyped ? 0 : options.findIndex((o) => o.title === answerOf(step)));
     }, [options, showTyped, answerOf, step]);
 
-    const pickOption = useCallback((s: DestinationSuggestion) => {
+    const pickOption = useCallback((s: Destination) => {
+        lookup.current++;
         if (step === 'where') {
-            const name = s.canonicalCity ?? s.title;
-            setStay({ name, id: s.id, lat: s.lat, lng: s.lng, code: s.code, rung: s.rung, bbox: s.bbox, districtName: s.districtName, canonicalCity: s.canonicalCity });
-            setQuery(name);
+            setStay(s);
+            setQuery(s.title);
         } else if (step === 'from') {
             setOrigin(s.title);
             setOriginTouched(true);
@@ -205,11 +232,41 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         setPicked(true);
     }, [step]);
 
-    const pickTile = useCallback((p: StayPick) => {
-        setStay({ name: p.city });
-        setQuery(p.city);
-        setTyped(false);
-    }, []);
+    const pickCity = (city: string, countryCode = '') =>
+        pickOption({ title: city, type: 'city', subtitle: '', countryCode });
+
+    /**
+     * What to offer before anything is typed.
+     *
+     * This field used to answer an empty query with four photographs and nothing else, while
+     * the destination field on the results page had been offering recent searches and trending
+     * places all along — two pickers for the same job, disagreeing about what exists. The
+     * tiles stay; they are the editorial part. These are the two that know something about
+     * this particular visitor, or about where everyone else is going.
+     *
+     * Recents come from the same store the other field writes them to, so a destination picked
+     * there is offered here, which is the point of sharing it rather than copying it.
+     */
+    const recentStays = useSearchStore((s) => s.recentSearches);
+    const { data: trending } = useTrendingDestinations(mode === 'stays');
+
+    const quickPicks = useMemo(() => {
+        if (mode !== 'stays') return [];
+        // Seeded with the tiles, so nowhere is offered twice on the same panel — a chip reading
+        // "Seoul" directly above a photograph of Seoul is two answers to one question.
+        const seen = new Set<string>(picks.map((p) => p.city.toLowerCase()));
+        const out: Array<{ city: string; sub: string; recent: boolean; destination?: Destination }> = [];
+        const add = (city: string | undefined, sub: string, recent: boolean, destination?: Destination) => {
+            const name = (city ?? '').trim();
+            if (!name || seen.has(name.toLowerCase()) || out.length >= 8) return;
+            seen.add(name.toLowerCase());
+            out.push({ city: name, sub, recent, destination });
+        };
+        // Theirs first: somewhere they have already been looking beats somewhere popular.
+        for (const r of recentStays.slice(0, 4)) add(r.title, r.subtitle ?? '', true, r);
+        for (const d of trending ?? []) add(d.city, d.countryName || d.countryCode, false);
+        return out;
+    }, [mode, picks, recentStays, trending]);
 
     // ── Moving between steps ─────────────────────────────────────────────────
     const [shake, setShake] = useState(false);
@@ -240,12 +297,13 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         if (searching) return;
         let href: string;
         if (mode === 'stays' && stay) {
-            setDestination({ title: stay.name, subtitle: '', type: 'city', countryCode: '', id: stay.id });
+            setDestination(stay);
             if (checkIn) setDates({ checkIn, checkOut: checkOut ?? undefined });
             setTravelers({ adults, children });
-            addRecentSearch({ title: stay.name, subtitle: '', type: 'city', countryCode: '', id: stay.id, lat: stay.lat, lng: stay.lng });
+            addRecentSearch(stay);
             setSearchMode('hotels');
-            const params = new URLSearchParams({ destination: stay.name });
+            const params = new URLSearchParams({ destination: stay.canonicalCity ?? stay.title });
+            if (stay.type === 'country') params.set('destinationType', 'country');
             if (checkIn)  params.set('checkIn', isoDate(checkIn));
             if (checkOut) params.set('checkOut', isoDate(checkOut));
             params.set('adults', String(adults));
@@ -257,7 +315,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
             if (stay.bbox?.length === 4)  params.set('bbox', stay.bbox.join(','));
             if (stay.districtName)        params.set('districtName', stay.districtName);
             if (stay.canonicalCity)       params.set('canonicalCity', stay.canonicalCity);
-            href = `/search?${params}`;
+            href = stayHref(stay, params);
         } else if (mode === 'flights' && destination) {
             setSearchMode('flights');
             setFlightSegment(0, {
@@ -277,12 +335,24 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         } else {
             return;
         }
-        setIsSearching(true);
+        setIsSearching(mode === 'flights' || stay?.type !== 'hotel');
         startSearch(() => router.push(href));
     }, [searching, mode, stay, origin, destination, tripType, checkIn, checkOut, adults, children, router,
         setDestination, setDates, setTravelers, setIsSearching, addRecentSearch, setSearchMode, setFlightSegment]);
 
-    const next = useCallback(() => {
+    const next = async () => {
+        if (step === 'where' && !stay && query.trim().length >= 2) {
+            const q = query.trim();
+            const generation = lookup.current;
+            const matches = answeredQuery.current === q ? suggestions : await autocompleteDestinations(q, 'hotels');
+            if (generation !== lookup.current) return;
+            const exact = exactDestination(q, matches ?? []);
+            if (exact) {
+                pickOption(exact);
+                goTo(stepIndex + 1);
+                return;
+            }
+        }
         if (!answered(step)) {
             setShake(true);
             clearTimeout(shakeT.current);
@@ -292,9 +362,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         }
         if (stepIndex === steps.length - 1) { runSearch(); return; }
         goTo(stepIndex + 1);
-        // `answered` reads the answers this render holds; listing it would only re-list them.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [step, stepIndex, steps.length, runSearch, goTo, tripType, stay, origin, destination]);
+    };
 
     // ── Dates ────────────────────────────────────────────────────────────────
     const oneWay = mode === 'flights' && tripType === 'oneway';
@@ -307,10 +375,15 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     // ── Keyboard ─────────────────────────────────────────────────────────────
     const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'ArrowDown' && options.length) { e.preventDefault(); setHighlight((h) => Math.min(options.length - 1, h + 1)); return; }
-        if (e.key === 'ArrowUp' && options.length) { e.preventDefault(); setHighlight((h) => Math.max(0, h - 1)); return; }
+        if (e.key === 'ArrowDown' && options.length) { e.preventDefault(); explicitHighlight.current = true; setHighlight((h) => Math.min(options.length - 1, h + 1)); return; }
+        if (e.key === 'ArrowUp' && options.length) { e.preventDefault(); explicitHighlight.current = true; setHighlight((h) => Math.max(0, h - 1)); return; }
         if (e.key !== 'Enter') return;
         e.preventDefault();
+        if (step === 'where' && typed && !explicitHighlight.current &&
+            (answeredQuery.current !== query.trim() || options.some(s => s.type === 'hotel'))) {
+            void next();
+            return;
+        }
         // A highlighted row is taken: a typed match, or a default the visitor arrowed onto. The
         // answer the field already holds is not taken again, so Enter on it is "next".
         const row = options[highlight];
@@ -365,6 +438,10 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     }, [locale]);
 
     const placeholder = mode === 'flights' ? tAll('search.cityAirportPlaceholder') : t('placePlaceholder');
+    /// A lookup is in flight for something worth looking up. Separate from `loading` so the
+    /// panel does not open on the first letter, before anything has been asked for.
+    const searchingPlaces = isPlaceStep && showTyped && loading;
+
     const noMatch = showTyped && !loading && options.length === 0
         ? (mode === 'flights' ? tAll('search.noAirportsMatch', { query: query.trim() }) : t('noPlaceMatch', { query: query.trim() }))
         : null;
@@ -474,7 +551,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                 {mode === 'stays' && step !== 'where' && stay && (
                     <div className="ss-context-later" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '15px', color: 'rgba(255,255,255,.78)' }}>
                         <MapPin size={18} aria-hidden />
-                        <span>{stay.name}</span>
+                        <span>{stay.title}</span>
                     </div>
                 )}
 
@@ -507,19 +584,69 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                     aria-label={question}
                                     value={query}
                                     placeholder={placeholder}
-                                    onChange={(e) => { setQuery(e.target.value); setTyped(true); setPicked(false); }}
+                                    onChange={(e) => {
+                                        lookup.current++;
+                                        explicitHighlight.current = false;
+                                        answeredQuery.current = '';
+                                        if (step === 'where') setStay(null);
+                                        setQuery(e.target.value); setTyped(true); setPicked(false);
+                                    }}
                                     onKeyDown={onKeyDown}
                                     autoComplete="off"
                                     spellCheck={false}
                                     style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', color: '#fff', fontSize: 'var(--ss-field-size,19px)', fontFamily: 'var(--font-sans)' }}
                                 />
                             </div>
-                            {(options.length > 0 || noMatch) && (
+                            {/* `searching` as well, which is what the client's "feels like it is
+                                not working" was: the panel appeared only once results existed,
+                                so from the first keystroke until they arrived — the 280ms
+                                debounce plus the round trip — the field answered with nothing
+                                at all. `loading` was already tracked here and never shown. The
+                                destination input on the results page has had a spinner all
+                                along (`destination-input.tsx`); this one had none. */}
+                            {(options.length > 0 || noMatch || searchingPlaces) && (
                                 <div style={{ borderTop: `1px solid ${BRAND.glassBorder}`, padding: '8px' }}>
-                                    {noMatch ? (
+                                    {/* Only when there is nothing to show yet. Replacing a list
+                                        that is already on screen with a spinner takes an answer
+                                        away from someone who can read it, on every keystroke —
+                                        and the answer usually comes back the same. Once there
+                                        are places, the refresh happens underneath them and they
+                                        dim rather than disappear. */}
+                                    {searchingPlaces && options.length === 0 ? (
+                                        <div
+                                            aria-live="polite"
+                                            style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', fontSize: '14px', color: 'rgba(255,255,255,.65)' }}
+                                        >
+                                            <span
+                                                aria-hidden
+                                                style={{
+                                                    width: '14px',
+                                                    height: '14px',
+                                                    borderRadius: '50%',
+                                                    border: '2px solid rgba(255,255,255,.25)',
+                                                    borderTopColor: 'rgba(255,255,255,.85)',
+                                                    animation: 'ssSpin .7s linear infinite',
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            {tAll('landing.search.searching')}
+                                        </div>
+                                    ) : noMatch ? (
                                         <div style={{ padding: '12px 14px', fontSize: '14px', color: 'rgba(255,255,255,.65)' }}>{noMatch}</div>
                                     ) : (
-                                        <ul id={listId} role="listbox" aria-label={question} style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 'var(--ss-list-h,320px)', overflowY: 'auto' }}>
+                                        <ul
+                                            id={listId}
+                                            role="listbox"
+                                            aria-label={question}
+                                            aria-busy={searchingPlaces || undefined}
+                                            style={{
+                                                listStyle: 'none', margin: 0, padding: 0,
+                                                maxHeight: 'var(--ss-list-h,320px)', overflowY: 'auto',
+                                                // Still the previous answer, and said so rather than implied.
+                                                opacity: searchingPlaces ? 0.55 : 1,
+                                                transition: 'opacity .15s ease',
+                                            }}
+                                        >
                                             {options.map((s, i) => {
                                                 const code = s.code ?? codeOf(s.title);
                                                 const active = i === highlight;
@@ -536,6 +663,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                                         style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: 'var(--ss-row-pad,11px) 14px', borderRadius: '12px', background: active ? BRAND.primaryWash : 'transparent' }}
                                                     >
                                                         {mode === 'flights' && code ? <CodeBadge code={code} active={active} /> : null}
+                                                        {s.type === 'hotel' && <Hotel size={17} aria-label={tAll('search.hotels')} />}
                                                         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                                                             <span style={{ fontWeight: 600, fontSize: '15px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                                 {mode === 'flights' ? cityOf(s.title) : s.title}
@@ -553,6 +681,35 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                             )}
                         </div>
 
+                        {/* Where this visitor was looking, and where everyone else is going.
+                            Chips rather than another grid: the stage has to keep the question,
+                            the field and the button on one screen, which is the same reason the
+                            list above is capped. */}
+                        {step === 'where' && !showTyped && quickPicks.length > 0 && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+                                {quickPicks.map((p) => (
+                                    <button
+                                        key={p.city}
+                                        type="button"
+                                        onClick={() => p.destination ? pickOption(p.destination) : pickCity(p.city)}
+                                        title={p.sub || undefined}
+                                        style={{
+                                            display: 'inline-flex', alignItems: 'center', gap: '6px',
+                                            padding: '7px 12px', borderRadius: '999px', cursor: 'pointer',
+                                            fontSize: '13px', color: '#fff',
+                                            background: 'rgba(255,255,255,.08)',
+                                            border: `1px solid ${BRAND.glassBorder}`,
+                                        }}
+                                    >
+                                        {p.recent
+                                            ? <Clock size={13} aria-hidden style={{ opacity: .65 }} />
+                                            : <MapPin size={13} aria-hidden style={{ opacity: .65 }} />}
+                                        {p.city}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
                         {/* Picture tiles, for people still deciding — until something is typed. */}
                         {step === 'where' && !showTyped && picks.length > 0 && (
                             <div>
@@ -561,14 +718,14 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                 </div>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'var(--ss-tiles,repeat(4,minmax(0,1fr)))', gap: '12px', maxWidth: '880px' }}>
                                     {picks.map((p) => {
-                                        const chosen = stay?.name === p.city;
+                                        const chosen = stay?.type === 'city' && stay.title === p.city;
                                         return (
                                             <button
                                                 key={p.city}
                                                 type="button"
                                                 className="ss-tile"
                                                 aria-pressed={chosen}
-                                                onClick={() => pickTile(p)}
+                                                onClick={() => pickCity(p.city, p.countryCode)}
                                                 style={{
                                                     position: 'relative', height: 'var(--ss-tile-h,120px)', borderRadius: '16px', overflow: 'hidden',
                                                     border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', color: '#fff',

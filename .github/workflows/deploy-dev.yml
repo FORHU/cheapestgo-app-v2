@@ -235,6 +235,12 @@ jobs:
             NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
             NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC=${{ vars.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC }}
             NEXT_PUBLIC_STAFF_HOST=${{ vars.NEXT_PUBLIC_STAFF_HOST || vars.DEV_NEXT_PUBLIC_STAFF_HOST }}
+            # Golf is built and not on sale in production. Set this to `true` on staging to
+            # see it; leave it unset on production, where unset means hidden. A build arg for
+            # the same reason as the rest — `golfVisible()` is read at module scope to decide
+            # the landing's stage faces and the search bar's tabs, so a runtime value would
+            # arrive after the bundle was built with the default baked in.
+            NEXT_PUBLIC_SHOW_GOLF=${{ vars.NEXT_PUBLIC_SHOW_GOLF }}
           tags: ${{ steps.tag.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.tag.outputs.tag }}
 
       # This project's own secrets only. Anything unset is omitted rather than

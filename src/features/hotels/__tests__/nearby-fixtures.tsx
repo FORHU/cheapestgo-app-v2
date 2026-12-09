@@ -25,6 +25,10 @@ export function gem(overrides: Partial<NearbyGem> = {}): NearbyGem {
         category: 'cafe',
         rating: 4.6,
         imageUrl: 'http://api.test/api/v2/photos/poi?name=Cafe+Onion',
+        // A photo always arrives with its credit and its source link — the hook will not
+        // produce one without the other — so the default fixture carries all three.
+        photoCredit: 'Ana Cruz',
+        mapsUri: 'https://www.google.com/maps/place/?q=place_id:g-1',
         icon: Search,
         coordinates: NEAR,
         isStub: false,

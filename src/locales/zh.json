@@ -419,8 +419,8 @@
       "chooseAnother": "选择其他房型"
     },
     "supplierDown": {
-      "title": "暂时无法连接酒店",
-      "description": "您的预订没有问题，只是酒店系统未响应。请稍后重试。",
+      "title": "无法确认此房型",
+      "description": "酒店系统未能确认此价格，可能在您预订时已被他人订走。选择该酒店的其他房型是最快的方式。",
       "retry": "重试"
     },
     "settling": {
@@ -539,14 +539,19 @@
       "reference": "预订编号",
       "refresh": "刷新状态",
       "viewTrips": "查看我的行程",
-      "stillWorking": "仍在处理中，此页面会自动更新。"
+      "stillWorking": "仍在处理中，此页面会自动更新。",
+      "statusUnavailable": "您的预订没有问题，只是暂时无法加载预订状态。请稍后刷新。"
     },
     "alert": {
       "close": "关闭",
       "fareChangedTitle": "票价已变动",
       "paymentTitle": "付款未成功"
     },
-    "loadingCheckout": "正在加载结账页面…"
+    "loadingCheckout": "正在加载结账页面…",
+    "confirmingRate": {
+      "title": "正在向酒店确认房型",
+      "description": "在您填写信息前，我们正在确认价格是否仍然有效。通常只需几秒钟。"
+    }
   },
   "currencyPicker": {
     "label": "选择货币"
@@ -1679,9 +1684,62 @@
           "email": "📧 support@cheapestgo.com",
           "address": "🏢 FORHU Inc. · 美国纽约州纽约市华尔街30号8楼 10005"
         }
+      },
+      "deleteAccount": {
+        "whichApps": {
+          "title": "适用的账户",
+          "body": "本页适用于 FORHU Inc. 发行的 CheapestGo 与 AirangGo 移动应用及网站所使用的账户。一个账户在所有服务中通用，删除后将无法再使用其中任何一项服务。"
+        },
+        "howToRequest": {
+          "title": "如何申请删除",
+          "intro": "给我们发送邮件即可，我们会删除账户及其数据。无需安装任何程序，也无需打开应用。",
+          "items": [
+            "使用账户注册时的邮箱地址发送邮件至 support@cheapestgo.com。",
+            "邮件主题请写明“删除账户”。",
+            "如果无法使用注册邮箱发送，请告知账户所用的邮箱地址，以便我们核实身份。"
+          ],
+          "note": "删除完成后我们会通过邮件告知您。如果您有尚未出行的预订，请在同一封邮件中说明，我们会在删除前向您说明该预订的处理方式。"
+        },
+        "whatIsDeleted": {
+          "title": "删除的内容",
+          "intro": "删除账户将移除与之关联的个人数据，包括：",
+          "items": [
+            "姓名、邮箱地址、电话号码和出生日期",
+            "机票预订时填写的乘机人信息，包括护照号码和有效期",
+            "已保存的行程、旅行偏好和搜索记录",
+            "客服对话及其中的附件",
+            "登录凭据以及已关联的 Google 登录"
+          ],
+          "note": "账户将被彻底删除。我们不会以停用或冻结的方式保留账户。"
+        },
+        "whatIsKept": {
+          "title": "我们必须保留的内容及原因",
+          "intro": "部分记录依法必须保存，无法仅凭申请删除：",
+          "items": [
+            "税务与会计所需的预订和支付记录 — 按法定期限保存，通常为七年",
+            "为防范欺诈或履行监管义务而必须保留的记录"
+          ],
+          "note": "保留范围仅限于履行义务所必需，不会用于与您联系或建立用户画像。我们在任何环节都不存储卡号，支付由 Stripe 处理。"
+        },
+        "howLong": {
+          "title": "处理时长",
+          "body": "我们会尽快处理您的申请，除上述记录外，个人数据将在申请后 90 天内删除或匿名化。"
+        },
+        "contact": {
+          "title": "联系方式",
+          "intro": "删除申请，或关于我们所保存数据的任何问题：",
+          "email": "📧 support@cheapestgo.com",
+          "address": "🏢 FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · USA"
+        }
       }
     },
-    "scrollToContinue": "请滚动到底部以继续"
+    "scrollToContinue": "请滚动到底部以继续",
+    "deleteAccountPolicy": {
+      "title": "删除账户 | CheapestGo",
+      "description": "如何申请删除您的 CheapestGo 或 AirangGo 账户及其保存的数据。",
+      "pageTitle": "删除账户",
+      "pageSubtitle": "如何申请删除您的账户及与之关联的数据。"
+    }
   },
   "nav": {
     "support": "客服支持",
@@ -1818,6 +1876,7 @@
       "noNonRefundableRooms": "没有不可退款的房间。",
       "noRefundableRooms": "没有可退款的房间。",
       "changeDates": "更改日期",
+      "ratesFailed": "暂时无法查询客房供应情况。",
       "noRooms": "所选日期暂无可用房间。",
       "nonRefundable": "不可退款",
       "nonRefundablePill": "不可退款",

@@ -15,12 +15,25 @@ export function formatDate(date: Date | string | null, options?: Intl.DateTimeFo
     return d.toLocaleDateString('en-US', options ?? { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
+/**
+ * An amount with its currency's own symbol — `$1,234`.
+ *
+ * `Intl.NumberFormat` throws `RangeError: Invalid currency code` on anything that is not three
+ * letters, the empty string included. This is called from `useMemo` on the search page, so an
+ * unparseable code used to throw during render and the error boundary replaced the results with
+ * "Something went wrong" — a whole page lost to one bad string. The code itself is a poor label
+ * and a legible page, which is the trade the other two formatters here already make.
+ */
 export function formatCurrency(amount: number, currency: string): string {
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency,
-        maximumFractionDigits: 0,
-    }).format(amount);
+    try {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency,
+            maximumFractionDigits: 0,
+        }).format(amount);
+    } catch {
+        return `${currency} ${Math.round(amount).toLocaleString('en-US')}`.trim();
+    }
 }
 
 export function formatNumber(n: number): string {

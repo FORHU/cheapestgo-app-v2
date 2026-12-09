@@ -42,6 +42,25 @@ const LANGUAGE_HOMES: Record<string, string> = {
     ko: 'https://airanggo.com',
 };
 
+/**
+ * What `og:locale` calls each language.
+ *
+ * Open Graph wants a full language_TERRITORY tag, not the bare subtag the routes use, and
+ * platforms read it to decide which language a shared link is in. It was a hardcoded `en_US`,
+ * so every Korean page — including the whole of AirangGo, which serves nothing else — told
+ * KakaoTalk and Facebook that its card was English.
+ */
+const OG_LOCALES: Record<string, string> = {
+    en: 'en_US',
+    ko: 'ko_KR',
+    ja: 'ja_JP',
+    zh: 'zh_CN',
+};
+
+export function ogLocale(locale: string): string {
+    return OG_LOCALES[locale] ?? OG_LOCALES[DEFAULT_LOCALE];
+}
+
 /** Languages served under a prefix beside the default: those sharing the default's home. */
 const PREFIXED_LOCALES = Object.keys(LANGUAGE_HOMES).filter(
     (locale) => locale !== DEFAULT_LOCALE && LANGUAGE_HOMES[locale] === LANGUAGE_HOMES[DEFAULT_LOCALE],

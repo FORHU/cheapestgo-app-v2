@@ -1,5 +1,7 @@
 'use client';
 
+import { isoDate } from '@/features/landing/lib/links';
+import { stayHref } from '../lib/stay-destination';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -56,8 +58,8 @@ export function SearchForm() {
 
             const params = new URLSearchParams({
                 destination:  destination.canonicalCity ?? destination.title,
-                checkIn:      dates.checkIn.toISOString().slice(0, 10),
-                checkOut:     dates.checkOut.toISOString().slice(0, 10),
+                checkIn:      isoDate(new Date(dates.checkIn)),
+                checkOut:     isoDate(new Date(dates.checkOut)),
                 adults:       String(travelers.adults),
                 children:     String(travelers.children),
                 rooms:        String(travelers.rooms),
@@ -73,8 +75,8 @@ export function SearchForm() {
             if (destination.districtName) params.set('districtName', destination.districtName);
             if (destination.canonicalCity) params.set('canonicalCity', destination.canonicalCity);
             if (destination.id)          params.set('placeId', destination.id);
-            setIsSearching(true);
-            router.push(`/search?${params}`);
+            setIsSearching(destination.type !== 'hotel');
+            router.push(stayHref(destination, params));
         }
 
         if (searchMode === 'flights') {

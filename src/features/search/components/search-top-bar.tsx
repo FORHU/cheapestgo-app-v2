@@ -8,11 +8,14 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/shared/lib/cn';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import SignInDropdown from '@/shared/auth/SignInDropdown';
+import type { DestinationSuggestion } from '../api/destinations.api';
 import { SearchBar } from './search-bar';
 import { StayEditor, type Stay } from './stay-editor';
 import { ACCENT, ICON_BTN, sortPalette } from './search-chrome';
 import { CurrencySelector } from '@/shared/components/common/CurrencySelector';
 import { LocaleSelector } from '@/shared/components/common/LocaleSelector';
+import { useBrandName } from '@/shared/components/BrandProvider';
+import { brandProfile } from '@/shared/lib/brand';
 
 /**
  * The search page's toolbar, for both of its views.
@@ -50,10 +53,10 @@ export interface SearchTopBarProps {
     summary: string;
     searching: boolean;
     proximity?: { lat: number; lng: number };
-    onSearchSubmit: (name: string, coords?: { lat: number; lng: number }) => void;
+    onSearchSubmit: (name: string, destination?: DestinationSuggestion) => void;
 
     /** The stay being searched — dates and guests — editable from the bar. */
-    stay?: Stay & { onApply: (next: Stay) => void };
+    stay?: { value: Stay; onApply: (next: Stay) => void };
 
     /** The app theme, for the toggle's own label and glyph. */
     theme: 'light' | 'dark';
@@ -100,6 +103,8 @@ export function SearchTopBar({
 }: SearchTopBarProps) {
     const tAll = useTranslations();
     const { chrome, rest, lit } = barStyles(tone);
+    // A brand selling in one country and one currency does not offer either as a choice.
+    const offersChoice = brandProfile(useBrandName()).offersLocaleAndCurrency;
 
     return (
         <div
@@ -141,8 +146,8 @@ export function SearchTopBar({
             <SearchBar
                 summary={summary}
                 searching={searching}
-                theme={tone}
                 proximity={proximity}
+                theme={tone}
                 onSubmit={onSearchSubmit}
             />
 
@@ -203,7 +208,7 @@ export function SearchTopBar({
                     on a bar of glyphs and the only two controls with a
                     different silhouette. The value each one holds is in its
                     `aria-label` for anyone not reading the glyph. */}
-                {showRegionControls && (
+                {showRegionControls && offersChoice && (
                     <>
                         <CurrencySelector chrome={chrome} iconOnly />
                         <LocaleSelector chrome={chrome} iconOnly />

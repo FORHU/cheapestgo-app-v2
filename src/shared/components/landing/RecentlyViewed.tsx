@@ -42,7 +42,9 @@ const RecentCard: React.FC<RecentCardProps> = ({ item, destination, index }) => 
     setLoading(true);
     setDestination(destination);
     setDestinationQuery(destination.title);
-    if (destination.type === 'airport') {
+    if (destination.type === 'hotel' && destination.id) {
+      router.push(`/property/${encodeURIComponent(destination.id)}`);
+    } else if (destination.type === 'airport') {
       // `/flights` is not a route — there is no page directly under it, only `[slug]`,
       // `book` and `search` — so tapping a recently-viewed airport answered 404. Send
       // them to the search with the airport already filled in and a departure date;

@@ -176,6 +176,33 @@ export function RoomUnavailablePanel({
  * position has nowhere to go but the back button, which is a worse dead end than the "this room
  * is gone" screen this replaced — that one at least offered another room.
  */
+/**
+ * Shown where the guest form will be, while the supplier confirms the rate.
+ *
+ * The form is withheld until then, so without this the page would be the summary and an
+ * empty column — and the traveller would not know anything was happening on their behalf.
+ */
+export function ConfirmingRatePanel({ palette }: { palette: Palette }) {
+    const t = useTranslations('checkout');
+    return (
+        <Panel palette={palette} tone={ACCENT} role="status" icon={Clock} title={t('confirmingRate.title')}>
+            <Body palette={palette}>{t('confirmingRate.description')}</Body>
+        </Panel>
+    );
+}
+
+/**
+ * The supplier would not confirm the rate.
+ *
+ * Two different failures arrive here: a quote that expired while the traveller read the
+ * page, where trying again genuinely works, and a supplier that refuses to valuate a rate
+ * it is still advertising, where it cannot. They are indistinguishable from this side, so
+ * the copy claims neither — it says what happened and offers both ways out.
+ *
+ * Choosing another room leads, because the refusal is usually about *this* rate rather than
+ * the hotel, and because a retry that cannot succeed costs the traveller another half-minute
+ * of waiting to find that out.
+ */
 export function SupplierDownPanel({
     palette, onRetry, onChooseAnother, busy,
 }: { palette: Palette; onRetry: () => void; onChooseAnother?: () => void; busy?: boolean }) {
@@ -184,12 +211,14 @@ export function SupplierDownPanel({
         <Panel palette={palette} tone={ACCENT} role="alert" icon={Info} title={t('supplierDown.title')}>
             <Body palette={palette}>{t('supplierDown.description')}</Body>
             <Actions>
-                <Button palette={palette} onClick={onRetry} disabled={busy}>{t('supplierDown.retry')}</Button>
                 {onChooseAnother && (
-                    <Button palette={palette} kind="quiet" onClick={onChooseAnother}>
+                    <Button palette={palette} onClick={onChooseAnother}>
                         {t('unavailable.chooseAnother')}
                     </Button>
                 )}
+                <Button palette={palette} kind="quiet" onClick={onRetry} disabled={busy}>
+                    {t('supplierDown.retry')}
+                </Button>
             </Actions>
         </Panel>
     );

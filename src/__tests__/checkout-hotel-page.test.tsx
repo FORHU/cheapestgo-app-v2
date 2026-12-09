@@ -195,12 +195,30 @@ describe('a room that has gone', () => {
         expect(screen.queryByRole('button', { name: /try again/i })).not.toBeInTheDocument();
     });
 
-    it('treats an outage differently: nothing is wrong, try again', async () => {
+    it('keeps the retry for a rate the supplier would not confirm, and still takes the form away', async () => {
+        // A refusal and an outage are indistinguishable from here, so the retry stays — but a
+        // form the traveller can fill in does not. It used to: `supplier_down` was missing from
+        // the phases that hide it, so the panel and a complete form were drawn together and
+        // people typed out their details for a room they could never have.
         api({ prebook: () => { throw httpError(503, { error: 'UPSTREAM_UNAVAILABLE', message: 'down' }); } });
         renderPage();
 
-        expect(await screen.findByText(/nothing is wrong with your booking/i)).toBeInTheDocument();
+        expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't confirm this room/i);
+        expect(screen.queryByPlaceholderText('e.g. John')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /choose another room/i })).toBeInTheDocument();
+    });
+});
+
+describe('a rate that has not been confirmed yet', () => {
+    // That the form *does* arrive once the quote lands is covered by every test below that
+    // fills it in. What was missing is the other half: that it is absent before then.
+    it('withholds the form until the supplier answers, and says why', async () => {
+        api({ prebook: () => new Promise(() => {}) });
+        renderPage();
+
+        expect(await screen.findByRole('status')).toHaveTextContent(/confirming this room/i);
+        expect(screen.queryByPlaceholderText('e.g. John')).not.toBeInTheDocument();
     });
 });
 
