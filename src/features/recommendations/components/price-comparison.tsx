@@ -67,8 +67,7 @@ function FlightLine({ flight }: { flight: FlightDetails }) {
 /**
  * One row: our cheapest offer, or one partner fare. Its figure is the one it was ranked on: a
  * night's stay, or one traveller's fare. Our own fare for several travellers also shows the total
- * the list shows; an Aviasales fare carries the note that it is indicative. A flight also shows its
- * departure time, stops and length.
+ * the list shows. A flight also shows its departure time, stops and length.
  */
 function OfferRow({ offer, cheapest, ...actions }: PickActions & { offer: ComparedOffer; cheapest: boolean }) {
     const t = useTranslations('recommendations');
@@ -104,9 +103,6 @@ function OfferRow({ offer, cheapest, ...actions }: PickActions & { offer: Compar
                     <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-white/65">{offer.title}</p>
                 )}
                 {offer.flight && <FlightLine flight={offer.flight} />}
-                {offer.price?.basis === 'from' && (
-                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-white/45">{t('fromHint')}</p>
-                )}
             </div>
             <div className="text-right">
                 <p className="text-sm font-bold text-slate-900 dark:text-white">{figure}</p>
@@ -182,6 +178,10 @@ export function PriceComparison({ offers, compare, className, ...actions }: Pick
                         />
                     ))}
                 </ol>
+            )}
+            {/* Said once for every "from" fare, not on each of up to ten rows. */}
+            {rows.some(o => o.price?.basis === 'from') && (
+                <p className="mt-2 text-[11px] text-slate-500 dark:text-white/45">{t('fromHint')}</p>
             )}
             {rows.length > VISIBLE_ROWS && (
                 <button

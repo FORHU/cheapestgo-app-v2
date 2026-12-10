@@ -68,7 +68,9 @@ describe('PriceComparison', () => {
         renderWithIntl(<PriceComparison offers={[ownFlight, aviasales]} compare={[]} onFlightPick={onFlightPick} />);
         const [, theirs] = rows();
         expect(within(theirs).getByText('from $182 per traveller')).toBeInTheDocument();
-        expect(within(theirs).getByText(/Indicative price/)).toBeInTheDocument();
+        // the note that it is indicative, once under the list rather than on each fare
+        expect(within(theirs).queryByText(/Indicative price/)).not.toBeInTheDocument();
+        expect(screen.getAllByText(/Indicative price/)).toHaveLength(1);
         expect(within(theirs).getByText('Sponsored')).toBeInTheDocument();
         const link = within(theirs).getByRole('link', { name: /Open Aviasales/ });
         expect(link).toHaveAttribute('href', AVIASALES_URL);
