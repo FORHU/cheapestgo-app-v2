@@ -22,3 +22,19 @@ it('correlates failed requests, omits private data, and survives a blocked colle
         expect(calls[2].init).toBeUndefined();
     } finally { stop(); }
 });
+
+it('keeps the selected search across checkout retries, independently per product', async () => {
+    const ids = ['search-id', 'flight-id', 'pick-id', 'retry-id', 'new-search-id'];
+    const flows: (string | null)[] = [];
+    const browser = Object.assign(new EventTarget(), { location: { href: 'https://shop.test/' },
+        crypto: { randomUUID: () => ids.shift() }, fetch: async (_url: string, init?: RequestInit) => {
+            flows.push(new Headers(init?.headers).get('x-workflow-id')); return new Response('ok');
+        } });
+    const stop = installMonitoring(browser as unknown as Window);
+    try {
+        for (const path of ['hotels/search', 'flights/search', 'hotels/prebook', 'hotels/create-payment', 'hotels/search']) {
+            await browser.fetch('https://shop.test/api/v2/' + path);
+        }
+        expect(flows).toEqual(['search-id', 'flight-id', 'search-id', 'search-id', 'new-search-id']);
+    } finally { stop(); }
+});
