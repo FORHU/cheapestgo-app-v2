@@ -94,8 +94,8 @@ function OfferRow({ offer, cheapest, ...actions }: PickActions & { offer: Compar
                 <p className="text-sm font-bold text-slate-900 dark:text-white">{figure}</p>
                 {total && <p className="text-[11px] text-slate-500 dark:text-white/50">{total}</p>}
             </div>
-            {/* On a phone the button takes the row's full width, under the figures. */}
-            <div className="w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">
+            {/* On a phone the button takes the row's full width, under the figures, label centred. */}
+            <div className="w-full sm:w-auto [&>*]:w-full [&>*]:justify-center sm:[&>*]:w-auto">
                 <OfferAction offer={offer} {...actions} />
             </div>
         </li>
