@@ -258,6 +258,7 @@ jobs:
           # deploy has something to merge, and as the place for a genuine
           # runtime variable if one ever appears.
           printf 'NODE_ENV=production\n' > env.tmp
+          printf 'DEPLOY_ENV=%s\n' "${{ startsWith(inputs.environment, 'production') && 'production' || 'staging' }}" >> env.tmp
 
           aws ssm put-parameter \
             --name "${{ steps.cfg.outputs.env_param }}" \
