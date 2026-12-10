@@ -19,6 +19,8 @@ const EMPTY: PriceComparisonData = { offers: [], compare: [] };
  * nothing is configured or the call fails. It is an extra beside the page's own results, so
  * nothing here shows an error or retries. `null` asks nothing; pages pass it until their own
  * results are in. Keyed on the body, so two renders that build an equal body share one call.
+ * An answer without the two lists (an older API, a proxy's error page) reads as empty: the
+ * section must never take the search page down with it.
  */
 export function usePriceComparison(request: CompareRequest | null): PriceComparisonData {
     const { data } = useQuery({
@@ -28,5 +30,9 @@ export function usePriceComparison(request: CompareRequest | null): PriceCompari
         staleTime: STALE_MS,
         retry: false,
     });
-    return data ? { offers: data.offers, compare: data.compare } : EMPTY;
+    if (!data) return EMPTY;
+    return {
+        offers: Array.isArray(data.offers) ? data.offers : [],
+        compare: Array.isArray(data.compare) ? data.compare : [],
+    };
 }

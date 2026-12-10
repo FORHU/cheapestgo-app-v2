@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -50,6 +50,15 @@ describe('usePriceComparison', () => {
         const { result } = renderComparison(null);
         expect(result.current).toEqual({ offers: [], compare: [] });
         expect(post).not.toHaveBeenCalled();
+    });
+
+    it('shows nothing when the answer is not a comparison, such as an older API answering for the strip', async () => {
+        post.mockResolvedValue({ requestId: 'r1', ranker: 'grok', picks: [] });
+        const { result } = renderComparison(REQUEST);
+        await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+        // Let the answer land and the hook render with it, rather than checking the empty start.
+        await act(async () => { await post.mock.results[0].value; });
+        expect(result.current).toEqual({ offers: [], compare: [] });
     });
 
     it('shows nothing when the API fails', async () => {
