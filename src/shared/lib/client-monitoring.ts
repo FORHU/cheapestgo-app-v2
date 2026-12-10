@@ -15,6 +15,22 @@ export function installMonitoring(browser: Window, sample = Math.random) {
     const api = new URL(env.NEXT_PUBLIC_API_URL, browser.location.href);
     const endpoint = api.href.replace(/\/$/, '') + '/client-events';
     const newId = () => browser.crypto?.randomUUID?.();
+    const workflows = new Map<string, { id: string; inCheckout: boolean }>();
+    function workflow(path: string, requestId: string) {
+        const match = /^\/(hotels|flights|golf)\/(.+)$/.exec(path);
+        if (!match) return;
+        const [, product, action] = match;
+        const key = 'cg.workflow.' + product;
+        let state = workflows.get(product);
+        if (!state) {
+            try { state = JSON.parse(browser.sessionStorage.getItem(key) ?? 'null'); } catch { /* Storage can be disabled. */ }
+        }
+        if (!state || (state.inCheckout && /^search(?:\/|$)/.test(action))) state = { id: requestId, inCheckout: false };
+        if (/^(prebook|revalidate|book|create-payment|confirm|bookings)(?:\/|$)/.test(action)) state.inCheckout = true;
+        workflows.set(product, state);
+        try { browser.sessionStorage.setItem(key, JSON.stringify(state)); } catch { /* Keep the tab-local fallback. */ }
+        return state.id;
+    }
     let nextReport = 0;
     function report(kind: string, requestId?: string) {
         try {
@@ -36,6 +52,8 @@ export function installMonitoring(browser: Window, sample = Math.random) {
                 if (id) {
                     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
                     headers.set('X-Request-ID', id);
+                    const flow = workflow(url.pathname.slice(api.pathname.replace(/\/$/, '').length), id);
+                    if (flow) headers.set('X-Workflow-ID', flow);
                     init = { ...init, headers };
                 }
             }
