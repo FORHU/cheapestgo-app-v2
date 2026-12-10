@@ -7,7 +7,8 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/shared/lib/cn';
 import { formatCurrency } from '@/shared/lib/format';
 import { useBrandName } from '@/shared/components/BrandProvider';
-import type { RecommendedPick } from '../api/recommendations.api';
+import { formatDuration, formatTime } from '@/features/flights/lib/flight-utils';
+import type { FlightDetails, RecommendedPick } from '../api/recommendations.api';
 import type { ComparedOffer } from '../api/compare.api';
 import { DealCode, OWN_ACTION, PARTNER_ACTION, canShow, type PickActions } from './partner-actions';
 
@@ -48,10 +49,26 @@ function OfferAction({ offer, hotelHref, onFlightPick }: PickActions & { offer: 
     return <PartnerLink pick={offer}>{t('cta.partner', { brand: offer.brand ?? offer.title })}</PartnerLink>;
 }
 
+/** A flight's departure time, stops and length, e.g. "17:45 · Nonstop · 1h 35m". */
+function FlightLine({ flight }: { flight: FlightDetails }) {
+    const t = useTranslations();
+    const time = formatTime(flight.departAt);
+    const parts = [
+        time === '--:--' ? '' : time,
+        flight.stops === 0 ? t('flights.itinerary.nonstop') : t('flights.itinerary.stopCount', { count: flight.stops }),
+        formatDuration(flight.durationMinutes ?? undefined, {
+            hoursMinutes: (hours, minutes) => t('flights.durationParts.hoursMinutes', { hours, minutes }),
+            minutesOnly: minutes => t('flights.durationParts.minutesOnly', { minutes }),
+        }),
+    ].filter(Boolean);
+    return <p className="mt-0.5 text-xs text-slate-600 dark:text-white/65">{parts.join(' · ')}</p>;
+}
+
 /**
- * One provider's cheapest offer. Its figure is the one it was ranked on: a night's stay, or one
- * traveller's fare. Our own fare for several travellers also shows the total the list shows; an
- * Aviasales fare carries the note that it is indicative.
+ * One row: our cheapest offer, or one partner fare. Its figure is the one it was ranked on: a
+ * night's stay, or one traveller's fare. Our own fare for several travellers also shows the total
+ * the list shows; an Aviasales fare carries the note that it is indicative. A flight also shows its
+ * departure time, stops and length.
  */
 function OfferRow({ offer, cheapest, ...actions }: PickActions & { offer: ComparedOffer; cheapest: boolean }) {
     const t = useTranslations('recommendations');
@@ -86,6 +103,7 @@ function OfferRow({ offer, cheapest, ...actions }: PickActions & { offer: Compar
                 {offer.title !== provider && (
                     <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-white/65">{offer.title}</p>
                 )}
+                {offer.flight && <FlightLine flight={offer.flight} />}
                 {offer.price?.basis === 'from' && (
                     <p className="mt-0.5 text-[11px] text-slate-500 dark:text-white/45">{t('fromHint')}</p>
                 )}
@@ -123,10 +141,10 @@ function CompareItem({ pick }: { pick: RecommendedPick }) {
 }
 
 /**
- * The price comparison (spec: docs/superpowers/specs/2026-12-10-price-comparison-design.md): each
- * provider's cheapest offer in the order api-v2 ranked them, then the partners without a price as
- * links. Renders nothing unless a partner adds something: our own price alone is on the page
- * already. Rows and links the page cannot act on are dropped (`canShow`).
+ * The price comparison (spec: docs/superpowers/specs/2026-12-10-price-comparison-design.md): our
+ * cheapest offer and each partner fare (every Aviasales fare for the date), in the order api-v2
+ * ranked them, then the partners without a price as links. Renders nothing unless a partner adds
+ * something: our own price alone is on the page already. Rows and links the page cannot act on are dropped (`canShow`).
  */
 export function PriceComparison({ offers, compare, className, ...actions }: PickActions & {
     offers: ComparedOffer[];
@@ -149,7 +167,8 @@ export function PriceComparison({ offers, compare, className, ...actions }: Pick
                 <ol className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-slate-900">
                     {rows.map((offer, i) => (
                         <OfferRow
-                            key={`${offer.source}:${offer.brand ?? ''}`}
+                            // One brand can have several fares: the position tells them apart.
+                            key={`${offer.source}:${offer.brand ?? ''}:${i}`}
                             offer={offer}
                             cheapest={i === 0 && rows.length > 1}
                             {...actions}

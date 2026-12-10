@@ -76,6 +76,35 @@ describe('PriceComparison', () => {
         expect(link).toHaveAttribute('rel', 'sponsored noopener');
     });
 
+    it("shows each fare's departure time, stops and length", () => {
+        const theirs: ComparedOffer = { ...aviasales, flight: { departAt: '2027-01-10T00:35:00+08:00', stops: 0, durationMinutes: 255 } };
+        const ours: ComparedOffer = { ...ownFlight, flight: { departAt: '2027-01-10T09:00', stops: 1, durationMinutes: 45 } };
+        renderWithIntl(<PriceComparison offers={[ours, theirs]} compare={[]} onFlightPick={onFlightPick} />);
+        const [first, second] = rows();
+        // the airport's local time as given, never moved to the browser's zone
+        expect(within(first).getByText('09:00 · 1 stop · 45m')).toBeInTheDocument();
+        expect(within(second).getByText('00:35 · Nonstop · 4h 15m')).toBeInTheDocument();
+    });
+
+    it('leaves out a length the source did not give', () => {
+        const theirs: ComparedOffer = { ...aviasales, flight: { departAt: '2027-01-10T23:35:00+08:00', stops: 2, durationMinutes: null } };
+        renderWithIntl(<PriceComparison offers={[theirs]} compare={[]} />);
+        expect(screen.getByText('23:35 · 2 stops')).toBeInTheDocument();
+    });
+
+    it('lists several fares from one partner, each a row of its own', () => {
+        const later: ComparedOffer = {
+            ...aviasales, title: '7C2302 MNL → SEL', target: { type: 'external', url: `${AVIASALES_URL}-7C` },
+            rankPrice: { amount: 214, currency: 'USD', per: 'traveller' },
+        };
+        renderWithIntl(<PriceComparison offers={[ownFlight, aviasales, later]} compare={[]} onFlightPick={onFlightPick} />);
+        const [, second, third] = rows();
+        expect(rows()).toHaveLength(3);
+        expect(within(second).getByText('5J MNL → SEL')).toBeInTheDocument();
+        expect(within(third).getByText('7C2302 MNL → SEL')).toBeInTheDocument();
+        expect(within(third).getByRole('link', { name: /Open Aviasales/ })).toHaveAttribute('href', `${AVIASALES_URL}-7C`);
+    });
+
     it('gives a single priced row no Cheapest badge', () => {
         renderWithIntl(<PriceComparison offers={[ownHotel]} compare={[traveloka]} hotelHref={id => `/property/${id}`} />);
         expect(screen.queryByText('Cheapest')).not.toBeInTheDocument();

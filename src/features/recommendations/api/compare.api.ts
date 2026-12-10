@@ -24,7 +24,7 @@ export type ComparedOffer = RecommendedPick & { rankPrice: RankPrice };
 export interface CompareResponse {
     requestId: string;
     kind: 'hotel' | 'flight';
-    /** Priced, cheapest first, one per provider. */
+    /** Priced, cheapest first: our cheapest offer, and each partner fare (every Aviasales fare for the date). */
     offers: ComparedOffer[];
     /** Partners with no price, one per brand, in api-v2's brand order. */
     compare: RecommendedPick[];

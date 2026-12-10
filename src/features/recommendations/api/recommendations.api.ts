@@ -72,6 +72,16 @@ export interface PickDeal {
     terms: string | null;
 }
 
+/**
+ * What a flight row shows under its title. `departAt` is the local airport time as the source gave
+ * it (read with formatTime, never through a Date); `durationMinutes` is the outbound flight's.
+ */
+export interface FlightDetails {
+    departAt: string;
+    stops: number;
+    durationMinutes: number | null;
+}
+
 export interface RecommendedPick {
     kind: PickKind;
     source: 'cheapestgo' | 'partner';
@@ -85,6 +95,8 @@ export interface RecommendedPick {
     sponsored: boolean;
     /** Null unless the pick is a deal. Absent from an api-v2 that predates deals. */
     deal?: PickDeal | null;
+    /** A flight's details; null otherwise. Absent from an api-v2 that predates them. */
+    flight?: FlightDetails | null;
 }
 
 export interface RecommendationsResponse {

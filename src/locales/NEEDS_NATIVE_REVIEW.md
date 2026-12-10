@@ -764,8 +764,8 @@ name a screen reader gives its region. Written by Claude (2026-12-09).
 
 ## Price comparison — hotel and flight search
 
-The "Compare prices" section: each provider's cheapest price, and links to partners that publish
-none. Written by Claude (2026-12-10).
+The "Compare prices" section: our cheapest price and each partner fare, and links to partners that
+publish none. Written by Claude (2026-12-10).
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
