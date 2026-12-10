@@ -776,3 +776,5 @@ publish none. Written by Claude (2026-12-10).
 | `recommendations.compare.fromPerTraveller` | from {price} per traveller | 1인 {price}부터 | 1名 {price}〜 | 每人 {price} 起 |
 | `recommendations.compare.alsoCheck` | Also check prices on | 다른 사이트 가격도 확인해 보세요 | ほかのサイトの料金もチェック | 也可以在这些网站查看价格 |
 | `recommendations.compare.seePrice` | Check {brand} | {brand}에서 확인 | {brand}で確認 | 查看 {brand} |
+| `recommendations.compare.showAll` | Show all {count} prices | 가격 {count}개 모두 보기 | {count}件の料金をすべて表示 | 查看全部 {count} 个价格 |
+| `recommendations.compare.showFewer` | Show fewer | 간단히 보기 | 表示を減らす | 收起 |

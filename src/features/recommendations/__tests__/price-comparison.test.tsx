@@ -105,6 +105,43 @@ describe('PriceComparison', () => {
         expect(within(third).getByRole('link', { name: /Open Aviasales/ })).toHaveAttribute('href', `${AVIASALES_URL}-7C`);
     });
 
+    describe('with more than five rows', () => {
+        // Ten Aviasales flights from $60 to $105, and our fare at $95 ranked eighth
+        const fares: ComparedOffer[] = Array.from({ length: 10 }, (_, i) => ({
+            ...aviasales,
+            title: `5J${500 + i} MNL → SEL`,
+            target: { type: 'external', url: `${AVIASALES_URL}-${i}` },
+            rankPrice: { amount: 60 + i * 5, currency: 'USD', per: 'traveller' },
+        }));
+        const ranked = [...fares.slice(0, 7), ownFlight, ...fares.slice(7)];
+        const titles = () => rows().map(li => within(li).queryByText(/MNL → SEL$/)?.textContent ?? 'ours');
+
+        it('shows the five cheapest and our own fare, the rest behind "Show all"', () => {
+            renderWithIntl(<PriceComparison offers={ranked} compare={[]} onFlightPick={onFlightPick} />);
+            expect(titles()).toEqual(['5J500 MNL → SEL', '5J501 MNL → SEL', '5J502 MNL → SEL', '5J503 MNL → SEL', '5J504 MNL → SEL', 'Cebu Pacific MNL → SEL']);
+            const toggle = screen.getByRole('button', { name: 'Show all 11 prices' });
+            expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+            fireEvent.click(toggle);
+            expect(rows()).toHaveLength(11);
+            expect(screen.getByRole('button', { name: 'Show fewer' })).toHaveAttribute('aria-expanded', 'true');
+
+            fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
+            expect(rows()).toHaveLength(6);
+        });
+
+        it('keeps the Cheapest badge on the first row only', () => {
+            renderWithIntl(<PriceComparison offers={ranked} compare={[]} onFlightPick={onFlightPick} />);
+            expect(screen.getAllByText('Cheapest')).toHaveLength(1);
+            expect(within(rows()[0]).getByText('Cheapest')).toBeInTheDocument();
+        });
+    });
+
+    it('needs no "Show all" with five rows or fewer', () => {
+        renderWithIntl(<PriceComparison offers={[ownFlight, aviasales]} compare={[]} onFlightPick={onFlightPick} />);
+        expect(screen.queryByRole('button', { name: /Show all/ })).not.toBeInTheDocument();
+    });
+
     it('gives a single priced row no Cheapest badge', () => {
         renderWithIntl(<PriceComparison offers={[ownHotel]} compare={[traveloka]} hotelHref={id => `/property/${id}`} />);
         expect(screen.queryByText('Cheapest')).not.toBeInTheDocument();

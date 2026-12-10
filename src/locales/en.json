@@ -3244,7 +3244,9 @@
       "perTraveller": "{price} per traveller",
       "fromPerTraveller": "from {price} per traveller",
       "alsoCheck": "Also check prices on",
-      "seePrice": "Check {brand}"
+      "seePrice": "Check {brand}",
+      "showAll": "Show all {count} prices",
+      "showFewer": "Show fewer"
     }
   },
   "partners": {

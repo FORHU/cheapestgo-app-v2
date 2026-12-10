@@ -3244,7 +3244,9 @@
       "perTraveller": "1인 {price}",
       "fromPerTraveller": "1인 {price}부터",
       "alsoCheck": "다른 사이트 가격도 확인해 보세요",
-      "seePrice": "{brand}에서 확인"
+      "seePrice": "{brand}에서 확인",
+      "showAll": "가격 {count}개 모두 보기",
+      "showFewer": "간단히 보기"
     }
   },
   "partners": {

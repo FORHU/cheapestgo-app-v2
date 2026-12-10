@@ -173,9 +173,10 @@ uses results the page already has, which is what keeps it inside the **TGX Sched
 The "Compare prices" section on the hotel and flight search pages, above **Picked for your
 trip**, served by `POST /api/v2/recommendations/compare` in api-v2. For the trip on the page it
 ranks, per night for stays and per traveller for flights, CheapestGo's cheapest price (from the
-results the page already has) with every priced fare an affiliate partner has: on flights, each
-Aviasales fare cached for the searched date, as a row of its own with its flight number,
-departure time, stops and length. Partners that publish no price (Traveloka, Booking.com,
+results the page already has) with every priced fare an affiliate partner has: on flights, up to
+ten Aviasales flights cached for the searched date (one row per flight, at the cheapest agency's
+fare), each with its flight number, departure time, stops and length. The five cheapest rows and
+ours show; the rest wait behind "Show all". Partners that publish no price (Traveloka, Booking.com,
 Trip.com) are listed as links to check. Every partner row and link is a referral link. A plain
 function ranks them; no LLM is involved. A compared offer is one price for the trip, not an
 **Offer** in the Room sense. Spec: `docs/superpowers/specs/2026-12-10-price-comparison-design.md`.

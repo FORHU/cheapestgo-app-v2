@@ -3244,7 +3244,9 @@
       "perTraveller": "每人 {price}",
       "fromPerTraveller": "每人 {price} 起",
       "alsoCheck": "也可以在这些网站查看价格",
-      "seePrice": "查看 {brand}"
+      "seePrice": "查看 {brand}",
+      "showAll": "查看全部 {count} 个价格",
+      "showFewer": "收起"
     }
   },
   "partners": {

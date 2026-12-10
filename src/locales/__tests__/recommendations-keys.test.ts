@@ -49,6 +49,8 @@ const USED = [
     'recommendations.compare.fromPerTraveller',
     'recommendations.compare.alsoCheck',
     'recommendations.compare.seePrice',
+    'recommendations.compare.showAll',
+    'recommendations.compare.showFewer',
     'partners.bannerLabel',
     'partners.bannerRegion',
 ];

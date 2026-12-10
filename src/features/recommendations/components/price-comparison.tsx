@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, Scale } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -140,11 +140,16 @@ function CompareItem({ pick }: { pick: RecommendedPick }) {
     );
 }
 
+/** Rows shown before "Show all": the cheapest few, and our own fare wherever it ranks. */
+const VISIBLE_ROWS = 5;
+
 /**
  * The price comparison (spec: docs/superpowers/specs/2026-12-10-price-comparison-design.md): our
- * cheapest offer and each partner fare (every Aviasales fare for the date), in the order api-v2
- * ranked them, then the partners without a price as links. Renders nothing unless a partner adds
- * something: our own price alone is on the page already. Rows and links the page cannot act on are dropped (`canShow`).
+ * cheapest offer and each partner fare (up to ten Aviasales flights for the date), in the order
+ * api-v2 ranked them, then the partners without a price as links. Past VISIBLE_ROWS the rest wait
+ * behind "Show all", except our own fare, which always shows: it is what the others are compared
+ * with. Renders nothing unless a partner adds something: our own price alone is on the page
+ * already. Rows and links the page cannot act on are dropped (`canShow`).
  */
 export function PriceComparison({ offers, compare, className, ...actions }: PickActions & {
     offers: ComparedOffer[];
@@ -153,6 +158,8 @@ export function PriceComparison({ offers, compare, className, ...actions }: Pick
 }) {
     const t = useTranslations('recommendations');
     const headingId = useId();
+    const listId = useId();
+    const [showAll, setShowAll] = useState(false);
     const rows = offers.filter(o => canShow(o, actions));
     const links = compare.filter(p => canShow(p, actions));
     if (!rows.some(o => o.sponsored) && links.length === 0) return null;
@@ -164,8 +171,8 @@ export function PriceComparison({ offers, compare, className, ...actions }: Pick
                 <h2 id={headingId} className="text-sm font-bold text-slate-900 dark:text-white">{t('compare.title')}</h2>
             </div>
             {rows.length > 0 && (
-                <ol className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-slate-900">
-                    {rows.map((offer, i) => (
+                <ol id={listId} className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-slate-900">
+                    {rows.map((offer, i) => (showAll || i < VISIBLE_ROWS || offer.source === 'cheapestgo') && (
                         <OfferRow
                             // One brand can have several fares: the position tells them apart.
                             key={`${offer.source}:${offer.brand ?? ''}:${i}`}
@@ -175,6 +182,17 @@ export function PriceComparison({ offers, compare, className, ...actions }: Pick
                         />
                     ))}
                 </ol>
+            )}
+            {rows.length > VISIBLE_ROWS && (
+                <button
+                    type="button"
+                    aria-expanded={showAll}
+                    aria-controls={listId}
+                    onClick={() => setShowAll(open => !open)}
+                    className="mt-2 text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                >
+                    {showAll ? t('compare.showFewer') : t('compare.showAll', { count: rows.length })}
+                </button>
             )}
             {links.length > 0 && (
                 <div className="mt-3">
