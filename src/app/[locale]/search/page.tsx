@@ -10,7 +10,7 @@ import Image from 'next/image';
 import type { MappableProperty, ApiHotel } from '@/shared/components/map/types';
 import { toMappable, applyContentPatch, isWithinKm, type ContentPatch } from '@/shared/components/map/toMappable';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
-import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
+import { TripPriceComparison } from '@/features/recommendations/components/trip-price-comparison';
 import { PartnerBanner } from '@/features/partners/components/partner-banner';
 import { hotelSearchRequest } from '@/features/recommendations/lib/build-request';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
@@ -1046,11 +1046,11 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     [sorted, currency]);
 
     /**
-     * Grokbot's request, once the stream has finished: while it runs, the list (and so the
-     * request) changes with every batch. The builder sends the cheapest ten priced stays, not
-     * the order on screen, so re-sorting builds an equal body and asks nothing new.
+     * The price comparison's request, once the stream has finished: while it runs, the list (and
+     * so the request) changes with every batch. The builder sends the cheapest ten priced stays,
+     * not the order on screen, so re-sorting builds an equal body and asks nothing new.
      */
-    const recsRequest = useMemo(() => (status !== 'done' ? null : hotelSearchRequest({
+    const compareRequest = useMemo(() => (status !== 'done' ? null : hotelSearchRequest({
         destination,
         countryCode,
         checkIn,
@@ -1710,8 +1710,8 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     edges at every width. */}
                 <div className={cn('py-6', SHELL_GUTTER)}>
                     <div className={cn('w-full', SHELL_CAP)}>
-                        <TripRecommendations
-                            request={recsRequest}
+                        <TripPriceComparison
+                            request={compareRequest}
                             hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
                             className="mb-6"
                         />

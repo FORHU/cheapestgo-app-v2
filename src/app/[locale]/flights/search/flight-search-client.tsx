@@ -17,7 +17,7 @@ import { BRAND, brandTheme } from '@/shared/lib/palette';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
-import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
+import { TripPriceComparison } from '@/features/recommendations/components/trip-price-comparison';
 import { PartnerBanner } from '@/features/partners/components/partner-banner';
 import { flightSearchRequest } from '@/features/recommendations/lib/build-request';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
@@ -516,10 +516,10 @@ export function FlightSearchClient() {
 
     const locale = useLocale();
     /**
-     * Grokbot's request, once the fares are in. Prices go in the currency the cards print
-     * (`shownCurrency`); a fare the page cannot show in it yet is left out.
+     * The price comparison's request, once the fares are in. Prices go in the currency the cards
+     * print (`shownCurrency`); a fare the page cannot show in it yet is left out.
      */
-    const recsRequest = useMemo(() => (state.status !== 'success' ? null : flightSearchRequest({
+    const compareRequest = useMemo(() => (state.status !== 'success' ? null : flightSearchRequest({
         destinationCity,
         destinationIata: resolveIATA(params.destination),
         originIata:      resolveIATA(params.origin),
@@ -540,7 +540,7 @@ export function FlightSearchClient() {
         shownCurrency, userCurrency, locale, allOffers,
     ]);
 
-    /** An own flight picked from the strip goes through its card's select: the fare is re-checked first. */
+    /** Our own fare picked in the price comparison goes through its card's select: the fare is re-checked first. */
     const pickFlight = useCallback((offerId: string) => {
         const offer = allOffers.find((o) => o.offerId === offerId);
         if (offer) void handleSelect(offer);
@@ -722,7 +722,7 @@ export function FlightSearchClient() {
                                     </div>
                                 )}
 
-                                <TripRecommendations request={recsRequest} onFlightPick={pickFlight} className="mb-4" />
+                                <TripPriceComparison request={compareRequest} onFlightPick={pickFlight} className="mb-4" />
                                 {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
                                         <h3 className="font-medium text-slate-900 dark:text-white">{tAll('flights.results.noMatch')}</h3>

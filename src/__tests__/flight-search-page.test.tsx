@@ -34,12 +34,12 @@ vi.mock('@/shared/lib/http', () => ({
 vi.mock('@/shared/auth/store', () => ({ useAuthStore: () => ({ user: null, isLoading: false }) }));
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: vi.fn() }) }));
 // Not what is under test, and each brings a world of its own: the route and trip editors, the
-// currency and language menus, a price-alert subscription, Grokbot's picks and the partner
+// currency and language menus, a price-alert subscription, the price comparison and the partner
 // banner (queries the app's root provider serves, tested in src/features/recommendations and
 // src/features/partners).
 vi.mock('@/features/flights/components/flight-search-top-bar', () => ({ FlightSearchTopBar: () => null }));
 vi.mock('@/features/flights/components/PriceAlertButton', () => ({ PriceAlertButton: () => null }));
-vi.mock('@/features/recommendations/components/trip-recommendations', () => ({ TripRecommendations: () => null }));
+vi.mock('@/features/recommendations/components/trip-price-comparison', () => ({ TripPriceComparison: () => null }));
 vi.mock('@/features/partners/components/partner-banner', () => ({ PartnerBanner: () => null }));
 
 import { FlightSearchClient } from '@/app/[locale]/flights/search/flight-search-client';
