@@ -86,7 +86,7 @@ describe('stays — where, then when, then who', () => {
         const user = userEvent.setup();
         renderWithIntl(<StepSearch mode="stays" />);
         await user.type(screen.getByRole('combobox'), 'Hilton Tokyo{Enter}');
-        expect(await screen.findByRole('option', { name: /Osaka/ })).toBeVisible();
+        await waitFor(() => expect(screen.getByRole('option', { name: /Osaka/ })).toBeVisible());
         expect(question()).toBe('Where do you want to stay?');
         await user.click(screen.getByRole('option', { name: /Osaka/ }));
         await user.click(screen.getByRole('button', { name: 'Next: dates' }));
