@@ -1,7 +1,7 @@
 # Grokbot — Travel Recommender with Affiliate Partner Picks
 
 **Date:** 2026-12-04
-**Superseded 2026-12-10:** the strip and its Grok ranker were removed. api-v2's recommendations module now serves the price comparison and the banners only ([2026-12-10-price-comparison-design.md](2026-12-10-price-comparison-design.md)).
+**Updated 2026-12-10:** Grok was removed. The strip stays, its picks in the order the fallback ranker gave (api-v2 `src/lib/recommendations/ranking.ts`), with no reasons. The hotel and flight search pages also show the price comparison above it ([2026-12-10-price-comparison-design.md](2026-12-10-price-comparison-design.md)).
 **Status:** Implemented in api-v2 (`feat/grokbot-recommender`). UI on app-v2 `feat/grokbot-ui`, merged
 to staging in #95 (hotel search list view, flight search, property; plan
 `docs/superpowers/plans/2026-12-07-grokbot-ui.md`). Travelpayouts Drive live on the landing page since

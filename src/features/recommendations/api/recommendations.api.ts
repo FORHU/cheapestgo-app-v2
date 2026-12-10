@@ -1,12 +1,14 @@
+import { http } from '@/shared/lib/http';
+
 /**
- * The shapes api-v2's recommendations module shares with the app: a trip and the page's own
- * results going in, own and partner offers coming out. They mirror api-v2
- * `src/lib/recommendations/types.ts`; keep the two in step. The price comparison
- * (compare.api.ts) is the one call that uses them.
+ * POST /api/v2/recommendations — the "Picked for your trip" strip. These types mirror api-v2
+ * `src/lib/recommendations/types.ts`; keep the two in step. The price comparison's
+ * (compare.api.ts) are built on them.
+ * Spec: docs/superpowers/specs/2026-12-04-grokbot-recommender-design.md (Grok since removed: the
+ * picks come in a fixed order).
  */
 
-/** What an offer can be. */
-export type PickKind = 'hotel' | 'flight';
+export type PickKind = 'hotel' | 'flight' | 'activity' | 'esim' | 'insurance' | 'transfer' | 'airport_service';
 /**
  * Where the asking page is. api-v2 turns it into the sub id of every partner link
  * (`grok_<surface>`: the Travelpayouts `sub_id`, the Partnerize `pubref`).
@@ -51,6 +53,8 @@ export interface RecommendationsRequest {
         locale: RecLocale;
     };
     ownResults?: { hotels?: OwnHotel[]; flights?: OwnFlight[] };
+    want?: PickKind[];
+    limit?: number;
 }
 
 export type PickTarget =
@@ -59,7 +63,7 @@ export type PickTarget =
     | { type: 'external'; url: string };
 
 /**
- * A deal set in api-v2's env (a RECOMMENDATION_DEAL_* variable): what its row shows besides its
+ * A deal set in api-v2's env (a RECOMMENDATION_DEAL_* variable): what its card shows besides its
  * title. `endsOn` is the deal's last day, YYYY-MM-DD. All three are null on a plain tracking link.
  */
 export interface PickDeal {
@@ -73,12 +77,22 @@ export interface RecommendedPick {
     source: 'cheapestgo' | 'partner';
     /** For a deal, the deal's own headline. */
     title: string;
-    /** Partner brand; null for CheapestGo's own. */
+    /** Partner brand; null for CheapestGo's own picks. */
     brand: string | null;
     price: { amount: number; currency: string; basis: 'nightly' | 'total' | 'from' } | null;
     target: PickTarget;
-    /** True for every partner offer: show the disclosure, mark the link sponsored. */
+    /** True for every partner pick: show the disclosure, mark the link sponsored. */
     sponsored: boolean;
-    /** Null unless the offer is a deal. */
+    /** Null unless the pick is a deal. Absent from an api-v2 that predates deals. */
     deal?: PickDeal | null;
+}
+
+export interface RecommendationsResponse {
+    requestId: string;
+    /** Empty while api-v2 has no partner program or deal configured. */
+    picks: RecommendedPick[];
+}
+
+export function fetchRecommendations(body: RecommendationsRequest): Promise<RecommendationsResponse> {
+    return http.post<RecommendationsResponse>('/recommendations', body);
 }

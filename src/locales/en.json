@@ -3207,10 +3207,13 @@
     }
   },
   "recommendations": {
+    "title": "Picked for your trip",
     "disclosure": "Prices and links from our partners are sponsored. We may earn a commission if you book with them, at no extra cost to you.",
     "sponsored": "Sponsored",
     "price": {
-      "total": "{price} total"
+      "nightly": "{price} / night",
+      "total": "{price} total",
+      "from": "from {price}"
     },
     "fromHint": "Indicative price from searches in the last 2 days. Current fares and availability may differ.",
     "cta": {
@@ -3218,8 +3221,18 @@
       "flight": "Select flight",
       "partner": "Open {brand}"
     },
+    "partnerLine": {
+      "hotel": "Compare more stays on {brand}",
+      "flight": "Compare fares on {brand}",
+      "activity": "Tours and things to do on {brand}",
+      "esim": "Mobile data for your trip from {brand}",
+      "insurance": "Travel insurance from {brand}",
+      "transfer": "Airport transfers from {brand}",
+      "airport_service": "Fast track and lounges with {brand}"
+    },
     "opensNewTab": "(opens in a new tab)",
     "deal": {
+      "ends": "Ends {date}",
       "code": "Code",
       "copy": "Copy",
       "copied": "Copied"

@@ -5,7 +5,8 @@ import ja from '../ja.json';
 import zh from '../zh.json';
 
 /**
- * The price comparison and the partner banners, in every language the storefront serves.
+ * The strip, the price comparison and the partner banners, in every language the storefront
+ * serves.
  *
  * Every placeholder must survive translation: a Korean line that dropped `{brand}` would name
  * no partner at all, and one that dropped `{price}` would show no price.
@@ -22,18 +23,25 @@ const read = (messages: Messages, path: string): unknown =>
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 
+const KINDS = ['hotel', 'flight', 'activity', 'esim', 'insurance', 'transfer', 'airport_service'];
+
 const USED = [
+    'recommendations.title',
     'recommendations.disclosure',
     'recommendations.sponsored',
+    'recommendations.price.nightly',
     'recommendations.price.total',
+    'recommendations.price.from',
     'recommendations.fromHint',
     'recommendations.cta.hotel',
     'recommendations.cta.flight',
     'recommendations.cta.partner',
     'recommendations.opensNewTab',
+    'recommendations.deal.ends',
     'recommendations.deal.code',
     'recommendations.deal.copy',
     'recommendations.deal.copied',
+    ...KINDS.map(k => `recommendations.partnerLine.${k}`),
     'recommendations.compare.title',
     'recommendations.compare.cheapest',
     'recommendations.compare.perNight',
@@ -45,7 +53,7 @@ const USED = [
     'partners.bannerRegion',
 ];
 
-describe('Price comparison and partner banner messages', () => {
+describe('Partner offer and banner messages', () => {
     it.each(USED)('%s is in English', key => {
         expect(typeof read(en, key)).toBe('string');
     });

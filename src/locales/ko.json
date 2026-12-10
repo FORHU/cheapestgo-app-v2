@@ -3207,10 +3207,13 @@
     }
   },
   "recommendations": {
+    "title": "여행 맞춤 추천",
     "disclosure": "제휴사의 가격과 링크는 스폰서 콘텐츠입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다.",
     "sponsored": "스폰서",
     "price": {
-      "total": "총 {price}"
+      "nightly": "1박 {price}",
+      "total": "총 {price}",
+      "from": "{price}부터"
     },
     "fromHint": "최근 2일간의 검색 결과를 바탕으로 한 참고 요금입니다. 현재 요금과 좌석 상황은 다를 수 있습니다.",
     "cta": {
@@ -3218,8 +3221,18 @@
       "flight": "항공편 선택",
       "partner": "{brand}에서 보기"
     },
+    "partnerLine": {
+      "hotel": "{brand}에서 더 많은 숙소 비교",
+      "flight": "{brand}에서 항공권 요금 비교",
+      "activity": "{brand}의 투어 및 즐길 거리",
+      "esim": "{brand}의 여행용 모바일 데이터",
+      "insurance": "{brand}의 여행자 보험",
+      "transfer": "{brand}의 공항 픽업·샌딩",
+      "airport_service": "{brand}의 패스트트랙 및 라운지"
+    },
     "opensNewTab": "(새 탭에서 열림)",
     "deal": {
+      "ends": "{date} 종료",
       "code": "코드",
       "copy": "복사",
       "copied": "복사됨"

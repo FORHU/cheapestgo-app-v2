@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { FlightOffer } from '@/shared/types';
-import { flightSearchRequest, hotelSearchRequest, type ListedHotel } from '../lib/build-request';
+import {
+    flightSearchRequest, hotelSearchRequest, propertyRequest, searchStripRequest, type ListedHotel,
+} from '../lib/build-request';
 
 const party = { adults: 2, children: 0, currency: 'USD', locale: 'en' };
 
@@ -121,5 +123,45 @@ describe('flightSearchRequest', () => {
         const trip = ask([], { originIata: null, destinationIata: 'Seoul' })!.trip;
         expect(trip).not.toHaveProperty('origin');
         expect(trip.destination).toEqual({ city: 'Seoul' });
+    });
+});
+
+describe('searchStripRequest', () => {
+    it("asks the strip about the comparison's trip and own results, every kind, six picks", () => {
+        const compare = hotelSearchRequest({
+            ...party, destination: 'Seoul', checkIn: '2027-01-10', checkOut: '2027-01-17', hotels: [hotel('h1', 60)],
+        });
+        expect(searchStripRequest(compare)).toEqual({ ...compare, limit: 6 });
+        expect(searchStripRequest(compare)).not.toHaveProperty('want');
+    });
+
+    it('asks nothing while the comparison asks nothing', () => {
+        expect(searchStripRequest(null)).toBeNull();
+    });
+});
+
+describe('propertyRequest', () => {
+    it('asks for what else the trip needs, a flight included, never another hotel', () => {
+        expect(propertyRequest({ ...party, city: 'Seoul', checkIn: '2027-01-10', checkOut: '2027-01-17' })).toEqual({
+            surface: 'property',
+            trip: {
+                destination: { city: 'Seoul' }, checkIn: '2027-01-10', checkOut: '2027-01-17',
+                adults: 2, children: 0, currency: 'USD', locale: 'en',
+            },
+            want: ['flight', 'activity', 'esim', 'insurance', 'transfer', 'airport_service'],
+            limit: 4,
+        });
+    });
+
+    it("names the hotel's country when the page has its code, so an eSIM is found by country", () => {
+        const at = (countryCode: string) => propertyRequest({
+            ...party, city: 'Manila', countryCode, checkIn: '2027-01-10', checkOut: '2027-01-17',
+        })!.trip.destination;
+        expect(at('ph')).toEqual({ city: 'Manila', countryCode: 'PH' });
+        expect(at('Philippines')).toEqual({ city: 'Manila' });
+    });
+
+    it("asks nothing until the hotel's city is known", () => {
+        expect(propertyRequest({ ...party, city: null, checkIn: '2027-01-10', checkOut: '2027-01-17' })).toBeNull();
     });
 });

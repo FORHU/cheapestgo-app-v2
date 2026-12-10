@@ -11,8 +11,9 @@ import type { MappableProperty, ApiHotel } from '@/shared/components/map/types';
 import { toMappable, applyContentPatch, isWithinKm, type ContentPatch } from '@/shared/components/map/toMappable';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
 import { TripPriceComparison } from '@/features/recommendations/components/trip-price-comparison';
+import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
 import { PartnerBanner } from '@/features/partners/components/partner-banner';
-import { hotelSearchRequest } from '@/features/recommendations/lib/build-request';
+import { hotelSearchRequest, searchStripRequest } from '@/features/recommendations/lib/build-request';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
 import { HotelFilters, type HotelFiltersState } from '@/features/hotels/components/hotel-filters';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
@@ -1061,6 +1062,8 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         locale,
         hotels:   listHotels,
     })), [status, destination, countryCode, checkIn, checkOut, adults, children, currency, locale, listHotels]);
+    /** The "Picked for your trip" strip asks about the same search. */
+    const stripRequest = useMemo(() => searchStripRequest(compareRequest), [compareRequest]);
 
     /**
      * Price bounds for the filter panel's slider, in the user's own currency —
@@ -1712,6 +1715,11 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     <div className={cn('w-full', SHELL_CAP)}>
                         <TripPriceComparison
                             request={compareRequest}
+                            hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
+                            className="mb-6"
+                        />
+                        <TripRecommendations
+                            request={stripRequest}
                             hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
                             className="mb-6"
                         />

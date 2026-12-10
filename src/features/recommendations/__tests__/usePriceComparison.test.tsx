@@ -52,8 +52,8 @@ describe('usePriceComparison', () => {
         expect(post).not.toHaveBeenCalled();
     });
 
-    it('shows nothing when the answer is not a comparison, such as an older API answering for the strip', async () => {
-        post.mockResolvedValue({ requestId: 'r1', ranker: 'grok', picks: [] });
+    it("shows nothing when the answer is not a comparison, such as the strip's", async () => {
+        post.mockResolvedValue({ requestId: 'r1', picks: [] });
         const { result } = renderComparison(REQUEST);
         await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
         // Let the answer land and the hook render with it, rather than checking the empty start.
