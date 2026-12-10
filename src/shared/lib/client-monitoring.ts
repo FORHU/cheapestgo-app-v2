@@ -3,11 +3,17 @@ import { DEPLOYMENT_BRAND_NAME } from './brand';
 
 const surface = DEPLOYMENT_BRAND_NAME === 'AirangGo' ? 'airanggo' : 'cheapestgo';
 
+const ids = new WeakMap<object, string>();
+export function correlatedError<T extends Error>(error: T, response: Response): T {
+    const id = response.headers?.get('x-request-id');
+    if (id) ids.set(error, id);
+    return error;
+}
+
 export function installMonitoring(browser: Window, sample = Math.random) {
     const fetch = browser.fetch.bind(browser);
     const api = new URL(env.NEXT_PUBLIC_API_URL, browser.location.href);
     const endpoint = api.href.replace(/\/$/, '') + '/client-events';
-    const ids = new WeakMap<object, string>();
     const newId = () => browser.crypto?.randomUUID?.();
     const workflows = new Map<string, { id: string; inCheckout: boolean }>();
     function workflow(path: string, requestId: string) {
