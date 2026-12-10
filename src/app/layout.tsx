@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Fredoka, Open_Sans, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ClientMonitoring } from './client-monitoring';
 import './globals.css';
@@ -20,17 +20,33 @@ import { ogLocale } from '@/shared/lib/seo';
 // 400–800 range, carrying both body and display weights (see globals.css, which
 // binds --font-sans and --font-display to it). JetBrains Mono stays reserved for
 // prices, times and durations so numeric columns keep their tabular alignment.
-const plusJakartaSans = Plus_Jakarta_Sans({
-    subsets: ['latin'],
+const plusJakartaSans = localFont({
+    src: './fonts/plus-jakarta-sans.woff2',
+    weight: '200 800',
     variable: '--font-plus-jakarta',
     display: 'swap',
 });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'optional' });
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-fredoka' });
+const jetbrainsMono = localFont({
+    src: './fonts/jetbrains-mono.woff2',
+    weight: '100 800',
+    variable: '--font-mono',
+    display: 'optional',
+});
+const fredoka = localFont({
+    src: './fonts/fredoka.woff2',
+    weight: '500 700',
+    variable: '--font-fredoka',
+    display: 'swap',
+});
 
 // The landing page is the only surface on Open Sans — it rebinds --font-sans and
 // --font-display to this variable on its own root (see src/app/page.tsx).
-const openSans = Open_Sans({ subsets: ['latin'], variable: '--font-open-sans', display: 'swap' });
+const openSans = localFont({
+    src: './fonts/open-sans.woff2',
+    weight: '300 800',
+    variable: '--font-open-sans',
+    display: 'swap',
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://cheapestgo.com';
 

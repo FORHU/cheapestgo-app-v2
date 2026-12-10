@@ -70,17 +70,4 @@ jobs:
 
       - name: Build
         if: '!cancelled()'
-        # Retried once because `next/font/google` downloads every family from Google at build
-        # time, and a bad response there fails the whole build with a stack that names none of
-        # it: the loader regex-matches the CSS it fetched and reads `[1]` of a null match, so it
-        # surfaces as `TypeError: Cannot read properties of null (reading '1')` against
-        # `src/app/layout.tsx`.
-        #
-        # It is transient, and provably not the code: on 2026-12-09 commit 0382076 built
-        # successfully on its `push` run and failed on its `pull_request` run ten seconds later.
-        #
-        # A retry is a mitigation, not a cure — the real fix is to stop fetching fonts over the
-        # network during a build, by vendoring the files and loading them with `next/font/local`.
-        # Until then this trades a doubled build time on genuine failures for not blocking a
-        # merge on Google's availability. A second failure still fails the job.
-        run: pnpm build || (echo "::warning::build failed, retrying once — see the next/font note in ci.yml" && pnpm build)
+        run: pnpm build
