@@ -4,7 +4,7 @@ import React from 'react';
 import type { RecommendationsRequest } from '../api/recommendations.api';
 import { useRecommendations } from '../hooks/useRecommendations';
 import { RecommendationsStrip } from './recommendations-strip';
-import type { PickActions } from './recommendation-card';
+import type { PickActions } from './partner-actions';
 
 /**
  * What a page renders: its request in, the strip out. Pages build the request with

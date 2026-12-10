@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Sparkles } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import type { RecommendedPick } from '../api/recommendations.api';
-import { RecommendationCard, canShow, type PickActions } from './recommendation-card';
+import { RecommendationCard } from './recommendation-card';
+import { canShow, type PickActions } from './partner-actions';
 
 /**
  * Grokbot's picks under one heading: a row that scrolls sideways on a phone, and a grid from
