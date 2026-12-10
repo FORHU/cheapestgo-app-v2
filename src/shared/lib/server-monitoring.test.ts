@@ -1,7 +1,7 @@
 ﻿// @vitest-environment node
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, mkdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createServer as collector } from 'node:https';
 import type { AddressInfo } from 'node:net';
@@ -14,13 +14,17 @@ it('exports the Next route template and correlated span through a mutual TLS col
     const dir = mkdtempSync(join(tmpdir(), 'cg-next-monitoring-'));
     const cert = join(dir, 'cert.pem'), key = join(dir, 'key.pem'), ca = join(dir, 'ca.pem');
     const manifest = join(dir, 'server', 'app-paths-manifest.json');
-    const openssl = process.env.OPENSSL_BIN ?? 'openssl';
+    const bundled = join(process.env.ProgramFiles ?? '', 'Git', 'usr', 'bin', 'openssl.exe');
+    const openssl = process.env.OPENSSL_BIN ?? (process.platform === 'win32' && existsSync(bundled) ? bundled : 'openssl');
     execFileSync(openssl, ['req', '-new', '-newkey', 'rsa:2048', '-nodes', '-x509', '-days', '1', '-subj', '/CN=localhost',
         '-addext', 'subjectAltName=IP:127.0.0.1', '-keyout', key, '-out', cert], { stdio: 'ignore' });
     writeFileSync(ca, readFileSync(cert));
     mkdirSync(join(dir, 'server'));
     writeFileSync(manifest, JSON.stringify({ '/hotels/[id]/page': 'app/hotels/[id]/page.js' }));
-    const batches: Record<string, any> = {};
+    type Signal = { traceId: string; spanId: string; name?: string };
+    type Logs = { resourceLogs: { scopeLogs: { logRecords: Signal[] }[] }[] };
+    type Traces = { resourceSpans: { scopeSpans: { spans: Signal[] }[] }[] };
+    const batches: Record<string, unknown> = {};
     const receiver = collector({ key: readFileSync(key), cert: readFileSync(cert), ca: readFileSync(ca), requestCert: true }, (req, res) => {
         let text = ''; req.setEncoding('utf8'); req.on('data', data => { text += data; });
         req.on('end', () => { batches[req.url!] = JSON.parse(text); res.end('{}'); });
@@ -39,8 +43,8 @@ it('exports the Next route template and correlated span through a mutual TLS col
         const id = reply.headers.get('x-request-id');
         expect(id).toBeTruthy();
         await vi.waitFor(() => expect(Object.keys(batches).sort()).toEqual(['/v1/logs','/v1/traces']), { timeout: 6000 });
-        const record = batches['/v1/logs'].resourceLogs[0].scopeLogs[0].logRecords[0];
-        const span = batches['/v1/traces'].resourceSpans[0].scopeSpans[0].spans[0];
+        const record = (batches['/v1/logs'] as Logs).resourceLogs[0].scopeLogs[0].logRecords[0];
+        const span = (batches['/v1/traces'] as Traces).resourceSpans[0].scopeSpans[0].spans[0];
         expect(span).toMatchObject({ name: 'GET /hotels/[id]', traceId: record.traceId, spanId: record.spanId });
         expect(JSON.stringify(span)).toContain(id!);
         expect(JSON.stringify(batches)).not.toContain('PRIVATE');
