@@ -41,6 +41,13 @@ const USED = [
     'recommendations.deal.copy',
     'recommendations.deal.copied',
     ...KINDS.map(k => `recommendations.partnerLine.${k}`),
+    'recommendations.compare.title',
+    'recommendations.compare.cheapest',
+    'recommendations.compare.perNight',
+    'recommendations.compare.perTraveller',
+    'recommendations.compare.fromPerTraveller',
+    'recommendations.compare.alsoCheck',
+    'recommendations.compare.seePrice',
     'partners.bannerLabel',
     'partners.bannerRegion',
 ];

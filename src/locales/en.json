@@ -3208,7 +3208,7 @@
   },
   "recommendations": {
     "title": "Picked for your trip",
-    "disclosure": "Picks marked Sponsored are from our partners. We may earn a commission if you book with them, at no extra cost to you.",
+    "disclosure": "Prices and links from our partners are sponsored. We may earn a commission if you book with them, at no extra cost to you.",
     "sponsored": "Sponsored",
     "price": {
       "nightly": "{price} / night",
@@ -3236,6 +3236,15 @@
       "code": "Code",
       "copy": "Copy",
       "copied": "Copied"
+    },
+    "compare": {
+      "title": "Compare prices",
+      "cheapest": "Cheapest",
+      "perNight": "{price} / night",
+      "perTraveller": "{price} per traveller",
+      "fromPerTraveller": "from {price} per traveller",
+      "alsoCheck": "Also check prices on",
+      "seePrice": "Check {brand}"
     }
   },
   "partners": {

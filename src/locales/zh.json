@@ -3208,7 +3208,7 @@
   },
   "recommendations": {
     "title": "为您的旅程精选",
-    "disclosure": "标有“赞助”的推荐来自我们的合作伙伴。若您通过其预订，我们可能获得佣金，您无需额外付费。",
+    "disclosure": "合作伙伴的价格和链接为赞助内容。若您通过其预订，我们可能获得佣金，您无需额外付费。",
     "sponsored": "赞助",
     "price": {
       "nightly": "{price} / 晚",
@@ -3236,6 +3236,15 @@
       "code": "优惠码",
       "copy": "复制",
       "copied": "已复制"
+    },
+    "compare": {
+      "title": "比较价格",
+      "cheapest": "最低价",
+      "perNight": "{price} / 晚",
+      "perTraveller": "每人 {price}",
+      "fromPerTraveller": "每人 {price} 起",
+      "alsoCheck": "也可以在这些网站查看价格",
+      "seePrice": "查看 {brand}"
     }
   },
   "partners": {

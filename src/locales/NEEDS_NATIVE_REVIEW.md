@@ -729,7 +729,7 @@ line a reader relies on to tell our picks from paid ones. Review it first. Writt
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
 | `recommendations.title` | Picked for your trip | 여행 맞춤 추천 | あなたの旅へのおすすめ | 为您的旅程精选 |
-| `recommendations.disclosure` | Picks marked Sponsored are from our partners. We may earn a commission if you book with them, at no extra cost to you. | ‘스폰서’ 표시가 있는 항목은 제휴사 상품입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다. | 「スポンサー」と表示された項目は提携先の商品です。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。 | 标有“赞助”的推荐来自我们的合作伙伴。若您通过其预订，我们可能获得佣金，您无需额外付费。 |
+| `recommendations.disclosure` | Prices and links from our partners are sponsored. We may earn a commission if you book with them, at no extra cost to you. | 제휴사의 가격과 링크는 스폰서 콘텐츠입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다. | 提携先の料金とリンクはスポンサーによるものです。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。 | 合作伙伴的价格和链接为赞助内容。若您通过其预订，我们可能获得佣金，您无需额外付费。 |
 | `recommendations.sponsored` | Sponsored | 스폰서 | スポンサー | 赞助 |
 | `recommendations.price.nightly` | {price} / night | 1박 {price} | 1泊 {price} | {price} / 晚 |
 | `recommendations.price.total` | {price} total | 총 {price} | 合計 {price} | 共 {price} |
@@ -760,3 +760,18 @@ name a screen reader gives its region. Written by Claude (2026-12-09).
 |-----|---------|--------|--------|------|
 | `partners.bannerLabel` | Sponsored | 스폰서 | スポンサー | 赞助 |
 | `partners.bannerRegion` | Partner offer | 제휴 혜택 | 提携先のご案内 | 合作伙伴优惠 |
+
+## Price comparison — hotel and flight search
+
+The "Compare prices" section: each provider's cheapest price, and links to partners that publish
+none. Written by Claude (2026-12-10).
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `recommendations.compare.title` | Compare prices | 가격 비교 | 料金を比較 | 比较价格 |
+| `recommendations.compare.cheapest` | Cheapest | 최저가 | 最安値 | 最低价 |
+| `recommendations.compare.perNight` | {price} / night | 1박 {price} | 1泊 {price} | {price} / 晚 |
+| `recommendations.compare.perTraveller` | {price} per traveller | 1인 {price} | 1名 {price} | 每人 {price} |
+| `recommendations.compare.fromPerTraveller` | from {price} per traveller | 1인 {price}부터 | 1名 {price}〜 | 每人 {price} 起 |
+| `recommendations.compare.alsoCheck` | Also check prices on | 다른 사이트 가격도 확인해 보세요 | ほかのサイトの料金もチェック | 也可以在这些网站查看价格 |
+| `recommendations.compare.seePrice` | Check {brand} | {brand}에서 확인 | {brand}で確認 | 查看 {brand} |

@@ -3208,7 +3208,7 @@
   },
   "recommendations": {
     "title": "あなたの旅へのおすすめ",
-    "disclosure": "「スポンサー」と表示された項目は提携先の商品です。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。",
+    "disclosure": "提携先の料金とリンクはスポンサーによるものです。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。",
     "sponsored": "スポンサー",
     "price": {
       "nightly": "1泊 {price}",
@@ -3236,6 +3236,15 @@
       "code": "コード",
       "copy": "コピー",
       "copied": "コピーしました"
+    },
+    "compare": {
+      "title": "料金を比較",
+      "cheapest": "最安値",
+      "perNight": "1泊 {price}",
+      "perTraveller": "1名 {price}",
+      "fromPerTraveller": "1名 {price}〜",
+      "alsoCheck": "ほかのサイトの料金もチェック",
+      "seePrice": "{brand}で確認"
     }
   },
   "partners": {

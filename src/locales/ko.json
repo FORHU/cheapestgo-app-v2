@@ -3208,7 +3208,7 @@
   },
   "recommendations": {
     "title": "여행 맞춤 추천",
-    "disclosure": "‘스폰서’ 표시가 있는 항목은 제휴사 상품입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다.",
+    "disclosure": "제휴사의 가격과 링크는 스폰서 콘텐츠입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다.",
     "sponsored": "스폰서",
     "price": {
       "nightly": "1박 {price}",
@@ -3236,6 +3236,15 @@
       "code": "코드",
       "copy": "복사",
       "copied": "복사됨"
+    },
+    "compare": {
+      "title": "가격 비교",
+      "cheapest": "최저가",
+      "perNight": "1박 {price}",
+      "perTraveller": "1인 {price}",
+      "fromPerTraveller": "1인 {price}부터",
+      "alsoCheck": "다른 사이트 가격도 확인해 보세요",
+      "seePrice": "{brand}에서 확인"
     }
   },
   "partners": {
