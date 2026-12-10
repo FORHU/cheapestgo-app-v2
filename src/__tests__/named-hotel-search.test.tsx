@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import type { MappableProperty } from '@/shared/components/map/types';
@@ -33,13 +33,20 @@ beforeAll(() => Object.defineProperty(HTMLElement.prototype, 'scrollTo', { confi
 afterAll(() => Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo'));
 afterEach(() => vi.unstubAllGlobals());
 
+/**
+ * The page fades in, so `findByText` resolves while an ancestor is still at `opacity: 0`
+ * and `toBeVisible()` fails on it. The find retries; a one-shot assertion on its result
+ * does not. Both have to retry together, or the test passes alone and fails under load.
+ */
+const seen = (text: string) => waitFor(() => expect(screen.getByText(text)).toBeVisible());
+
 it('opens the exact hotel on the map with its dated rate, including after a supplier retry', async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ ratesFailed: true, rooms: [] }))
         .mockResolvedValueOnce(Response.json(available));
     vi.stubGlobal('fetch', fetcher);
     renderWithIntl(<HotelSearchPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('A Hotel Baguio 2418 PHP @16.41219,120.59158')).toBeVisible();
+    await seen('A Hotel Baguio 2418 PHP @16.41219,120.59158');
     expect(fetcher).toHaveBeenCalledTimes(2);
     for (const [url] of fetcher.mock.calls) {
         expect(String(url)).toMatch(/\/hotels\/property\/6900272\?checkIn=2099-01-19&checkOut=2099-01-21&adults=2&children=1$/);
@@ -49,7 +56,7 @@ it('opens the exact hotel on the map with its dated rate, including after a supp
 it('shows the date editor when a named hotel has no rooms', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...available, rooms: [] })));
     renderWithIntl(<HotelSearchPage />);
-    expect(await screen.findByText('No rooms available for the selected dates.')).toBeVisible();
+    await seen('No rooms available for the selected dates.');
     expect(screen.getByRole('button', { name: /change dates/i })).toBeVisible();
     expect(screen.queryByText(/2418 PHP/)).toBeNull();
 });
