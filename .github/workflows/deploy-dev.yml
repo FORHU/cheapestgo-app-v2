@@ -132,9 +132,7 @@ jobs:
           V_INSTANCE_ID:     ${{ vars.INSTANCE_ID }}
           V_NETWORK:         ${{ vars.DOCKER_NETWORK }}
           V_CONTAINER:       ${{ vars.CONTAINER_NAME }}
-          V_STAFF_CONTAINER: ${{ vars.STAFF_CONTAINER_NAME }}
           V_HOST_PORT:       ${{ vars.HOST_PORT }}
-          V_STAFF_HOST_PORT: ${{ vars.STAFF_HOST_PORT }}
           V_ENV_PARAM:       ${{ vars.ENV_PARAM }}
           V_MERGED_ENV:      ${{ vars.MERGED_ENV }}
         run: |
@@ -153,8 +151,8 @@ jobs:
 
           if [ "$IS_PROD" = 1 ]; then
             missing=""
-            for v in V_INSTANCE_ID V_NETWORK V_CONTAINER V_STAFF_CONTAINER \
-                     V_HOST_PORT V_STAFF_HOST_PORT V_ENV_PARAM V_MERGED_ENV; do
+            for v in V_INSTANCE_ID V_NETWORK V_CONTAINER \
+                     V_HOST_PORT V_ENV_PARAM V_MERGED_ENV; do
               [ -n "${!v:-}" ] || missing="$missing ${v#V_}"
             done
             if [ -n "$missing" ]; then
@@ -179,13 +177,15 @@ jobs:
           out instance_id     "${V_INSTANCE_ID:-i-0f95a93145ea25e7a}"
           out network         "${V_NETWORK:-forhu-dev}"
           out container       "${V_CONTAINER:-cheapestgo-v2-app}"
-          # The staff host runs the same image as a second container, so a storefront
-          # deploy or crash-loop does not take the support desk down with it (ADR-0006).
-          # 4043 is the next free port in this project's dev block — see
-          # /etc/caddy/sites/00-PORTS.md: 4040 web, 4041 api, 4042 the AirangGo brand.
-          out staff_container "${V_STAFF_CONTAINER:-cheapestgo-v2-staff}"
+          # No staff container here any more. The support desk is its own application in
+          # FORHU/cheapestgo-staff, which deploys it on both boxes — 4043 on dev
+          # (admin-dev.cheapestgo.com) and 4046 on production (staff.cheapestgo.com).
+          # This repository used to run the storefront image a second time to serve the
+          # desk (ADR-0006); production stopped routing to it at the staff cutover on
+          # 2026-12-07, which left cheapestgo-v2-staff and airanggo-v2-staff running and
+          # reached by nothing. Keeping it would also fight the real desk for port 4043 on
+          # dev, where whichever container binds first makes the other's `docker run` fail.
           out host_port       "${V_HOST_PORT:-4040}"
-          out staff_host_port "${V_STAFF_HOST_PORT:-4043}"
           out env_param       "${V_ENV_PARAM:-/forhu-dev/cheapestgo-v2-app/env}"
           out merged_env      "${V_MERGED_ENV:-/opt/forhu-dev/cheapestgo-v2-app.env}"
 
@@ -286,10 +286,6 @@ jobs:
             "docker pull --platform ${{ steps.cfg.outputs.platform }} ${IMAGE}"
             "docker rm -f ${{ steps.cfg.outputs.container }} 2>/dev/null || true"
             "docker run -d --name ${{ steps.cfg.outputs.container }} --restart unless-stopped --platform ${{ steps.cfg.outputs.platform }} --network ${{ steps.cfg.outputs.network }} --env-file ${{ steps.cfg.outputs.merged_env }} -p 127.0.0.1:${{ steps.cfg.outputs.host_port }}:${{ env.APP_PORT }} ${IMAGE}"
-            "docker rm -f ${{ steps.cfg.outputs.staff_container }} 2>/dev/null || true"
-            # Same image, same env — the only difference is which hostname Caddy sends it.
-            # Separate so the support desk survives a storefront restart.
-            "docker run -d --name ${{ steps.cfg.outputs.staff_container }} --restart unless-stopped --platform ${{ steps.cfg.outputs.platform }} --network ${{ steps.cfg.outputs.network }} --env-file ${{ steps.cfg.outputs.merged_env }} -p 127.0.0.1:${{ steps.cfg.outputs.staff_host_port }}:${{ env.APP_PORT }} ${IMAGE}"
           )
 
           # jq builds the JSON, so a quote inside any command cannot break it.
