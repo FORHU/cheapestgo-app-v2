@@ -8,8 +8,8 @@ export type { BannerSlot };
  * These types mirror api-v2 `src/lib/recommendations/banners.ts`; keep the two in step.
  *
  * api-v2 picks the banner by the visitor's country (Cloudflare's CF-IPCountry), the same way it
- * picks the Traveloka campaign behind Grokbot's cards, so a banner is always the visitor's own
- * campaign's. Banners are set in api-v2's env (TRAVELOKA_BANNER_* variables), not here.
+ * picks the Traveloka campaign behind the price comparison's links, so a banner is always the
+ * visitor's own campaign's. Banners are set in api-v2's env (TRAVELOKA_BANNER_* variables), not here.
  */
 
 export interface PartnerBanner {

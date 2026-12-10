@@ -1,13 +1,10 @@
 import type { FlightOffer } from '@/shared/types';
-import type {
-    OwnFlight, OwnHotel, PickKind, RecLocale, RecommendationsRequest,
-} from '../api/recommendations.api';
+import type { OwnFlight, OwnHotel, RecLocale } from '../api/recommendations.api';
 import type { CompareRequest } from '../api/compare.api';
 
 /**
- * The bodies the pages send: the two search pages' to POST /api/v2/recommendations/compare (the
- * price comparison), the property page's to POST /api/v2/recommendations (the strip, until it is
- * removed).
+ * The bodies the two search pages send to POST /api/v2/recommendations/compare (the price
+ * comparison).
  *
  * api-v2 checks every field (`src/lib/recommendations/types.ts`) and answers 422 to the whole
  * request if one is off, so these keep to its limits instead of hoping: names cut to 60
@@ -21,15 +18,6 @@ const COUNTRY  = /^[A-Z]{2}$/;
 const CURRENCY = /^[A-Z]{3}$/;
 const LOCALES: readonly RecLocale[] = ['en', 'ko', 'ja', 'zh'];
 const MAX_OWN  = 10;
-
-/**
- * On a hotel's own page: what else the trip needs, a flight to get there included. Never another
- * hotel (spec decision 2).
- */
-const PROPERTY_WANTS: PickKind[] = ['flight', 'activity', 'esim', 'insurance', 'transfer', 'airport_service'];
-
-/** How many picks the property page's strip asks for (the API allows six). */
-const PROPERTY_LIMIT = 4;
 
 const short = (s: string | null | undefined): string | undefined => {
     const v = (s ?? '').trim().slice(0, 60).trim();
@@ -194,33 +182,5 @@ export function flightSearchRequest(input: Party & {
             ...who,
         },
         ...(flights.length ? { ownResults: { flights } } : {}),
-    };
-}
-
-// ── Property ─────────────────────────────────────────────────────────────────
-
-/**
- * `countryCode` is the hotel's country when the page has it as a two-letter code (a country name
- * is left out): partners such as Traveloka's eSIM search look products up by country.
- */
-export function propertyRequest(input: Party & {
-    city: string | null | undefined;
-    countryCode?: string | null;
-    checkIn: string;
-    checkOut: string;
-}): RecommendationsRequest | null {
-    const city = short(input.city);
-    const who = party(input);
-    if (!city || !who) return null;
-    const countryCode = code(input.countryCode, COUNTRY);
-    return {
-        surface: 'property',
-        trip: {
-            destination: { city, ...(countryCode ? { countryCode } : {}) },
-            ...stay(input.checkIn, input.checkOut),
-            ...who,
-        },
-        want: PROPERTY_WANTS,
-        limit: PROPERTY_LIMIT,
     };
 }

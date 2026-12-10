@@ -8,7 +8,7 @@ import type { RecommendationsRequest, RecommendedPick } from './recommendations.
  * Spec: docs/superpowers/specs/2026-12-10-price-comparison-design.md.
  */
 
-export type CompareRequest = Omit<RecommendationsRequest, 'surface' | 'want' | 'limit'> & {
+export type CompareRequest = Omit<RecommendationsRequest, 'surface'> & {
     surface: 'hotel_search' | 'flight_search';
 };
 

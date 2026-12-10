@@ -721,32 +721,22 @@ do. Written by Claude (2026-11-18).
 | `hotels.filters.priceMinAboveMax` | Minimum can't be more than the maximum. | 최소 가격은 최대 가격보다 클 수 없습니다. | 最低料金は最高料金を超えられません。 | 最低价格不能高于最高价格。 |
 | `hotels.filters.priceMaxBelowMin` | Maximum can't be less than the minimum. | 최대 가격은 최소 가격보다 작을 수 없습니다. | 最高料金は最低料金を下回れません。 | 最高价格不能低于最低价格。 |
 
-## Grokbot picks
+## Partner offers — strings the price comparison shares
 
-The strip of picks on the hotel search, flight search and property pages. The disclosure is the
-line a reader relies on to tell our picks from paid ones. Review it first. Written by Claude (2026-12-07).
+Written for the Grokbot strip (2026-12-07), which was removed on 2026-12-10; the price comparison
+on the hotel and flight search pages uses these. The disclosure is the line a reader relies on to
+tell our prices from paid ones. Review it first. Written by Claude.
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
-| `recommendations.title` | Picked for your trip | 여행 맞춤 추천 | あなたの旅へのおすすめ | 为您的旅程精选 |
 | `recommendations.disclosure` | Prices and links from our partners are sponsored. We may earn a commission if you book with them, at no extra cost to you. | 제휴사의 가격과 링크는 스폰서 콘텐츠입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다. | 提携先の料金とリンクはスポンサーによるものです。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。 | 合作伙伴的价格和链接为赞助内容。若您通过其预订，我们可能获得佣金，您无需额外付费。 |
 | `recommendations.sponsored` | Sponsored | 스폰서 | スポンサー | 赞助 |
-| `recommendations.price.nightly` | {price} / night | 1박 {price} | 1泊 {price} | {price} / 晚 |
 | `recommendations.price.total` | {price} total | 총 {price} | 合計 {price} | 共 {price} |
-| `recommendations.price.from` | from {price} | {price}부터 | {price}〜 | {price} 起 |
 | `recommendations.fromHint` | Indicative price from searches in the last 2 days. Current fares and availability may differ. | 최근 2일간의 검색 결과를 바탕으로 한 참고 요금입니다. 현재 요금과 좌석 상황은 다를 수 있습니다. | 過去2日間の検索結果に基づく参考料金です。現在の料金や空席状況とは異なる場合があります。 | 基于近 2 天搜索结果的参考价格，当前票价和余位可能有所不同。 |
 | `recommendations.cta.hotel` | View stay | 숙소 보기 | 宿泊施設を見る | 查看住宿 |
 | `recommendations.cta.flight` | Select flight | 항공편 선택 | このフライトを選択 | 选择航班 |
 | `recommendations.cta.partner` | Open {brand} | {brand}에서 보기 | {brand}で見る | 前往 {brand} |
-| `recommendations.partnerLine.hotel` | Compare more stays on {brand} | {brand}에서 더 많은 숙소 비교 | {brand}でほかの宿泊施設を比較 | 在 {brand} 比较更多住宿 |
-| `recommendations.partnerLine.flight` | Compare fares on {brand} | {brand}에서 항공권 요금 비교 | {brand}で航空券を比較 | 在 {brand} 比较机票价格 |
-| `recommendations.partnerLine.activity` | Tours and things to do on {brand} | {brand}의 투어 및 즐길 거리 | {brand}のツアー・アクティビティ | {brand} 上的旅游团和活动 |
-| `recommendations.partnerLine.esim` | Mobile data for your trip from {brand} | {brand}의 여행용 모바일 데이터 | {brand}の旅行用モバイルデータ | {brand} 的旅行流量 |
-| `recommendations.partnerLine.insurance` | Travel insurance from {brand} | {brand}의 여행자 보험 | {brand}の旅行保険 | {brand} 的旅行保险 |
-| `recommendations.partnerLine.transfer` | Airport transfers from {brand} | {brand}의 공항 픽업·샌딩 | {brand}の空港送迎 | {brand} 的机场接送 |
-| `recommendations.partnerLine.airport_service` | Fast track and lounges with {brand} | {brand}의 패스트트랙 및 라운지 | {brand}のファストトラック・ラウンジ | {brand} 的快速通道和贵宾室 |
 | `recommendations.opensNewTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
-| `recommendations.deal.ends` | Ends {date} | {date} 종료 | {date}まで | {date}截止 |
 | `recommendations.deal.code` | Code | 코드 | コード | 优惠码 |
 | `recommendations.deal.copy` | Copy | 복사 | コピー | 复制 |
 | `recommendations.deal.copied` | Copied | 복사됨 | コピーしました | 已复制 |

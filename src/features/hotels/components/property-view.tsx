@@ -10,7 +10,7 @@
  */
 
 import React, { useEffect, useRef, useState, useMemo, Suspense } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
 // The app's router, not next/navigation's: it keeps the visitor's language on the way to the
 // checkout, and shows the bar across the top while the checkout loads.
@@ -28,8 +28,6 @@ import { SECTION_HEADING, SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { RoomSelection, ratesOf, roomPhotosOf, type SelectedOffer } from '@/features/hotels/components/room-selection';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
 import { StayEditor } from '@/features/search/components/stay-editor';
-import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
-import { propertyRequest } from '@/features/recommendations/lib/build-request';
 import { useUserCurrency } from '@/stores/searchStore';
 import { checkoutMoney, checkoutExpectedTotal } from '@/features/hotels/lib/checkout-money';
 import { convertForDisplay } from '@/shared/lib/currency';
@@ -253,14 +251,6 @@ function PropertyContent() {
     const reviewItems  = data?.reviewItems ?? [];
     const reviewScore  = Number(data?.reviews?.rating ?? 0);
     const reviewCount  = Number(data?.reviews?.reviews_count ?? 0);
-    const locale = useLocale();
-    /**
-     * What else the trip needs in this hotel's city. Never another hotel (build-request.ts).
-     * Above the early returns below: a hook after them would change the hook count between renders.
-     */
-    const recsRequest = useMemo(() => propertyRequest({
-        city: content?.city, countryCode: content?.country, checkIn, checkOut, adults, children, currency, locale,
-    }), [content?.city, content?.country, checkIn, checkOut, adults, children, currency, locale]);
     const selectedRoom = selectedOffer?.room ?? null;
     const selectedRate = selectedOffer?.rate ?? null;
     const heroImage     = content?.images?.[0] ?? null;
@@ -764,12 +754,6 @@ function PropertyContent() {
                         importantInfo={content.additionalInfo}
                     />
                 </Reveal>
-
-                {/* ── Grokbot ─────────────────────────────────────────────────
-                    Things to do, mobile data, transfers for this city. Partner
-                    offers only, and never a hotel: this page sells one. Renders
-                    nothing until there are picks. */}
-                <TripRecommendations request={recsRequest} className="mt-14 sm:mt-16" />
 
                 {/* ── Guest reviews ────────────────────────────────────────────
                     The hotel's score and every written review api-v2 sent with
