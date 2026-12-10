@@ -40,8 +40,6 @@ describe('hotelSearchRequest', () => {
                 checkIn: '2027-01-10', checkOut: '2027-01-17',
                 adults: 2, children: 0, currency: 'USD', locale: 'en',
             },
-            // room for a partner's hotel and flight searches beside our own picks, and extras
-            limit: 6,
         });
     });
 
@@ -98,10 +96,6 @@ describe('flightSearchRequest', () => {
             departDate: '2027-01-10', returnDate: '2027-01-17', checkIn: '2027-01-10', checkOut: '2027-01-17',
             adults: 2, children: 0, currency: 'USD', locale: 'en',
         });
-    });
-
-    it("asks for six picks: room for a partner's flight and hotel searches beside our own", () => {
-        expect(ask([])!.limit).toBe(6);
     });
 
     it('sends a one-way trip without return or stay dates', () => {

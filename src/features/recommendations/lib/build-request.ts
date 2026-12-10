@@ -2,9 +2,12 @@ import type { FlightOffer } from '@/shared/types';
 import type {
     OwnFlight, OwnHotel, PickKind, RecLocale, RecommendationsRequest,
 } from '../api/recommendations.api';
+import type { CompareRequest } from '../api/compare.api';
 
 /**
- * The bodies the pages send to POST /api/v2/recommendations.
+ * The bodies the pages send: the two search pages' to POST /api/v2/recommendations/compare (the
+ * price comparison), the property page's to POST /api/v2/recommendations (the strip, until it is
+ * removed).
  *
  * api-v2 checks every field (`src/lib/recommendations/types.ts`) and answers 422 to the whole
  * request if one is off, so these keep to its limits instead of hoping: names cut to 60
@@ -25,12 +28,7 @@ const MAX_OWN  = 10;
  */
 const PROPERTY_WANTS: PickKind[] = ['flight', 'activity', 'esim', 'insurance', 'transfer', 'airport_service'];
 
-/**
- * How many picks each page asks for (the API allows six). The search pages ask for the most: our
- * own cheapest, a partner's hotel and flight searches beside it, and the extras. The property page
- * has no own picks and no hotels to show.
- */
-const SEARCH_LIMIT = 6;
+/** How many picks the property page's strip asks for (the API allows six). */
 const PROPERTY_LIMIT = 4;
 
 const short = (s: string | null | undefined): string | undefined => {
@@ -102,8 +100,9 @@ function ownHotel(h: ListedHotel): OwnHotel {
 }
 
 /**
- * The cheapest ten priced hotels, by price then id. Not the order on screen: re-sorting the list
- * then builds an equal body, and the query (keyed on it) asks nothing new.
+ * The hotel search page's price comparison request: the trip, and the cheapest ten priced hotels,
+ * by price then id. Not the order on screen: re-sorting the list then builds an equal body, and the
+ * query (keyed on it) asks nothing new.
  */
 export function hotelSearchRequest(input: Party & {
     destination: string;
@@ -111,7 +110,7 @@ export function hotelSearchRequest(input: Party & {
     checkIn: string;
     checkOut: string;
     hotels: ListedHotel[];
-}): RecommendationsRequest | null {
+}): CompareRequest | null {
     const city = short(input.destination);
     const who = party(input);
     if (!city || !who) return null;
@@ -132,15 +131,15 @@ export function hotelSearchRequest(input: Party & {
             ...who,
         },
         ...(hotels.length ? { ownResults: { hotels } } : {}),
-        limit: SEARCH_LIMIT,
     };
 }
 
 // ── Flight search ────────────────────────────────────────────────────────────
 
 /**
- * The cheapest ten fares the page can price in the display currency. `priceOf` answers a fare's
- * total in that currency, or null while the page cannot show it in that currency.
+ * The flight search page's price comparison request: the route, and the cheapest ten fares the
+ * page can price in the display currency. `priceOf` answers a fare's total in that currency, or
+ * null while the page cannot show it in that currency.
  */
 export function flightSearchRequest(input: Party & {
     destinationCity: string;
@@ -150,7 +149,7 @@ export function flightSearchRequest(input: Party & {
     returnDate?: string;
     offers: FlightOffer[];
     priceOf: (offer: FlightOffer) => number | null;
-}): RecommendationsRequest | null {
+}): CompareRequest | null {
     const city = short(input.destinationCity);
     const who = party(input);
     if (!city || !who) return null;
@@ -195,7 +194,6 @@ export function flightSearchRequest(input: Party & {
             ...who,
         },
         ...(flights.length ? { ownResults: { flights } } : {}),
-        limit: SEARCH_LIMIT,
     };
 }
 
