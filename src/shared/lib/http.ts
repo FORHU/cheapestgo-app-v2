@@ -1,3 +1,4 @@
+import { correlatedError } from './client-monitoring';
 import { env } from './env';
 
 type RequestOptions = Omit<RequestInit, 'body'> & { body?: unknown };
@@ -18,13 +19,13 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
     if (!res.ok) {
         const error = await res.json().catch(() => ({ message: res.statusText }));
-        throw Object.assign(new Error(error.message ?? 'Request failed'), {
+        throw correlatedError(Object.assign(new Error(error.message ?? 'Request failed'), {
             status: res.status,
             code:   error.error,
             // The whole body, so a caller can act on what came with the refusal — the new
             // total to re-confirm, the booking a duplicate collides with.
             body:   error,
-        });
+        }), res);
     }
 
     return res.json() as Promise<T>;
