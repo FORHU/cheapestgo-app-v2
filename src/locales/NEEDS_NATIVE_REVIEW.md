@@ -750,3 +750,211 @@ line a reader relies on to tell our picks from paid ones. Review it first. Writt
 | `recommendations.deal.code` | Code | 코드 | コード | 优惠码 |
 | `recommendations.deal.copy` | Copy | 복사 | コピー | 复制 |
 | `recommendations.deal.copied` | Copied | 복사됨 | コピーしました | 已复制 |
+
+## Booking emails and PDF receipts (api-v2)
+
+Review the Korean, Japanese and Simplified Chinese text against the English source in `cheapestgo-api-v2/src/lib/i18n/documents/`. Check the payment state, who owes money, the free-cancellation deadline and the stated timezone first. On the rendered PDF, also check names, currency symbols and shared Han glyphs. The `amenity.*` entries reuse the storefront’s existing amenity translations.
+
+### Cancellation terms, refunds and payment states
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `cancel.headingRefunded` | Your booking is cancelled and your refund is on its way | 예약이 취소되었으며 환불이 진행 중입니다 | ご予約をキャンセルし、返金手続きを進めています | 预订已取消，退款正在处理中 |
+| `cancel.headingFailed` | Your booking is cancelled — we are still returning your money | 예약이 취소되었습니다 — 환불을 처리하고 있습니다 | ご予約をキャンセルしました — 返金手続きを進めています | 预订已取消 — 退款仍在处理 |
+| `cancel.headingNoRefund` | Your booking is cancelled | 예약이 취소되었습니다 | ご予約をキャンセルしました | 预订已取消 |
+| `cancel.moneyRefunded` | {amount} is being returned to the card you paid with. Most banks show it within five to ten working days. | 결제하신 카드로 {amount} 환불을 진행하고 있습니다. 대부분의 은행에서 영업일 기준 5~10일 이내에 확인하실 수 있습니다. | {amount} をお支払いのカードへご返金いたします。多くの金融機関で5〜10営業日ほどで反映されます。 | {amount} 将退回至您的付款卡。多数银行会在 5 至 10 个工作日内到账。 |
+| `cancel.moneyFailed` | The refund could not be completed automatically. Our team has been notified and will finish it by hand — you do not need to do anything, and you will not be charged again. | 환불이 자동으로 처리되지 않았습니다. 담당자가 확인하여 직접 처리할 예정이니 따로 조치하실 필요는 없으며, 추가로 결제되지 않습니다. | 返金処理が自動で完了しませんでした。担当者が確認のうえ手続きいたしますので、お客様のお手続きは不要です。追加のご請求もございません。 | 退款未能自动完成。我们的团队已收到通知并将手动处理，您无需任何操作，也不会再次扣款。 |
+| `cancel.moneyNoRefund` | This rate was non-refundable, so no amount is being returned. The cancellation terms you agreed to at booking are what this follows. | 환불 불가 요금으로 예약하셨기 때문에 환불되는 금액은 없습니다. 예약 시 동의하신 취소 규정이 적용됩니다. | 返金不可の料金のため、ご返金はございません。ご予約時に同意いただいたキャンセル規定に基づく対応となります。 | 该房价不可退款，因此不会退回任何款项。此处依照您预订时同意的取消条款执行。 |
+| `cancel.cancelledBooking` | Cancelled booking | 취소된 예약 | キャンセルしたご予約 | 已取消的预订 |
+| `cancel.originalDates` | Original dates | 기존 투숙일 | 元のご宿泊日 | 原入住日期 |
+| `cancel.originallyCharged` | Originally charged | 기존 결제 금액 | 元のご請求額 | 原支付金额 |
+| `cancel.fee` | Cancellation fee | 취소 수수료 | キャンセル料 | 取消费用 |
+| `cancel.refund` | Refund | 환불 금액 | 返金額 | 退款金额 |
+| `cancel.receiptNote` | A receipt for this booking is attached, marked with what happened to the payment. | 결제 처리 결과가 표시된 영수증을 첨부해 드렸습니다. | お支払いの処理結果を記載した領収書を添付しています。 | 随信附上收据，上面标明了款项的处理结果。 |
+| `cancel.tripsLink` | You can still see the booking on your trips page. | 예약 내역은 마이페이지에서 계속 확인하실 수 있습니다. | ご予約内容はマイページからご確認いただけます。 | 您仍可在「我的行程」中查看此预订。 |
+| `cancel.preheader` | Booking {ref} is cancelled — {hotel}. | {hotel} 예약이 취소되었습니다. 예약 번호: {ref}. | {hotel} のご予約 {ref} をキャンセルしました。 | {hotel} 的预订 {ref} 已取消。 |
+| `receipt.stampPaid` | PAID | 결제 완료 | 支払済 | 已支付 |
+| `receipt.stampRefunded` | REFUNDED | 환불 완료 | 返金済 | 已退款 |
+| `receipt.stampCancelled` | CANCELLED | 취소됨 | キャンセル | 已取消 |
+| `receipt.stampUnpaid` | UNPAID | 미결제 | 未払い | 未支付 |
+| `receipt.totalPaid` | Total paid | 총 결제 금액 | お支払い総額 | 支付总额 |
+| `receipt.amountRefunded` | Amount refunded | 환불 금액 | 返金額 | 退款金额 |
+| `receipt.amountCharged` | Amount charged | 청구 금액 | ご請求額 | 收取金额 |
+| `receipt.amountDue` | Amount due | 결제 예정 금액 | お支払い予定額 | 应付金额 |
+| `policy.free` | This rate can be cancelled free of charge. Cancel from your trips page at any time before check-in. | 무료로 취소하실 수 있는 요금입니다. 체크인 전까지 마이페이지에서 언제든 취소하실 수 있습니다. | 無料でキャンセルいただける料金です。チェックイン前であればマイページからいつでもキャンセルできます。 | 此房价可免费取消。入住前可随时在「我的行程」中取消。 |
+| `policy.tiered` | This rate is free to cancel until {deadline}. After that a cancellation fee applies, and the amount depends on how close to check-in you cancel. | {deadline}까지는 무료로 취소하실 수 있습니다. 이후에는 취소 수수료가 부과되며, 금액은 체크인까지 남은 기간에 따라 달라집니다. | {deadline} までは無料でキャンセルいただけます。それ以降はキャンセル料がかかり、金額はチェックインまでの日数によって異なります。 | 此房价在 {deadline} 前可免费取消。之后将收取取消费用，金额视距离入住的时间而定。 |
+| `policy.tieredNoDate` | This rate is refundable, but a cancellation fee applies depending on how close to check-in you cancel. Your trips page shows the current amount. | 환불 가능한 요금이지만 체크인까지 남은 기간에 따라 취소 수수료가 부과됩니다. 현재 금액은 마이페이지에서 확인하실 수 있습니다. | 返金可能な料金ですが、チェックインまでの日数に応じてキャンセル料がかかります。現在の金額はマイページでご確認ください。 | 此房价可退款，但会根据距离入住的时间收取取消费用。当前金额请在「我的行程」中查看。 |
+| `policy.nonRefundable` | This is a non-refundable rate. It cannot be cancelled or changed for a refund, though you can still contact support if your plans change. | 환불이 불가한 요금입니다. 취소하거나 변경하여 환불받으실 수 없으나, 일정이 바뀌셨다면 고객센터로 문의해 주세요. | 返金不可の料金です。キャンセルや変更による返金はできませんが、ご予定が変わった場合はサポートまでご連絡ください。 | 此房价不可退款，无法通过取消或变更获得退款。如行程有变，仍可联系客服。 |
+| `resend.freeUntil` | Free cancellation until {deadline}. | {deadline}까지 무료로 취소할 수 있습니다. | {deadline}までは無料でキャンセルできます。 | {deadline}前可免费取消。 |
+| `resend.cancelBefore` | Cancel before {deadline} | {deadline} 이전 취소 시 | {deadline}より前のキャンセル | 在{deadline}前取消 |
+| `resend.noCharge` | no charge | 수수료 없음 | 無料 | 免费 |
+| `resend.penalty` | {amount} penalty | 수수료 {amount} | 手数料{amount} | 收取{amount}手续费 |
+| `resend.feeToday` | Cancelling today would cost {fee} and refund {refund}. | 오늘 취소하면 수수료는 {fee}이며 환불액은 {refund}입니다. | 本日キャンセルすると、手数料は{fee}、返金額は{refund}です。 | 如果今天取消，将收取{fee}手续费，退款金额为{refund}。 |
+| `policy.nonRefundableLabel` | Non-refundable | 환불 불가 | 返金不可 | 不可退款 |
+| `policy.freeLabel` | Free cancellation | 무료 취소 | キャンセル無料 | 免费取消 |
+| `policy.partialLabel` | Partially refundable | 부분 환불 가능 | 一部返金可 | 可部分退款 |
+| `policy.tieredLabel` | Refundable — tiered penalties | 환불 가능 — 취소 시점별 수수료 적용 | 返金可（キャンセル時期により手数料が異なります） | 可退款，按取消时间分档收费 |
+| `policy.refundableLabel` | Refundable | 환불 가능 | 返金可 | 可退款 |
+| `status.confirmed` | confirmed | 예약 확정 | 予約確定 | 已确认 |
+| `status.cancelled` | cancelled | 취소됨 | キャンセル済み | 已取消 |
+| `status.refunded` | refunded | 환불됨 | 返金済み | 已退款 |
+| `status.pending` | pending | 처리 중 | 手続き中 | 处理中 |
+| `policySummary.Refundable rate` | Refundable rate | 환불 가능 요금 | 返金可能な料金 | 可退款房价 |
+| `policySummary.Non-refundable rate` | Non-refundable rate | 환불 불가 요금 | 返金不可の料金 | 不可退款房价 |
+| `status.cancelled_refunded` | cancelled and refunded | 취소 및 환불 완료 | キャンセル・返金済み | 已取消并退款 |
+| `status.cancelled_refund_failed` | cancelled — refund pending | 예약 취소 · 환불 대기 중 | キャンセル済み・返金待ち | 已取消，退款待处理 |
+
+### Other document text
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `receipt.registeredAddress` | 4th Floor, E.S. Clemente Building, Shanum St. corner Oket St. corner Lake Drive, Burnham Park, Rizal Monument Area, Baguio City, Philippines | 필리핀 바기오시 버넘 공원 리살 기념비 인근, 샤넘 거리·오켓 거리·레이크 드라이브 교차로, E.S. 클레멘테 빌딩 4층 | フィリピン バギオ市 バーナム公園リサール記念碑周辺 シャナム通り・オケット通り・レイクドライブ交差点 E.S. クレメンテビル4階 | 菲律宾碧瑶市伯纳姆公园黎刹纪念碑附近，沙努姆街、奥克特街与莱克大道交会处，E.S. 克莱门特大楼4层 |
+| `room.single` | Single Room | 싱글룸 | シングルルーム | 单人房 |
+| `room.double` | Double Room | 더블룸 | ダブルルーム | 大床房 |
+| `room.twin` | Twin Room | 트윈룸 | ツインルーム | 双床房 |
+| `room.standard twin` | Standard Twin | 스탠다드 트윈룸 | スタンダードツインルーム | 标准双床房 |
+| `room.standard double` | Standard Double | 스탠다드 더블룸 | スタンダードダブルルーム | 标准大床房 |
+| `room.deluxe twin` | Deluxe Twin | 디럭스 트윈룸 | デラックスツインルーム | 豪华双床房 |
+| `room.deluxe double` | Deluxe Double | 디럭스 더블룸 | デラックスダブルルーム | 豪华大床房 |
+| `common.checkIn` | Check in | 체크인 | チェックイン | 入住 |
+| `common.checkOut` | Check out | 체크아웃 | チェックアウト | 退房 |
+| `common.guests` | Guests | 투숙객 | ご宿泊者 | 住客 |
+| `common.leadGuest` | Lead guest | 대표 투숙객 | 代表者 | 主要住客 |
+| `common.roomType` | Room type | 객실 유형 | 客室タイプ | 房型 |
+| `common.meals` | Meals | 식사 | お食事 | 餐食 |
+| `common.occupancy` | Occupancy | 인원 | ご利用人数 | 入住人数 |
+| `common.specialRequests` | Special requests | 요청 사항 | ご要望 | 特殊要求 |
+| `common.hotelReference` | Hotel reference | 호텔 예약 번호 | ホテル予約番号 | 酒店预订号 |
+| `common.reservation` | Reservation | 예약 내용 | ご予約内容 | 预订内容 |
+| `common.property` | Property | 숙소 | 施設 | 酒店 |
+| `common.directions` | Directions | 길찾기 | 地図を見る | 查看路线 |
+| `common.roomNights` | 1 room, {nights} nights | 객실 1개, {nights}박 | 1室 {nights}泊 | 1 间房，{nights} 晚 |
+| `common.roomNightsOne` | 1 room, 1 night | 객실 1개, 1박 | 1室 1泊 | 1 间房，1 晚 |
+| `common.adults` | {count} adults | 성인 {count}명 | 大人{count}名 | {count} 位成人 |
+| `common.adultsOne` | 1 adult | 성인 1명 | 大人1名 | 1 位成人 |
+| `common.greeting` | Hello, {name} | {name}님, 안녕하세요 | {name}様 | {name}，您好 |
+| `confirm.heading` | Your booking is now confirmed | 예약이 확정되었습니다 | ご予約が確定しました | 您的预订已确认 |
+| `confirm.refLead` | For reference, your booking ID is {ref}. To view, cancel, or change your booking, use our self-service. | 예약 번호는 {ref}입니다. 예약 확인, 변경, 취소는 마이페이지에서 하실 수 있습니다. | ご予約番号は {ref} です。ご確認・変更・キャンセルはマイページからお手続きいただけます。 | 您的预订编号为 {ref}。可在「我的行程」中查看、修改或取消预订。 |
+| `confirm.refLeadNoLink` | For reference, your booking ID is {ref}. If you need to view, cancel, or change this booking, please contact support. | 예약 번호는 {ref}입니다. 예약 확인, 변경, 취소가 필요하시면 고객센터로 문의해 주세요. | ご予約番号は {ref} です。ご確認・変更・キャンセルをご希望の場合はサポートまでご連絡ください。 | 您的预订编号为 {ref}。如需查看、修改或取消预订，请联系客服。 |
+| `confirm.manage` | Manage my booking | 예약 관리 | 予約を管理する | 管理预订 |
+| `confirm.paidHeading` | Your booking is paid and confirmed | 결제가 완료되어 예약이 확정되었습니다 | お支払いが完了し、ご予約が確定しました | 已完成支付，预订已确认 |
+| `confirm.youPay` | You pay | 결제 금액 | お支払い金額 | 支付金额 |
+| `confirm.roomTotal` | Room total | 객실 요금 | 客室料金 | 房费 |
+| `confirm.credit` | {brand} credit | {brand} 적립금 | {brand} クレジット | {brand} 抵用金 |
+| `confirm.policyHeading` | Cancellation and change policy | 취소 및 변경 규정 | キャンセル・変更規定 | 取消与变更政策 |
+| `confirm.downloadReceipt` | Download a receipt | 영수증 내려받기 | 領収書をダウンロード | 下载收据 |
+| `confirm.downloadReceiptHint` | A receipt you can put on an expense claim. | 경비 정산에 사용하실 수 있는 영수증입니다. | 経費精算にご利用いただける領収書です。 | 可用于报销的收据。 |
+| `confirm.cancelBooking` | Cancel booking | 예약 취소 | 予約をキャンセル | 取消预订 |
+| `confirm.cancelHint` | Cancel online, subject to the policy above. | 위 규정에 따라 온라인으로 취소하실 수 있습니다. | 上記の規定に従い、オンラインでキャンセルいただけます。 | 可在线取消，适用以上政策。 |
+| `confirm.preheader` | Booking {ref} is confirmed — {hotel}, {nights} nights. | {hotel} {nights}박 예약이 확정되었습니다. 예약 번호: {ref}. | {hotel} {nights}泊、ご予約 {ref} が確定しました。 | {hotel} {nights} 晚，预订 {ref} 已确认。 |
+| `confirm.fromTime` | from {time} | {time}부터 | {time}から | {time} 起 |
+| `confirm.untilTime` | until {time} | {time}까지 | {time}まで | {time} 前 |
+| `receipt.title` | BOOKING & PAYMENT RECEIPT | 예약 및 결제 영수증 | ご予約・お支払い領収書 | 预订与付款收据 |
+| `receipt.tagline` | Your Travel Partner | 여러분의 여행 파트너 | あなたの旅のパートナー | 您的旅行伙伴 |
+| `receipt.billedTo` | Billed to | 청구 대상 | ご請求先 | 账单对象 |
+| `receipt.issued` | Issued | 발행일 | 発行日 | 开具日期 |
+| `receipt.paidOn` | Paid on | 결제일 | お支払い日 | 付款日期 |
+| `receipt.bookingRef` | Booking Ref | 예약 번호 | 予約番号 | 预订编号 |
+| `receipt.type` | Type | 구분 | 区分 | 类型 |
+| `receipt.provider` | Provider | 공급사 | 仕入先 | 供应商 |
+| `receipt.paymentDetails` | Payment details | 결제 정보 | お支払い情報 | 付款信息 |
+| `receipt.paymentProvider` | Payment provider | 결제 수단 | 決済方法 | 支付方式 |
+| `receipt.hotelAccommodation` | Hotel Accommodation | 숙박 | ご宿泊 | 住宿 |
+| `receipt.accommodation` | Accommodation | 객실 요금 | 客室料金 | 房费 |
+| `receipt.serviceFee` | Service fee | 서비스 수수료 | サービス料 | 服务费 |
+| `receipt.discount` | Discount | 할인 | 割引 | 折扣 |
+| `receipt.thanks` | Thank you for booking with {brand}. For support, contact {email} | {brand}를 이용해 주셔서 감사합니다. 문의 사항은 {email}로 연락해 주세요. | {brand} をご利用いただきありがとうございます。お問い合わせは {email} までお願いいたします。 | 感谢您选择 {brand}。如需帮助，请联系 {email} |
+| `receipt.tradingName` | {brand} is a trading name of {entity} | {brand}는 {entity}의 상호입니다. | {brand} は {entity} の屋号です。 | {brand} 是 {entity} 的商号。 |
+| `receipt.taxId` | Tax identification number: {id} | 사업자등록번호: {id} | 納税者番号: {id} | 纳税人识别号：{id} |
+| `subject.confirmed` | Booking Confirmed — {hotel} | 예약 확정 — {hotel} | ご予約確定 — {hotel} | 预订已确认 — {hotel} |
+| `subject.cancelled` | Booking cancelled — {hotel} | 예약 취소 — {hotel} | ご予約キャンセル — {hotel} | 预订已取消 — {hotel} |
+| `subject.fallbackStay` | your stay | 숙박 예약 | ご宿泊 | 您的住宿 |
+| `footer.transactional` | This is a transactional message about booking {ref}. | 예약 {ref}에 관한 안내 메일입니다. | ご予約 {ref} に関するお知らせメールです。 | 这是关于预订 {ref} 的交易通知邮件。 |
+| `footer.emailPrefs` | Email preferences | 이메일 수신 설정 | メール配信設定 | 邮件订阅设置 |
+| `footer.rights` | © {year} {brand}. All rights reserved. | © {year} {brand}. 모든 권리 보유. | © {year} {brand}. 無断転載を禁じます。 | © {year} {brand}。保留所有权利。 |
+| `board.nomeal` | Room only | 식사 미포함 | 食事なし | 不含餐 |
+| `board.breakfast` | Breakfast included | 조식 포함 | 朝食付き | 含早餐 |
+| `board.halfboard` | Half board | 2식 포함 | 2食付き | 半膳 |
+| `board.fullboard` | Full board | 3식 포함 | 3食付き | 全膳 |
+| `board.allinclusive` | All inclusive | 올인클루시브 | オールインクルーシブ | 全包式 |
+| `receipt.date` | Date | 날짜 | 日付 | 日期 |
+| `receipt.route` | Route | 구간 | 区間 | 航段 |
+| `receipt.flight` | Flight | 항공편 | 便名 | 航班 |
+| `receipt.flightItinerary` | Flight Itinerary | 항공 일정 | フライト日程 | 航班行程 |
+| `receipt.passengers` | Passengers | 탑승객 | ご搭乗者 | 乘客 |
+| `common.guest` | Guest | 투숙객 | 宿泊者 | 客人 |
+| `common.hello` | Hello | 안녕하세요 | こんにちは | 您好 |
+| `common.nightOne` | 1 night | 1박 | 1泊 | 1晚 |
+| `common.nights` | {count} nights | {count}박 | {count}泊 | {count}晚 |
+| `common.childOne` | 1 child | 어린이 1명 | 子ども1名 | 1名儿童 |
+| `common.children` | {count} children | 어린이 {count}명 | 子ども{count}名 | {count}名儿童 |
+| `common.roomOne` | 1 room | 객실 1개 | 1室 | 1间客房 |
+| `common.rooms` | {count} rooms | 객실 {count}개 | {count}室 | {count}间客房 |
+| `common.hotel` | Hotel | 호텔 | ホテル | 酒店 |
+| `common.notRecorded` | Not recorded | 기록 없음 | 記録なし | 未记录 |
+| `common.hotelPartner` | Hotel Partner | 제휴 호텔 | 提携ホテル | 酒店合作方 |
+| `trip.one-way` | one-way | 편도 | 片道 | 单程 |
+| `trip.round-trip` | round-trip | 왕복 | 往復 | 往返 |
+| `trip.multi-city` | multi-city | 다구간 | 複数都市 | 多程 |
+| `receipt.ticket` | E-TKT: {number} | 전자 항공권: {number} | 電子航空券：{number} | 电子客票：{number} |
+| `receipt.documentTitle` | {brand} Receipt {ref} | {brand} 영수증 {ref} | {brand} 領収書 {ref} | {brand} 收据 {ref} |
+| `flight.bookedTitle` | Your flight is booked — ticket on the way | 항공편 예약이 완료되었으며 발권 중입니다 | 航空便の予約が完了しました。発券手続き中です | 航班已预订，正在出票 |
+| `flight.ticketedTitle` | Your flight is confirmed | 항공권이 발권되었습니다 | 航空券が発券されました | 您的机票已出票 |
+| `flight.bookedBlurb` | The airline has your booking and is issuing the ticket. You will get the ticket numbers by email as soon as it is done; no action is needed from you. | 항공사가 예약을 접수해 발권 중입니다. 발권이 완료되면 이메일로 항공권 번호를 보내드립니다. 별도로 하실 일은 없습니다. | 航空会社が予約を受け付け、発券手続きを進めています。完了次第、航空券番号をメールでお知らせします。お手続きは不要です。 | 航空公司已收到您的预订，正在出票。出票后，您将通过电子邮件收到机票号码，无需额外操作。 |
+| `flight.ticketedBlurb` | Your ticket has been issued. Keep your booking reference handy at check-in. | 발권이 완료되었습니다. 체크인 시 예약 번호를 제시해 주세요. | 発券が完了しました。チェックインの際に予約番号をご用意ください。 | 您的机票已出票。请在值机时备好预订编号。 |
+| `flight.referenceSentence` | Your booking reference is {ref}. | 예약 번호는 {ref}입니다. | 予約番号は {ref} です。 | 您的预订编号为 {ref}。 |
+| `flight.viewTrip` | View my trip | 내 여행 보기 | 旅程を見る | 查看我的行程 |
+| `flight.itinerary` | Itinerary | 여정 | 旅程 | 行程 |
+| `flight.itineraryFallback` | Details are on your trip page | 자세한 내용은 내 여행에서 확인해 주세요 | 詳細は旅程ページでご確認ください | 详情请见您的行程页面 |
+| `flight.passenger` | Passenger | 탑승객 | 搭乗者 | 乘客 |
+| `flight.reference` | Reference | 예약 번호 | 予約番号 | 预订编号 |
+| `flight.ticketOne` | Ticket number | 항공권 번호 | 航空券番号 | 机票号码 |
+| `flight.tickets` | Ticket numbers | 항공권 번호 | 航空券番号 | 机票号码 |
+| `flight.issuer` | Issued by | 발권처 | 発券元 | 出票方 |
+| `flight.bookedPreheader` | Booking {ref} is confirmed with the airline — ticket to follow. | 항공사가 예약을 확정했습니다. 발권 후 안내해 드립니다. 예약 번호: {ref}. | 予約 {ref} が航空会社で確定しました。発券後にお知らせします。 | 航空公司已确认预订 {ref}，出票后将另行通知。 |
+| `flight.ticketedPreheader` | Booking {ref} is ticketed. | 예약 {ref}의 발권이 완료되었습니다. | 予約 {ref} の発券が完了しました。 | 预订 {ref} 已出票。 |
+| `subject.flightBooked` | Flight booked — {ref} | 항공편 예약 완료 — {ref} | 航空便の予約完了 — {ref} | 航班预订成功 — {ref} |
+| `subject.flightTicketed` | Flight ticketed — {ref} | 항공권 발권 완료 — {ref} | 航空券の発券完了 — {ref} | 机票已出票 — {ref} |
+| `subject.shared` | Booking Confirmation — {hotel} | 예약 확인 — {hotel} | 予約の確認 — {hotel} | 预订确认 — {hotel} |
+| `subject.resend` | Booking confirmed — {hotel}, {date} (#{ref}) | 예약 확정 — {hotel}, {date} (#{ref}) | 予約確定 — {hotel}、{date} (#{ref}) | 预订已确认 — {hotel}，{date}（#{ref}） |
+| `confirm.preheaderOne` | Booking {ref} is confirmed — {hotel}, 1 night. | 예약 {ref} 확정 — {hotel}, 1박. | 予約 {ref} が確定しました — {hotel}、1泊。 | 预订 {ref} 已确认 — {hotel}，1晚。 |
+| `board.bb` | Bed & Breakfast | 조식 포함 | 朝食付き | 含早餐 |
+| `board.sc` | Self Catering | 취사 가능 | 自炊 | 自炊 |
+| `board.cb` | Continental Breakfast | 유럽식 조식 | コンチネンタルブレックファスト | 欧陆式早餐 |
+| `board.ab` | American Breakfast | 미국식 조식 | アメリカンブレックファスト | 美式早餐 |
+| `board.eb` | English Breakfast | 영국식 조식 | イングリッシュブレックファスト | 英式早餐 |
+| `resend.title` | Your stay is confirmed | 숙박 예약이 확정되었습니다 | 宿泊予約が確定しました | 您的住宿预订已确认 |
+| `resend.thanks` | Thanks, {guest} — {hotel} has your reservation. | {guest}님, 감사합니다. {hotel}에서 예약을 확인했습니다. | {guest}様、ご予約ありがとうございます。{hotel}でご予約を承りました。 | 感谢您，{guest}。{hotel} 已收到您的预订。 |
+| `resend.reference` | Booking reference | 예약 번호 | 予約番号 | 预订编号 |
+| `resend.view` | View booking | 예약 보기 | 予約を見る | 查看预订 |
+| `resend.modify` | Modify | 변경 | 変更 | 修改 |
+| `resend.cancel` | Cancel | 취소 | キャンセル | 取消 |
+| `resend.website` | Website | 웹사이트 | ウェブサイト | 网站 |
+| `resend.detail` | Booking detail | 예약 상세 | 予約詳細 | 预订详情 |
+| `resend.address` | Address | 주소 | 住所 | 地址 |
+| `resend.contact` | Property contact | 숙소 연락처 | 宿泊施設の連絡先 | 住宿联系方式 |
+| `resend.amenities` | Hotel amenities | 호텔 편의 시설 | ホテルの設備 | 酒店设施 |
+| `resend.info` | Booking information | 예약 정보 | 予約情報 | 预订信息 |
+| `resend.request` | Special request | 특별 요청 사항 | 特別リクエスト | 特殊要求 |
+| `resend.rate` | {rooms} × {nights} · {rate}/night | {rooms} × {nights} · 1박당 {rate} | {rooms} × {nights} · 1泊あたり{rate} | {rooms} × {nights} · 每晚{rate} |
+| `resend.taxes` | Taxes and fees | 세금 및 수수료 | 税金・手数料 | 税费 |
+| `resend.included` | Included | 포함 | 込み | 已含 |
+| `resend.totalCharge` | Total charge | 총 청구액 | 請求総額 | 费用总额 |
+| `resend.cancelPolicy` | Cancellation policy | 취소 정책 | キャンセルポリシー | 取消政策 |
+| `resend.destination` | your destination | 여행지 | 目的地 | 目的地 |
+| `resend.promo` | Make more of {place} | {place} 여행을 더 즐겨 보세요 | {place}での旅をもっと楽しみましょう | 探索{place} |
+| `resend.promoBody` | You have got the room. Now sort the flights and fill the days in between. | 숙소 예약을 마치셨습니다. 항공편과 여행 중 즐길 거리를 찾아보세요. | 宿の予約が済んだら、航空便や滞在中の過ごし方を探しましょう。 | 住宿已订好。接下来可以查看航班，安排旅途中的活动。 |
+| `resend.fly` | Fly to {place} | {place}행 항공편 | {place}への航空便 | 飞往{place} |
+| `resend.compare` | Compare every major airline at once. Taxes and fees included, no booking fee. | 주요 항공사의 요금을 한눈에 비교하세요. 세금과 수수료가 포함되어 있으며 예약 수수료는 없습니다. | 主要航空会社をまとめて比較できます。税金・手数料込みで、予約手数料はかかりません。 | 一站比较各大航空公司的航班。已含税费，不收取预订费。 |
+| `resend.searchFlights` | Search flights | 항공편 검색 | 航空便を検索 | 搜索航班 |
+| `resend.nearby` | Things to do nearby | 주변 즐길 거리 | 周辺の観光スポット | 周边活动 |
+| `resend.walk` | See what is walkable from {hotel} across your {nights}-night stay. | {nights}박 동안 {hotel}에서 걸어서 갈 수 있는 곳을 찾아보세요. | {nights}泊の滞在中に{hotel}から歩いて行ける場所を探しましょう。 | 入住{hotel}的{nights}晚期间，探索步行可达的地方。 |
+| `resend.map` | Explore the map | 지도 보기 | 地図を見る | 查看地图 |
+| `resend.attachment` | Your combined booking and payment receipt is attached as a PDF. | 예약 및 결제 영수증을 PDF로 첨부했습니다. | 予約・支払いの領収書をPDFで添付しました。 | 预订及付款收据已作为PDF附件发送。 |
+| `resend.contactHelp` | Questions? Reply to this email or contact | 문의 사항은 이 이메일에 답장하시거나 다음 주소로 연락해 주세요. | ご質問はこのメールにご返信いただくか、以下のアドレスにお問い合わせください。 | 如有疑问，请回复此邮件或联系 |
+| `resend.unknownBooking` | If you did not make this booking, tell us immediately. | 본인이 예약하지 않으셨다면 즉시 알려주세요. | この予約にお心当たりがない場合は、すぐにご連絡ください。 | 如果您没有进行此预订，请立即告知我们。 |
+| `resend.documentTitle` | Booking confirmed — {ref} | 예약 확정 — {ref} | 予約確定 — {ref} | 预订已确认 — {ref} |
+| `common.flightBooking` | Flight | 항공권 | 航空券 | 机票 |
+| `passenger.ADT` | Adult | 성인 | 大人 | 成人 |
+| `passenger.CHD` | Child | 어린이 | 子ども | 儿童 |
+| `passenger.INF` | Infant | 유아 | 幼児 | 婴儿 |
