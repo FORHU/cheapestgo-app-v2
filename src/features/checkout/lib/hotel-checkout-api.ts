@@ -19,7 +19,7 @@
  * response with a meaning, and it is returned as one.
  */
 
-import { classifyConfirmResponse, type ConfirmOutcome } from './checkout-errors';
+import { classifyConfirmResponse, deskDetailsFrom, type ConfirmOutcome, type DeskDetails } from './checkout-errors';
 import type { HotelQuote, HotelDisplay, PriceChange } from './hotel-checkout-machine';
 import type { HotelGuestPayload } from './hotel-guest-form';
 
@@ -175,7 +175,7 @@ export async function confirmHotelBooking(
 
 // ─── Status ───────────────────────────────────────────────────────────────────
 
-export interface BookingStatusData {
+export interface BookingStatusData extends Partial<DeskDetails> {
     reference:     string;
     status:        string | null;
     bookingStatus: string | null;
@@ -198,7 +198,8 @@ export function outcomeFromStatus(data: BookingStatusData): ConfirmOutcome {
         case 'REFUND_PENDING':
         case 'REFUNDED':
         case 'REFUND_FAILED':
-            return { kind: 'confirmed', reference, status: data.bookingStatus ?? 'confirmed' };
+            const desk = deskDetailsFrom(data);
+            return { kind: 'confirmed', reference, status: data.bookingStatus ?? 'confirmed', ...(desk ? { desk } : {}) };
         case 'NEEDS_REVIEW':
             return {
                 kind: 'needs_review', reference,
@@ -213,7 +214,10 @@ export function outcomeFromStatus(data: BookingStatusData): ConfirmOutcome {
         case null:
         case undefined:
             // From before the lifecycle: the sale's own status is all there is.
-            if (data.bookingStatus === 'confirmed') return { kind: 'confirmed', reference, status: 'confirmed' };
+            if (data.bookingStatus === 'confirmed') {
+                const d = deskDetailsFrom(data);
+                return { kind: 'confirmed', reference, status: 'confirmed', ...(d ? { desk: d } : {}) };
+            }
             return { kind: 'pending', reference, message: 'Checking your booking…' };
         default:
             return { kind: 'pending', reference, message: 'Your booking is being confirmed.' };
