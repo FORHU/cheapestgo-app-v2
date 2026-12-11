@@ -15,5 +15,5 @@ export function TripPriceComparison({ request, ...rest }: PickActions & {
     className?: string;
 }) {
     const { offers, compare } = usePriceComparison(request);
-    return <PriceComparison offers={offers} compare={compare} {...rest} />;
+    return <PriceComparison offers={offers} compare={compare} trip={request?.trip} {...rest} />;
 }

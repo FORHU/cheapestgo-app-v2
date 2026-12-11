@@ -3241,12 +3241,15 @@
       "title": "Compare prices",
       "cheapest": "Cheapest",
       "perNight": "{price} / night",
-      "perTraveller": "{price} per traveller",
-      "fromPerTraveller": "from {price} per traveller",
+      "perTraveller": "{price} / traveler",
       "alsoCheck": "Also check prices on",
       "seePrice": "Check {brand}",
-      "showAll": "Show all {count} prices",
-      "showFewer": "Show fewer"
+      "showMore": "Show more",
+      "showLess": "Show less"
+    },
+    "flightDeals": {
+      "title": "Flight deals from {city}",
+      "subtitle": "One-way fares found on {brand}"
     }
   },
   "partners": {

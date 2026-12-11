@@ -110,7 +110,26 @@ describe('flightSearchRequest', () => {
         expect(sent).toHaveLength(10);
         expect(sent[0]).toEqual({
             offerId: 'o11', carrier: 'Cebu Pacific', total: 190, stops: 0, durationMinutes: 250,
-            departAt: '2027-01-10T08:00:00',
+            departAt: '2027-01-10T08:00:00', arriveAt: '2027-01-10T13:10:00', airlineCode: '5J',
+        });
+    });
+
+    it("describes a round trip's outbound flight, as the page's own card does", () => {
+        const seg = (segmentIndex: number, from: string, to: string, leaves: string, lands: string, flightNumber: string) => ({
+            segmentIndex, airline: 'PR', airlineName: 'Philippine Airlines', origin: from, destination: to, flightNumber,
+            departure: { airport: from, time: leaves }, arrival: { airport: to, time: lands }, duration: 100, stops: 0,
+        });
+        const [sent] = ask([offer('rt', 400, {
+            totalStops: 1, totalDuration: 900, sliceDurations: [400, 250],
+            segments: [
+                seg(0, 'MNL', 'CEB', '2027-01-10T08:00:00', '2027-01-10T09:30:00', 'PR1845'),
+                seg(0, 'CEB', 'ICN', '2027-01-10T11:00:00', '2027-01-10T15:40:00', 'PR484'),
+                seg(1, 'ICN', 'MNL', '2027-01-17T20:00:00', '2027-01-17T23:10:00', 'PR469'),
+            ],
+        })])!.ownResults!.flights!;
+        expect(sent).toMatchObject({
+            departAt: '2027-01-10T08:00:00', arriveAt: '2027-01-10T15:40:00', stops: 1, durationMinutes: 400,
+            airlineCode: 'PR', flightNumber: 'PR1845',
         });
     });
 

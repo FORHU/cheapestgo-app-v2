@@ -46,12 +46,26 @@ export const IATA_TO_SLUG: Record<string, string> = {
   // Latin America
   MEX: 'mexico-city', GRU: 'sao-paulo', EZE: 'buenos-aires',
   SCL: 'santiago', BOG: 'bogota',
+  // City codes: a fare feed (Aviasales) names a city with several airports by one of these
+  SEL: 'seoul', TYO: 'tokyo', OSA: 'osaka', SPK: 'sapporo', BJS: 'beijing', JKT: 'jakarta',
+  LON: 'london', PAR: 'paris', MIL: 'milan', ROM: 'rome', NYC: 'new-york', CHI: 'chicago',
+  YTO: 'toronto', SAO: 'sao-paulo', BUE: 'buenos-aires',
+  // Resorts reached through an airport whose own city name has no photo
+  MLE: 'maldives', DPS: 'bali', HKT: 'phuket', CJU: 'jeju-island',
 };
 
 /** Returns the local static image path for an IATA code, or null if not mapped. */
 export function destinationImagePath(iata: string): string | null {
   const slug = IATA_TO_SLUG[iata.toUpperCase()];
   return slug ? `/images/destinations/${slug}.jpg` : null;
+}
+
+/**
+ * A destination's local photo: by its airport or city code first, then by its name. Null when
+ * neither has one, for the caller's own placeholder.
+ */
+export function destinationPhoto({ iata, name }: { iata?: string | null; name?: string | null }): string | null {
+  return (iata ? destinationImagePath(iata) : null) ?? (name ? findLocalDestinationImage(name) : null);
 }
 
 /** Maps city/attraction names to their local static image slugs. */

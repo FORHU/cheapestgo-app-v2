@@ -1,4 +1,5 @@
 import type { FlightOffer } from '@/shared/types';
+import { groupSegmentsBySlice } from '@/features/flights/lib/flight-utils';
 import type {
     OwnFlight, OwnHotel, PickKind, RecLocale, RecommendationsRequest,
 } from '../api/recommendations.api';
@@ -174,17 +175,25 @@ export function flightSearchRequest(input: Party & {
         .sort((a, b) => a.total - b.total || a.o.offerId.localeCompare(b.o.offerId))
         .slice(0, MAX_OWN)
         .flatMap(({ o, total }): OwnFlight[] => {
-            const first = o.segments[0];
+            // The outbound flight, as the page's own card describes a round trip.
+            const [{ index, segments: outbound }] = groupSegmentsBySlice(o.segments);
+            const first = outbound[0];
             const carrier = short(first.airlineName) ?? short(first.airline);
             const departAt = short(first.departure.time);
             if (!carrier || !departAt) return [];
+            const arriveAt = short(outbound[outbound.length - 1].arrival?.time);
+            const airlineCode = short(first.airline);
+            const flightNumber = short(first.flightNumber);
             return [{
                 offerId: o.offerId,
                 carrier,
                 total,
-                stops: int(o.totalStops, 0, 5),
-                durationMinutes: Math.max(1, Math.round(o.totalDuration)),
+                stops: int(outbound.length - 1, 0, 5),
+                durationMinutes: Math.max(1, Math.round(o.sliceDurations?.[index] || o.totalDuration)),
                 departAt,
+                ...(arriveAt ? { arriveAt } : {}),
+                ...(airlineCode ? { airlineCode } : {}),
+                ...(flightNumber ? { flightNumber } : {}),
             }];
         });
 

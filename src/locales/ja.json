@@ -3242,11 +3242,14 @@
       "cheapest": "最安値",
       "perNight": "1泊 {price}",
       "perTraveller": "1名 {price}",
-      "fromPerTraveller": "1名 {price}〜",
       "alsoCheck": "ほかのサイトの料金もチェック",
       "seePrice": "{brand}で確認",
-      "showAll": "{count}件の料金をすべて表示",
-      "showFewer": "表示を減らす"
+      "showMore": "さらに表示",
+      "showLess": "閉じる"
+    },
+    "flightDeals": {
+      "title": "{city}発の航空券セール",
+      "subtitle": "{brand}で見つかった片道運賃"
     }
   },
   "partners": {

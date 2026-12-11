@@ -3242,11 +3242,14 @@
       "cheapest": "最低价",
       "perNight": "{price} / 晚",
       "perTraveller": "每人 {price}",
-      "fromPerTraveller": "每人 {price} 起",
       "alsoCheck": "也可以在这些网站查看价格",
       "seePrice": "查看 {brand}",
-      "showAll": "查看全部 {count} 个价格",
-      "showFewer": "收起"
+      "showMore": "展开更多",
+      "showLess": "收起"
+    },
+    "flightDeals": {
+      "title": "从{city}出发的特价机票",
+      "subtitle": "在{brand}上找到的单程票价"
     }
   },
   "partners": {

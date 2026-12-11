@@ -3242,11 +3242,14 @@
       "cheapest": "최저가",
       "perNight": "1박 {price}",
       "perTraveller": "1인 {price}",
-      "fromPerTraveller": "1인 {price}부터",
       "alsoCheck": "다른 사이트 가격도 확인해 보세요",
       "seePrice": "{brand}에서 확인",
-      "showAll": "가격 {count}개 모두 보기",
-      "showFewer": "간단히 보기"
+      "showMore": "더 보기",
+      "showLess": "접기"
+    },
+    "flightDeals": {
+      "title": "{city} 출발 항공권 특가",
+      "subtitle": "{brand}에서 찾은 편도 요금"
     }
   },
   "partners": {

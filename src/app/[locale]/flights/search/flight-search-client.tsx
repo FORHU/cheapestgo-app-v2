@@ -725,7 +725,6 @@ export function FlightSearchClient() {
                                     </div>
                                 )}
 
-                                <TripPriceComparison request={compareRequest} onFlightPick={pickFlight} className="mb-4" />
                                 <TripRecommendations request={stripRequest} onFlightPick={pickFlight} className="mb-4" />
                                 {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
@@ -749,6 +748,7 @@ export function FlightSearchClient() {
                                         skeletonCount={8}
                                     />
                                 )}
+                                <TripPriceComparison request={compareRequest} onFlightPick={pickFlight} className="mt-8" />
                                 <PartnerBanner slot="flight_search" className="mt-6 text-slate-500 dark:text-white/60" />
                             </div>
                         </div>

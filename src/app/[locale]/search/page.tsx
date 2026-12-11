@@ -1713,11 +1713,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     edges at every width. */}
                 <div className={cn('py-6', SHELL_GUTTER)}>
                     <div className={cn('w-full', SHELL_CAP)}>
-                        <TripPriceComparison
-                            request={compareRequest}
-                            hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
-                            className="mb-6"
-                        />
                         <TripRecommendations
                             request={stripRequest}
                             hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
@@ -1732,6 +1727,11 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             filters={listFilters}
                             onFiltersChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                             onFiltersReset={() => setListFilters(EMPTY_FILTERS)}
+                        />
+                        <TripPriceComparison
+                            request={compareRequest}
+                            hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
+                            className="mt-8"
                         />
                         <PartnerBanner slot="hotel_search" className="mt-8 text-slate-500 dark:text-white/60" />
                     </div>

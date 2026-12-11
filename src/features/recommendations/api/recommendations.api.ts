@@ -35,6 +35,10 @@ export interface OwnFlight {
     stops: number;
     durationMinutes: number;
     departAt: string;
+    /** What the flight's card also shows; api-v2 hands them back with the offer. */
+    arriveAt?: string;
+    airlineCode?: string;
+    flightNumber?: string;
 }
 
 export interface RecommendationsRequest {
@@ -73,13 +77,18 @@ export interface PickDeal {
 }
 
 /**
- * What a flight row shows under its title. `departAt` is the local airport time as the source gave
- * it (read with formatTime, never through a Date); `durationMinutes` is the outbound flight's.
+ * What a flight's card shows, of the outbound flight. The times are local airport times as the
+ * source gave them (read with formatTime, never through a Date). The optional ones are absent from
+ * an api-v2 that predates them.
  */
 export interface FlightDetails {
     departAt: string;
+    arriveAt?: string | null;
     stops: number;
     durationMinutes: number | null;
+    airline?: { code: string | null; name: string };
+    /** With its airline's code, e.g. 5J188. */
+    flightNumber?: string | null;
 }
 
 export interface RecommendedPick {

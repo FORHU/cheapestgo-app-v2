@@ -39,7 +39,9 @@ vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: '
 // src/features/partners).
 vi.mock('@/features/flights/components/flight-search-top-bar', () => ({ FlightSearchTopBar: () => null }));
 vi.mock('@/features/flights/components/PriceAlertButton', () => ({ PriceAlertButton: () => null }));
-vi.mock('@/features/recommendations/components/trip-price-comparison', () => ({ TripPriceComparison: () => null }));
+vi.mock('@/features/recommendations/components/trip-price-comparison', () => ({
+    TripPriceComparison: () => <div data-testid="price-comparison" />,
+}));
 vi.mock('@/features/recommendations/components/trip-recommendations', () => ({ TripRecommendations: () => null }));
 vi.mock('@/features/partners/components/partner-banner', () => ({ PartnerBanner: () => null }));
 
@@ -167,5 +169,15 @@ describe('a fare still on sale', () => {
         expect(path).toBe('/checkout');
         expect(new URLSearchParams(qs).get('offerId')).toBe('off_old');
         expect(new URLSearchParams(qs).get('search')).toBe(SEARCH);
+    });
+});
+
+describe('the price comparison', () => {
+    it('comes after the results, at the bottom of the page', async () => {
+        renderPage();
+        const found = await screen.findAllByText('Yesterday Air', undefined, SHOWN);
+        const comparison = screen.getByTestId('price-comparison');
+        const last = found[found.length - 1];
+        expect(last.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 });
