@@ -21,6 +21,14 @@ reads oddly there costs more than one on a marketing page. Review these first.
 | `checkout.serviceFee` | Service fee | 서비스 수수료 | サービス料 | 服务费 |
 | `checkout.totalPaid` | Total paid | 총 결제 금액 | お支払い総額 | 支付总额 |
 | `checkout.whosCheckingIn` | Who's checking in? | 체크인하실 분은 누구인가요? | ご宿泊者はどなたですか？ | 由谁入住？ |
+| `checkout.hotelReference` | Hotel reference | 호텔 예약 번호 | ホテル予約番号 | 酒店预订号 |
+| `checkout.hotelReferenceHint` | The property knows your booking by this number. | 숙소에서는 이 번호로 예약을 확인합니다. | 宿泊施設はこの番号でご予約を確認します。 | 酒店通过此号码查询您的预订。 |
+| `checkout.propertyPhone` | Property phone | 숙소 전화번호 | 施設の電話番号 | 酒店电话 |
+| `checkout.meals` | Meals | 식사 | お食事 | 餐食 |
+| `checkout.guestsOnReservation` | Guests on the reservation | 예약에 포함된 투숙객 | ご予約のご宿泊者 | 预订内的住客 |
+| `checkout.cancellationLabel` | Cancellation | 취소 규정 | キャンセル規定 | 取消政策 |
+| `checkout.fromTime` | from {time} | {time}부터 | {time}から | {time} 起 |
+| `checkout.untilTime` | until {time} | {time}까지 | {time}まで | {time} 前 |
 | `checkout.steps.details` | Details | 정보 입력 | お客様情報 | 填写信息 |
 | `checkout.steps.payment` | Payment | 결제 | お支払い | 支付 |
 | `checkout.steps.confirmed` | Confirmed | 예약 완료 | 予約完了 | 预订完成 |
