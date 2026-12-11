@@ -14,6 +14,7 @@ function client(over: Partial<CheckoutHttp> = {}): CheckoutHttp & { post: Return
 }
 
 const STAY = {
+    locale: 'ja',
     hotelName: 'Bayside Grand Manila', roomName: 'Standard Double Room', hotelImage: 'https://img/x.jpg',
     checkIn: '2026-11-10', checkOut: '2026-11-12', adults: 2, children: 1, currency: 'USD',
 };
@@ -45,10 +46,10 @@ describe('requestQuote', () => {
             roomSubstituted: true, substitutedRoomName: 'Deluxe King Room',
         } });
 
-        const q = await requestQuote(c, { rateKey: 'MOCK:offer', roomName: 'Standard Double Room', adults: 2, children: 1, currency: 'USD', expectedTotal: 240 });
+        const q = await requestQuote(c, { rateKey: 'MOCK:offer', roomName: 'Standard Double Room', adults: 2, children: 1, currency: 'USD', locale: 'ko', expectedTotal: 240 });
 
         expect(c.post).toHaveBeenCalledWith('/api/hotels/prebook', {
-            offerId: 'MOCK:offer', roomName: 'Standard Double Room', adults: 2, children: 1, currency: 'USD', expectedTotal: 240,
+            offerId: 'MOCK:offer', roomName: 'Standard Double Room', adults: 2, children: 1, currency: 'USD', locale: 'ko', expectedTotal: 240,
         });
         expect(q).toEqual({
             prebookId: 'MOCK:abc', display: QUOTE.display, board: 'BB',
@@ -82,6 +83,7 @@ describe('createHotelPayment', () => {
         const out = await createHotelPayment(c, { quote: QUOTE, guest: GUEST, stay: STAY, placeholderTotal: 238 });
 
         expect(c.post).toHaveBeenCalledWith('/api/hotels/create-payment', expect.objectContaining({
+            locale: 'ja',
             prebookId: 'MOCK:abc',
             amount: 240,                 // display.total, never the browser's own figure
             currency: 'USD',
@@ -119,6 +121,7 @@ describe('confirmHotelBooking', () => {
         });
 
         expect(c.post).toHaveBeenCalledWith('/api/hotels/confirm', expect.objectContaining({
+            locale: 'ja',
             paymentIntentId: 'pi_1', prebookId: 'MOCK:abc',
             holder: GUEST.holder, holderPhone: '+63 917 123 4567', guests: GUEST.guests,
             adults: 2, children: 1, board: 'BB', specialRequests: 'High floor', quotedPrice: 238,
