@@ -757,7 +757,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     /**
      * The map view is one viewport tall and fills it, so it takes the app shell
      * out of the way: no page grid showing through at the edges, no 100vh floor
-     * taller than the map, and none of the shell's bottom nav inset. The list
+     * taller than the map, no footer under it, and none of the shell's bottom nav inset. The list
      * view scrolls and needs all three, so it opts out. See `.map-immersive`.
      */
     useEffect(() => {

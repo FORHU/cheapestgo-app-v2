@@ -146,6 +146,17 @@ body.map-immersive .app-shell-main {
 }
 
 /*
+ * The footer the locale layout puts under every page. Under the map it was the one thing below a
+ * screen that does not scroll, so the page stood a footer taller than the window: a list scrolled
+ * down came back to a map scrolled by the footer's height, with the toolbar above the top of the
+ * window and `overflow: hidden` keeping it there. With it gone the page is the window, and there is
+ * no scroll left to carry over.
+ */
+body.map-immersive .app-footer {
+  display: none;
+}
+
+/*
  * A screen on its own flat ground rather than the app shell's — the flight
  * results page. That page adds this to <body> while it is showing, for the same
  * reason `.map-immersive` is a body class: the shell's background lives in
