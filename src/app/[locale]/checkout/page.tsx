@@ -648,8 +648,8 @@ function CheckoutContent() {
     // out what became of a confirm whose answer was lost — is `useHotelCheckout`. The page
     // keeps the form and what is drawn.
     const stay = useMemo(
-        () => ({ hotelName, roomName, hotelImage, checkIn, checkOut, adults, children, currency }),
-        [hotelName, roomName, hotelImage, checkIn, checkOut, adults, children, currency],
+        () => ({ hotelName, roomName, hotelImage, checkIn, checkOut, adults, children, currency, locale }),
+        [hotelName, roomName, hotelImage, checkIn, checkOut, adults, children, currency, locale],
     );
     const hotel = useHotelCheckout({
         enabled: mode === 'hotel' && !!rateKey,
@@ -801,7 +801,7 @@ function CheckoutContent() {
             }>(
                 '/flights/book',
                 {
-                    offerId, displayCurrency: flightCurrency,
+                    offerId, locale, displayCurrency: flightCurrency,
                     ...(Number.isFinite(shownFare) && shownFare > 0 ? { confirmedPrice: shownFare } : {}),
                     contact: { email: passengers[0].email, phone: passengers[0].phone, countryCode: contactPhoneCode },
                     // Stable per attempt, so a retry after a dropped response cannot buy a
@@ -853,7 +853,7 @@ function CheckoutContent() {
         } finally {
             setSubmitting(false);
         }
-    }, [passengers, contactPhoneCode, user, router, offerId, flightCurrency, flightOffer, totalAmount, origin, departureDate, t, tAll, fareGoneHref]);
+    }, [passengers, contactPhoneCode, user, router, offerId, locale, flightCurrency, flightOffer, totalAmount, origin, departureDate, t, tAll, fareGoneHref]);
     const closeDuplicateFlight = useCallback(() => setDuplicateFlight(null), []);
 
     // ── Price helpers ──

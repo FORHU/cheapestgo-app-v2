@@ -549,7 +549,7 @@ describe('what the traveller is shown, and what the card is held for', () => {
         fireEvent.click(screen.getByRole('button', { name: /continue to payment/i }));
 
         await waitFor(() => expect(bookCalls()).toHaveLength(1));
-        expect(bookCalls()[0].confirmedPrice).toBe(250);
+        expect(bookCalls()[0]).toMatchObject({ confirmedPrice: 250, locale: 'en' });
     });
 
     describe('the currency selector', () => {
