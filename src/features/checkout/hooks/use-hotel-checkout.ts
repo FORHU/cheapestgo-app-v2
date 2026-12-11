@@ -129,7 +129,7 @@ export function useHotelCheckout(options: UseHotelCheckoutOptions): UseHotelChec
         try {
             const quote = await requestQuote(client, {
                 rateKey, roomName: stay.roomName, adults: stay.adults, children: stay.children,
-                currency: stay.currency, expectedTotal,
+                currency: stay.currency, locale: stay.locale, expectedTotal,
             });
             if (gen !== generation.current) return;
             if (quote.display) shown.current = { total: quote.display.total, currency: quote.display.currency };

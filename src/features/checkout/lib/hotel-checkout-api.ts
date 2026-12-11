@@ -39,6 +39,13 @@ export interface StayDetails {
     children:   number;
     /** The currency the traveller is shopping in. */
     currency:   string;
+    /**
+     * The language they are reading, from the URL. Recorded against the booking so the
+     * confirmation and receipt can one day be written in it (#247). Nothing in the API
+     * refuses a language it does not know — it records null — so this is safe to widen
+     * here before api-v2 is updated.
+     */
+    locale?:    string;
 }
 
 // ─── Quote ────────────────────────────────────────────────────────────────────
@@ -63,12 +70,14 @@ export async function requestQuote(
         adults:    number;
         children:  number;
         currency:  string;
+        locale?:    string;
         /** The room total the traveller was last *shown by the server*, in `currency`. */
         expectedTotal?: number;
     },
 ): Promise<HotelQuote> {
     const res = await client.post<PrebookResponse>('/api/hotels/prebook', {
         offerId:  input.rateKey,
+        ...(input.locale ? { locale: input.locale } : {}),
         roomName: input.roomName,
         adults:   input.adults,
         children: input.children,
@@ -115,6 +124,7 @@ function stayBody(input: CallInput) {
         children:     stay.children,
         ...(guest.specialRequests ? { specialRequests: guest.specialRequests } : {}),
         ...(quote.board ? { board: quote.board } : {}),
+        ...(stay.locale ? { locale: stay.locale } : {}),
         ...(placeholderTotal > 0 ? { quotedPrice: placeholderTotal } : {}),
     };
 }
