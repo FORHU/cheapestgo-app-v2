@@ -134,8 +134,28 @@ export function classifyCheckoutError(err: unknown): CheckoutFailure {
 
 // ─── The answer to a confirm call ─────────────────────────────────────────────
 
+/**
+ * What a guest needs at the property's front desk, as the confirm response now returns it.
+ *
+ * Our `CG-` reference means nothing there: the property holds the reservation under the
+ * supplier's number. Until 2026-12-11 only the confirmation email carried any of this, so a
+ * traveller who closed the tab had a reference no one could look up and no way to guess the
+ * one that works. Every field is optional — an older server returns none of them, and a
+ * confirmation that shows less is still a confirmation.
+ */
+export interface DeskDetails {
+    supplierReference?: string | null;
+    propertyAddress?:   string | null;
+    propertyPhone?:     string | null;
+    checkInTime?:       string | null;
+    checkOutTime?:      string | null;
+    board?:             string | null;
+    guestNames?:        string[];
+    policySummary?:     string | null;
+}
+
 export type ConfirmOutcome =
-    | { kind: 'confirmed'; reference: string; status: string }
+    | { kind: 'confirmed'; reference: string; status: string; desk?: DeskDetails }
     /** Another caller is completing this booking right now. Poll its status. */
     | { kind: 'pending'; reference?: string; message: string }
     /** The supplier may hold a reservation and the payment is being kept. Do not pay again. */
@@ -154,11 +174,33 @@ interface ConfirmBody {
     errorCode?: string;
 }
 
+/**
+ * The front-desk details out of a booking payload, or undefined when it carries none.
+ *
+ * Shared by the confirm response and the booking-status response so a reload shows exactly
+ * what the confirmation did — the screen is client state and does not survive a refresh, so
+ * the status endpoint is the only way back to it.
+ */
+export function deskDetailsFrom(d: Record<string, unknown> | Partial<DeskDetails>): DeskDetails | undefined {
+    const desk: DeskDetails = {};
+    const str = (k: keyof DeskDetails) => { const v = d[k]; if (typeof v === 'string' && v) (desk as Record<string, unknown>)[k] = v; };
+    (['supplierReference', 'propertyAddress', 'propertyPhone', 'checkInTime', 'checkOutTime', 'board', 'policySummary'] as const).forEach(str);
+    if (Array.isArray(d.guestNames) && d.guestNames.length) desk.guestNames = d.guestNames as string[];
+    return Object.keys(desk).length ? desk : undefined;
+}
+
 export function classifyConfirmResponse(res: unknown): ConfirmOutcome {
     const body = (res && typeof res === 'object' ? res : {}) as ConfirmBody;
 
     if (body.success === true && body.data?.bookingId) {
-        return { kind: 'confirmed', reference: body.data.bookingId, status: body.data.status ?? 'confirmed' };
+        // Omitted entirely when the server sent none of it, rather than an object of nulls:
+        // a server that predates these fields should read as 'no desk details', and callers
+        // comparing the whole outcome should not have to know the shape of an empty one.
+        const desk = deskDetailsFrom(body.data as Record<string, unknown>);
+        return {
+            kind: 'confirmed', reference: body.data.bookingId, status: body.data.status ?? 'confirmed',
+            ...(desk ? { desk } : {}),
+        };
     }
 
     const message = body.error ?? FALLBACK;
