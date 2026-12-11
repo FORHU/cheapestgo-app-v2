@@ -1017,6 +1017,9 @@ function CheckoutContent() {
             <HotelConfirmedScreen
                 palette={palette}
                 bookingId={hotelState.reference ?? null}
+                // The supplier's reference and the property's own details, straight off the
+                // confirm response. Our reference is no use at the front desk.
+                desk={hotelState.outcome?.kind === 'confirmed' ? hotelState.outcome.desk : undefined}
                 hotelName={hotelName}
                 hotelAddress={hotelAddress}
                 hotelCity={hotelCity}
