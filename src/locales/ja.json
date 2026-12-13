@@ -551,7 +551,15 @@
     "confirmingRate": {
       "title": "ホテルにお部屋を確認しています",
       "description": "ご入力いただく前に、料金がまだ有効かどうかを確認しています。通常は数秒で完了します。"
-    }
+    },
+    "hotelReference": "ホテル予約番号",
+    "hotelReferenceHint": "宿泊施設はこの番号でご予約を確認します。",
+    "propertyPhone": "施設の電話番号",
+    "meals": "お食事",
+    "guestsOnReservation": "ご予約のご宿泊者",
+    "cancellationLabel": "キャンセル規定",
+    "fromTime": "{time}から",
+    "untilTime": "{time}まで"
   },
   "currencyPicker": {
     "label": "通貨を選択"

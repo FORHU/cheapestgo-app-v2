@@ -133,11 +133,11 @@ export function HotelConfirmedScreen({
                             </Fact>
                             <Fact label={t('checkIn')} palette={palette}>
                                 <div>{day(checkIn)}</div>
-                                {desk?.checkInTime ? <div style={sub}>from {desk.checkInTime}</div> : null}
+                                {desk?.checkInTime ? <div style={sub}>{t('fromTime', { time: desk.checkInTime })}</div> : null}
                             </Fact>
                             <Fact label={t('checkOut')} palette={palette}>
                                 <div>{day(checkOut)}</div>
-                                {desk?.checkOutTime ? <div style={sub}>until {desk.checkOutTime}</div> : null}
+                                {desk?.checkOutTime ? <div style={sub}>{t('untilTime', { time: desk.checkOutTime })}</div> : null}
                             </Fact>
                         </dl>
 
@@ -154,7 +154,7 @@ export function HotelConfirmedScreen({
                         </>}
 
                         {desk?.supplierReference && <>
-                            <div id="cg-hotelref-caption" style={{ ...caption, marginTop: 20 }}>Hotel reference</div>
+                            <div id="cg-hotelref-caption" style={{ ...caption, marginTop: 20 }}>{t('hotelReference')}</div>
                             <ReferenceBox
                                 value={desk.supplierReference}
                                 copied={copied === 'hotelRef'}
@@ -163,21 +163,21 @@ export function HotelConfirmedScreen({
                                 palette={palette}
                                 valueStyle={{ letterSpacing: '0.06em' }}
                             />
-                            <div style={{ ...sub, marginTop: 6 }}>The property knows your booking by this number.</div>
+                            <div style={{ ...sub, marginTop: 6 }}>{t('hotelReferenceHint')}</div>
                         </>}
 
                         {(desk?.propertyPhone || desk?.board || desk?.policySummary || (desk?.guestNames?.length ?? 0) > 1) && (
                             <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '20px 24px', margin: '24px 0 0' }}>
                                 {desk?.propertyPhone ? (
-                                    <Fact label="Property phone" palette={palette}>
+                                    <Fact label={t('propertyPhone')} palette={palette}>
                                         <a href={`tel:${desk.propertyPhone.replace(/[^0-9+]/g, '')}`} style={{ color: 'inherit' }}>{desk.propertyPhone}</a>
                                     </Fact>
                                 ) : null}
-                                {desk?.board ? <Fact label="Meals" palette={palette}>{desk.board}</Fact> : null}
+                                {desk?.board ? <Fact label={t('meals')} palette={palette}>{desk.board}</Fact> : null}
                                 {(desk?.guestNames?.length ?? 0) > 1 ? (
-                                    <Fact label="Guests on the reservation" palette={palette}>{desk!.guestNames!.join(', ')}</Fact>
+                                    <Fact label={t('guestsOnReservation')} palette={palette}>{desk!.guestNames!.join(', ')}</Fact>
                                 ) : null}
-                                {desk?.policySummary ? <Fact label="Cancellation" palette={palette}>{desk.policySummary}</Fact> : null}
+                                {desk?.policySummary ? <Fact label={t('cancellationLabel')} palette={palette}>{desk.policySummary}</Fact> : null}
                             </dl>
                         )}
                     </div>

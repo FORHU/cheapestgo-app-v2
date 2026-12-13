@@ -551,7 +551,15 @@
     "confirmingRate": {
       "title": "Confirming this room with the hotel",
       "description": "We're checking the rate is still available before you fill anything in. This usually takes a few seconds."
-    }
+    },
+    "hotelReference": "Hotel reference",
+    "hotelReferenceHint": "The property knows your booking by this number.",
+    "propertyPhone": "Property phone",
+    "meals": "Meals",
+    "guestsOnReservation": "Guests on the reservation",
+    "cancellationLabel": "Cancellation",
+    "fromTime": "from {time}",
+    "untilTime": "until {time}"
   },
   "currencyPicker": {
     "label": "Select currency"

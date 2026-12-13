@@ -551,7 +551,15 @@
     "confirmingRate": {
       "title": "正在向酒店确认房型",
       "description": "在您填写信息前，我们正在确认价格是否仍然有效。通常只需几秒钟。"
-    }
+    },
+    "hotelReference": "酒店预订号",
+    "hotelReferenceHint": "酒店通过此号码查询您的预订。",
+    "propertyPhone": "酒店电话",
+    "meals": "餐食",
+    "guestsOnReservation": "预订内的住客",
+    "cancellationLabel": "取消政策",
+    "fromTime": "{time} 起",
+    "untilTime": "{time} 前"
   },
   "currencyPicker": {
     "label": "选择货币"
