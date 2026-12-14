@@ -787,6 +787,7 @@
     "flightsApi": "航班 API",
     "paymentGateway": "支付网关",
     "copyright": "© 2026 FORHU Inc. 保留所有权利。",
+    "faq": "常见问题",
     "terms": "条款",
     "privacy": "隐私",
     "cookies": "Cookie 政策",
@@ -797,7 +798,8 @@
     "cookiesMinimal": "Cookie 设置",
     "contactMinimal": "联系我们",
     "reportBug": "报告问题",
-    "manageBooking": "管理预订"
+    "manageBooking": "管理预订",
+    "shoproService": "{brand}是SHOPRO旗下的服务"
   },
   "guestFavorites": {
     "headerMain": "旅客",

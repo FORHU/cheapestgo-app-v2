@@ -160,6 +160,13 @@ export interface BrandProfile {
      * Turn it back on here, in one place, if the brand ever sells outside Korea.
      */
     offersLocaleAndCurrency: boolean;
+    /**
+     * Whether the brand is a SHOPRO service. SHOPRO, a Korean platform, links its users to
+     * AirangGo, and they should see that they are still with SHOPRO when they arrive. So the
+     * header reads "AirangGo by SHOPRO" and the footer says it is a SHOPRO service
+     * (`shared/config/shopro.ts` has the logo and the link).
+     */
+    shoproService: boolean;
 }
 
 const CHEAPESTGO_PROFILE: BrandProfile = {
@@ -168,6 +175,7 @@ const CHEAPESTGO_PROFILE: BrandProfile = {
     logo:    '/Web_Logo_Light.png',
     icon:    '/icon-192.png',
     offersLocaleAndCurrency: true,
+    shoproService: false,
 };
 
 const AIRANGGO_PROFILE: BrandProfile = {
@@ -176,6 +184,7 @@ const AIRANGGO_PROFILE: BrandProfile = {
     logo:    '/Airanggo_transparent.png',
     icon:    '/Airang_Fav.png',
     offersLocaleAndCurrency: false,
+    shoproService: true,
 };
 
 /** A brand with no art of its own gets CheapestGo's, as every brand did before this existed. */

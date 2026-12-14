@@ -79,7 +79,10 @@ export function AuthLayout({
                 />
 
                 <div className="relative flex h-full flex-col justify-end p-12">
-                    <p className="max-w-md font-display text-[clamp(24px,2.4vw,34px)] font-bold leading-[1.15] tracking-[-0.03em] text-white">
+                    {/* `whitespace-pre-line` so a pitch can choose where it breaks with a "\n" (Korean's
+                        login pitch puts "모든 예약을 한곳에서" on its own line rather than leaving
+                        the wrap to split "한곳에서"). A pitch without one wraps as before. */}
+                    <p className="max-w-md whitespace-pre-line font-display text-[clamp(24px,2.4vw,34px)] font-bold leading-[1.15] tracking-[-0.03em] text-white">
                         {pitch}
                     </p>
                     <p className="mt-3 text-sm text-white/70">
