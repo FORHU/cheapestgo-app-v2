@@ -966,3 +966,31 @@ Review the Korean, Japanese and Simplified Chinese text against the English sour
 | `passenger.ADT` | Adult | 성인 | 大人 | 成人 |
 | `passenger.CHD` | Child | 어린이 | 子ども | 儿童 |
 | `passenger.INF` | Infant | 유아 | 幼児 | 婴儿 |
+
+## Company address removed, 2026-12-14
+
+A New York address was removed from the legal pages and the footer: it contradicted the
+Baguio City address already printed on every receipt (`InvoicePdfDocument.tsx`, confirmed by
+the business 2026-12-10), and two different registered addresses on two customer-facing
+documents is worse than none.
+
+The CJK sentences below were **shortened, not rewritten** — a clause naming the address was
+deleted and the surrounding translation left as it was. They should still read naturally, but
+a clause removal is exactly the kind of edit that leaves a sentence subtly off, so they want a
+native eye.
+
+| Key | What changed |
+|-----|--------------|
+| `legal.terms.intro.body` | "operated by FORHU Inc., 30 Wall Street…" → "operated by FORHU Inc." |
+| `legal.privacy.whoWeAre.para1` | "operated by FORHU Inc., located at 30 Wall Street…" → "operated by FORHU Inc." |
+| `about.whoBody` | "FORHU Inc., headquartered at 30 Wall Street…" → "FORHU Inc." |
+| `legal.*.address` (several) | "FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · …" → "FORHU Inc." |
+
+Korean, Japanese and Chinese each had the address written out in their own script as well as
+in English, so the edit was per-locale rather than one find-and-replace. 30 strings in
+`src/locales/`, 30 more in `cheapest-go-mobile/lib/l10n/`.
+
+**Not touched:** the governing-law and arbitration clauses still name New York State and the
+American Arbitration Association. Choosing a foreign governing law can be deliberate, so
+rewriting a dispute-resolution clause as a side effect of fixing a footer would be the wrong
+call. Raised separately for legal review.

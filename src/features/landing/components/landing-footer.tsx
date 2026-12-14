@@ -6,9 +6,6 @@ import { LogoWordmark } from './logo-wordmark';
 import { CHROME_LINK, FOOTER_LINKS } from '@/features/landing/lib/chrome-links';
 import { useBrandName } from '@/shared/components/BrandProvider';
 
-/** FORHU's headquarters, from the company profile (forhu.ai). */
-const FORHU_ADDRESS = '30 Wall Street, 8th Floor, New York, NY 10005, United States';
-
 /**
  * The landing page's own footer: one row of wordmark, links and the legal line,
  * stacking to a left-aligned column below 760px.
@@ -40,10 +37,15 @@ export function LandingFooter({ tone = 'onDark' }: { tone?: 'default' | 'onDark'
                         ))}
                     </nav>
 
-                    {/* The operating company's registered address (FORHU, New York HQ), not a
-                        city picked for flavour. A proper address, so it is not translated. */}
+                    {/* The operating company, named without an address.
+                        A New York address sat here until 2026-12-14 and contradicted the one on
+                        the receipts a customer keeps, which carry FORHU Inc.'s Baguio City address
+                        - confirmed by the business on 2026-12-10 and sourced from COMPANY_ADDRESS
+                        in api-v2. Two different registered addresses on two customer-facing
+                        documents is worse than none, so this names the entity and stops there.
+                        Not translated: a company name is not a word to localise. */}
                     <span className="text-xs text-[#64748b]">
-                        © {new Date().getFullYear()} {brand} · {FORHU_ADDRESS}
+                        © {new Date().getFullYear()} {brand} · FORHU Inc.
                     </span>
                 </div>
             </div>

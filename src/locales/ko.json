@@ -1161,7 +1161,7 @@
       "contact": {
         "heading": "이 문서에 대해 궁금한 점이 있으신가요?",
         "contactLine": "다음 주소로 문의해 주세요:",
-        "address": "FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · 미국"
+        "address": "FORHU Inc."
       }
     },
     "cookiePolicy": {
@@ -1737,7 +1737,7 @@
           "title": "문의",
           "intro": "삭제 요청 또는 보관 중인 데이터에 관한 문의:",
           "email": "📧 support@cheapestgo.com",
-          "address": "🏢 FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · USA"
+          "address": "🏢 FORHU Inc."
         }
       }
     },
@@ -3032,7 +3032,7 @@
     "partnersTitle": "신뢰할 수 있는 파트너",
     "partnersBody": "항공권, 호텔, 결제 인벤토리는 검증된 글로벌 공급업체에서 제공됩니다. 보이는 가용성과 요금은 실제이며 예약 가능합니다.",
     "whoTitle": "CheapestGo 운영 주체",
-    "whoBody": "CheapestGo는 미국 뉴욕 NY 10005 월 스트리트 30번지 8층에 본사를 둔 FORHU Inc.가 운영합니다. 질문, 피드백, 파트너십 아이디어는 언제나 환영합니다.",
+    "whoBody": "CheapestGo는 FORHU Inc.가 운영합니다. 질문, 피드백, 파트너십 아이디어는 언제나 환영합니다.",
     "contactUs": "문의하기",
     "startExploring": "탐색 시작",
     "terms": "이용약관",
