@@ -63,6 +63,22 @@ interface HotelConfirmedScreenProps {
 // The left column answers what a guest is asked at the desk: who is staying, which room, the two
 // dates, and our reference in a box with its own Copy. On a phone the order is heading, steps,
 // the card, the facts, then the way out — the same as the flight's.
+/**
+ * The phone as a dialable string, or empty when there is nothing to dial.
+ *
+ * Property contact details come from a supplier feed as free text. A value like
+ * "Call reception" strips to nothing, and `tel:` with no number renders as a link that does
+ * nothing when tapped - worse than plain text, because it invites the tap.
+ *
+ * Deliberately permissive about what it keeps: a leading + and digits. Extensions written as
+ * "ext. 56" still merge into the dialed number, which is wrong but is the behaviour as shipped
+ * and not what this guard is for.
+ */
+function dialable(phone: string): string {
+    const digits = phone.replace(/[^0-9+]/g, '');
+    return /[0-9]/.test(digits) ? digits : '';
+}
+
 export function HotelConfirmedScreen({
     palette, bookingId, desk, hotelName, hotelAddress, hotelCity, hotelCountry, hotelImage,
     checkIn, checkOut, guestName, guestEmail, adults, roomName,
@@ -170,7 +186,12 @@ export function HotelConfirmedScreen({
                             <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '20px 24px', margin: '24px 0 0' }}>
                                 {desk?.propertyPhone ? (
                                     <Fact label={t('propertyPhone')} palette={palette}>
-                                        <a href={`tel:${desk.propertyPhone.replace(/[^0-9+]/g, '')}`} style={{ color: 'inherit' }}>{desk.propertyPhone}</a>
+                                        {/* Supplier content is free text: a "phone" of "Call reception" stripped to
+                                            nothing and rendered as `tel:` with no number, a link that does nothing
+                                            when tapped. Show the text either way, link it only when it can be dialled. */}
+                                        {dialable(desk.propertyPhone)
+                                            ? <a href={`tel:${dialable(desk.propertyPhone)}`} style={{ color: 'inherit' }}>{desk.propertyPhone}</a>
+                                            : desk.propertyPhone}
                                     </Fact>
                                 ) : null}
                                 {desk?.board ? <Fact label={t('meals')} palette={palette}>{desk.board}</Fact> : null}
