@@ -11,6 +11,7 @@ import { CurrencySelector } from '@/shared/components/common/CurrencySelector';
 import { LocaleSelector } from '@/shared/components/common/LocaleSelector';
 import { SELECTOR_TONES, type SelectorVariant } from '@/shared/components/common/selector-tone';
 import { LogoWordmark } from './logo-wordmark';
+import { ShoproByline } from './shopro-byline';
 import { useBrandName } from '@/shared/components/BrandProvider';
 import { brandProfile } from '@/shared/lib/brand';
 import SignInDropdown from '@/shared/auth/SignInDropdown';
@@ -33,7 +34,7 @@ import SignInDropdown from '@/shared/auth/SignInDropdown';
 function LandingHeaderContent({ tone }: { tone: SelectorVariant }) {
     const tAll = useTranslations();
     const brand = useBrandName();
-    const offersChoice = brandProfile(brand).offersLocaleAndCurrency;
+    const { offersLocaleAndCurrency: offersChoice, shoproService } = brandProfile(brand);
     const themed = tone === 'default';
 
     return (
@@ -56,9 +57,14 @@ function LandingHeaderContent({ tone }: { tone: SelectorVariant }) {
             )}
         >
             <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 py-[18px]">
-                <Link href="/" aria-label={`${brand} home`} className="flex shrink-0 items-center">
-                    <LogoWordmark height={44} tone={tone} />
-                </Link>
+                {/* "AirangGo by SHOPRO" on a brand that is a SHOPRO service: the wordmark is
+                    still the home link, and the SHOPRO mark goes to SHOPRO (`ShoproByline`). */}
+                <div className="flex shrink-0 items-center">
+                    <Link href="/" aria-label={`${brand} home`} className="flex shrink-0 items-center">
+                        <LogoWordmark height={44} tone={tone} />
+                    </Link>
+                    {shoproService && <ShoproByline tone={tone} />}
+                </div>
 
                 {/* On the landing page, dark whatever the app theme is, both menus take
                     the `onDark` tone rather than the themed one. */}

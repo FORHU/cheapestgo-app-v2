@@ -797,7 +797,8 @@
     "cookiesMinimal": "쿠키 설정",
     "contactMinimal": "문의하기",
     "reportBug": "버그 신고",
-    "manageBooking": "예약 관리"
+    "manageBooking": "예약 관리",
+    "shoproService": "{brand}는 SHOPRO의 서비스입니다"
   },
   "guestFavorites": {
     "headerMain": "고객",

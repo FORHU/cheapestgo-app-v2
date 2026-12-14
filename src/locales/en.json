@@ -797,7 +797,8 @@
     "cookiesMinimal": "Cookie preferences",
     "contactMinimal": "Contact us",
     "reportBug": "Report a Bug",
-    "manageBooking": "Manage booking"
+    "manageBooking": "Manage booking",
+    "shoproService": "{brand} is a SHOPRO service"
   },
   "guestFavorites": {
     "headerMain": "Guest",

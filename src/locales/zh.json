@@ -797,7 +797,8 @@
     "cookiesMinimal": "Cookie 设置",
     "contactMinimal": "联系我们",
     "reportBug": "报告问题",
-    "manageBooking": "管理预订"
+    "manageBooking": "管理预订",
+    "shoproService": "{brand}是SHOPRO旗下的服务"
   },
   "guestFavorites": {
     "headerMain": "旅客",

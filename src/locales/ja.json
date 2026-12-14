@@ -797,7 +797,8 @@
     "cookiesMinimal": "Cookie 設定",
     "contactMinimal": "お問い合わせ",
     "reportBug": "バグを報告",
-    "manageBooking": "予約の管理"
+    "manageBooking": "予約の管理",
+    "shoproService": "{brand}はSHOPROのサービスです"
   },
   "guestFavorites": {
     "headerMain": "お気に入り",
