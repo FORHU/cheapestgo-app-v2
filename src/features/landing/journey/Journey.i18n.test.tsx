@@ -29,9 +29,14 @@ vi.mock('./StageShowcase', () => ({ StageShowcase: () => null }));
 vi.mock('./HeroBackdrop', () => ({ HeroBackdrop: () => null }));
 // The search bars are covered by their own tests; here they only need to exist, and to show
 // what the page hands them.
-const bar = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
+// `byMode`: the stacked page draws more than one bar at a time, each opening on its own tab.
+const bar = vi.hoisted(() => ({ props: {} as Record<string, unknown>, byMode: {} as Record<string, Record<string, unknown>> }));
 vi.mock('@/features/search/components/immersive-search-bar', () => ({
-    ImmersiveSearchBar: (props: Record<string, unknown>) => { bar.props = props; return null; },
+    ImmersiveSearchBar: (props: Record<string, unknown>) => {
+        bar.props = props;
+        bar.byMode[props.defaultMode as string] = props;
+        return null;
+    },
 }));
 vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) =>
@@ -60,6 +65,7 @@ const STAYS_DOCKED = 0.25;
 beforeEach(() => {
     progress.journey = 0;
     progress.reduced = false;
+    bar.byMode = {};
     snap.goToStop.mockReset();
     golfApi.fetchGolfCatalogue.mockReset();
     golfApi.fetchGolfCatalogue.mockResolvedValue({ courses: [], countries: [] });
@@ -153,17 +159,41 @@ describe('Journey stages', () => {
 });
 
 describe('Journey without motion', () => {
+    const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    const title = (s: { titleLead: string; titleRest: string }) => `${s.titleLead} ${s.titleRest}`;
+
     it('states every stage in Korean, in order', () => {
         progress.reduced = true;
         renderWithIntl(<Journey showcaseStays={{}} />, KO);
 
-        const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-        expect(headings).toEqual([
-            `${J_KO.stages.stays.titleLead} ${J_KO.stages.stays.titleRest}`,
-            `${J_KO.stages.flights.titleLead} ${J_KO.stages.flights.titleRest}`,
-            `${J_KO.stages.golf.titleLead} ${J_KO.stages.golf.titleRest}`,
-        ]);
+        expect(headings()).toEqual([title(J_KO.stages.stays), title(J_KO.stages.golf)]);
         expect(screen.queryByText('Find your stay.')).not.toBeInTheDocument();
+    });
+
+    // The stay search's own tabs already offer Flights: a section of its own, its tabs on Flights
+    // under them, read as the same switch drawn twice.
+    it('gives Flights no section of its own', () => {
+        progress.reduced = true;
+        const { container } = renderWithIntl(<Journey showcaseStays={{}} />, KO);
+
+        expect(headings()).not.toContain(title(J_KO.stages.flights));
+        expect(container.querySelector('#stage-flights')).toBeNull();
+        expect(bar.byMode.flights).toBeUndefined();
+    });
+
+    it("turns the stay section's heading to Flights' when its Flights tab is picked, and back", () => {
+        progress.reduced = true;
+        renderWithIntl(<Journey showcaseStays={{}} />, KO);
+
+        act(() => { (bar.byMode.stays.onModeSelect as (m: string) => void)('flights'); });
+        expect(headings()[0]).toBe(title(J_KO.stages.flights));
+        expect(screen.getByText(J_KO.stages.flights.caption)).toBeInTheDocument();
+        expect(screen.queryByText(J_KO.stages.stays.caption)).not.toBeInTheDocument();
+        expect(bar.byMode.flights.defaultMode).toBe('flights');
+
+        act(() => { (bar.byMode.flights.onModeSelect as (m: string) => void)('stays'); });
+        expect(headings()[0]).toBe(title(J_KO.stages.stays));
+        expect(screen.getByText(J_KO.stages.stays.caption)).toBeInTheDocument();
     });
 });
 

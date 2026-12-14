@@ -125,14 +125,7 @@ export function Journey({
         <>
             <StageShowcase journey={0} mode="stays" reducedMotion />
             <div className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-24">
-                {STAGES.flatMap(stageFaces).map(face => (
-                    <section key={face.id} id={`stage-${face.id}`}>
-                        <StageHeading stage={face} />
-                        <div className="mt-8">
-                            <StageSurface stage={face} stays={showcaseStays} />
-                        </div>
-                    </section>
-                ))}
+                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={showcaseStays} />)}
             </div>
         </>
     );
@@ -377,6 +370,44 @@ function StageHeading({ stage, t, shift = 0, docked = false }: {
 }
 
 /**
+ * Faces the stacked page shows only inside their stage's section, never in one of their own.
+ * Flights is one: the stay search's tabs already offer it, so a section of its own, its tabs on
+ * Flights, read on a phone as the same Stays / Flights switch drawn twice. Golf, where it is on
+ * sale, keeps its section, which is where a visitor back from a golf course is brought.
+ */
+const FOLDED_FACES: readonly StageFace['id'][] = ['flights'];
+
+/**
+ * One stage on the stacked page: its heading and search, and under them a section for each of
+ * its other faces that is not folded in (`FOLDED_FACES`). As on the docked stage, the search's
+ * tabs change the face in place, so the heading above it is always the tab's own — Flights'
+ * heading over the flight search, not "Find your stay."
+ */
+function StillsStage({ stage, stays }: { stage: Stage; stays: Record<string, FeaturedStay> }) {
+    const [mode, setMode] = useState<SearchMode>('stays');
+    const face = faceOf(stage, mode);
+    const ownSections = stageFaces(stage).filter(f => f !== stage && !FOLDED_FACES.includes(f.id));
+    return (
+        <>
+            <section id={`stage-${stage.id}`}>
+                <StageHeading stage={face} />
+                <div className="mt-8">
+                    <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={setMode} />
+                </div>
+            </section>
+            {ownSections.map(f => (
+                <section key={f.id} id={`stage-${f.id}`}>
+                    <StageHeading stage={f} />
+                    <div className="mt-8">
+                        <StageSurface stage={f} stays={stays} />
+                    </div>
+                </section>
+            ))}
+        </>
+    );
+}
+
+/**
  * The real product surface a stage is about.
  *
  * Memoised: its props do not change while the visitor scrolls, but its parent re-renders on
@@ -390,7 +421,7 @@ const StageSurface = memo(function StageSurface({
 }: {
     stage: StageFace;
     stays: Record<string, FeaturedStay>;
-    /** Absent in the reduced-motion page, where the pills keep switching in place. */
+    /** Absent on a face's own section of the stacked page, where the tabs switch in place. */
     onModeSelect?: (mode: SearchMode) => void;
 }) {
     if (stage.id === 'stays') {
