@@ -6,6 +6,7 @@ import { LogoWordmark } from './logo-wordmark';
 import { CHROME_LINK, FOOTER_LINKS } from '@/features/landing/lib/chrome-links';
 import { useBrandName } from '@/shared/components/BrandProvider';
 import { brandProfile } from '@/shared/lib/brand';
+import { TRIPS_PATH, useBookingsHref } from '@/features/trips/lib/bookings-href';
 
 /**
  * The landing page's own footer: one row of wordmark, links and the legal line,
@@ -22,6 +23,8 @@ export function LandingFooter({ tone = 'onDark' }: { tone?: 'default' | 'onDark'
     const t = useTranslations();
     const brand = useBrandName();
     const { shoproService } = brandProfile(brand);
+    // "Manage booking" goes to sign in first for a visitor known to be signed out.
+    const bookingsHref = useBookingsHref();
     return (
         <footer>
             <div className="mx-auto max-w-[1240px] px-6 pt-8 pb-10">
@@ -33,7 +36,7 @@ export function LandingFooter({ tone = 'onDark' }: { tone?: 'default' | 'onDark'
                         up to keep the footer about the height it was. */}
                     <nav className="flex flex-wrap gap-x-6 gap-y-0 text-[13px] md:gap-6">
                         {FOOTER_LINKS.map(({ key, href }) => (
-                            <Link key={key} href={href} className={`${CHROME_LINK} max-md:inline-flex max-md:min-h-11 max-md:items-center`}>
+                            <Link key={key} href={href === TRIPS_PATH ? bookingsHref : href} className={`${CHROME_LINK} max-md:inline-flex max-md:min-h-11 max-md:items-center`}>
                                 {t(key)}
                             </Link>
                         ))}

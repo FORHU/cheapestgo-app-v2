@@ -10,6 +10,7 @@ import { routeInvertsChrome, useChromeTone } from '@/shared/components/ChromeTon
 import { useTheme } from '@/shared/components/ThemeContext';
 import { SettingsPanel } from '@/shared/components/common/SettingsPanel';
 import { getNavigationPhase, subscribeNavigation } from '@/i18n/navigationProgress';
+import { TRIPS_PATH, useBookingsHref } from '@/features/trips/lib/bookings-href';
 
 /**
  * Two skins, picked by the screen's chrome tone rather than by the app theme.
@@ -83,6 +84,8 @@ export const MobileBottomNav = () => {
     // Inverted against the page: only the search map does that.
     const solid = routeInvertsChrome(pathname) && tone !== theme;
     const [isSheetOpen, setIsSheetOpen] = React.useState(false);
+    // The trips tab goes to sign in first for a visitor known to be signed out.
+    const bookingsHref = useBookingsHref();
 
     // The tab just tapped, lit while its page loads. Without it the old tab stays lit until the
     // page arrives, which on a slow phone reads as a tap that missed. Only for as long as that
@@ -158,7 +161,7 @@ export const MobileBottomNav = () => {
                             </button>
                         ) : (
                             <Link
-                                href={item.href}
+                                href={item.href === TRIPS_PATH ? bookingsHref : item.href}
                                 onClick={() => { setIsSheetOpen(false); setTapped(index); }}
                                 // The page on screen, not the one on its way: a screen reader
                                 // hears where it is until it has arrived somewhere else.

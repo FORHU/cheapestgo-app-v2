@@ -31,6 +31,7 @@ vi.mock('@/i18n/navigation', () => ({
     useRouter: () => router,
 }));
 
+import { useAuthStore } from '@/shared/stores/auth.store';
 import { TripsList } from '../trips-list';
 import { BookingDetail } from '../booking-detail';
 
@@ -64,6 +65,8 @@ const wrap = (ui: React.ReactElement) =>
 
 beforeEach(() => {
     vi.clearAllMocks();
+    // As a page load starts: the session check not back yet.
+    useAuthStore.setState({ user: null, isLoading: true });
     get.mockImplementation(async (path: string) => ({ success: true, data: path.startsWith('/golf/') ? [] : [HOTEL_ROW] }));
 });
 
@@ -98,10 +101,32 @@ describe('the trips list', () => {
         expect(await screen.findByText('Bayside Grand Manila')).toBeInTheDocument();
     });
 
-    it('sends a signed-out traveller to sign in', async () => {
+    it('sends a signed-out traveller to sign in, and on to their trips after', async () => {
         get.mockRejectedValue(Object.assign(new Error('Unauthorized'), { status: 401 }));
         wrap(<TripsList />);
-        await waitFor(() => expect(push).toHaveBeenCalledWith('/login?next=/trips'));
+
+        // `redirect`, which the sign-in page reads — `next` was ignored, and signing in went home.
+        // `replace`, so Back from the sign-in page does not land here to be sent on again.
+        await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login?redirect=%2Ftrips'));
+        expect(push).not.toHaveBeenCalled();
+    });
+
+    it('never tells a guest on their way to sign in that they have no trips', async () => {
+        get.mockRejectedValue(Object.assign(new Error('Unauthorized'), { status: 401 }));
+        wrap(<TripsList />);
+
+        await waitFor(() => expect(router.replace).toHaveBeenCalled());
+        expect(screen.queryByText('No trips yet')).not.toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('sends on a visitor already known to be signed out without asking for their bookings', async () => {
+        useAuthStore.setState({ user: null, isLoading: false });
+        wrap(<TripsList />);
+
+        await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login?redirect=%2Ftrips'));
+        expect(get).not.toHaveBeenCalled();
+        expect(screen.queryByText('No trips yet')).not.toBeInTheDocument();
     });
 });
 

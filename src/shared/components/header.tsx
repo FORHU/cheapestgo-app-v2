@@ -17,12 +17,14 @@ import { cn } from '@/shared/lib/cn';
 import { useBrandWordmark } from '@/shared/components/BrandProvider';
 import { useTranslations } from 'next-intl';
 import { useSupportWidget } from '@/features/support/lib/supportWidget.store';
+import { useBookingsHref } from '@/features/trips/lib/bookings-href';
 
 const HeaderContent = () => {
   // Split from the brand being shown rather than at module scope: a deployment with the brand
   // preview on can show either brand, and the split is what keeps the trailing "Go" accented
   // for a brand that is not ours.
   const wordmark = useBrandWordmark();
+  const bookingsHref = useBookingsHref();
   const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
@@ -92,8 +94,9 @@ const HeaderContent = () => {
 
             {/* Trips — from `sm` only. A phone has Trips in the bottom nav already, and with
                 this row's controls at a thumb's size there was no width left for it beside the
-                wordmark: the row ran 19px past a 360px screen. */}
-            <Link href="/trips" className="hidden sm:flex min-h-9 items-center gap-1 px-2 py-1 text-xs font-normal text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors shrink-0">
+                wordmark: the row ran 19px past a 360px screen. Signed out, to sign in first
+                (`useBookingsHref`). */}
+            <Link href={bookingsHref} className="hidden sm:flex min-h-9 items-center gap-1 px-2 py-1 text-xs font-normal text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors shrink-0">
               {t('trips')}
             </Link>
 
