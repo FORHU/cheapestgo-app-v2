@@ -16,10 +16,10 @@ import { ResetPasswordView } from './reset-password-view';
  * signed out, and they are sent to sign in again with the new password.
  */
 
-const m = vi.hoisted(() => ({ put: vi.fn(), push: vi.fn() }));
+const m = vi.hoisted(() => ({ put: vi.fn(), push: vi.fn(), searchParams: vi.fn() }));
 
 vi.mock('@/shared/lib/http', () => ({ http: { put: m.put } }));
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams('token=tok') }));
+vi.mock('next/navigation', () => ({ useSearchParams: m.searchParams }));
 vi.mock('@/i18n/navigation', () => ({
     useRouter: () => ({ push: m.push }),
     Link: ({ href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
@@ -32,6 +32,7 @@ const SIGNED_IN = { id: 'u1', email: 'billy@example.com', firstName: 'Billy', la
 
 beforeEach(() => {
     vi.clearAllMocks();
+    m.searchParams.mockReturnValue(new URLSearchParams('token=tok'));
     useAuthStore.setState({ user: SIGNED_IN });
     useSessionStore.setState({ user: SIGNED_IN });
 });
@@ -65,6 +66,18 @@ it.each([
     fireEvent.change(screen.getByLabelText(auth.confirmPassword), { target: { value: 'short' } });
     fireEvent.click(reset);
     expect(screen.getByText(auth.atLeast8)).toBeInTheDocument();
+    expect(m.put).not.toHaveBeenCalled();
+});
+
+it('keeps the localized missing-token message when a reset form has no token', () => {
+    m.searchParams.mockReturnValue(new URLSearchParams());
+    renderForm('ko', ko.auth);
+    const reset = screen.getByRole<HTMLButtonElement>('button', { name: ko.auth.resetPassword });
+    expect(reset).toBeDisabled();
+    expect(screen.getByText(ko.auth.noResetToken)).toBeInTheDocument();
+
+    fireEvent.submit(reset.form!);
+    expect(screen.getByText(ko.auth.noResetToken)).toBeInTheDocument();
     expect(m.put).not.toHaveBeenCalled();
 });
 

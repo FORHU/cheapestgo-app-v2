@@ -41,7 +41,7 @@ function ResetPasswordForm() {
         setFieldErrors({});
 
         if (!token) {
-            setError('Reset token is missing. Please use the link from your email.');
+            setError(tAll('auth.noResetToken'));
             return;
         }
 
