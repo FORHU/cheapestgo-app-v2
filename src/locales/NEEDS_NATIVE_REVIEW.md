@@ -1008,3 +1008,14 @@ team's own wording; the Japanese and Chinese were written by Claude (2026-12-14)
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
 | `footer.shoproService` | {brand} is a SHOPRO service | {brand}는 SHOPRO의 서비스입니다 | {brand}はSHOPROのサービスです | {brand}是SHOPRO旗下的服务 |
+
+## Footer — FAQ and privacy policy
+
+The footer link to the Help Centre (/help) is now labelled as the FAQ it is, and the Korean privacy
+link gives the policy its full name, as the privacy page and the checkout already do: "개인정보" on
+its own reads as "personal information". All by Claude (2026-12-14).
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `footer.faq` | FAQ | 자주 묻는 질문 | よくある質問 | 常见问题 |
+| `footer.privacy` (ko only) | Privacy | 개인정보처리방침 | — | — |

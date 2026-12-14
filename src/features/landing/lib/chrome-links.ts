@@ -17,7 +17,8 @@ export interface ChromeLink {
 export const FOOTER_LINKS: ChromeLink[] = [
     { key: 'footer.flights',       href: '/flights/search' },
     { key: 'footer.hotels',        href: '/search' },
-    { key: 'help.title',           href: '/help' },
+    // The Help Centre is the questions people ask most, so the footer names it for that.
+    { key: 'footer.faq',           href: '/help' },
     // A signed-out visitor is sent to sign in first: see `useBookingsHref`.
     { key: 'footer.manageBooking', href: TRIPS_PATH },
     { key: 'footer.terms',         href: '/terms' },

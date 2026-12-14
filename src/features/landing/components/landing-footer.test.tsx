@@ -1,6 +1,7 @@
 /**
- * The footer's "Manage booking": a visitor known to be signed out goes to sign in first and on
- * to their bookings after, rather than to a bookings page with nothing it can show them.
+ * The footer's links. "Manage booking": a visitor known to be signed out goes to sign in first
+ * and on to their bookings after, rather than to a bookings page with nothing it can show them.
+ * The labels: each says what the page it opens is.
  */
 
 import React from 'react';
@@ -8,6 +9,7 @@ import { screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import { useAuthStore } from '@/shared/stores/auth.store';
+import ko from '@/locales/ko.json';
 
 vi.mock('@/shared/components/BrandProvider', async () => {
     const { brandWordmark, brandProfile } = await import('@/shared/lib/brand');
@@ -56,3 +58,16 @@ describe('LandingFooter, Manage booking', () => {
     });
 });
 
+describe('LandingFooter, labels', () => {
+    it('names the Help Centre for what it is: the questions people ask most', () => {
+        renderWithIntl(<LandingFooter />);
+        expect(screen.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/help');
+    });
+
+    // "개인정보" alone is "personal information", not the policy the link opens.
+    it('gives the privacy policy its full name in Korean, as the page itself does', () => {
+        renderWithIntl(<LandingFooter />, { locale: 'ko', messages: ko as never });
+        expect(screen.getByRole('link', { name: '자주 묻는 질문' })).toHaveAttribute('href', '/help');
+        expect(screen.getByRole('link', { name: '개인정보처리방침' })).toHaveAttribute('href', '/privacy');
+    });
+});
