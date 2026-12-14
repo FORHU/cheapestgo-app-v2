@@ -42,8 +42,7 @@ vi.mock('@/features/flights/components/PriceAlertButton', () => ({ PriceAlertBut
 vi.mock('@/features/recommendations/components/trip-price-comparison', () => ({
     TripPriceComparison: () => <div data-testid="price-comparison" />,
 }));
-vi.mock('@/features/recommendations/components/trip-recommendations', () => ({ TripRecommendations: () => null }));
-vi.mock('@/features/partners/components/partner-banner', () => ({ PartnerBanner: () => null }));
+vi.mock('@/features/ads/components/ad-banner', () => ({ AdBanner: () => null }));
 
 import { FlightSearchClient } from '@/app/[locale]/flights/search/flight-search-client';
 

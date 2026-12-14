@@ -11,6 +11,7 @@ import { PreferencesSection } from '@/features/account/components/preferences-se
 import { SavedTripsSection } from '@/features/account/components/saved-trips-section';
 import { PriceAlertsSection } from '@/features/account/components/price-alerts-section';
 import { cn } from '@/shared/lib/cn';
+import { AdBanner } from '@/features/ads/components/ad-banner';
 
 type TabId = 'profile' | 'preferences' | 'saved' | 'alerts';
 
@@ -26,6 +27,10 @@ export function AccountView() {
     const router = useRouter();
     const { user, isLoading, initSession } = useAuthStore();
     const [activeTab, setActiveTab] = useState<TabId>('profile');
+    // The tab whose list has loaded: the ad under it waits for that, so the list's skeleton giving
+    // way to rows of another height never moves it. Each tab's list loads afresh when opened.
+    const [loadedTab, setLoadedTab] = useState<TabId | null>(null);
+    useEffect(() => setLoadedTab(null), [activeTab]);
 
     useEffect(() => {
         initSession();
@@ -91,9 +96,15 @@ export function AccountView() {
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/5 p-6">
                     {activeTab === 'profile'     && <ProfileSection />}
                     {activeTab === 'preferences' && <PreferencesSection />}
-                    {activeTab === 'saved'       && <SavedTripsSection />}
-                    {activeTab === 'alerts'      && <PriceAlertsSection />}
+                    {activeTab === 'saved'       && <SavedTripsSection onLoaded={() => setLoadedTab('saved')} />}
+                    {activeTab === 'alerts'      && <PriceAlertsSection onLoaded={() => setLoadedTab('alerts')} />}
                 </div>
+
+                {/* At the foot of the page, and only under the lists, once loaded: the Profile and
+                    Preferences tabs are forms, whose Save button would sit right above it. */}
+                {(activeTab === 'saved' || activeTab === 'alerts') && loadedTab === activeTab && (
+                    <AdBanner slot="account_bottom" className="mt-12 text-slate-500 dark:text-white/60" />
+                )}
             </main>
         </div>
     );

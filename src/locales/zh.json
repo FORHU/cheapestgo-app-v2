@@ -3224,13 +3224,10 @@
     }
   },
   "recommendations": {
-    "title": "为您的旅程精选",
     "disclosure": "合作伙伴的价格和链接为赞助内容。若您通过其预订，我们可能获得佣金，您无需额外付费。",
     "sponsored": "赞助",
     "price": {
-      "nightly": "{price} / 晚",
-      "total": "共 {price}",
-      "from": "{price} 起"
+      "total": "共 {price}"
     },
     "fromHint": "基于近 2 天搜索结果的参考价格，当前票价和余位可能有所不同。",
     "cta": {
@@ -3238,18 +3235,8 @@
       "flight": "选择航班",
       "partner": "前往 {brand}"
     },
-    "partnerLine": {
-      "hotel": "在 {brand} 比较更多住宿",
-      "flight": "在 {brand} 比较机票价格",
-      "activity": "{brand} 上的旅游团和活动",
-      "esim": "{brand} 的旅行流量",
-      "insurance": "{brand} 的旅行保险",
-      "transfer": "{brand} 的机场接送",
-      "airport_service": "{brand} 的快速通道和贵宾室"
-    },
     "opensNewTab": "（在新标签页中打开）",
     "deal": {
-      "ends": "{date}截止",
       "code": "优惠码",
       "copy": "复制",
       "copied": "已复制"
@@ -3269,8 +3256,14 @@
       "subtitle": "在{brand}上找到的单程票价"
     }
   },
-  "partners": {
-    "bannerLabel": "赞助",
-    "bannerRegion": "合作伙伴优惠"
+  "ads": {
+    "label": "广告",
+    "sponsored": "赞助",
+    "region": "广告",
+    "opensNewTab": "（在新标签页中打开）",
+    "promo": {
+      "title": "今日最佳酒店优惠",
+      "cta": "查看优惠"
+    }
   }
 }

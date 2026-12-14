@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
 import { HotelCard, HotelCardSkeleton, type HotelResult } from './hotel-card';
 import { HotelFilters, type HotelFiltersState } from './hotel-filters';
+import { AdBanner } from '@/features/ads/components/ad-banner';
+import { AD_SLOTS, inFeedAfter } from '@/features/ads/config/adSlots';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/shared/components/ui/button';
@@ -58,11 +60,13 @@ interface HotelResultsProps {
     filters?: HotelFiltersState;
     onFiltersChange?: (next: Partial<HotelFiltersState>) => void;
     onFiltersReset?: () => void;
+    /** Sponsored banners among the hotels (the search page's list; never its map): after every 5th, never after the last. */
+    inFeedAds?: boolean;
 }
 
 export function HotelResults({
     hotels, loading, error, destination, searchQs,
-    filters: controlledFilters, onFiltersChange, onFiltersReset,
+    filters: controlledFilters, onFiltersChange, onFiltersReset, inFeedAds = false,
 }: HotelResultsProps) {
     const tAll = useTranslations();
     const [ownFilters, setOwnFilters] = useState<HotelFiltersState>(DEFAULT_FILTERS);
@@ -310,9 +314,17 @@ export function HotelResults({
                 {/* Cards */}
                 {filtered.length > 0 ? (
                     <div className="space-y-4">
-                        {visible.map((hotel, i) => (
-                            <HotelCard key={hotel.id} hotel={hotel} index={i} searchQs={searchQs} />
-                        ))}
+                        {visible.map((hotel, i) => {
+                            const { every, maxPerPage } = AD_SLOTS.hotel_results_infeed;
+                            return (
+                                <React.Fragment key={hotel.id}>
+                                    <HotelCard hotel={hotel} index={i} searchQs={searchQs} />
+                                    {inFeedAds && inFeedAfter(i, visible.length, every, maxPerPage) && (
+                                        <AdBanner slot="hotel_results_infeed" position={(i + 1) / every} className="py-2 text-slate-500 dark:text-white/60" />
+                                    )}
+                                </React.Fragment>
+                            );
+                        })}
                     </div>
                 ) : (
                     <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">

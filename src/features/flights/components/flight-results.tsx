@@ -9,6 +9,8 @@ import { StateScreen, stateActionClass } from '@/shared/components/StateScreen';
 import type { FlightOffer } from '@/shared/types';
 import type { OfferHighlight } from '../lib/filter-offers';
 import { FlightCard } from './flight-card';
+import { AdBanner } from '@/features/ads/components/ad-banner';
+import { AD_SLOTS, inFeedAfter } from '@/features/ads/config/adSlots';
 
 const PAGE_SIZE = 15;
 
@@ -93,6 +95,8 @@ interface FlightResultsProps {
     checkingOfferId?: string | null;
     /** The cheapest and the fastest of `offers`, marked on their cards — `offerHighlights`. */
     highlights?: Map<FlightOffer, OfferHighlight>;
+    /** Sponsored banners among the results (the search page's): after every 5th, never after the last. */
+    inFeedAds?: boolean;
 }
 
 export function FlightResults({
@@ -106,6 +110,7 @@ export function FlightResults({
     className,
     checkingOfferId = null,
     highlights,
+    inFeedAds = false,
 }: FlightResultsProps) {
     const tAll = useTranslations();
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -195,16 +200,23 @@ export function FlightResults({
     return (
         <div className={cn('space-y-4', className)}>
             <AnimatePresence mode="popLayout">
-                {visibleOffers.map((offer, idx) => (
-                    <FlightCard
-                        key={`${offer.offerId}-${idx}`}
-                        offer={offer}
-                        index={idx}
-                        onSelect={onSelect}
-                        checkingPrice={checkingOfferId === offer.offerId}
-                        highlight={highlights?.get(offer)}
-                    />
-                ))}
+                {visibleOffers.flatMap((offer, idx) => {
+                    const card = (
+                        <FlightCard
+                            key={`${offer.offerId}-${idx}`}
+                            offer={offer}
+                            index={idx}
+                            onSelect={onSelect}
+                            checkingPrice={checkingOfferId === offer.offerId}
+                            highlight={highlights?.get(offer)}
+                        />
+                    );
+                    const { every, maxPerPage } = AD_SLOTS.flight_results_infeed;
+                    // Keyed by place, so a banner stays put while the results are sorted or filtered.
+                    return inFeedAds && inFeedAfter(idx, visibleOffers.length, every, maxPerPage)
+                        ? [card, <AdBanner key={`ad-${idx}`} slot="flight_results_infeed" position={(idx + 1) / every} className="py-2 text-slate-500 dark:text-white/60" />]
+                        : [card];
+                })}
             </AnimatePresence>
 
             <div ref={sentinelRef} className="h-1 w-full pointer-events-none" />

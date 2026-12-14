@@ -34,9 +34,10 @@
     "**/*.tsx",
     ".next-airanggo/types/**/*.ts",
     ".next-diag/types/**/*.ts",
+    ".next-steps/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-steps/types/**/*.ts"
+    ".next-ads/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

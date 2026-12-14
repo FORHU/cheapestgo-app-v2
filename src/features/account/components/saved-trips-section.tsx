@@ -12,7 +12,10 @@ import { useLiveRates } from '@/shared/lib/use-live-rates';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import type { SavedTrip } from '@/shared/types';
 
-export function SavedTripsSection() {
+export function SavedTripsSection({ onLoaded }: {
+    /** Called once the list has loaded and has its height. */
+    onLoaded?: () => void;
+} = {}) {
     const tAll = useTranslations();
     // A saved price is the one the results card showed, in the supplier's currency — shown here
     // by the cards' rule: in the currency picked once the rates are live, its own until then.
@@ -35,6 +38,10 @@ export function SavedTripsSection() {
             .catch(() => {})
             .finally(() => setLoading(false));
     }, []);
+
+    useEffect(() => {
+        if (!loading) onLoaded?.();
+    }, [loading, onLoaded]);
 
     const handleRemove = async (id: string) => {
         setRemovingId(id);

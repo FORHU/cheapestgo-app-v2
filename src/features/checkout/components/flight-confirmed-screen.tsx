@@ -12,6 +12,7 @@ import { CheckoutToolbar } from './checkout-toolbar';
 import { DoneSteps, Fact, MONO, ReceiptActions, ReceiptPrintStyles, ReferenceBox, textBtn, useCopy } from './receipt-parts';
 import { SkeletonBar } from './skeleton-bar';
 import { TripNextSteps } from './trip-next-steps';
+import { AdBanner } from '@/features/ads/components/ad-banner';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { convertForDisplay } from '@/shared/lib/currency';
 import { useLiveRates } from '@/shared/lib/use-live-rates';
@@ -298,6 +299,9 @@ export function FlightConfirmedScreen({
                                     </div>
                                 )}
                             </div>
+                            {/* Under the summary, for a cross-sell: in its column, so it stays clear of the
+                                "View bookings" button in the other one. Left out of the printed receipt. */}
+                            <AdBanner slot="booking_confirmation" className="no-print mt-6" />
                         </div>
                     </aside>
 

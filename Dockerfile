@@ -37,6 +37,10 @@ ARG NEXT_PUBLIC_SENTRY_DSN
 ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
 # Travelpayouts Drive's script URL, for site verification on the landing page only. Empty is off.
 ARG NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC
+# Ads (src/features/ads): the Travelpayouts campaigns' creatives, as JSON, and the ad slots to turn
+# off. Read at module scope, so build args like the rest. Empty: no such creatives, every slot on.
+ARG NEXT_PUBLIC_AD_CREATIVES
+ARG NEXT_PUBLIC_ADS_DISABLED_SLOTS
 # The staff hostname (ADR-0006). Read by middleware, which Next inlines at build time like
 # any other NEXT_PUBLIC_* value — so it is a build arg, not a runtime env var. Empty means
 # not configured, and the back office stays on the storefront.

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { FlatGround } from '@/shared/components/common/FlatGround';
 import { TripsList } from '@/features/trips/components/trips-list';
+import { AdBanner } from '@/features/ads/components/ad-banner';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('trips');
@@ -39,7 +40,8 @@ export default function TripsPage() {
                         {t('pageSubtitle')}
                     </p>
                 </div>
-                <TripsList />
+                {/* At the foot of the page, under the list once it has loaded. */}
+                <TripsList footer={<AdBanner slot="trips_bottom" className="mt-12 text-slate-500 dark:text-white/60" />} />
             </main>
         </div>
     );

@@ -234,6 +234,10 @@ jobs:
             NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
             NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
             NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC=${{ vars.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC }}
+            # Ads: the Travelpayouts campaigns' creatives (one line of JSON) and the slots to turn
+            # off. Build args because the ad config reads them at module scope.
+            NEXT_PUBLIC_AD_CREATIVES=${{ vars.NEXT_PUBLIC_AD_CREATIVES }}
+            NEXT_PUBLIC_ADS_DISABLED_SLOTS=${{ vars.NEXT_PUBLIC_ADS_DISABLED_SLOTS }}
             NEXT_PUBLIC_STAFF_HOST=${{ vars.NEXT_PUBLIC_STAFF_HOST || vars.DEV_NEXT_PUBLIC_STAFF_HOST }}
             # Golf is built and not on sale in production. Set this to `true` on staging to
             # see it; leave it unset on production, where unset means hidden. A build arg for

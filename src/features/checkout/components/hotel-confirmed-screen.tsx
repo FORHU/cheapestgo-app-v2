@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { MapPin } from 'lucide-react';
 import { ACCENT_FILL, type Palette } from '@/features/checkout/lib/palette';
 import { BRAND } from '@/shared/lib/palette';
+import { AdBanner } from '@/features/ads/components/ad-banner';
 import { formatMoney } from '@/features/checkout/lib/format-money';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { convertForDisplay } from '@/shared/lib/currency';
@@ -271,6 +272,9 @@ export function HotelConfirmedScreen({
                                     )}
                                 </div>
                             </div>
+                            {/* Under the summary, for a cross-sell: in its column, so it stays clear of the
+                                "View bookings" button in the other one. Left out of the printed receipt. */}
+                            <AdBanner slot="booking_confirmation" className="no-print mt-6" />
                         </div>
                     </aside>
 
