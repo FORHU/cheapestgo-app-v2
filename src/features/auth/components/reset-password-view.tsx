@@ -5,10 +5,10 @@ import { Suspense, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
-import { Lock, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { AuthLayout } from '@/features/auth/components/auth-layout';
 import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
+import { PasswordInput } from './password-input';
 import { http } from '@/shared/lib/http';
 import { useAuthStore } from '@/shared/auth/store';
 import { useAuthStore as useSessionAuthStore } from '@/shared/stores/auth.store';
@@ -30,8 +30,8 @@ function ResetPasswordForm() {
         const errs: { password?: string; confirm?: string } = {};
         if (!password) errs.password = 'Password is required';
         else if (password.length < 8) errs.password = 'Password must be at least 8 characters';
-        if (!confirm) errs.confirm = 'Please confirm your password';
-        else if (password !== confirm) errs.confirm = 'Passwords do not match';
+        if (!confirm) errs.confirm = tAll('auth.confirmPasswordRequired');
+        else if (password !== confirm) errs.confirm = tAll('auth.passwordsDoNotMatch');
         return errs;
     };
 
@@ -106,29 +106,23 @@ function ResetPasswordForm() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-                <Input
+                <PasswordInput
                     id="new-password"
-                    type="password"
-                    label="New password"
+                    field="newPassword"
                     value={password}
                     onChange={(e) => { setPassword(e.target.value); setFieldErrors((p) => ({ ...p, password: undefined })); }}
                     placeholder={tAll('auth.atLeast8')}
-                    icon={Lock}
                     error={fieldErrors.password}
                     disabled={isLoading || !token}
-                    autoComplete="new-password"
                 />
-                <Input
+                <PasswordInput
                     id="confirm-password"
-                    type="password"
-                    label="Confirm password"
+                    field="confirmPassword"
                     value={confirm}
                     onChange={(e) => { setConfirm(e.target.value); setFieldErrors((p) => ({ ...p, confirm: undefined })); }}
                     placeholder={tAll('auth.repeatPassword')}
-                    icon={Lock}
                     error={fieldErrors.confirm}
                     disabled={isLoading || !token}
-                    autoComplete="new-password"
                 />
                 <Button type="submit" fullWidth isLoading={isLoading} disabled={!token}>
                     {tAll('auth.resetPassword')}

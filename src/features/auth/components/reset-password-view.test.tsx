@@ -33,16 +33,33 @@ beforeEach(() => {
     useSessionStore.setState({ user: SIGNED_IN });
 });
 
-const submit = () => {
+const renderForm = () =>
     render(
         <NextIntlClientProvider locale="en" messages={en as never}>
             <ResetPasswordView />
         </NextIntlClientProvider>,
     );
+
+const submit = () => {
+    renderForm();
     fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'Password1' } });
     fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'Password1' } });
     fireEvent.click(screen.getByRole('button', { name: en.auth.resetPassword }));
 };
+
+it('reveals the new password and confirmation independently on the reset page', () => {
+    renderForm();
+    const password = screen.getByLabelText(en.auth.newPassword);
+    const confirmation = screen.getByLabelText(en.auth.confirmPassword);
+    fireEvent.click(screen.getByRole('button', { name: en.auth.showPassword }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(confirmation).toHaveAttribute('type', 'password');
+    fireEvent.click(screen.getByRole('button', { name: en.auth.showConfirmation }));
+    fireEvent.click(screen.getByRole('button', { name: en.auth.hidePassword }));
+    expect(confirmation).toHaveAttribute('type', 'text');
+    expect(password).toHaveAttribute('type', 'password');
+    expect(m.put).not.toHaveBeenCalled();
+});
 
 describe('after a password is set', () => {
     it('forgets the signed-in user in both stores and says they are signed out', async () => {
