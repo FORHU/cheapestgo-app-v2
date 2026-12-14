@@ -86,7 +86,8 @@ export function Journey({
         if (stills === null || cameBack.current || !isGolfFace(window.location.search)) return;
         if (stills) {
             cameBack.current = true;
-            document.getElementById('stage-golf')?.scrollIntoView();
+            setMode('golf');
+            if (GOLF_HOME) document.getElementById(`stage-${GOLF_HOME.id}`)?.scrollIntoView();
         } else if (trackPx > 0) {
             cameBack.current = true;
             setMode('golf');
@@ -120,12 +121,16 @@ export function Journey({
     // Stills: no track, no fixed layers, no choreography. The same stages, stated in order as
     // an ordinary page — for someone who asked for less motion, and for a screen too short to
     // hold a docked stage (`SHORT_SCREEN_QUERY`), where an ordinary page also scrolls a field
-    // and its suggestions clear of the keyboard as any page does.
+    // and its suggestions clear of the keyboard as any page does. Little room under the last
+    // search on a phone, where the footer's own top padding is enough: the full 96px, with the
+    // row the search kept empty under its button, added up to 180px of bare ground.
+    // `data-stacked` tells the search it is on an ordinary page (see step-search.tsx), where
+    // that row need not be kept.
     const stillsPage = (
         <>
             <StageShowcase journey={0} mode="stays" reducedMotion />
-            <div className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-24">
-                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={showcaseStays} />)}
+            <div data-stacked="" className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-4 sm:pb-24">
+                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={showcaseStays} mode={mode} onModeSelect={setMode} />)}
             </div>
         </>
     );
@@ -371,20 +376,28 @@ function StageHeading({ stage, t, shift = 0, docked = false }: {
 
 /**
  * Faces the stacked page shows only inside their stage's section, never in one of their own.
- * Flights is one: the stay search's tabs already offer it, so a section of its own, its tabs on
- * Flights, read on a phone as the same Stays / Flights switch drawn twice. Golf, where it is on
- * sale, keeps its section, which is where a visitor back from a golf course is brought.
+ * Flights and Golf both: the stay search's tabs already offer them, so a section of their own,
+ * its tabs on Flights or Golf, read on a phone as the same switch drawn again, and left the page
+ * long and bare under it. A visitor back from a golf course gets the stay section's Golf tab.
  */
-const FOLDED_FACES: readonly StageFace['id'][] = ['flights'];
+const FOLDED_FACES: readonly StageFace['id'][] = ['flights', 'golf'];
+
+/** The stage whose search has the Golf tab, where golf is on sale. */
+const GOLF_HOME = STAGES.find(s => s.faces?.golf);
 
 /**
  * One stage on the stacked page: its heading and search, and under them a section for each of
  * its other faces that is not folded in (`FOLDED_FACES`). As on the docked stage, the search's
  * tabs change the face in place, so the heading above it is always the tab's own — Flights'
- * heading over the flight search, not "Find your stay."
+ * heading over the flight search, not "Find your stay." The tab is the Journey's (`mode`), so a
+ * visitor back from a golf course can be shown the Golf one.
  */
-function StillsStage({ stage, stays }: { stage: Stage; stays: Record<string, FeaturedStay> }) {
-    const [mode, setMode] = useState<SearchMode>('stays');
+function StillsStage({ stage, stays, mode, onModeSelect }: {
+    stage: Stage;
+    stays: Record<string, FeaturedStay>;
+    mode: SearchMode;
+    onModeSelect: (mode: SearchMode) => void;
+}) {
     const face = faceOf(stage, mode);
     const ownSections = stageFaces(stage).filter(f => f !== stage && !FOLDED_FACES.includes(f.id));
     return (
@@ -392,7 +405,7 @@ function StillsStage({ stage, stays }: { stage: Stage; stays: Record<string, Fea
             <section id={`stage-${stage.id}`}>
                 <StageHeading stage={face} />
                 <div className="mt-8">
-                    <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={setMode} />
+                    <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={onModeSelect} />
                 </div>
             </section>
             {ownSections.map(f => (
