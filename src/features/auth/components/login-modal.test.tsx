@@ -27,6 +27,7 @@ describe('LoginModal', () => {
 
         expect(screen.getByRole('dialog', { name: 'Welcome back' })).toBeInTheDocument();
         expect(screen.getByLabelText('Email')).toBeInTheDocument();
+        expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'current-password');
 
         fireEvent.click(screen.getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

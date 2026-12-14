@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight, Check, X } from 'lucide-react';
+import { Mail, User, ArrowRight, Check, X } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { useRegister } from '../hooks/use-auth';
 import { SocialLoginButtons } from './social-login-buttons';
+import { PasswordInput } from './password-input';
 
 interface PasswordRule {
     labelKey: 'auth.atLeast8' | 'auth.atLeastOneUppercase' | 'auth.atLeastOneNumber';
@@ -48,8 +49,7 @@ function PasswordStrength({ password }: { password: string }) {
 
 export function RegisterForm() {
     const tAll = useTranslations();
-    const [form, setForm] = useState({ email: '', firstName: '', lastName: '', password: '' });
-    const [showPassword, setShowPassword] = useState(false);
+    const [form, setForm] = useState({ email: '', firstName: '', lastName: '', password: '', confirmPassword: '' });
     const [errors, setErrors] = useState<Partial<typeof form>>({});
 
     const register = useRegister();
@@ -66,6 +66,8 @@ export function RegisterForm() {
         if (!form.firstName.trim()) e.firstName = tAll('auth.firstNameRequired');
         if (!form.password) e.password = tAll('auth.passwordRequired');
         else if (!PASSWORD_RULES.every((r) => r.test(form.password))) e.password = tAll('auth.passwordWeak');
+        if (!form.confirmPassword) e.confirmPassword = tAll('auth.confirmPasswordRequired');
+        else if (form.confirmPassword !== form.password) e.confirmPassword = tAll('auth.passwordsDoNotMatch');
         setErrors(e);
         return Object.keys(e).length === 0;
     };
@@ -114,7 +116,7 @@ export function RegisterForm() {
             <Input
                 id="email"
                 type="email"
-                label="Email"
+                label={tAll('auth.signIn.emailLabel')}
                 value={form.email}
                 onChange={set('email')}
                 placeholder={tAll('auth.signIn.emailPlaceholder')}
@@ -123,32 +125,26 @@ export function RegisterForm() {
                 autoComplete="email"
             />
 
-            <div className="relative">
-                <Input
+            <div>
+                <PasswordInput
                     id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    label="Password"
+                    field="password"
                     value={form.password}
                     onChange={set('password')}
                     placeholder={tAll('auth.strongPassword')}
-                    icon={Lock}
                     error={errors.password}
-                    autoComplete="new-password"
-                    className="pr-10"
                 />
-                <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? tAll('auth.hidePassword') : tAll('auth.showPassword')}
-                    // A 36px target around the 16px eye, centred where the eye always sat
-                    // (top 34px, 12px in from the right) — the bare icon was a 16px target.
-                    className="absolute right-0.5 top-6 flex size-9 items-center justify-center text-slate-400 hover:text-slate-600 transition-colors"
-                    tabIndex={-1}
-                >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
                 <PasswordStrength password={form.password} />
             </div>
+
+            <PasswordInput
+                id="confirm-password"
+                field="confirmPassword"
+                value={form.confirmPassword}
+                onChange={set('confirmPassword')}
+                placeholder={tAll('auth.repeatPassword')}
+                error={errors.confirmPassword}
+            />
 
             <Button
                 type="submit"

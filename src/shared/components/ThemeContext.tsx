@@ -99,15 +99,7 @@ export const ThemeProvider: React.FC<BaseProps> = ({ children }) => {
         theme={theme}
         closeButton
         position="top-right"
-        toastOptions={{
-          style: {
-            background: 'rgb(37 99 235)',
-            color: 'white',
-            border: 'none',
-            borderRadius: '1rem',
-          },
-          className: "font-sans font-medium",
-        }}
+        toastOptions={{ className: 'toast-notice font-sans font-medium' }}
       />
     </ThemeContext.Provider>
   );

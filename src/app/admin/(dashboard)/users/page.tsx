@@ -108,7 +108,10 @@ export default function AdminUsersPage() {
             )}
 
             {toast && (
-                <div className={`flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-bold border ${toast.ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                <div
+                    className="toast-notice flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-bold"
+                    data-type={toast.ok ? 'success' : 'error'}
+                >
                     {toast.msg}
                 </div>
             )}

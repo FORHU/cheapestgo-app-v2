@@ -988,7 +988,11 @@ native eye.
 
 Korean, Japanese and Chinese each had the address written out in their own script as well as
 in English, so the edit was per-locale rather than one find-and-replace. 30 strings in
-`src/locales/`, 30 more in `cheapest-go-mobile/lib/l10n/`.
+`src/locales/`.
+
+The mobile app carries the same copy, but **it is generated from this repo** — `sync_design.dart`
+mirrors these files at the commit in `design_pin.json` (ADR-0002). It picks this change up by
+bumping that pin and regenerating, not by editing `lib/l10n/app_*.arb` by hand.
 
 **Not touched:** the governing-law and arbitration clauses still name New York State and the
 American Arbitration Association. Choosing a foreign governing law can be deliberate, so

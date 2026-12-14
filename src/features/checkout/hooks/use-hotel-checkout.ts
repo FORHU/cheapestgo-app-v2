@@ -151,7 +151,11 @@ export function useHotelCheckout(options: UseHotelCheckoutOptions): UseHotelChec
     }, []);
 
     // On arrival, and whenever what is being quoted changes.
-    const { currency, roomName, adults, children } = stay;
+    // `locale` is in here because the quote request sends it. Without it a traveller who
+    // switches language without touching currency, room or guests keeps a quote fetched under
+    // the old one. Today that changes none of the figures, which is exactly why it would have
+    // gone unnoticed once prebook starts reading the locale for supplier content.
+    const { currency, roomName, adults, children, locale } = stay;
     useEffect(() => {
         if (!enabled || !rateKey) return;
 
@@ -161,7 +165,7 @@ export function useHotelCheckout(options: UseHotelCheckoutOptions): UseHotelChec
         else if (isBusy(latest.current.state) && latest.current.state.phase !== 'quoting') return;
 
         void refreshQuote();
-    }, [enabled, rateKey, currency, roomName, adults, children, refreshQuote]);
+    }, [enabled, rateKey, currency, roomName, adults, children, locale, refreshQuote]);
 
     // ── Payment ──────────────────────────────────────────────────────────────
 
