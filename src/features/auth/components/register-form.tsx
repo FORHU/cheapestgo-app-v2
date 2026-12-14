@@ -116,7 +116,7 @@ export function RegisterForm() {
             <Input
                 id="email"
                 type="email"
-                label="Email"
+                label={tAll('auth.signIn.emailLabel')}
                 value={form.email}
                 onChange={set('email')}
                 placeholder={tAll('auth.signIn.emailPlaceholder')}

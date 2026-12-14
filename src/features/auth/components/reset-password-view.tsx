@@ -28,8 +28,8 @@ function ResetPasswordForm() {
 
     const validate = () => {
         const errs: { password?: string; confirm?: string } = {};
-        if (!password) errs.password = 'Password is required';
-        else if (password.length < 8) errs.password = 'Password must be at least 8 characters';
+        if (!password) errs.password = tAll('auth.passwordRequired');
+        else if (password.length < 8) errs.password = tAll('auth.atLeast8');
         if (!confirm) errs.confirm = tAll('auth.confirmPasswordRequired');
         else if (password !== confirm) errs.confirm = tAll('auth.passwordsDoNotMatch');
         return errs;

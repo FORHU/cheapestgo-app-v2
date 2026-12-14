@@ -3,6 +3,9 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '@/locales/en.json';
+import ja from '@/locales/ja.json';
+import ko from '@/locales/ko.json';
+import zh from '@/locales/zh.json';
 import { useAuthStore } from '@/shared/auth/store';
 import { useAuthStore as useSessionStore } from '@/shared/stores/auth.store';
 import { ResetPasswordView } from './reset-password-view';
@@ -33,24 +36,44 @@ beforeEach(() => {
     useSessionStore.setState({ user: SIGNED_IN });
 });
 
-const renderForm = () =>
+const renderForm = (locale = 'en', auth = en.auth) =>
     render(
-        <NextIntlClientProvider locale="en" messages={en as never}>
+        <NextIntlClientProvider locale={locale} messages={{ auth }}>
             <ResetPasswordView />
         </NextIntlClientProvider>,
     );
 
 const submit = () => {
     renderForm();
-    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'Password1' } });
-    fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'Password1' } });
+    fireEvent.change(screen.getByLabelText(en.auth.newPassword), { target: { value: 'Password1' } });
+    fireEvent.change(screen.getByLabelText(en.auth.confirmPassword), { target: { value: 'Password1' } });
     fireEvent.click(screen.getByRole('button', { name: en.auth.resetPassword }));
 };
+
+it.each([
+    ['ja', ja.auth],
+    ['ko', ko.auth],
+    ['zh', zh.auth],
+] as const)('shows required and minimum-length reset errors in %s', (locale, auth) => {
+    renderForm(locale, auth);
+    const reset = screen.getByRole('button', { name: auth.resetPassword });
+    fireEvent.click(reset);
+    expect(screen.getByText(auth.passwordRequired)).toBeInTheDocument();
+    expect(screen.getByText(auth.confirmPasswordRequired)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(auth.newPassword), { target: { value: 'short' } });
+    fireEvent.change(screen.getByLabelText(auth.confirmPassword), { target: { value: 'short' } });
+    fireEvent.click(reset);
+    expect(screen.getByText(auth.atLeast8)).toBeInTheDocument();
+    expect(m.put).not.toHaveBeenCalled();
+});
 
 it('reveals the new password and confirmation independently on the reset page', () => {
     renderForm();
     const password = screen.getByLabelText(en.auth.newPassword);
     const confirmation = screen.getByLabelText(en.auth.confirmPassword);
+    expect(password).toHaveAttribute('autocomplete', 'new-password');
+    expect(confirmation).toHaveAttribute('autocomplete', 'new-password');
     fireEvent.click(screen.getByRole('button', { name: en.auth.showPassword }));
     expect(password).toHaveAttribute('type', 'text');
     expect(confirmation).toHaveAttribute('type', 'password');

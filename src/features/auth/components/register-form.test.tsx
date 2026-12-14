@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '@/locales/en.json';
@@ -33,9 +34,9 @@ const submit = (fields: { first?: string; last?: string; confirm?: string }) => 
     renderForm();
     if (fields.first !== undefined) fill(en.auth.firstName, fields.first);
     if (fields.last !== undefined) fill(en.auth.lastName, fields.last);
-    fill('Email', 'jose@example.com');
-    fill('Password', 'Passw0rdX');
-    fill('Confirm password', fields.confirm ?? 'Passw0rdX');
+    fill(en.auth.signIn.emailLabel, 'jose@example.com');
+    fill(en.auth.password, 'Passw0rdX');
+    fill(en.auth.confirmPassword, fields.confirm ?? 'Passw0rdX');
     fireEvent.click(screen.getByRole('button', { name: en.auth.createAccount }));
 };
 
@@ -50,7 +51,7 @@ describe('the sign-up form', () => {
         expect(screen.getByText(message)).toBeInTheDocument();
         expect(mutate).not.toHaveBeenCalled();
 
-        fill('Confirm password', 'Passw0rdX');
+        fill(en.auth.confirmPassword, 'Passw0rdX');
         fireEvent.click(screen.getByRole('button', { name: en.auth.createAccount }));
         expect(mutate).toHaveBeenCalledTimes(1);
     });
@@ -59,6 +60,8 @@ describe('the sign-up form', () => {
         renderForm();
         const password = screen.getByLabelText(en.auth.password);
         const confirmation = screen.getByLabelText(en.auth.confirmPassword);
+        expect(password).toHaveAttribute('autocomplete', 'new-password');
+        expect(confirmation).toHaveAttribute('autocomplete', 'new-password');
         fill(en.auth.password, 'Passw0rdX');
         fill(en.auth.confirmPassword, 'Passw0rdX');
         expect(password).toHaveAttribute('type', 'password');
@@ -104,9 +107,15 @@ describe('the sign-up form', () => {
         expect(screen.getByText(en.auth.firstNameRequired)).toBeInTheDocument();
     });
 
-    it('stops both names at the 30 characters the API allows', () => {
-        submit({ first: 'José' });
-        expect(screen.getByLabelText(en.auth.firstName)).toHaveAttribute('maxLength', '30');
-        expect(screen.getByLabelText(en.auth.lastName)).toHaveAttribute('maxLength', '30');
+    it('stops both names at the 30 characters the API allows', async () => {
+        const user = userEvent.setup();
+        renderForm();
+
+        const allowed = 'a'.repeat(30);
+        for (const label of [en.auth.firstName, en.auth.lastName]) {
+            const input = screen.getByLabelText(label);
+            await user.type(input, allowed + 'x');
+            expect(input).toHaveValue(allowed);
+        }
     });
 });
