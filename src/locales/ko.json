@@ -49,6 +49,13 @@
     "passwordPlaceholder": "비밀번호",
     "showPassword": "비밀번호 표시",
     "hidePassword": "비밀번호 숨기기",
+    "password": "비밀번호",
+    "newPassword": "새 비밀번호",
+    "confirmPassword": "비밀번호 확인",
+    "showConfirmation": "확인용 비밀번호 표시",
+    "hideConfirmation": "확인용 비밀번호 숨기기",
+    "confirmPasswordRequired": "비밀번호를 한 번 더 입력해 주세요",
+    "passwordsDoNotMatch": "비밀번호가 일치하지 않습니다",
     "createAccount": "계정 만들기",
     "lastNameShort": "성",
     "strongPassword": "안전한 비밀번호를 만드세요",
@@ -75,7 +82,7 @@
     "signInToContinue": "계속하려면 계정에 로그인하세요",
     "createYourAccount": "계정을 만드세요",
     "registerSubtitle": "전 세계 최저가 항공권을 찾아보세요",
-    "loginPitch": "여행, 저장한 검색, 모든 예약을 한곳에서.",
+    "loginPitch": "여행, 저장한 검색,\n모든 예약을 한곳에서.",
     "registerPitch": "계정 하나로, 취급하는 모든 노선의 모든 요금을.",
     "forgotPitch": "잠긴 것은 잠시뿐입니다. 여행 정보는 그대로 있습니다.",
     "signInWithGoogle": "Google로 로그인",
@@ -551,7 +558,15 @@
     "confirmingRate": {
       "title": "호텔에 객실을 확인하는 중입니다",
       "description": "정보를 입력하시기 전에 요금이 아직 유효한지 확인하고 있습니다. 보통 몇 초면 끝납니다."
-    }
+    },
+    "hotelReference": "호텔 예약 번호",
+    "hotelReferenceHint": "숙소에서는 이 번호로 예약을 확인합니다.",
+    "propertyPhone": "숙소 전화번호",
+    "meals": "식사",
+    "guestsOnReservation": "예약에 포함된 투숙객",
+    "cancellationLabel": "취소 규정",
+    "fromTime": "{time}부터",
+    "untilTime": "{time}까지"
   },
   "currencyPicker": {
     "label": "통화 선택"
@@ -772,8 +787,9 @@
     "flightsApi": "항공편 API",
     "paymentGateway": "결제 게이트웨이",
     "copyright": "© 2026 FORHU Inc. 모든 권리 보유.",
+    "faq": "자주 묻는 질문",
     "terms": "이용약관",
-    "privacy": "개인정보",
+    "privacy": "개인정보처리방침",
     "cookies": "쿠키",
     "contact": "문의",
     "copyrightMinimal": "CheapestGo © 2026",
@@ -782,7 +798,8 @@
     "cookiesMinimal": "쿠키 설정",
     "contactMinimal": "문의하기",
     "reportBug": "버그 신고",
-    "manageBooking": "예약 관리"
+    "manageBooking": "예약 관리",
+    "shoproService": "{brand}는 SHOPRO의 서비스입니다"
   },
   "guestFavorites": {
     "headerMain": "고객",
@@ -1153,7 +1170,7 @@
       "contact": {
         "heading": "이 문서에 대해 궁금한 점이 있으신가요?",
         "contactLine": "다음 주소로 문의해 주세요:",
-        "address": "FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · 미국"
+        "address": "FORHU Inc."
       }
     },
     "cookiePolicy": {
@@ -1729,7 +1746,7 @@
           "title": "문의",
           "intro": "삭제 요청 또는 보관 중인 데이터에 관한 문의:",
           "email": "📧 support@cheapestgo.com",
-          "address": "🏢 FORHU Inc. · 30 Wall Street, 8th Floor · New York, NY 10005 · USA"
+          "address": "🏢 FORHU Inc."
         }
       }
     },
@@ -3024,7 +3041,7 @@
     "partnersTitle": "신뢰할 수 있는 파트너",
     "partnersBody": "항공권, 호텔, 결제 인벤토리는 검증된 글로벌 공급업체에서 제공됩니다. 보이는 가용성과 요금은 실제이며 예약 가능합니다.",
     "whoTitle": "CheapestGo 운영 주체",
-    "whoBody": "CheapestGo는 미국 뉴욕 NY 10005 월 스트리트 30번지 8층에 본사를 둔 FORHU Inc.가 운영합니다. 질문, 피드백, 파트너십 아이디어는 언제나 환영합니다.",
+    "whoBody": "CheapestGo는 FORHU Inc.가 운영합니다. 질문, 피드백, 파트너십 아이디어는 언제나 환영합니다.",
     "contactUs": "문의하기",
     "startExploring": "탐색 시작",
     "terms": "이용약관",

@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Fredoka, Open_Sans, Plus_Jakarta_Sans } from 'next/font/google';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { ClientMonitoring } from './client-monitoring';
 import './globals.css';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Providers } from '@/shared/components/providers';
@@ -114,6 +115,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     return (
         <html lang={locale} suppressHydrationWarning>
             <body className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} ${fredoka.variable} ${openSans.variable} font-sans`}>
+                <ClientMonitoring />
                 {/* Puts the saved theme on <html> before the first paint.
                     ThemeProvider reads the class back rather than localStorage,
                     so this is what carries a dark-mode reader through a reload

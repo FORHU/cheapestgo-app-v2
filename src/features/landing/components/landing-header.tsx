@@ -11,9 +11,11 @@ import { CurrencySelector } from '@/shared/components/common/CurrencySelector';
 import { LocaleSelector } from '@/shared/components/common/LocaleSelector';
 import { SELECTOR_TONES, type SelectorVariant } from '@/shared/components/common/selector-tone';
 import { LogoWordmark } from './logo-wordmark';
+import { ShoproByline } from './shopro-byline';
 import { useBrandName } from '@/shared/components/BrandProvider';
 import { brandProfile } from '@/shared/lib/brand';
 import SignInDropdown from '@/shared/auth/SignInDropdown';
+import { useBookingsHref } from '@/features/trips/lib/bookings-href';
 
 /**
  * The landing page's own header: transparent over the dark canvas, carrying the
@@ -33,8 +35,9 @@ import SignInDropdown from '@/shared/auth/SignInDropdown';
 function LandingHeaderContent({ tone }: { tone: SelectorVariant }) {
     const tAll = useTranslations();
     const brand = useBrandName();
-    const offersChoice = brandProfile(brand).offersLocaleAndCurrency;
+    const { offersLocaleAndCurrency: offersChoice, shoproService } = brandProfile(brand);
     const themed = tone === 'default';
+    const bookingsHref = useBookingsHref();
 
     return (
         <header
@@ -56,17 +59,23 @@ function LandingHeaderContent({ tone }: { tone: SelectorVariant }) {
             )}
         >
             <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 py-[18px]">
-                <Link href="/" aria-label={`${brand} home`} className="flex shrink-0 items-center">
-                    <LogoWordmark height={44} tone={tone} />
-                </Link>
+                {/* "AirangGo by SHOPRO" on a brand that is a SHOPRO service: the wordmark is
+                    still the home link, and the SHOPRO mark goes to SHOPRO (`ShoproByline`). */}
+                <div className="flex shrink-0 items-center">
+                    <Link href="/" aria-label={`${brand} home`} className="flex shrink-0 items-center">
+                        <LogoWordmark height={44} tone={tone} />
+                    </Link>
+                    {shoproService && <ShoproByline tone={tone} />}
+                </div>
 
                 {/* On the landing page, dark whatever the app theme is, both menus take
                     the `onDark` tone rather than the themed one. */}
                 <div className="hidden items-center gap-3 min-[761px]:flex">
-                    {/* Shown signed out too: /trips sends a guest to sign in and back.
-                        Drawn in the menus' trigger tone so it sits with them. */}
+                    {/* Shown signed out too, when it goes to sign in first and on to the
+                        bookings after (`useBookingsHref`). Drawn in the menus' trigger tone
+                        so it sits with them. */}
                     <Link
-                        href="/trips"
+                        href={bookingsHref}
                         className={cn('rounded-lg px-2 py-1 text-xs font-medium transition-colors', SELECTOR_TONES[tone].trigger)}
                     >
                         {tAll('nav.bookings')}

@@ -179,7 +179,8 @@ export default function DeskSettingsPage() {
                 {toast && (
                     <span
                         role="status"
-                        className={`text-sm font-medium ${toast.ok ? 'text-emerald-700' : 'text-rose-700'}`}
+                        className="toast-notice rounded-lg px-2 py-1 text-sm font-medium"
+                        data-type={toast.ok ? 'success' : 'error'}
                     >
                         {toast.msg}
                     </span>

@@ -290,7 +290,9 @@ function InvoiceReceipt({ booking, isHotel, customerEmail }: InvoiceReceiptProps
             <div className="px-8 pb-8">
                 <div className="bg-slate-50 dark:bg-slate-800 rounded-xl px-5 py-4 text-xs text-slate-400 text-center">
                     Thank you for booking with {brand}. For support, contact{' '}
-                    <span className="text-indigo-500">crm@myfarebox.com</span>
+                    {/* myfarebox.com is Mystifly's domain, the flight supplier. Until 2026-12-10 the
+                        receipt screen and the receipt PDF both sent guests to a supplier's inbox. */}
+                    <a href="mailto:cheapestgo@forhu.ai" className="text-indigo-500">cheapestgo@forhu.ai</a>
                 </div>
             </div>
         </div>

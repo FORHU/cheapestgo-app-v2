@@ -86,7 +86,7 @@ describe('stays — where, then when, then who', () => {
         const user = userEvent.setup();
         renderWithIntl(<StepSearch mode="stays" />);
         await user.type(screen.getByRole('combobox'), 'Hilton Tokyo{Enter}');
-        expect(await screen.findByRole('option', { name: /Osaka/ })).toBeVisible();
+        await waitFor(() => expect(screen.getByRole('option', { name: /Osaka/ })).toBeVisible());
         expect(question()).toBe('Where do you want to stay?');
         await user.click(screen.getByRole('option', { name: /Osaka/ }));
         await user.click(screen.getByRole('button', { name: 'Next: dates' }));
@@ -521,6 +521,70 @@ describe('searching', () => {
         expect(button).toHaveAttribute('aria-busy', 'true');
         await user.click(button);
         expect(push).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('the step names', () => {
+    // jsdom lays nothing out, so the indicator's widths are stated here: every dot and line 24px,
+    // every name 30px, and the row as wide as `room` — five steps named need 270px before gaps.
+    let room = 0;
+    const resized: Array<() => void> = [];
+    beforeEach(() => {
+        room = 0;
+        resized.length = 0;
+        vi.stubGlobal('ResizeObserver', class {
+            constructor(cb: () => void) { resized.push(cb); }
+            observe() {}
+            disconnect() {}
+        });
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+            return this.tagName === 'OL' ? room : 0;
+        });
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+            return this.matches('.ss-step-dot, .ss-step-line') ? 24 : 0;
+        });
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+            return this.matches('.ss-step-label') ? 30 : 0;
+        });
+    });
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    const names = () => screen.getByRole('navigation', { name: 'Search steps' }).querySelector('ol')?.getAttribute('data-names');
+
+    it('names every step where they all fit on one line', async () => {
+        room = 600;
+        renderWithIntl(<StepSearch mode="flights" />);
+        expect(names()).toBe('all');
+        await act(async () => {});
+    });
+
+    // On a phone from 421px up, the five flight steps' names each broke in two under their numbers.
+    it('names only the step being answered where they do not, and still reads the others out', async () => {
+        room = 300;
+        renderWithIntl(<StepSearch mode="flights" />);
+        expect(names()).toBe('current');
+        expect(step('Trip')).toHaveAttribute('aria-current', 'step');
+        expect(step('From')).toBeInTheDocument();
+        expect(step('Who')).toBeInTheDocument();
+        await act(async () => {});
+    });
+
+    it('looks again when the row changes width', async () => {
+        room = 300;
+        renderWithIntl(<StepSearch mode="flights" />);
+        expect(names()).toBe('current');
+
+        room = 600;
+        act(() => resized.forEach((cb) => cb()));
+        expect(names()).toBe('all');
+
+        room = 300;
+        act(() => resized.forEach((cb) => cb()));
+        expect(names()).toBe('current');
+        await act(async () => {});
     });
 });
 

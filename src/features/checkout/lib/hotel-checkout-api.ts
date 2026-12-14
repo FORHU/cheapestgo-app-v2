@@ -19,7 +19,7 @@
  * response with a meaning, and it is returned as one.
  */
 
-import { classifyConfirmResponse, type ConfirmOutcome } from './checkout-errors';
+import { classifyConfirmResponse, deskDetailsFrom, type ConfirmOutcome, type DeskDetails } from './checkout-errors';
 import type { HotelQuote, HotelDisplay, PriceChange } from './hotel-checkout-machine';
 import type { HotelGuestPayload } from './hotel-guest-form';
 
@@ -39,6 +39,13 @@ export interface StayDetails {
     children:   number;
     /** The currency the traveller is shopping in. */
     currency:   string;
+    /**
+     * The language they are reading, from the URL. Recorded against the booking so the
+     * confirmation and receipt can one day be written in it (#247). Nothing in the API
+     * refuses a language it does not know — it records null — so this is safe to widen
+     * here before api-v2 is updated.
+     */
+    locale?:    string;
 }
 
 // ─── Quote ────────────────────────────────────────────────────────────────────
@@ -63,12 +70,14 @@ export async function requestQuote(
         adults:    number;
         children:  number;
         currency:  string;
+        locale?:    string;
         /** The room total the traveller was last *shown by the server*, in `currency`. */
         expectedTotal?: number;
     },
 ): Promise<HotelQuote> {
     const res = await client.post<PrebookResponse>('/api/hotels/prebook', {
         offerId:  input.rateKey,
+        ...(input.locale ? { locale: input.locale } : {}),
         roomName: input.roomName,
         adults:   input.adults,
         children: input.children,
@@ -115,6 +124,7 @@ function stayBody(input: CallInput) {
         children:     stay.children,
         ...(guest.specialRequests ? { specialRequests: guest.specialRequests } : {}),
         ...(quote.board ? { board: quote.board } : {}),
+        ...(stay.locale ? { locale: stay.locale } : {}),
         ...(placeholderTotal > 0 ? { quotedPrice: placeholderTotal } : {}),
     };
 }
@@ -175,7 +185,7 @@ export async function confirmHotelBooking(
 
 // ─── Status ───────────────────────────────────────────────────────────────────
 
-export interface BookingStatusData {
+export interface BookingStatusData extends Partial<DeskDetails> {
     reference:     string;
     status:        string | null;
     bookingStatus: string | null;
@@ -198,7 +208,8 @@ export function outcomeFromStatus(data: BookingStatusData): ConfirmOutcome {
         case 'REFUND_PENDING':
         case 'REFUNDED':
         case 'REFUND_FAILED':
-            return { kind: 'confirmed', reference, status: data.bookingStatus ?? 'confirmed' };
+            const desk = deskDetailsFrom(data);
+            return { kind: 'confirmed', reference, status: data.bookingStatus ?? 'confirmed', ...(desk ? { desk } : {}) };
         case 'NEEDS_REVIEW':
             return {
                 kind: 'needs_review', reference,
@@ -213,7 +224,10 @@ export function outcomeFromStatus(data: BookingStatusData): ConfirmOutcome {
         case null:
         case undefined:
             // From before the lifecycle: the sale's own status is all there is.
-            if (data.bookingStatus === 'confirmed') return { kind: 'confirmed', reference, status: 'confirmed' };
+            if (data.bookingStatus === 'confirmed') {
+                const d = deskDetailsFrom(data);
+                return { kind: 'confirmed', reference, status: 'confirmed', ...(d ? { desk: d } : {}) };
+            }
             return { kind: 'pending', reference, message: 'Checking your booking…' };
         default:
             return { kind: 'pending', reference, message: 'Your booking is being confirmed.' };

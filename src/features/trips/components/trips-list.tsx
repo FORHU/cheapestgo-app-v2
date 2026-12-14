@@ -11,6 +11,8 @@ import { StateScreen, stateActionClass, stateSecondaryClass } from '@/shared/com
 import { BookingCard } from './booking-card';
 import { BookingCardSkeleton, CHIP } from './booking-card-parts';
 import { fetchBookings } from '../lib/bookings-api';
+import { TRIPS_SIGN_IN_HREF, isSignedOut } from '../lib/bookings-href';
+import { useAuthStore } from '@/shared/stores/auth.store';
 import { bookingSearchText, golfSearchText, matchesTerms, queryTerms } from '../lib/booking-search';
 import { fetchMyGolfBookings } from '@/features/golf/api/golf.api';
 import { GolfBookingCard } from '@/features/golf/components/golf-booking-card';
@@ -150,24 +152,43 @@ export function TripsList() {
     const [query, setQuery] = useState('');
     /** A load that failed is not an empty list, and must not be drawn as one. */
     const [loadFailed, setLoadFailed] = useState(false);
+    /**
+     * On the way to sign in. Not an empty list either: a guest shown "No trips yet" while the
+     * sign-in page loads has been told something untrue, so the list stays loading until it goes.
+     */
+    const [signingIn, setSigningIn] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const tAll = useTranslations();
 
     useEffect(() => {
+        // `replace`, so Back from the sign-in page goes to wherever they came from rather than
+        // here, which would only send them on again.
+        const toSignIn = () => {
+            setSigningIn(true);
+            router.replace(TRIPS_SIGN_IN_HREF);
+        };
+        // Already known to be signed out (they came from another page of the app): nothing to ask
+        // for. Read once rather than followed, so signing out on this page still goes home as
+        // `useLogout` sends it, instead of racing it to the sign-in page.
+        if (isSignedOut(useAuthStore.getState())) {
+            toSignIn();
+            return;
+        }
+
+        let current = true;
         setIsLoading(true);
         setLoadFailed(false);
         // On its own, so a golf outage costs the golf rows and never the hotels and flights.
-        fetchMyGolfBookings().then(setGolf).catch(() => setGolf([]));
+        fetchMyGolfBookings().then(g => { if (current) setGolf(g); }).catch(() => { if (current) setGolf([]); });
         fetchBookings(http)
-            .then(setBookings)
+            .then(b => { if (current) setBookings(b); })
             .catch((err: Error & { status?: number }) => {
-                if (err.status === 401) {
-                    router.push('/login?next=/trips');
-                } else {
-                    setLoadFailed(true);
-                }
+                if (!current) return;
+                if (err.status === 401) toSignIn();
+                else setLoadFailed(true);
             })
-            .finally(() => setIsLoading(false));
+            .finally(() => { if (current) setIsLoading(false); });
+        return () => { current = false; };
     }, [router, attempt]);
 
     // The search narrows every tab at once, so each tab's count says where the matches are.
@@ -197,9 +218,10 @@ export function TripsList() {
         flights: foundBookings.filter(b => b.type === 'flight').length,
         golf:    foundGolf.length,
     };
-    const showCounts = !isLoading && !loadFailed;
+    const loading = isLoading || signingIn;
+    const showCounts = !loading && !loadFailed;
     // Nothing to search in an account with no bookings.
-    const showSearch = isLoading || loadFailed || bookings.length + golf.length > 0;
+    const showSearch = loading || loadFailed || bookings.length + golf.length > 0;
 
     return (
         <div>
@@ -239,7 +261,7 @@ export function TripsList() {
             </p>
 
             {/* Content */}
-            {isLoading ? (
+            {loading ? (
                 <div className="space-y-4">
                     <BookingCardSkeleton />
                     <BookingCardSkeleton />

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Clock, Hotel, MapPin, PlaneTakeoff, Search } from 'lucide-react';
 import type { Destination } from '@/shared/types';
 import { exactDestination, stayHref } from '../lib/stay-destination';
@@ -80,6 +80,50 @@ function homeAirport(locale: string): string {
     return POPULAR_AIRPORTS.find((a) => a.code === code)?.title ?? 'Manila (MNL)';
 }
 
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/**
+ * Whether the step indicator has room to name every step on its one line. Where it has not —
+ * Flights' five steps on a phone — only the step being answered is named and the rest are their
+ * numbers: a name given too little room broke in two under its number (여/정, 출/발). Stays' three
+ * fit on any phone, so they are all named there now, where a 420px rule used to hide two.
+ *
+ * Measured rather than read off the screen's width, which is what it used to be (420px): the room
+ * depends on the layout around the search, and the names on the language and on its review
+ * (NEEDS_NATIVE_REVIEW.md). An unnamed step's name is only visually hidden, so it is still read
+ * out, and still measurable: its scrollWidth is its width on one line. `null` until measured —
+ * the server's render — when the stylesheet's guess stands.
+ */
+function useStepNamesFit(ref: React.RefObject<HTMLOListElement | null>): boolean | null {
+    const [fits, setFits] = useState<boolean | null>(null);
+    useIsomorphicLayoutEffect(() => {
+        const ol = ref.current;
+        if (!ol) return;
+        const gap = (el: Element) => parseFloat(getComputedStyle(el).columnGap) || 0;
+        const measure = () => {
+            // Every part at its own width, as if each step were named: the line before it, its dot,
+            // and its name, with the gaps between them.
+            let need = gap(ol) * (ol.children.length - 1);
+            for (const li of Array.from(ol.children)) {
+                const line = li.querySelector<HTMLElement>('.ss-step-line');
+                const dot = li.querySelector<HTMLElement>('.ss-step-dot');
+                const name = li.querySelector<HTMLElement>('.ss-step-label');
+                if (line) need += line.offsetWidth + gap(li);
+                need += (dot?.offsetWidth ?? 0) + (name ? gap(name.parentElement!) + name.scrollWidth : 0);
+            }
+            setFits(need <= ol.clientWidth);
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(ol);
+        // A name measured in the fallback font is narrower or wider than in its own.
+        let live = true;
+        document.fonts?.ready.then(() => { if (live) measure(); });
+        return () => { live = false; observer.disconnect(); };
+    }, [ref]);
+    return fits;
+}
+
 export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayPick[] }) {
     const tAll = useTranslations();
     const t = useTranslations('search.steps');
@@ -92,6 +136,8 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     const steps = STEPS[mode];
     const [stepIndex, setStepIndex] = useState(0);
     const step = steps[stepIndex]!;
+    const stepsRef = useRef<HTMLOListElement>(null);
+    const namesFit = useStepNamesFit(stepsRef);
 
     // ── Answers ──────────────────────────────────────────────────────────────
     const [stay, setStay] = useState<Destination | null>(null);
@@ -474,8 +520,15 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                   /* !important: both carry an inline display, which a stylesheet rule cannot otherwise beat. */
                   .ss-context-later, .ss-hint-enter { display:none !important }
                 }
-                /* A narrow phone keeps the one step being answered named; the rest are their numbers. */
-                @media (max-width:420px) { .ss-step-label:not([data-current]) { display:none } }
+                /* A step's name is one line, always. Where not every name fits (useStepNamesFit), only
+                   the step being answered is named; the rest are their numbers, their names hidden
+                   from sight but still read out. Until that is measured (the server's render), a
+                   phone is assumed to fit Stays' three names and not Flights' five. */
+                .ss-step-label { white-space:nowrap }
+                .ss-steps[data-names="current"] .ss-step-label:not([data-current]) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+                @media (max-width:640px) { .ss-steps[data-steps="5"]:not([data-names]) .ss-step-label:not([data-current]) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) } }
+                /* The smallest phones (320px): one name and four numbers ran 16px past the row's edge. */
+                @media (max-width:359.98px) { .ss-root { --ss-step-gap:6px; --ss-step-line:8px } }
                 /* Below the desktop layout, and on any touch screen (a tablet on its side), the main button is the whole width of the field above it, on
                    every step, as golf's GO is (the bar sets --imm-go-w). It used to be as wide as its
                    label, so it changed size from step to step, and moved right once Back appeared beside
@@ -492,13 +545,19 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
             {/* ── Where the visitor is in it ── */}
             <nav aria-label={t('navLabel')}>
-                <ol style={{ display: 'flex', alignItems: 'center', gap: '10px', listStyle: 'none', margin: 0, padding: 0, flexWrap: 'nowrap' }}>
+                <ol
+                    ref={stepsRef}
+                    className="ss-steps"
+                    data-steps={steps.length}
+                    data-names={namesFit === null ? undefined : namesFit ? 'all' : 'current'}
+                    style={{ display: 'flex', alignItems: 'center', gap: 'var(--ss-step-gap,10px)', listStyle: 'none', margin: 0, padding: 0, flexWrap: 'nowrap' }}
+                >
                     {steps.map((id, i) => {
                         const done = i < stepIndex;
                         const current = i === stepIndex;
                         return (
-                            <li key={id} style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                                {i > 0 && <span aria-hidden style={{ width: 'clamp(12px,4vw,40px)', height: '1px', background: 'rgba(255,255,255,.2)', flexShrink: 0 }} />}
+                            <li key={id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ss-step-gap,10px)', minWidth: 0 }}>
+                                {i > 0 && <span aria-hidden className="ss-step-line" style={{ width: 'var(--ss-step-line,clamp(12px,4vw,40px))', height: '1px', background: 'rgba(255,255,255,.2)', flexShrink: 0 }} />}
                                 <button
                                     type="button"
                                     onClick={() => goTo(i)}
@@ -511,7 +570,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                         cursor: done ? 'pointer' : 'default',
                                     }}
                                 >
-                                    <span aria-hidden style={{
+                                    <span aria-hidden className="ss-step-dot" style={{
                                         width: '24px', height: '24px', borderRadius: '999px', flexShrink: 0,
                                         display: 'grid', placeItems: 'center', fontSize: '12px', fontWeight: 700, boxSizing: 'border-box',
                                         background: current ? FILL : done ? BRAND.primaryWash : 'transparent',
