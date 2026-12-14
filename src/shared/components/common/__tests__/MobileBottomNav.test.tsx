@@ -50,10 +50,24 @@ beforeEach(() => {
     nav.pathname = '/';
     nav.replace.mockClear();
     nav.toggleTheme.mockClear();
-    useAuthStore.setState({ user: null });
+    // As a page load starts: the session check not back yet.
+    useAuthStore.setState({ user: null, isLoading: true });
     useSearchStore.getState().setUserCurrency('USD');
 });
 afterEach(() => act(() => finishNavigation()));
+
+describe('the trips tab', () => {
+    it('goes to the bookings while the session is being checked', () => {
+        render(ui());
+        expect(screen.getByRole('link', { name: 'Trips' })).toHaveAttribute('href', '/trips');
+    });
+
+    it('goes to sign in first for a visitor known to be signed out, and on to the bookings after', () => {
+        useAuthStore.setState({ user: null, isLoading: false });
+        render(ui());
+        expect(screen.getByRole('link', { name: 'Trips' })).toHaveAttribute('href', '/login?redirect=%2Ftrips');
+    });
+});
 
 const openSettings = () => {
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

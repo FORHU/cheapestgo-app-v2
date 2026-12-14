@@ -30,11 +30,27 @@ const queryWrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 describe('LandingHeader', () => {
-    beforeEach(() => useAuthStore.setState({ user: null, isAuthModalOpen: false }));
+    // As a page load starts: the session check not back yet.
+    beforeEach(() => useAuthStore.setState({ user: null, isLoading: true, isAuthModalOpen: false }));
 
-    it('links to the bookings list, signed in or not', async () => {
+    it('links to the bookings list while the session is being checked', async () => {
         renderWithIntl(<LandingHeader />, { wrapper: queryWrapper });
         expect(await screen.findByRole('link', { name: 'Bookings' })).toHaveAttribute('href', '/trips');
+    });
+
+    it('links to the bookings list once someone is signed in', async () => {
+        useAuthStore.setState({
+            user: { id: 'u1', email: 'billy@example.com', firstName: 'Billy', lastName: 'Busilan', role: 'user' },
+            isLoading: false,
+        });
+        renderWithIntl(<LandingHeader />, { wrapper: queryWrapper });
+        expect(await screen.findByRole('link', { name: 'Bookings' })).toHaveAttribute('href', '/trips');
+    });
+
+    it('sends a visitor known to be signed out to sign in first, and on to the bookings after', async () => {
+        useAuthStore.setState({ user: null, isLoading: false });
+        renderWithIntl(<LandingHeader />, { wrapper: queryWrapper });
+        expect(await screen.findByRole('link', { name: 'Bookings' })).toHaveAttribute('href', '/login?redirect=%2Ftrips');
     });
 
     it('links guests to the full-page sign-in screen', async () => {
