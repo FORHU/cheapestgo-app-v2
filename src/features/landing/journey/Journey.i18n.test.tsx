@@ -166,19 +166,31 @@ describe('Journey without motion', () => {
         progress.reduced = true;
         renderWithIntl(<Journey showcaseStays={{}} />, KO);
 
-        expect(headings()).toEqual([title(J_KO.stages.stays), title(J_KO.stages.golf)]);
+        expect(headings()).toEqual([title(J_KO.stages.stays)]);
         expect(screen.queryByText('Find your stay.')).not.toBeInTheDocument();
     });
 
-    // The stay search's own tabs already offer Flights: a section of its own, its tabs on Flights
-    // under them, read as the same switch drawn twice.
-    it('gives Flights no section of its own', () => {
+    // An ordinary page: the search under it keeps no empty row below its button (step-search.tsx).
+    it('is marked as stacked for the search, and the docked stage is not', () => {
+        progress.reduced = true;
+        const { container, unmount } = renderWithIntl(<Journey showcaseStays={{}} />, KO);
+        expect(container.querySelector('[data-stacked] #stage-stays')).not.toBeNull();
+        unmount();
+
+        progress.reduced = false;
+        const docked = renderWithIntl(<Journey showcaseStays={{}} />, KO);
+        expect(docked.container.querySelector('[data-stacked]')).toBeNull();
+    });
+
+    // The stay search's own tabs already offer Flights and Golf: a section of their own, its tabs
+    // on Flights or Golf under them, read as the same switch drawn again.
+    it.each(['flights', 'golf'] as const)('gives %s no section of its own', (face) => {
         progress.reduced = true;
         const { container } = renderWithIntl(<Journey showcaseStays={{}} />, KO);
 
-        expect(headings()).not.toContain(title(J_KO.stages.flights));
-        expect(container.querySelector('#stage-flights')).toBeNull();
-        expect(bar.byMode.flights).toBeUndefined();
+        expect(headings()).not.toContain(title(J_KO.stages[face]));
+        expect(container.querySelector(`#stage-${face}`)).toBeNull();
+        expect(bar.byMode[face]).toBeUndefined();
     });
 
     it("turns the stay section's heading to Flights' when its Flights tab is picked, and back", () => {
@@ -278,11 +290,14 @@ describe('Journey, coming back from a golf course', () => {
         expect(snap.goToStop).toHaveBeenCalledTimes(1);
     });
 
-    it('brings the golf search into view on the stacked page, for a visitor who asked for less motion', () => {
+    it('opens the stay section on its Golf tab on the stacked page, for a visitor who asked for less motion', async () => {
         progress.reduced = true;
         renderWithIntl(<Journey showcaseStays={{}} />);
         expect(scrollIntoView).toHaveBeenCalledTimes(1);
-        expect((scrollIntoView.mock.contexts[0] as HTMLElement).textContent).toContain(J_EN.stages.golf.caption);
+        const section = scrollIntoView.mock.contexts[0] as HTMLElement;
+        expect(section.id).toBe('stage-stays');
+        expect(await within(section).findByText(J_EN.stages.golf.caption)).toBeInTheDocument();
+        expect(bar.byMode.golf.defaultMode).toBe('golf');
         expect(snap.goToStop).not.toHaveBeenCalled();
     });
 
