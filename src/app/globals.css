@@ -222,6 +222,41 @@ html.dark body.flat-ground .flat-ground-strip {
   }
 }
 
+/* Sonner notifications and the in-page admin notices share the same status colors. */
+.toast-notice {
+  --border-radius: 1rem; /* Sonner's toast radius */
+  background-color: rgb(255 255 255 / 92%);
+  color: var(--toast-light, #334155);
+  border: 1px solid color-mix(in srgb, currentColor 72%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.dark .toast-notice {
+  background-color: rgb(15 23 42 / 92%);
+  color: var(--toast-dark, #e2e8f0);
+}
+
+.toast-notice[data-type='success'] {
+  --toast-light: #065f46;
+  --toast-dark: #6ee7b7;
+}
+
+.toast-notice[data-type='error'] {
+  --toast-light: #9f1239;
+  --toast-dark: #fda4af;
+}
+
+.toast-notice[data-type='warning'] {
+  --toast-light: #92400e;
+  --toast-dark: #fcd34d;
+}
+
+.toast-notice[data-type='info'] {
+  --toast-light: #1e40af;
+  --toast-dark: #93c5fd;
+}
+
 /* Page transition */
 @keyframes page-in {
   from {
