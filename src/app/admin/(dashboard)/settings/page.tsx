@@ -149,7 +149,10 @@ export default function AdminSettingsPage() {
             {error && <div className="p-3 text-xs text-rose-500 bg-rose-50 border border-rose-200 rounded-lg">{error}</div>}
 
             {toast && (
-                <div className={`flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-bold border ${toast.ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                <div
+                    className="toast-notice flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-bold"
+                    data-type={toast.ok ? 'success' : 'error'}
+                >
                     {toast.ok ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
                     {toast.msg}
                 </div>
