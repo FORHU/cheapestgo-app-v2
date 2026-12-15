@@ -824,6 +824,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Set once the server has sent `done` with more still coming. Everything after that
         // point is the collecting pass, which must not put the page back into searching.
         let collecting  = false;
+        let contentPending = false;
         // Set while the screen is showing stored hotels and the stream has not spoken yet.
         // The first fresh batch then *replaces* rather than merges: a hotel that has sold out
         // since the stored answer would otherwise sit there forever, because nothing removes
@@ -956,6 +957,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             const s = new Set(chunk.ids as string[]);
                             if (!cancelled) setHotels(prev => prev.filter(h => !s.has(h.id)));
                         } else if (chunk.type === 'done' || chunk.type === 'error') {
+                            if (contentPending && chunk.type === 'error') return;
                             if (!cancelled) setIncomplete(Boolean(chunk.incomplete));
                             if (!cancelled) { setHotels(prev => prev.map(h => h.priceLoading ? { ...h, priceLoading: false } : h)); setPricesUnavailable(Boolean(chunk.tgxFailed || chunk.tgxUnanswered)); setStatus(accumulated > 0 ? 'done' : chunk.tgxFailed ? 'error' : 'empty'); }
                             // `done` answers the search; it no longer means the stream is over.
@@ -971,6 +973,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                 return;
                             }
                             collecting = true;
+                            // All prices are settled while optional hotel photos finish loading.
+                            contentPending = Boolean(chunk.contentPending);
+                            if (contentPending && !cancelled) setStreamOpen(false);
                         }
                     } catch { /* skip */ }
                 }
@@ -984,7 +989,11 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             }
         };
 
-        run().catch(err => { if (!cancelled && err?.name !== 'AbortError') setStatus('error'); if (!cancelled) setStreamOpen(false); });
+        run().catch(err => {
+            if (cancelled) return;
+            if (!contentPending && err?.name !== 'AbortError') setStatus('error');
+            setStreamOpen(false);
+        });
         return () => { cancelled = true; ctrl.abort(); setStreamOpen(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchKey, attempt]);

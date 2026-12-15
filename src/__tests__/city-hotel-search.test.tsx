@@ -42,8 +42,11 @@ it('renders the first confirmed city rate while the stream is open and isolates 
     const cached = () => Object.keys(sessionStorage).filter(k => k.startsWith('cg.search.v1.'));
     expect(cached()).toHaveLength(0);
     await frame({ type: 'remove', ids: ['222'] });
-    await frame({ type: 'done', tgxCount: 1 });
+    await frame({ type: 'done', tgxCount: 1, collecting: true, contentPending: true });
     await waitFor(() => expect(cached()).toHaveLength(1));
+    // Availability is final even if the optional photo service is slow or goes offline.
+    await act(async () => { controller.error(new Error('photo connection closed')); });
+    expect(screen.getByText('Jung-gu Hotel 120')).toBeInTheDocument();
     first.unmount();
     params.set('nearby', '1');
     renderWithIntl(<HotelSearchPage />);
