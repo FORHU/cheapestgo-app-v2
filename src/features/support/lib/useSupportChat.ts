@@ -37,10 +37,12 @@ export function useSupportChat() {
     const [staged, setStaged]             = useState<SupportAttachmentView[]>([]);
     const [attaching, setAttaching]       = useState(false);
 
-    // Whether a conversation has been asked for yet. The panel opening is what asks: a chat
-    // minted on page load would put an empty conversation in the Agent's queue for every
-    // visitor who never writes.
-    const started = useRef(false);
+    // A new draft stays local until the customer writes or attaches a file (ADR-0044).
+    const [draftAfter, setDraftAfter] = useState<string | null>(null);
+    const draftingNew = state.conversation?.status === 'resolved' && state.conversation.id === draftAfter;
+    const resolved = state.conversation?.status === 'resolved' && !draftingNew;
+    const readVersion = useRef(0);
+    const [checkingOnOpen, setCheckingOnOpen] = useState(false);
 
     useEffect(() => {
         fetchAvailability().then(setAvailability).catch(() => setAvailability(null));
@@ -48,22 +50,18 @@ export function useSupportChat() {
 
     /** Pull the transcript and replay it; the reducer decides what is new. */
     const refresh = useCallback(async () => {
+        const version = ++readVersion.current;
         const found = await fetchConversation().catch(() => null);
-        if (!found) return;
+        if (!found || version !== readVersion.current) return;
         dispatch({ type: 'opened', conversation: found.conversation, messages: found.messages });
     }, []);
 
     const open = useCallback(async () => {
+        setCheckingOnOpen(true);
         dispatch({ type: 'opened_panel' });
-        if (started.current) return;
-        started.current = true;
-
-        // Read only. A chat is *created* by writing to it (see `send`), not by looking: ADR-0044
-        // exists to let someone read a Help Centre answer and leave without a chat, a reference
-        // and a doorbell ring behind them.
-        const found = await fetchConversation().catch(() => null);
-        if (found) dispatch({ type: 'opened', conversation: found.conversation, messages: found.messages });
-    }, []);
+        try { await refresh(); }
+        finally { setCheckingOnOpen(false); }
+    }, [refresh]);
 
     const close = useCallback(() => dispatch({ type: 'closed' }), []);
 
@@ -72,6 +70,8 @@ export function useSupportChat() {
     useEffect(() => {
         if (!conversationId) return;
         const source = openStream();
+        // The API emits its named open frame after subscribing, including on reconnect.
+        source.addEventListener('open', event => { if (event instanceof MessageEvent) void refresh(); });
         source.addEventListener('support', () => { void refresh(); });
         return () => source.close();
     }, [conversationId, refresh]);
@@ -89,11 +89,20 @@ export function useSupportChat() {
         // and the reducer swaps the finished transcript out for it.
         if (state.conversation && state.conversation.status !== 'resolved') return state.conversation;
         const conversation = await openConversation(locale);
+        ++readVersion.current; // Discard reads started while the old conversation was current.
         dispatch({ type: 'opened', conversation, messages: [] });
         return conversation;
     }, [state.conversation, locale]);
 
+    const startNew = () => {
+        if (!resolved || !state.conversation || attaching || sending) return;
+        setDraftAfter(state.conversation.id);
+        setStaged([]);
+        setFailed(false);
+    };
+
     const attach = useCallback(async (file: File) => {
+        if (resolved) return;
         setAttaching(true);
         setFailed(false);
         try {
@@ -105,13 +114,13 @@ export function useSupportChat() {
         } finally {
             setAttaching(false);
         }
-    }, [conversationForWriting]);
+    }, [conversationForWriting, resolved]);
 
     const unstage = useCallback((id: string) => setStaged(prev => prev.filter(a => a.id !== id)), []);
 
     const send = useCallback(async (body: string) => {
         const text = body.trim();
-        if (!text) return;
+        if (!text || resolved || sending) return false;
         const files = staged;
 
         const clientId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -125,20 +134,26 @@ export function useSupportChat() {
             dispatch({ type: 'confirmed', clientId, message });
             // Only once they are bound to a message; a failed send leaves them staged to retry.
             setStaged([]);
-        } catch {
+            return true;
+        } catch (error) {
+            if (error instanceof Error && 'status' in error && error.status === 409) await refresh();
             dispatch({ type: 'send_failed', clientId });
             setFailed(true);
+            return false;
         } finally {
             setSending(false);
         }
-    }, [conversationForWriting, staged]);
+    }, [conversationForWriting, staged, resolved, sending, refresh]);
 
     return {
         // ADR-0032: a chat is answered inside the app, so it is offered only to an account.
         available:    Boolean(user),
-        conversation: state.conversation,
-        messages:     visibleMessages(state),
-        translating:  awaitingTranslation(state),
+        conversation: draftingNew ? null : state.conversation,
+        messages:     draftingNew ? [] : visibleMessages(state),
+        translating:  !draftingNew && awaitingTranslation(state),
+        resolved,
+        checkingOnOpen,
+        startNew,
         unread:       state.unread,
         panelOpen:    state.panelOpen,
         availability,

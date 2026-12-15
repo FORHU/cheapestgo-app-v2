@@ -56,6 +56,9 @@ describe('useSupportChat — writing into a chat that is already resolved', () =
         const { result } = await openedWith('resolved');
 
         await act(async () => { await result.current.send('텍스트를 넣을때'); });
+        expect(api.sendMessage).not.toHaveBeenCalled();
+        act(() => result.current.startNew());
+        await act(async () => { await result.current.send('텍스트를 넣을때'); });
 
         expect(api.openConversation).toHaveBeenCalledWith('ko');
         expect(api.sendMessage).toHaveBeenCalledWith('conv-open', '텍스트를 넣을때', []);
@@ -76,7 +79,11 @@ describe('useSupportChat — writing into a chat that is already resolved', () =
         api.uploadAttachment.mockResolvedValue({ id: 'a1' });
         const { result } = await openedWith('resolved');
 
-        await act(async () => { await result.current.attach(new File(['x'], 'x.png')); });
+        const file = new File(['x'], 'x.png');
+        await act(async () => { await result.current.attach(file); });
+        expect(api.uploadAttachment).not.toHaveBeenCalled();
+        act(() => result.current.startNew());
+        await act(async () => { await result.current.attach(file); });
 
         expect(api.uploadAttachment).toHaveBeenCalledWith('conv-open', expect.any(File));
     });
