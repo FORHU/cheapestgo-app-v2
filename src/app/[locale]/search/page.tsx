@@ -1766,6 +1766,10 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             onFiltersChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                             onFiltersReset={() => setListFilters(EMPTY_FILTERS)}
                         />
+                        {countryCode === 'PH' && <small className="text-xs opacity-75">
+                            <a href="https://data.humdata.org/dataset/cod-ab-phl">© NAMRIA / PSA via OCHA</a>
+                            {' · '}<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>
+                        </small>}
                     </div>
                 </div>
             </motion.div>
@@ -1800,6 +1804,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     onCameraChange={(c) => { cameraRef.current = c; }}
                     searchOverlayClassName="hidden"
                     isSearching={isLoading || isStreaming}
+                    attribution={countryCode === 'PH' ? '<a href="https://data.humdata.org/dataset/cod-ab-phl">Hotel areas © NAMRIA / PSA via OCHA</a> · <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>' : undefined}
                     districtBbox={districtBbox}
                     districtName={districtName}
                     cityName={canonicalCity || destination}

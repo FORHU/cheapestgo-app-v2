@@ -988,6 +988,7 @@ export const SearchMapContainer = React.memo(({
     return (
         <div className="relative h-full w-full">
             <MapContainer
+                attribution={attribution}
                 mapRef={mapRef}
                 mapStyle={themedMapStyle}
                 standardConfig={themedMapStyle === 'standard' ? searchStandardConfig : undefined}
