@@ -838,7 +838,17 @@ body {
     --hero-drift-duration: 26s;
     --hero-drift-amplitude: 14px;
     animation: hero-wing-drift var(--hero-drift-duration) ease-in-out infinite;
-    will-change: transform;
+}
+
+/* The decorative layer fades in once it is mounted, which is after load - see HeroBackdrop.
+ * Without this it snaps into place a beat after the hero has settled, which reads as a bug. */
+.hero-wing-reveal {
+    animation: hero-wing-reveal 600ms ease-out both;
+}
+
+@keyframes hero-wing-reveal {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 
 @keyframes hero-wing-drift {
@@ -879,6 +889,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .hero-wing-reveal {
+        animation: none !important;
+    }
+
     .hero-wing-drift,
     .hero-wing-glint {
         animation: none !important;

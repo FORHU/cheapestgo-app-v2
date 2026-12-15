@@ -27,7 +27,10 @@ const config: NextConfig = {
     },
     images: {
         formats: ['image/avif', 'image/webp'],
-        deviceSizes: [320, 480, 640, 750, 828, 1080, 1200, 1920],
+        // 1536 is not decoration: without it the gap from 1200 to 1920 means a 1532px
+        // viewport - a maximised window on a 1080p screen - downloads the 1920 copy and
+        // scales it down. Lighthouse measured 17 KiB wasted on the hero alone for that.
+        deviceSizes: [320, 480, 640, 750, 828, 1080, 1200, 1536, 1920],
         imageSizes: [16, 32, 64, 96, 128, 256, 320],
         localPatterns: [
             { pathname: '/images/**' },

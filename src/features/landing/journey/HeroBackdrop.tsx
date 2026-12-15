@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 
 /** How far the wing layer may shift toward the pointer, in either axis. Small on purpose —
@@ -18,6 +18,15 @@ const PARALLAX_MAX_PX = 10;
  *    slow CSS-keyframe drift, an occasional glint, and — pointer devices only — a light
  *    parallax that leans the layer toward wherever the visitor is looking.
  *
+ * **Layer 2 does not exist until the page has loaded.** It used to render immediately, and
+ * because it sits over the same photo it became the LCP element instead of layer 1 — so the
+ * measured hero was the ornament, inside a `mask-image` and an infinite animation, rather
+ * than the plain prioritised copy this comment claims. A Lighthouse run on 2026-12-14 put
+ * 15,870 ms of a 16-second LCP in "element render delay" against that element, with the image
+ * itself fetched in 260 ms. Mounting it after `load` leaves layer 1 alone as the candidate
+ * and costs nothing a visitor can see: the drift is a 26-second cycle and the glint fires
+ * every nine seconds, so neither has begun by the time it appears.
+ *
  * The parallax is applied by writing two CSS custom properties directly onto the layer's
  * own element from a `pointermove` listener, rather than through React state: the whole
  * point of driving it off a ref is that moving the mouse never triggers a re-render.
@@ -25,6 +34,17 @@ const PARALLAX_MAX_PX = 10;
 export function HeroBackdrop() {
     const parallaxRef = useRef<HTMLDivElement>(null);
     const frame = useRef<number | null>(null);
+    const [decorated, setDecorated] = useState(false);
+
+    // Hold the decorative layer back until the page has loaded, so it cannot win LCP.
+    // `load` rather than an effect alone: an effect runs at hydration, which on this page is
+    // still inside the window Lighthouse measures.
+    useEffect(() => {
+        if (document.readyState === 'complete') { setDecorated(true); return; }
+        const onLoad = () => setDecorated(true);
+        window.addEventListener('load', onLoad, { once: true });
+        return () => window.removeEventListener('load', onLoad);
+    }, []);
 
     useEffect(() => {
         // Pointer-only and motion-on: a touch visitor has no hover position for this to
@@ -53,7 +73,7 @@ export function HeroBackdrop() {
             window.removeEventListener('pointermove', onMove);
             if (frame.current !== null) cancelAnimationFrame(frame.current);
         };
-    }, []);
+    }, [decorated]);
 
     return (
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
@@ -72,9 +92,9 @@ export function HeroBackdrop() {
 
             {/* Hidden below the breakpoint where the parallax is tuned for a landscape
                 viewport anyway — a phone gets the plain dimmed photo above, same as before. */}
-            <div
+            {decorated && <div
                 ref={parallaxRef}
-                className="absolute inset-0 hidden h-full w-full md:block"
+                className="hero-wing-reveal absolute inset-0 hidden h-full w-full md:block"
                 style={{
                     transform: 'translate3d(var(--hero-parallax-x, 0px), var(--hero-parallax-y, 0px), 0)',
                 }}
@@ -95,7 +115,7 @@ export function HeroBackdrop() {
                         <div className="hero-wing-glint absolute inset-0" />
                     </div>
                 </div>
-            </div>
+            </div>}
         </div>
     );
 }
