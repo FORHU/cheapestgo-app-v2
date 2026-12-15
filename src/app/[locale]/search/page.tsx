@@ -854,7 +854,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Drop hotels that are clearly outside the searched area (> 150 km away).
         // This prevents worldwide TGX portfolio results from appearing on a city search
         // and keeps the map correctly centred on the destination.
-        const isNearby = (h: MappableProperty) => administrativeArea || isWithinKm(h, searchLat, searchLng, 150);
+        const isNearby = (h: MappableProperty) => administrativeArea || citySearch || isWithinKm(h, searchLat, searchLng, 150);
 
         const run = async () => {
             const body: Record<string, string | number | number[]> = {
@@ -1063,9 +1063,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Same 150km rule as the ingest filter, and the same reason to share it:
         // written out again here it dropped every hotel still waiting on its
         // position, so the list stayed empty even once the ingest side was fixed.
-        const base = administrativeArea ? hotels : hotels.filter(h => isWithinKm(h, effectiveLat, effectiveLng, 150));
+        const base = administrativeArea || citySearch ? hotels : hotels.filter(h => isWithinKm(h, effectiveLat, effectiveLng, 150));
         return sortHotels(base, sortBy);
-    }, [hotels, sortBy, effectiveLat, effectiveLng, administrativeArea]);
+    }, [hotels, sortBy, effectiveLat, effectiveLng, administrativeArea, citySearch]);
 
     // Pre-convert prices to the user's preferred currency for the list view
     // so HotelCard renders the same currency as the map rail cards.
