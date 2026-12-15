@@ -55,13 +55,14 @@ interface HotelResultsProps {
      * Left off, the filters are this component's own and the drawer comes back
      * with them, which is how the destinations page still gets both.
      */
+    nearby?: React.ComponentProps<typeof HotelFilters>['nearby'];
     filters?: HotelFiltersState;
     onFiltersChange?: (next: Partial<HotelFiltersState>) => void;
     onFiltersReset?: () => void;
 }
 
 export function HotelResults({
-    hotels, loading, error, destination, searchQs,
+    hotels, loading, error, destination, searchQs, nearby,
     filters: controlledFilters, onFiltersChange, onFiltersReset,
 }: HotelResultsProps) {
     const tAll = useTranslations();
@@ -129,13 +130,14 @@ export function HotelResults({
             list.sort((a, b) => (b.reviewScore ?? 0) - (a.reviewScore ?? 0));
         }
 
-        return list;
+        return list.sort((a, b) => Number(!!a.priceLoading) - Number(!!b.priceLoading));
     }, [hotels, filters.starRatings, filters.sortBy, minPrice, maxPrice]);
 
     const visible = filtered.slice(0, page * PAGE_SIZE);
     const hasMore = visible.length < filtered.length;
 
     const panelProps = {
+        nearby,
         filters: { ...filters, minPrice, maxPrice },
         onChange: updateFilters,
         onReset: resetFilters,

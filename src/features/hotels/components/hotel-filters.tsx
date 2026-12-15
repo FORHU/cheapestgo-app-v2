@@ -23,6 +23,7 @@ export interface HotelFiltersState {
 }
 
 interface HotelFiltersProps {
+    nearby?: { checked: boolean; onChange: (checked: boolean) => void };
     filters: HotelFiltersState;
     onChange: (next: Partial<HotelFiltersState>) => void;
     onReset: () => void;
@@ -81,7 +82,7 @@ const STAR_OPTIONS = [5, 4, 3, 2, 1];
 // ─── Panel ────────────────────────────────────────────────────────────────────
 
 export function HotelFilters({
-    filters, onChange, onReset, priceRange, currency = 'USD', onCollapse, tone, showSort = true, sort,
+    nearby, filters, onChange, onReset, priceRange, currency = 'USD', onCollapse, tone, showSort = true, sort,
 }: HotelFiltersProps) {
     const tAll = useTranslations();
     const [open, setOpen] = useState({ sort: true, stars: true, price: true });
@@ -117,6 +118,10 @@ export function HotelFilters({
                     is what's gone, not the overflow. A 3px thumb on a panel this
                     narrow was mostly a seam down its right edge. */}
                 <div className="no-scrollbar max-h-[calc(100dvh-7rem)] overflow-y-auto px-[18px] py-6">
+                    {nearby && <label className="mb-4 flex cursor-pointer items-center gap-3 text-sm font-medium">
+                        <input type="checkbox" checked={nearby.checked} onChange={e => nearby.onChange(e.target.checked)} />
+                        {tAll('search.v2.includeNearbyCities')}
+                    </label>}
                     {/* Header */}
                     <div className="flex items-center gap-2.5 px-1">
                         <SlidersHorizontal size={17} strokeWidth={1.75} className={cn('shrink-0', palette.icon)} />
