@@ -2761,6 +2761,7 @@
     }
   },
   "support": {
+    "loading": "상담 내용을 불러오는 중",
     "title": "고객지원",
     "open": "고객지원 채팅 열기",
     "close": "고객지원 채팅 닫기",
@@ -2769,6 +2770,8 @@
     "placeholder": "메시지를 입력하세요",
     "send": "보내기",
     "sendFailed": "메시지를 보내지 못했습니다. 다시 시도해 주세요.",
+    "resolved": "이 상담은 종료되었습니다.",
+    "startNew": "새 상담 시작하기",
     "translating": "번역 중…",
     "notTranslated": "번역할 수 없어 원문 그대로 표시합니다.",
     "showOriginal": "원문 보기",

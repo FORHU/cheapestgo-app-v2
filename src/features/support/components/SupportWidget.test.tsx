@@ -114,6 +114,64 @@ describe('SupportWidget', () => {
         });
     });
 
+    it.each(['support', 'open'])('makes a resolved chat read-only on a %s stream event', async (event) => {
+        const stream = Object.assign(new EventTarget(), { close: vi.fn() });
+        api.openStream.mockReturnValue(stream);
+        const reply = { id: 'old-message', senderType: 'agent', body: 'Your booking is confirmed.',
+            translationStatus: null, createdAt: conversation.createdAt };
+        api.fetchConversation.mockResolvedValue({ conversation, messages: [reply] });
+        api.fetchAvailability.mockResolvedValue({ humanAvailable: true, attachments: true });
+        renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        await screen.findByText(reply.body);
+        expect(screen.getByRole('textbox')).toBeInTheDocument();
+
+        api.fetchConversation.mockResolvedValue({ conversation: { ...conversation, status: 'resolved' }, messages: [reply] });
+        await act(async () => { stream.dispatchEvent(new MessageEvent(event)); });
+
+        expect(screen.queryByRole('textbox')).toBeNull();
+        expect(screen.queryByLabelText(/attach a file/i)).toBeNull();
+        expect(screen.getByText('This conversation is resolved.')).toBeInTheDocument();
+        expect(screen.getByText(reply.body)).toBeInTheDocument();
+        expect(screen.getByText(/CG-4821/)).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Start a new conversation' }));
+        expect(screen.queryByText(reply.body)).toBeNull();
+        expect(screen.queryByText(/CG-4821/)).toBeNull();
+        expect(api.openConversation).not.toHaveBeenCalled();
+
+        api.openConversation.mockResolvedValue({ ...conversation, id: 'c2', reference: 'CS-NEW' });
+        api.sendMessage.mockResolvedValue({ ...reply, id: 'new-message', senderType: 'guest', body: 'Another question' });
+        await userEvent.type(screen.getByRole('textbox'), 'Another question{Enter}');
+        expect(api.sendMessage).toHaveBeenCalledWith('c2', 'Another question', []);
+        expect(await screen.findByText(/CS-NEW/)).toBeInTheDocument();
+    });
+
+    it('keeps an unsent draft if staff resolve the chat just before Send', async () => {
+        api.fetchConversation.mockResolvedValue({ conversation, messages: [] });
+        api.sendMessage.mockRejectedValueOnce(Object.assign(new Error('Resolved'), { status: 409 }));
+        renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        const box = await screen.findByRole('textbox');
+        await userEvent.type(box, 'Still need help');
+        api.fetchConversation.mockResolvedValue({ conversation: { ...conversation, status: 'resolved' }, messages: [] });
+        await userEvent.click(screen.getByRole('button', { name: /^send$/i }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Start a new conversation' }));
+        expect(screen.getByRole('textbox')).toHaveValue('Still need help');
+        expect(api.sendMessage).toHaveBeenCalledTimes(1);
+        expect(api.openConversation).not.toHaveBeenCalled();
+    });
+
+    it('shows the closed state when the first transcript loaded is already resolved', async () => {
+        api.fetchConversation.mockResolvedValue({ conversation: { ...conversation, status: 'resolved' }, messages: [] });
+        renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        await screen.findByText(/CG-4821/);
+        expect(screen.queryByRole('textbox')).toBeNull();
+        expect(screen.queryByRole('button', { name: /where's my confirmation/i })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Start a new conversation' })).toBeInTheDocument();
+        expect(api.openConversation).not.toHaveBeenCalled();
+    });
+
     it('offers itself to someone signed in', () => {
         renderWidget();
         expect(screen.getByRole('button', { name: /open support chat/i })).toBeInTheDocument();

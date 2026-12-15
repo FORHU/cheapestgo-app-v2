@@ -2761,6 +2761,7 @@
     }
   },
   "support": {
+    "loading": "Loading conversation",
     "title": "Support",
     "open": "Open support chat",
     "close": "Close support chat",
@@ -2769,6 +2770,8 @@
     "placeholder": "Type your message",
     "send": "Send",
     "sendFailed": "That message did not send. Try again.",
+    "resolved": "This conversation is resolved.",
+    "startNew": "Start a new conversation",
     "translating": "Translating…",
     "notTranslated": "Shown as written — this could not be translated.",
     "showOriginal": "Show original",
