@@ -1756,6 +1756,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         />
                         <HotelResults
                             hotels={listHotels as unknown as HotelResult[]}
+                            nearby={nearbyFilter}
                             loading={isLoading}
                             error={status === 'error' ? 'Search failed. Please try again.' : null}
                             destination={destination}
