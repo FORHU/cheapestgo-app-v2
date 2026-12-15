@@ -6,9 +6,9 @@
  * (ADR-0032, issue #41): it opens a sign-in prompt, and the chat opens once they are signed in.
  */
 
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import { SupportWidget } from '@/features/support/components/SupportWidget';
 import en from '@/locales/en.json';
@@ -117,6 +117,54 @@ describe('SupportWidget', () => {
     it('offers itself to someone signed in', () => {
         renderWidget();
         expect(screen.getByRole('button', { name: /open support chat/i })).toBeInTheDocument();
+    });
+
+    // The search map on a phone: the launcher sits in the card rail's control row, beside the
+    // fold arrow, instead of floating in the corner the lowered cards now fill (SupportDock).
+    describe('docked in a page', () => {
+        let dock: HTMLElement;
+
+        beforeEach(() => {
+            dock = document.createElement('div');
+            document.body.appendChild(dock);
+            useSupportWidget.setState({ dock: null });
+        });
+
+        afterEach(() => {
+            act(() => useSupportWidget.setState({ dock: null }));
+            dock.remove();
+        });
+
+        it('moves the launcher into the spot a page claims', () => {
+            renderWidget();
+            act(() => useSupportWidget.getState().claimDock(dock));
+            expect(within(dock).getByRole('button', { name: /open support chat/i })).toBeInTheDocument();
+        });
+
+        it('goes back to its corner when the page lets the spot go', () => {
+            renderWidget();
+            act(() => useSupportWidget.getState().claimDock(dock));
+            act(() => useSupportWidget.getState().releaseDock(dock));
+            expect(within(dock).queryByRole('button')).toBeNull();
+            expect(screen.getByRole('button', { name: /open support chat/i })).toBeInTheDocument();
+        });
+
+        it('opens the chat from the corner, and is back in the spot with focus once it closes', async () => {
+            api.fetchConversation.mockResolvedValue(null);
+            const user = userEvent.setup();
+            renderWidget();
+            act(() => useSupportWidget.getState().claimDock(dock));
+
+            await user.click(within(dock).getByRole('button', { name: /open support chat/i }));
+            await screen.findByRole('textbox', { name: en.support.placeholder });
+            expect(within(dock).queryByRole('button')).toBeNull();
+
+            // Open, the toggle and the panel's own X both say "close"; the toggle is the expanded one.
+            const toggle = screen.getAllByRole('button', { name: /close support chat/i })
+                .find((b) => b.getAttribute('aria-expanded') === 'true');
+            await user.click(toggle!);
+            expect(within(dock).getByRole('button', { name: /open support chat/i })).toHaveFocus();
+        });
     });
 
     it('opens when another part of the page asks it to', async () => {

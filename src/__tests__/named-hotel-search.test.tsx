@@ -12,7 +12,7 @@ const params = new URLSearchParams({
 vi.mock('next/navigation', () => ({ useSearchParams: () => params }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light' }) }));
-vi.mock('@/shared/hooks/useMediaQuery', () => ({ useIsMobile: () => false }));
+vi.mock('@/shared/hooks/useMediaQuery', () => ({ useIsMobile: () => false, useMediaQuery: () => false }));
 vi.mock('@/features/search/components/search-top-bar', () => ({ SearchTopBar: () => null }));
 vi.mock('next/dynamic', () => ({ default: () =>
     ({ properties, selectedId }: { properties: MappableProperty[]; selectedId: string | null }) => {

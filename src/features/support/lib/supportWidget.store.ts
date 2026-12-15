@@ -10,6 +10,11 @@ import { create } from 'zustand';
  * A request may carry a draft — "I'd like to play this course at 07:30" — which the panel puts in its
  * message box if the box is empty, and then takes from here. The customer sends it; nothing is sent
  * for them.
+ *
+ * It also carries where the launcher sits. Floating in the corner is the default; a page whose own
+ * chrome fills that corner can offer a spot for it instead (`SupportDock`), and the widget draws its
+ * button there. The search map on a phone does: its cards sit just above the bottom nav, and the
+ * launcher rides in the cards' control row beside the fold arrow.
  */
 interface SupportWidgetRequests {
     openRequests: number;
@@ -17,6 +22,15 @@ interface SupportWidgetRequests {
     requestOpen:  (draft?: string) => void;
     /** The panel's side: the pending draft, once. */
     takeDraft:    () => string | null;
+    /** The spot a page has offered the launcher, or null for the corner. */
+    dock:         HTMLElement | null;
+    claimDock:    (el: HTMLElement) => void;
+    /**
+     * Gives the spot back, if it is still this one. A page can swap one spot for another under an
+     * exit animation — the card rail for its "Show stays" button — and then the new spot is claimed
+     * before the old one leaves; releasing the old one must not take the launcher back to the corner.
+     */
+    releaseDock:  (el: HTMLElement) => void;
 }
 
 export const useSupportWidget = create<SupportWidgetRequests>((set, get) => ({
@@ -28,6 +42,9 @@ export const useSupportWidget = create<SupportWidgetRequests>((set, get) => ({
         if (draft !== null) set({ draft: null });
         return draft;
     },
+    dock:         null,
+    claimDock:    (el) => set({ dock: el }),
+    releaseDock:  (el) => { if (get().dock === el) set({ dock: null }); },
 }));
 
 /**

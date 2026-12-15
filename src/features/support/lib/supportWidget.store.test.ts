@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { openSupportAfterSignIn, takeSupportAfterSignIn } from './supportWidget.store';
+import { openSupportAfterSignIn, takeSupportAfterSignIn, useSupportWidget } from './supportWidget.store';
 
 /** "Open the chat once they have signed in", carried across the trip to sign in and back. */
 describe('openSupportAfterSignIn / takeSupportAfterSignIn', () => {
@@ -24,5 +24,24 @@ describe('openSupportAfterSignIn / takeSupportAfterSignIn', () => {
     it('ignores a value it did not write', () => {
         sessionStorage.setItem('cg-support-after-sign-in', 'soon');
         expect(takeSupportAfterSignIn()).toBe(false);
+    });
+});
+
+/** The spot a page offers the launcher (SupportDock). */
+describe('claimDock / releaseDock', () => {
+    beforeEach(() => useSupportWidget.setState({ dock: null }));
+
+    it('a spot that leaves after another took over does not take the launcher with it', () => {
+        // The card rail and its "Show stays" button swap with an exit animation, so the new
+        // spot is claimed before the old one is released.
+        const leaving = document.createElement('span');
+        const arriving = document.createElement('span');
+        const { claimDock, releaseDock } = useSupportWidget.getState();
+
+        claimDock(leaving);
+        claimDock(arriving);
+        releaseDock(leaving);
+
+        expect(useSupportWidget.getState().dock).toBe(arriving);
     });
 });

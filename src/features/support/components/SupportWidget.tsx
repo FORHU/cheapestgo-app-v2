@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { MessageCircle, X, Send, Loader2, Paperclip, FileText } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
@@ -82,53 +83,81 @@ export function SupportWidget() {
         ? (panelOpen ? close : open)
         : () => setPromptOpen((v) => !v);
 
-    return (
-        // Below `lg` the bottom nav (z-100) owns the foot of the screen, and at bottom-4 the
-        // launcher sat entirely under its Settings button — on a phone there was no way to
-        // open the chat. So it rides above the nav there, at the offset the brand switcher
-        // keeps on the other side, and drops to the corner where the nav is gone.
-        <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] z-50 flex flex-col items-end gap-3 print:hidden lg:bottom-4">
-            {!available && promptOpen && <SignInPrompt onClose={() => setPromptOpen(false)} />}
+    // A page that offered the launcher a spot of its own (SupportDock) gets it there — but only
+    // while the chat is closed. Open, the button comes back to its corner under the panel, where
+    // closing it is in reach whatever the spot is under.
+    const dock = useSupportWidget((s) => s.dock);
+    const docked = dock !== null && !expanded;
 
-            {available && panelOpen && (
-                <SupportPanel
-                    reference={conversation?.reference ?? null}
-                    messages={messages}
-                    translating={translating}
-                    availability={availability}
-                    sending={sending}
-                    failed={failed}
-                    staged={staged}
-                    attaching={attaching}
-                    canAttach={canAttach}
-                    onAttach={attach}
-                    onUnstage={unstage}
-                    onClose={close}
-                    onSend={send}
-                />
+    // Closing a docked chat puts a new button in the spot, and focus on the one it replaced would
+    // fall to the page; it goes to the button instead.
+    const launcherRef = useRef<HTMLButtonElement>(null);
+    const wasExpanded = useRef(expanded);
+    useEffect(() => {
+        const closed = wasExpanded.current && !expanded;
+        wasExpanded.current = expanded;
+        const focusLost = document.activeElement === null || document.activeElement === document.body;
+        if (closed && dock && focusLost) launcherRef.current?.focus();
+    }, [expanded, dock]);
+
+    const launcher = (
+        <button
+            ref={launcherRef}
+            type="button"
+            onClick={toggle}
+            aria-label={expanded ? t('close') : t('open')}
+            aria-expanded={expanded}
+            className={cn(
+                // A spot sits in chrome that lets the map take taps through it.
+                'pointer-events-auto relative grid place-items-center rounded-full outline-none transition-all',
+                'focus-visible:ring-2 active:scale-[0.98]',
+                // Smaller in a spot, among the row's own controls; still a full-size tap target.
+                docked ? 'h-11 w-11' : 'h-14 w-14',
+                skin.ring,
             )}
+            style={{ background: skin.bar, border: skin.border, boxShadow: skin.shadow, color: skin.icon }}
+        >
+            {expanded ? <X className="h-6 w-6" /> : <MessageCircle className={docked ? 'h-5 w-5' : 'h-6 w-6'} />}
+            {available && !panelOpen && unread > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full
+                                 bg-rose-600 px-1 text-xs font-semibold text-white">
+                    {unread > 9 ? '9+' : unread}
+                </span>
+            )}
+        </button>
+    );
 
-            <button
-                type="button"
-                onClick={toggle}
-                aria-label={expanded ? t('close') : t('open')}
-                aria-expanded={expanded}
-                className={cn(
-                    'relative grid h-14 w-14 place-items-center rounded-full outline-none transition-all',
-                    'focus-visible:ring-2 active:scale-[0.98]',
-                    skin.ring,
+    return (
+        <>
+            {/* Below `lg` the bottom nav (z-100) owns the foot of the screen, and at bottom-4 the
+                launcher sat entirely under its Settings button — on a phone there was no way to
+                open the chat. So it rides above the nav there, at the offset the brand switcher
+                keeps on the other side, and drops to the corner where the nav is gone. */}
+            <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] z-50 flex flex-col items-end gap-3 print:hidden lg:bottom-4">
+                {!available && promptOpen && <SignInPrompt onClose={() => setPromptOpen(false)} />}
+
+                {available && panelOpen && (
+                    <SupportPanel
+                        reference={conversation?.reference ?? null}
+                        messages={messages}
+                        translating={translating}
+                        availability={availability}
+                        sending={sending}
+                        failed={failed}
+                        staged={staged}
+                        attaching={attaching}
+                        canAttach={canAttach}
+                        onAttach={attach}
+                        onUnstage={unstage}
+                        onClose={close}
+                        onSend={send}
+                    />
                 )}
-                style={{ background: skin.bar, border: skin.border, boxShadow: skin.shadow, color: skin.icon }}
-            >
-                {expanded ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
-                {available && !panelOpen && unread > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full
-                                     bg-rose-600 px-1 text-xs font-semibold text-white">
-                        {unread > 9 ? '9+' : unread}
-                    </span>
-                )}
-            </button>
-        </div>
+
+                {!docked && launcher}
+            </div>
+            {docked && createPortal(launcher, dock)}
+        </>
     );
 }
 

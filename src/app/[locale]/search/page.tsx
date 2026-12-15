@@ -13,6 +13,7 @@ import { HotelResults } from '@/features/hotels/components/hotel-results';
 import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
 import { hotelSearchRequest } from '@/features/recommendations/lib/build-request';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
+import { SupportDock } from '@/features/support/components/SupportDock';
 import { HotelFilters, type HotelFiltersState } from '@/features/hotels/components/hotel-filters';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
 import { env } from '@/shared/lib/env';
@@ -221,8 +222,11 @@ const MAP_CHROME_GUTTER   = 'px-4 sm:px-8 lg:px-12 xl:px-20';
 const MAP_CHROME_GUTTER_L = 'pl-4 sm:pl-8 lg:pl-12 xl:pl-20';
 const MAP_CHROME_GUTTER_W = 'w-4 sm:w-8 lg:w-12 xl:w-20';
 
-/** `--fab-clear`: more room when the support launcher floats over the foot of the list (globals.css). */
-const RAIL_PAD_B_MOBILE = 'pb-[calc(env(safe-area-inset-bottom,0px)+104px+var(--fab-clear,0px))] lg:pb-7';
+/**
+ * No `--fab-clear` (globals.css) here: the cards sit straight on the bottom nav, and the support
+ * launcher rides in their control row (SupportDock) rather than in the corner they would cover.
+ */
+const RAIL_PAD_B_MOBILE = 'pb-[calc(env(safe-area-inset-bottom,0px)+104px)] lg:pb-7';
 /** The same clearance as an offset, for anything that floats rather than pads. */
 const RAIL_BOTTOM_MOBILE = 'bottom-[calc(env(safe-area-inset-bottom,0px)+104px)] lg:bottom-7';
 /** How much a selected card grows. */
@@ -2057,8 +2061,10 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                         </span>
                                     </div>
 
-                                    {/* Right cluster */}
-                                    <div className="flex min-w-0 items-center gap-2">
+                                    {/* Right cluster. Bottom-aligned on a phone, like
+                                        the row: the support launcher is taller than the
+                                        fold arrow, which stays level with the count chip. */}
+                                    <div className="flex min-w-0 items-end gap-2 md:items-center">
                                         {/* District filter pill — shown when cards are scoped to a neighbourhood */}
                                         {districtBbox && !showAllCityOverride && mapZoom >= DISTRICT_MARKER_THRESHOLD && districtName && (
                                             <button
@@ -2079,6 +2085,10 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                                 {districtName} · See all in {canonicalCity || destination}
                                             </button>
                                         )}
+
+                                        {/* The support chat, beside the fold arrow below `lg`
+                                            — the cards fill the corner it floats in elsewhere. */}
+                                        <SupportDock />
 
                                         {/* Hide the rail. In this row rather than floating
                                             over the strip below: anywhere inside the
@@ -2167,7 +2177,10 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         // replaces sat on rather than out at the window's.
                         className={cn('pointer-events-none absolute inset-x-0 z-20', MAP_CHROME_GUTTER, RAIL_BOTTOM_MOBILE)}
                     >
-                        <div className="flex justify-end">
+                        {/* The support chat follows the arrow here too: in the corner it
+                            would cover this button, which sits at the same height. */}
+                        <div className="flex items-end justify-end gap-2">
+                            <SupportDock />
                             <button
                                 onClick={() => setRailHidden(false)}
                                 className="pointer-events-auto flex items-center gap-1.5 cursor-pointer transition-opacity hover:opacity-80"
