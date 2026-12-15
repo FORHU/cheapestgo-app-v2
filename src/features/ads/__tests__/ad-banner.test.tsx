@@ -355,6 +355,63 @@ describe('AdBanner', () => {
         });
     });
 
+    describe("when the creative's image never shows: an ad blocker, or a broken link", () => {
+        // EasyList, the list most blockers run, blocks every request to prf.hn (`||prf.hn^$third-party`)
+        // and hides any image in a Partnerize link (`##a[href^="https://prf.hn/click/"][href*="/camref:"] > img`).
+        const shown = async (slot: 'hotel_results_infeed' | 'trips_bottom') => {
+            get.mockResolvedValue({ banners: [kr('9001', 300, 250), kr('9002', 320, 50)], market: { country: 'KR', traveloka: 'KR' } });
+            const view = renderSlot(<AdBanner slot={slot} />);
+            await flush();
+            scrollIntoView();
+            await flush();
+            return view;
+        };
+
+        it('folds away a slot set to collapse, and counts no impression', async () => {
+            const { container } = await shown('hotel_results_infeed');
+            fireEvent.error(screen.getByRole('img'));
+            expect(container).toBeEmptyDOMElement();
+            vi.useFakeTimers();
+            scrollIntoView(1);
+            act(() => { vi.advanceTimersByTime(VIEWABLE_MS * 2); });
+            expect(window.dataLayer).toEqual([]);
+        });
+
+        it('shows our own deals in a slot set to promo', async () => {
+            await shown('trips_bottom');
+            fireEvent.error(screen.getByRole('img'));
+            expect(screen.getByRole('link', { name: /Today's best hotel deals/ })).toHaveAttribute('href', '/deals');
+            expect(screen.queryByRole('img')).toBeNull();
+        });
+
+        it('treats an image a blocker hides once it has loaded the same way', async () => {
+            const { container } = await shown('hotel_results_infeed');
+            const img = screen.getByRole('img');
+            img.style.display = 'none';
+            fireEvent.load(img);
+            expect(container).toBeEmptyDOMElement();
+        });
+
+        it('keeps an image that loads and shows', async () => {
+            await shown('hotel_results_infeed');
+            fireEvent.load(screen.getByRole('img'));
+            expect(screen.getByRole('img')).toBeInTheDocument();
+        });
+
+        it('gives its campaign and creative back to the page once, not again when it unmounts', async () => {
+            const { unmount } = await shown('hotel_results_infeed');
+            expect(adPage.campaignUse().get('traveloka-kr')).toBe(1);
+            fireEvent.error(screen.getByRole('img'));
+            expect(adPage.campaignUse().has('traveloka-kr')).toBe(false);
+            expect(adPage.creatives().size).toBe(0);
+            // another slot's hold on the same campaign survives this one leaving
+            adPage.useCampaign('traveloka-kr');
+            unmount();
+            expect(adPage.campaignUse().get('traveloka-kr')).toBe(1);
+            adPage.dropCampaign('traveloka-kr');
+        });
+    });
+
     it('lets no more than five banners on a page: the sixth folds away', async () => {
         get.mockResolvedValue({ banners: [kr('a'), kr('b')], market: { country: 'KR', traveloka: 'KR' } });
         renderSlot(<>{Array.from({ length: 6 }, (_, i) => <AdBanner key={i} slot="hotel_results_infeed" position={i + 1} />)}</>);

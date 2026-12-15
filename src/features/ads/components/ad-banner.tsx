@@ -28,6 +28,15 @@ type Outcome =
     | { size: AdSize; kind: 'promo' }
     | { size: AdSize; kind: 'none' };
 
+/** Gives the page back the campaign and creative a slot holds, once: the ref is emptied as it goes. */
+function giveBack(held: { current: ResolvedAd | null }) {
+    const ad = held.current;
+    if (!ad) return;
+    held.current = null;
+    adPage.dropCampaign(ad.campaign.id);
+    adPage.hideCreative(ad.creative.href);
+}
+
 /** Per breakpoint: the CSS variables that give the slot its box. */
 const VAR_KEY: Record<AdBreakpoint, string> = { mobile: 'm', tablet: 't', desktop: 'd' };
 
@@ -80,6 +89,8 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
     const placed = useBelowFold(marker, appearBelowFold);
     const near = useNearViewport(ref, placed);
     const [outcome, setOutcome] = useState<Outcome | null>(null);
+    /** The ad this slot holds its campaign and creative for on the page, until it gives them back. */
+    const held = useRef<ResolvedAd | null>(null);
 
     const map = sizes ?? config?.sizes;
     const alternate = config?.alternate;
@@ -114,7 +125,6 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
             return;
         }
         let live = true;
-        let held: ResolvedAd | null = null;
         setOutcome({ size, kind: 'loading' });
         const ask = (s: AdSize) => resolveAd({ slot, size: s, locale, campaigns, providerFor, page: adPage });
         void ask(size)
@@ -125,7 +135,7 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
                     return;
                 }
                 if (ad) {
-                    held = ad;
+                    held.current = ad;
                     adPage.showCreative(ad.creative.href);
                     setOutcome({ size, kind: 'ad', ad, fill });
                 } else {
@@ -135,12 +145,20 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
         return () => {
             live = false;
             adPage.release(token);
-            if (held) {
-                adPage.dropCampaign(held.campaign.id);
-                adPage.hideCreative(held.creative.href);
-            }
+            giveBack(held);
         };
     }, [config, size, second, near, slot, locale, campaigns]);
+
+    /**
+     * The creative's image did not show: an ad blocker refused it or hid it (EasyList blocks prf.hn,
+     * and hides an image in a Partnerize link), or its link is broken. The slot then does what it
+     * does with no creative, our promo or nothing, rather than stand empty under its label, and
+     * counts no impression for it. It does not try to get past the blocker.
+     */
+    function imageFailed() {
+        giveBack(held);
+        setOutcome(o => (o?.kind === 'ad' ? { size: o.size, kind: config?.fallback === 'promo' ? 'promo' : 'none' } : o));
+    }
 
     // What this slot shows now; an outcome for another size (before a resize) is not it.
     const now = outcome && outcome.size === size ? outcome : null;
@@ -209,6 +227,8 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
                             height={now.ad.creative.image.height}
                             alt={now.ad.creative.image.alt}
                             className="block h-full w-full"
+                            onError={imageFailed}
+                            onLoad={e => { if (getComputedStyle(e.currentTarget).display === 'none') imageFailed(); }}
                         />
                         <span className="sr-only">{t('opensNewTab')}</span>
                     </a>
