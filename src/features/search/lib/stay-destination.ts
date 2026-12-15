@@ -9,8 +9,16 @@ export function exactDestination<T extends Destination>(query: string, suggestio
 }
 
 export function stayHref(destination: Destination, params: URLSearchParams): string {
+    if (destination.type === 'country') {
+        params.set('destinationType', 'country');
+        params.set('rung', 'country');
+    }
+    if (destination.districtName) {
+        params.set('destination', destination.districtName);
+        if (!destination.rung || destination.rung === 'city') params.set('rung', 'district');
+    }
     if (destination.countryCode) params.set('countryCode', destination.countryCode);
-    if (destination.id && destination.type === 'city') params.set('placeId', destination.id);
+    if (destination.id && destination.type !== 'hotel') params.set('placeId', destination.id);
     if (destination.type === 'hotel' && destination.id) {
         params.set('hotelId', destination.id);
         params.set('destination', destination.title);

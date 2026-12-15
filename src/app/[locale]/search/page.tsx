@@ -614,12 +614,13 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const bboxParam    = searchParams.get('bbox')         ?? '';
     const districtName = searchParams.get('districtName') ?? '';
     const canonicalCity = searchParams.get('canonicalCity') ?? '';
-    const rung          = searchParams.get('rung')         ?? '';
+    const rung = searchParams.get('rung') || (searchParams.get('destinationType') === 'country' ? 'country' : '');
     const searchQs = searchParams.toString();
     const placeId = searchParams.get('placeId') ?? '';
     const childAges = searchParams.get('childrenAges') ?? '';
     const citySearch = !!destination && !hotelId && (!rung || rung === 'city') && !districtName &&
         (!canonicalCity || canonicalCity === destination) && searchParams.get('destinationType') !== 'country';
+    const administrativeArea = !!districtName || ['country','region','state','province','district','county','locality','municipality','barangay','borough','neighborhood','neighbourhood'].includes(rung);
     const nearby = citySearch && searchParams.get('nearby') === '1' && !!lat && !!lng;
     const [incomplete, setIncomplete] = useState(false);
     const [resultKey, setResultKey] = useState('');
@@ -659,7 +660,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const [selectedId, setSelectedId]           = useState<string | null>(null);
     const [hoveredId, setHoveredId]             = useState<string | null>(null);
     const [mapZoom, setMapZoom]                 = useState(12);
-    const [showAllCityOverride, setShowAllCityOverride] = useState(false);
     /** The toolbar's nearby-places toggle. Off by default: picking a stay should
      *  show the stay, not a ring of cafés and clinics around it the traveller
      *  did not ask for. The button turns them on. */
@@ -854,7 +854,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Drop hotels that are clearly outside the searched area (> 150 km away).
         // This prevents worldwide TGX portfolio results from appearing on a city search
         // and keeps the map correctly centred on the destination.
-        const isNearby = (h: MappableProperty) => isWithinKm(h, searchLat, searchLng, 150);
+        const isNearby = (h: MappableProperty) => administrativeArea || isWithinKm(h, searchLat, searchLng, 150);
 
         const run = async () => {
             const body: Record<string, string | number | number[]> = {
@@ -876,6 +876,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             // the City rung (ADR-0006); `rung` and `bbox` are how that answer is cut back to
             // the borough. Both are needed: the city alone answers with the city.
             if (rung) body.rung = rung;
+            if (districtName) body.districtName = districtName;
             if (bboxParam) body.bbox = bboxParam;
             if (canonicalCity) {
                 body.canonicalCity = canonicalCity;
@@ -1062,9 +1063,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Same 150km rule as the ingest filter, and the same reason to share it:
         // written out again here it dropped every hotel still waiting on its
         // position, so the list stayed empty even once the ingest side was fixed.
-        const base = hotels.filter(h => isWithinKm(h, effectiveLat, effectiveLng, 150));
+        const base = administrativeArea ? hotels : hotels.filter(h => isWithinKm(h, effectiveLat, effectiveLng, 150));
         return sortHotels(base, sortBy);
-    }, [hotels, sortBy, effectiveLat, effectiveLng]);
+    }, [hotels, sortBy, effectiveLat, effectiveLng, administrativeArea]);
 
     // Pre-convert prices to the user's preferred currency for the list view
     // so HotelCard renders the same currency as the map rail cards.
@@ -1161,13 +1162,13 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     }, [sorted, mapFilters.starRatings, priceNarrowed, filterMin, filterMax, currency]);
 
     const railSorted = useMemo(() => {
-        if (!districtBbox || showAllCityOverride || mapZoom < DISTRICT_MARKER_THRESHOLD) return mapFiltered;
+        if (administrativeArea || citySearch || !districtBbox || mapZoom < DISTRICT_MARKER_THRESHOLD) return mapFiltered;
         const [minLng, minLat, maxLng, maxLat] = districtBbox;
         return mapFiltered.filter(p =>
             p.coordinates.lng >= minLng && p.coordinates.lng <= maxLng &&
             p.coordinates.lat >= minLat && p.coordinates.lat <= maxLat
         );
-    }, [mapFiltered, districtBbox, showAllCityOverride, mapZoom]);
+    }, [mapFiltered, districtBbox, administrativeArea, citySearch, mapZoom]);
     const count   = railSorted.length;
 
     /**
@@ -1794,7 +1795,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     hoveredId={hoveredId}
                     onHoverId={setHoveredId}
                     onViewDetails={handleViewDetails}
-                    defaultCenter={restored?.camera ?? mapCenter}
+                    defaultCenter={restored?.camera ?? (rung === 'country' || rung === 'province' || rung === 'region' ? undefined : mapCenter)}
                     defaultZoom={restored?.camera?.zoom}
                     onCameraChange={(c) => { cameraRef.current = c; }}
                     searchOverlayClassName="hidden"
@@ -1803,7 +1804,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     districtName={districtName}
                     cityName={canonicalCity || destination}
                     onZoomChange={setMapZoom}
-                    showAllProperties={showAllCityOverride}
+                    showAllProperties={administrativeArea || citySearch}
                     showPois={showPois}
                 />
             </div>
@@ -2102,9 +2103,10 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                     {/* Right cluster */}
                                     <div className="flex min-w-0 items-center gap-2">
                                         {/* District filter pill — shown when cards are scoped to a neighbourhood */}
-                                        {districtBbox && !showAllCityOverride && mapZoom >= DISTRICT_MARKER_THRESHOLD && districtName && (
+                                        {districtName && canonicalCity && canonicalCity !== districtName && (
                                             <button
-                                                onClick={() => setShowAllCityOverride(true)}
+                                                onClick={() => handleSearchSubmit(canonicalCity, { title: canonicalCity, type: 'city',
+                                                    subtitle: countryCode, countryCode, rung: 'city' })}
                                                 className="max-w-[60vw] truncate md:max-w-none"
                                                 style={{
                                                     background: ACCENT,

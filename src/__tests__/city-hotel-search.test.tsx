@@ -55,3 +55,48 @@ it('renders the first confirmed city rate while the stream is open and isolates 
     expect(await screen.findByText('Some hotels could not be checked. Showing confirmed prices.')).toBeInTheDocument();
     expect(cached()).toHaveLength(1);
 });
+
+it.each([
+    ['country', 'Philippines', 'PH', '', ''],
+    ['province', 'California', 'US', 'ne:USA-3521', ''],
+    ['district', 'Poblacion', 'PH', 'ph:1380300020', 'Makati'],
+])('preserves the selected %s through the browser request and its results', async (level,name,country,id,parent) => {
+    const previous = params.toString();
+    const calls: Record<string,unknown>[] = [];
+    try {
+        params.set('destination',name);
+        params.set('countryCode',country);
+        params.set('placeId',id);
+        params.set('rung',level);
+        if (level === 'country') {
+            // Older country picks only set the type.
+            params.delete('rung');
+            params.set('destinationType','country');
+        }
+        if (parent) {
+            params.set('canonicalCity',parent);
+            params.set('districtName',name);
+        }
+        params.set('lat', level === 'province' ? '37.77' : '14.56');
+        params.set('lng', level === 'province' ? '-122.42' : '121.03');
+        const [lat,lng] = level === 'province' ? [34.05,-118.24] : level === 'country' ? [10.31,123.89] : [14.5677,121.0296];
+        const frames = [
+            {type:'hotels',source:'availability',data:[{ id:'333', name:'Confirmed stay', lat,lng, price:95,currency:'USD' }]},
+            {type:'done',tgxCount:1},
+        ].map(v=>'data: '+JSON.stringify(v)+'\n\n').join('');
+        vi.stubGlobal('fetch', async (url:string, init:RequestInit) => {
+            if (!url.endsWith('/hotels/search/stream')) return Response.json([]);
+            calls.push(JSON.parse(String(init.body)));
+            return new Response(frames);
+        });
+        renderWithIntl(<HotelSearchPage />);
+        expect(await screen.findByText('Confirmed stay 95')).toBeInTheDocument();
+        expect(calls[0]).toMatchObject({destination:name,rung:level,countryCode:country});
+        if (id) expect(calls[0].placeId).toBe(id);
+        if (parent) expect(calls[0]).toMatchObject({canonicalCity:parent,districtName:name});
+        expect(calls[0].cityScope).toBeUndefined();
+    } finally {
+        for(const key of [...params.keys()]) params.delete(key);
+        new URLSearchParams(previous).forEach((v,k)=>params.set(k,v));
+    }
+});
