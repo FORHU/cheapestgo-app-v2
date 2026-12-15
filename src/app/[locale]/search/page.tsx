@@ -102,7 +102,8 @@ function sortHotels(list: MappableProperty[], by: SortValue): MappableProperty[]
     if (by === 'price-high')    c.sort((a, b) => b.price - a.price);
     if (by === 'rating')        c.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     if (by === 'most-reviewed') c.sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0));
-    return c;
+    // Keep confirmed rates visible even when the first responding batch is below the fold.
+    return c.sort((a, b) => Number(!!a.priceLoading) - Number(!!b.priceLoading));
 }
 
 // ─── Bottom rail card ─────────────────────────────────────────────────────────
@@ -450,7 +451,7 @@ function RailCard({
                                 fontSize: g.priceFs, fontWeight: 700, color: c.title, lineHeight: 1.3,
                                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                             }}>
-                                {`${priceStr}/night`}
+                                {price > 0 ? `${priceStr}/night` : ''}
                             </p>
                         )}
                         <p style={{ fontSize: fpx(11), color: c.muted, marginTop: px(2), lineHeight: 1.35 }}>
@@ -613,8 +614,16 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const bboxParam    = searchParams.get('bbox')         ?? '';
     const districtName = searchParams.get('districtName') ?? '';
     const canonicalCity = searchParams.get('canonicalCity') ?? '';
-    const rung          = searchParams.get('rung')         ?? '';
-    const searchQs    = searchParams.toString();
+    const rung = searchParams.get('rung') || (searchParams.get('destinationType') === 'country' ? 'country' : '');
+    const searchQs = searchParams.toString();
+    const placeId = searchParams.get('placeId') ?? '';
+    const childAges = searchParams.get('childrenAges') ?? '';
+    const citySearch = !!destination && !hotelId && (!rung || rung === 'city') && !districtName &&
+        (!canonicalCity || canonicalCity === destination) && searchParams.get('destinationType') !== 'country';
+    const administrativeArea = !!districtName || ['country','region','state','province','district','county','locality','municipality','barangay','borough','neighborhood','neighbourhood'].includes(rung);
+    const nearby = citySearch && searchParams.get('nearby') === '1' && !!lat && !!lng;
+    const [incomplete, setIncomplete] = useState(false);
+    const [resultKey, setResultKey] = useState('');
 
     const [hotels, setHotels]                   = useState<MappableProperty[]>([]);
     const [status, setStatus]                   = useState<StreamStatus>(hotelId ? 'loading' : 'idle');
@@ -651,7 +660,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const [selectedId, setSelectedId]           = useState<string | null>(null);
     const [hoveredId, setHoveredId]             = useState<string | null>(null);
     const [mapZoom, setMapZoom]                 = useState(12);
-    const [showAllCityOverride, setShowAllCityOverride] = useState(false);
     /** The toolbar's nearby-places toggle. Off by default: picking a stay should
      *  show the stay, not a ring of cafés and clinics around it the traveller
      *  did not ask for. The button turns them on. */
@@ -689,7 +697,21 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
 
     // Declared here rather than beside the stream effect that reads it: the restored view and
     // the results cache are both keyed by it, and both are read while state is being set up.
-    const searchKey  =`${destination}|${checkIn}|${checkOut}|${adults}|${children}|${rooms}|${lat}|${lng}${hotelId ? `|hotel:${hotelId}` : ''}`;
+    const searchKey = JSON.stringify([destination, placeId, countryCode, canonicalCity, rung, districtName, bboxParam,
+        citySearch, nearby, checkIn, checkOut, adults, children, childAges, rooms, lat, lng, hotelId]);
+    const selectNearby = (enabled: boolean) => {
+        const params = new URLSearchParams(searchQs);
+        if (enabled) {
+            params.set('nearby', '1');
+            if (!lat && geocodedCoords) params.set('lat', String(geocodedCoords.lat));
+            if (!lng && geocodedCoords) params.set('lng', String(geocodedCoords.lng));
+        } else {
+            params.delete('nearby');
+        }
+        router.replace('/search?' + params);
+    };
+    const nearbyFilter = citySearch && ((lat && lng) || geocodedCoords)
+        ? { checked: nearby, onChange: selectNearby } : undefined;
 
     /**
      * The map's camera, kept in a ref rather than state.
@@ -802,6 +824,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Set once the server has sent `done` with more still coming. Everything after that
         // point is the collecting pass, which must not put the page back into searching.
         let collecting  = false;
+        let contentPending = false;
         // Set while the screen is showing stored hotels and the stream has not spoken yet.
         // The first fresh batch then *replaces* rather than merges: a hotel that has sold out
         // since the stored answer would otherwise sit there forever, because nothing removes
@@ -821,7 +844,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         setStatus(cached ? 'done' : 'loading');
         setStreamOpen(true);
         setHotels(cached ?? []);
+        setResultKey(searchKey);
         setPricesUnavailable(false);
+        setIncomplete(false);
         setSelectedId(null);
         setMapCenter(lat && lng ? { lat: Number(lat), lng: Number(lng) } : undefined);
 
@@ -830,13 +855,16 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Drop hotels that are clearly outside the searched area (> 150 km away).
         // This prevents worldwide TGX portfolio results from appearing on a city search
         // and keeps the map correctly centred on the destination.
-        const isNearby = (h: MappableProperty) => isWithinKm(h, searchLat, searchLng, 150);
+        const isNearby = (h: MappableProperty) => administrativeArea || citySearch || isWithinKm(h, searchLat, searchLng, 150);
 
         const run = async () => {
-            const body: Record<string, string | number> = {
+            const body: Record<string, string | number | number[]> = {
                 destination, checkIn, checkOut,
                 adults: Number(adults), children: Number(children), rooms: Number(rooms),
             };
+            if (citySearch) body.cityScope = nearby ? 'nearby' : 'city';
+            if (placeId) body.placeId = placeId;
+            if (childAges) body.childrenAges = childAges.split(',').map(Number);
             if (lat) body.lat = Number(lat);
             if (lng) body.lng = Number(lng);
             if (countryCode) body.countryCode = countryCode;
@@ -849,6 +877,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             // the City rung (ADR-0006); `rung` and `bbox` are how that answer is cut back to
             // the borough. Both are needed: the city alone answers with the city.
             if (rung) body.rung = rung;
+            if (districtName) body.districtName = districtName;
             if (bboxParam) body.bbox = bboxParam;
             if (canonicalCity) {
                 body.canonicalCity = canonicalCity;
@@ -885,7 +914,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         // list is read: it carries no hotels, and treating it as an empty
                         // answer would render "nothing found" for a city that is fine.
                         if (chunk.type === 'maintenance') {
-                            if (!cancelled) { setMaintenance(true); setStatus('done'); }
+                            if (!cancelled) { setMaintenance(true); setStatus('done'); setStreamOpen(false); }
                             return;
                         }
                         const list: ApiHotel[] = Array.isArray(chunk.data) ? chunk.data : Array.isArray(chunk.hotels) ? chunk.hotels : [];
@@ -893,8 +922,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             accumulated += list.length;
                             const mapped = list.map(toMappable).filter((h): h is MappableProperty => !!h && isNearby(h));
                             if (!cancelled) {
+                                const replaceCached = showingCached;
                                 setHotels(prev => {
-                                    const base = showingCached ? [] : prev;
+                                    const base = replaceCached ? [] : prev;
                                     const m = new Map(base.map(h => [h.id, h]));
                                     for (const h of mapped) m.set(h.id, h);
                                     return Array.from(m.values());
@@ -927,18 +957,31 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             const s = new Set(chunk.ids as string[]);
                             if (!cancelled) setHotels(prev => prev.filter(h => !s.has(h.id)));
                         } else if (chunk.type === 'done' || chunk.type === 'error') {
-                            if (!cancelled) { setHotels(prev => prev.map(h => h.priceLoading ? { ...h, priceLoading: false } : h)); setPricesUnavailable(Boolean(chunk.tgxUnanswered)); setStatus(accumulated > 0 ? 'done' : 'error'); }
+                            if (contentPending && chunk.type === 'error') return;
+                            if (!cancelled) setIncomplete(Boolean(chunk.incomplete));
+                            if (!cancelled) { setHotels(prev => prev.map(h => h.priceLoading ? { ...h, priceLoading: false } : h)); setPricesUnavailable(Boolean(chunk.tgxFailed || chunk.tgxUnanswered)); setStatus(accumulated > 0 ? 'done' : chunk.tgxFailed ? 'error' : 'empty'); }
                             // `done` answers the search; it no longer means the stream is over.
                             // When the first pass came back truncated the server keeps the
                             // connection open and sends the hotels it collects afterwards, so
                             // returning here threw them away. The stream closing ends the loop.
-                            if (chunk.type === 'error' || !chunk.collecting) return;
+                            if (chunk.type === 'error' || !chunk.collecting) {
+                                if (!cancelled) {
+                                    setStreamOpen(false);
+                                    if (showingCached) setHotels([]);
+                                    if (chunk.type === 'error') setStatus('error');
+                                }
+                                return;
+                            }
                             collecting = true;
+                            // All prices are settled while optional hotel photos finish loading.
+                            contentPending = Boolean(chunk.contentPending);
+                            if (contentPending && !cancelled) setStreamOpen(false);
                         }
                     } catch { /* skip */ }
                 }
             }
             if (!cancelled) {
+                if (!collecting) setIncomplete(true);
                 setStatus(accumulated > 0 ? 'done' : 'error');
                 // The body has closed, so no further prune can arrive and the count is
                 // finally entitled to call itself final.
@@ -946,10 +989,14 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             }
         };
 
-        run().catch(err => { if (!cancelled && err?.name !== 'AbortError') setStatus('error'); if (!cancelled) setStreamOpen(false); });
+        run().catch(err => {
+            if (cancelled) return;
+            if (!contentPending && err?.name !== 'AbortError') setStatus('error');
+            setStreamOpen(false);
+        });
         return () => { cancelled = true; ctrl.abort(); setStreamOpen(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchKey]);
+    }, [searchKey, attempt]);
 
     /**
      * Keeps the answer, once there is a whole one to keep.
@@ -960,9 +1007,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
      * after the hotels do, and a stored card without them is a card that comes back blank.
      */
     useEffect(() => {
-        if (streamOpen || status !== 'done' || hotels.length === 0) return;
+        if (resultKey !== searchKey || streamOpen || maintenance || incomplete || pricesUnavailable || (status !== 'done' && status !== 'empty')) return;
         writeSearchCache(searchKey, hotels);
-    }, [streamOpen, status, hotels, searchKey]);
+    }, [resultKey, streamOpen, maintenance, incomplete, pricesUnavailable, status, hotels, searchKey]);
 
     /**
      * Puts the page back where it was left.
@@ -1000,11 +1047,11 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                 router.replace(stayHref(exact, new URLSearchParams(searchQs)));
                 return;
             }
-            const city = rows.find(d => d.type === 'city' && d.lat != null && d.lng != null);
+            const city = exactDestination(destination, rows.filter(d => d.type === 'city' && (!countryCode || countryCode === d.countryCode)));
             if (city?.lat != null && city.lng != null) setGeocodedCoords({ lat: city.lat, lng: city.lng });
         });
         return () => ctrl.abort();
-    }, [destination, lat, lng, hotelId, rung, router, searchQs, searchParams]);
+    }, [destination, lat, lng, hotelId, rung, countryCode, router, searchQs, searchParams]);
 
     // Auto-center on geocoded coords or first hotel when no lat/lng were in the URL
     useEffect(() => {
@@ -1025,9 +1072,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // Same 150km rule as the ingest filter, and the same reason to share it:
         // written out again here it dropped every hotel still waiting on its
         // position, so the list stayed empty even once the ingest side was fixed.
-        const base = hotels.filter(h => isWithinKm(h, effectiveLat, effectiveLng, 150));
+        const base = administrativeArea || citySearch ? hotels : hotels.filter(h => isWithinKm(h, effectiveLat, effectiveLng, 150));
         return sortHotels(base, sortBy);
-    }, [hotels, sortBy, effectiveLat, effectiveLng]);
+    }, [hotels, sortBy, effectiveLat, effectiveLng, administrativeArea, citySearch]);
 
     // Pre-convert prices to the user's preferred currency for the list view
     // so HotelCard renders the same currency as the map rail cards.
@@ -1124,13 +1171,13 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     }, [sorted, mapFilters.starRatings, priceNarrowed, filterMin, filterMax, currency]);
 
     const railSorted = useMemo(() => {
-        if (!districtBbox || showAllCityOverride || mapZoom < DISTRICT_MARKER_THRESHOLD) return mapFiltered;
+        if (administrativeArea || citySearch || !districtBbox || mapZoom < DISTRICT_MARKER_THRESHOLD) return mapFiltered;
         const [minLng, minLat, maxLng, maxLat] = districtBbox;
         return mapFiltered.filter(p =>
             p.coordinates.lng >= minLng && p.coordinates.lng <= maxLng &&
             p.coordinates.lat >= minLat && p.coordinates.lat <= maxLat
         );
-    }, [mapFiltered, districtBbox, showAllCityOverride, mapZoom]);
+    }, [mapFiltered, districtBbox, administrativeArea, citySearch, mapZoom]);
     const count   = railSorted.length;
 
     /**
@@ -1186,7 +1233,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         // nothing stored at all, so coming back was as slow as it had ever been. A partial list
         // is the right thing to keep: it is what was on screen, the stream reopens on return
         // regardless, and its first batch replaces this wholesale.
-        if (hotels.length > 0) writeSearchCache(searchKey, hotels);
+        if (resultKey === searchKey && status === 'done' && !streamOpen && !incomplete && !pricesUnavailable && hotels.length > 0) writeSearchCache(searchKey, hotels);
         writeSearchView(searchKey, {
             camera:     cameraRef.current ?? undefined,
             scrollY:    window.scrollY,
@@ -1194,7 +1241,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             selectedId: id,
         });
         router.push(`/property/${encodeURIComponent(id)}?${searchQs}`);
-    }, [router, searchQs, searchKey, viewMode, hotels]);
+    }, [router, searchQs, searchKey, viewMode, hotels, streamOpen, incomplete, pricesUnavailable, resultKey, status]);
 
     // A new destination invalidates the coordinates and the district scoping the
     // old one came with, so those params are dropped. Coordinates are then put
@@ -1206,7 +1253,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         }
         const params = new URLSearchParams(searchParams?.toString() ?? '');
         params.set('destination', picked?.canonicalCity ?? name);
-        for (const stale of ['hotelId', 'lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity', 'rung', 'placeId', 'destinationCode', 'destinationType', 'type', 'code']) {
+        for (const stale of ['nearby', 'hotelId', 'lat', 'lng', 'countryCode', 'bbox', 'districtName', 'canonicalCity', 'rung', 'placeId', 'destinationCode', 'destinationType', 'type', 'code']) {
             params.delete(stale);
         }
         if (picked?.lat != null && picked.lng != null) {
@@ -1654,6 +1701,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                     className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 md:right-auto md:w-[300px] lg:hidden"
                                 >
                                     <HotelFilters
+                                        nearby={nearbyFilter}
                                         filters={{ ...listFilters, minPrice: listBounds.min, maxPrice: listBounds.max }}
                                         onChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                                         onReset={() => setListFilters(EMPTY_FILTERS)}
@@ -1666,6 +1714,8 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         </AnimatePresence>
                     </div>
                 </div>
+                {nearby && <p className="px-4 py-2 text-sm">{tAll('search.v2.nearbyIncluded')}</p>}
+                {incomplete && <p role="status" className="px-4 py-2 text-sm">{tAll('search.v2.partialAvailability')}</p>}
                 {/* Streaming banner — let the user know results are still arriving */}
                 <AnimatePresence>
                     {(isLoading || isStreaming) && (
@@ -1716,6 +1766,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         />
                         <HotelResults
                             hotels={listHotels as unknown as HotelResult[]}
+                            nearby={nearbyFilter}
                             loading={isLoading}
                             error={status === 'error' ? 'Search failed. Please try again.' : null}
                             destination={destination}
@@ -1724,6 +1775,10 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             onFiltersChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                             onFiltersReset={() => setListFilters(EMPTY_FILTERS)}
                         />
+                        {countryCode === 'PH' && <small className="text-xs opacity-75">
+                            <a href="https://data.humdata.org/dataset/cod-ab-phl">© NAMRIA / PSA via OCHA</a>
+                            {' · '}<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>
+                        </small>}
                     </div>
                 </div>
             </motion.div>
@@ -1753,16 +1808,17 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     hoveredId={hoveredId}
                     onHoverId={setHoveredId}
                     onViewDetails={handleViewDetails}
-                    defaultCenter={restored?.camera ?? mapCenter}
+                    defaultCenter={restored?.camera ?? (rung === 'country' || rung === 'province' || rung === 'region' ? undefined : mapCenter)}
                     defaultZoom={restored?.camera?.zoom}
                     onCameraChange={(c) => { cameraRef.current = c; }}
                     searchOverlayClassName="hidden"
                     isSearching={isLoading || isStreaming}
+                    attribution={countryCode === 'PH' ? '<a href="https://data.humdata.org/dataset/cod-ab-phl">Hotel areas © NAMRIA / PSA via OCHA</a> · <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>' : undefined}
                     districtBbox={districtBbox}
                     districtName={districtName}
                     cityName={canonicalCity || destination}
                     onZoomChange={setMapZoom}
-                    showAllProperties={showAllCityOverride}
+                    showAllProperties={administrativeArea || citySearch}
                     showPois={showPois}
                 />
             </div>
@@ -1856,7 +1912,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                 shown while it runs. Unlike that one it is persistent and
                 interactive, so the inner box takes pointer events back. */}
             <AnimatePresence>
-                {pricesUnavailable && hotels.length > 0 && (
+                {(incomplete || pricesUnavailable) && hotels.length > 0 && (
                     <motion.div
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -1886,12 +1942,11 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                 style={{ width: 8, height: 8, background: '#D97706' }}
                             />
                             <span className="min-w-0 truncate" style={{ fontSize: 12, fontWeight: 600, color: chrome.text }}>
-                                Live prices didn’t load
-                                {destination ? ` · showing stays in ${destination}` : ' · showing stays in this area'}
+                                {incomplete ? tAll('search.v2.partialAvailability') : `Live prices didn’t load · showing stays in ${destination || 'this area'}`}
                             </span>
                             <button
                                 type="button"
-                                onClick={() => window.location.reload()}
+                                onClick={() => setAttempt(n => n + 1)}
                                 className="shrink-0 cursor-pointer rounded-full px-3 py-1 transition-opacity hover:opacity-85"
                                 style={{ background: '#D97706', color: '#FFFFFF', fontSize: 11, fontWeight: 700 }}
                             >
@@ -1925,6 +1980,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                 className="pointer-events-auto absolute left-0 right-0 top-[calc(100%+8px)] z-30 md:right-auto md:w-[300px]"
                             >
                                 <HotelFilters
+                                    nearby={nearbyFilter}
                                     filters={{ ...mapFilters, minPrice: filterMin, maxPrice: filterMax }}
                                     onChange={(next) => setMapFilters(f => ({ ...f, ...next }))}
                                     onReset={() => { setMapFilters(EMPTY_FILTERS); setSortBy('recommended'); }}
@@ -1990,7 +2046,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     action={status === 'error' ? { label: tAll('common.retry'), onClick: () => setAttempt(n => n + 1) } : undefined}
                     footer={status === 'empty' && <StayEditor {...stayControl} tone={uiTone} actionLabel={tAll('property.rooms.changeDates')} />}
                 />
-            ) : status === 'error' && (
+            ) : (status === 'error' || status === 'empty') && (
                 <StatusScreen
                     theme={uiTone}
                     title={tAll('search.v2.noAccommodations')}
@@ -2054,15 +2110,17 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                                 lands after it. Reading only the status let the
                                                 count announce itself as final and then fall. */}
                                             {(isStreaming || streamOpen) ? t('v2.checkingCount', { count }) : t('v2.staysCount', { count })}
+                                            {nearby && <> · {t('v2.nearbyIncluded')}</>}
                                         </span>
                                     </div>
 
                                     {/* Right cluster */}
                                     <div className="flex min-w-0 items-center gap-2">
                                         {/* District filter pill — shown when cards are scoped to a neighbourhood */}
-                                        {districtBbox && !showAllCityOverride && mapZoom >= DISTRICT_MARKER_THRESHOLD && districtName && (
+                                        {districtName && canonicalCity && canonicalCity !== districtName && (
                                             <button
-                                                onClick={() => setShowAllCityOverride(true)}
+                                                onClick={() => handleSearchSubmit(canonicalCity, { title: canonicalCity, type: 'city',
+                                                    subtitle: countryCode, countryCode, rung: 'city' })}
                                                 className="max-w-[60vw] truncate md:max-w-none"
                                                 style={{
                                                     background: ACCENT,
