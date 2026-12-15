@@ -540,6 +540,11 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                   .ss-foot { max-width:640px; align-content:flex-start; min-height:calc(4px + var(--ss-btn-h,52px) + 12px + var(--ss-sub-h)) }
                   .ss-next { order:-1; flex:1 0 100% }
                   .ss-hint { flex:1 1 0; min-width:0; min-height:var(--ss-sub-h); line-height:var(--ss-sub-h); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+                  /* On a stacked page (the landing's, data-stacked) nothing is centred on the search, so
+                     the row is not kept: it opens when Back or the line has something in it, rather
+                     than standing empty between the button and the footer. */
+                  [data-stacked] .ss-foot { min-height:0 }
+                  [data-stacked] .ss-hint:empty { min-height:0 }
                 }
             `}</style>
 
