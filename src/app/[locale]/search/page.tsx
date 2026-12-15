@@ -914,7 +914,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         // list is read: it carries no hotels, and treating it as an empty
                         // answer would render "nothing found" for a city that is fine.
                         if (chunk.type === 'maintenance') {
-                            if (!cancelled) { setMaintenance(true); setStatus('done'); }
+                            if (!cancelled) { setMaintenance(true); setStatus('done'); setStreamOpen(false); }
                             return;
                         }
                         const list: ApiHotel[] = Array.isArray(chunk.data) ? chunk.data : Array.isArray(chunk.hotels) ? chunk.hotels : [];
@@ -1007,9 +1007,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
      * after the hotels do, and a stored card without them is a card that comes back blank.
      */
     useEffect(() => {
-        if (resultKey !== searchKey || streamOpen || incomplete || pricesUnavailable || (status !== 'done' && status !== 'empty')) return;
+        if (resultKey !== searchKey || streamOpen || maintenance || incomplete || pricesUnavailable || (status !== 'done' && status !== 'empty')) return;
         writeSearchCache(searchKey, hotels);
-    }, [resultKey, streamOpen, incomplete, pricesUnavailable, status, hotels, searchKey]);
+    }, [resultKey, streamOpen, maintenance, incomplete, pricesUnavailable, status, hotels, searchKey]);
 
     /**
      * Puts the page back where it was left.
