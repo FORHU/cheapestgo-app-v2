@@ -885,7 +885,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         // list is read: it carries no hotels, and treating it as an empty
                         // answer would render "nothing found" for a city that is fine.
                         if (chunk.type === 'maintenance') {
-                            if (!cancelled) { setMaintenance(true); setStatus('done'); }
+                            if (!cancelled) { setMaintenance(true); setStatus('done'); setStreamOpen(false); }
                             return;
                         }
                         const list: ApiHotel[] = Array.isArray(chunk.data) ? chunk.data : Array.isArray(chunk.hotels) ? chunk.hotels : [];
@@ -927,12 +927,19 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             const s = new Set(chunk.ids as string[]);
                             if (!cancelled) setHotels(prev => prev.filter(h => !s.has(h.id)));
                         } else if (chunk.type === 'done' || chunk.type === 'error') {
-                            if (!cancelled) { setHotels(prev => prev.map(h => h.priceLoading ? { ...h, priceLoading: false } : h)); setPricesUnavailable(Boolean(chunk.tgxUnanswered)); setStatus(accumulated > 0 ? 'done' : 'error'); }
+                            if (!cancelled) { setHotels(prev => prev.map(h => h.priceLoading ? { ...h, priceLoading: false } : h)); setPricesUnavailable(Boolean(chunk.tgxFailed || chunk.tgxUnanswered)); setStatus(accumulated > 0 ? 'done' : 'error'); }
                             // `done` answers the search; it no longer means the stream is over.
                             // When the first pass came back truncated the server keeps the
                             // connection open and sends the hotels it collects afterwards, so
                             // returning here threw them away. The stream closing ends the loop.
-                            if (chunk.type === 'error' || !chunk.collecting) return;
+                            if (chunk.type === 'error' || !chunk.collecting) {
+                                if (!cancelled) {
+                                    setStreamOpen(false);
+                                    if (showingCached) setHotels([]);
+                                    if (chunk.type === 'error') setStatus('error');
+                                }
+                                return;
+                            }
                             collecting = true;
                         }
                     } catch { /* skip */ }
@@ -960,9 +967,9 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
      * after the hotels do, and a stored card without them is a card that comes back blank.
      */
     useEffect(() => {
-        if (streamOpen || status !== 'done' || hotels.length === 0) return;
+        if (streamOpen || maintenance || pricesUnavailable || status !== 'done' || hotels.length === 0) return;
         writeSearchCache(searchKey, hotels);
-    }, [streamOpen, status, hotels, searchKey]);
+    }, [streamOpen, maintenance, pricesUnavailable, status, hotels, searchKey]);
 
     /**
      * Puts the page back where it was left.
