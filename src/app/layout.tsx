@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Fredoka, Open_Sans, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ClientMonitoring } from './client-monitoring';
 import './globals.css';
@@ -20,17 +20,57 @@ import { ogLocale } from '@/shared/lib/seo';
 // 400–800 range, carrying both body and display weights (see globals.css, which
 // binds --font-sans and --font-display to it). JetBrains Mono stays reserved for
 // prices, times and durations so numeric columns keep their tabular alignment.
-const plusJakartaSans = Plus_Jakarta_Sans({
-    subsets: ['latin'],
+//
+// Served from ./fonts rather than next/font/google: that loader fetches the family's CSS
+// from fonts.googleapis.com *during the build*, so a Google rate-limit on the runner's
+// egress IP fails the Docker build outright — `TypeError: Cannot read properties of null
+// (reading '1')` at google/loader.js, which is the loader regexing a response that never
+// arrived. It took both production brands and dev down on 2026-12-15 with no code change.
+// These are the same files Google would have served: the latin subset of each variable
+// family, upright and italic, from the css2 API. Refresh them with tools/fetch-fonts.mjs.
+const plusJakartaSans = localFont({
+    src: [
+        { path: './fonts/PlusJakartaSans.woff2',        style: 'normal' },
+        { path: './fonts/PlusJakartaSans-Italic.woff2', style: 'italic' },
+    ],
+    weight: '200 800',
     variable: '--font-plus-jakarta',
     display: 'swap',
+    // What the text is laid out in until the file lands. Named explicitly because
+    // next/font can no longer read the family's own metrics from Google to build one.
+    fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
 });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'optional' });
-const fredoka = Fredoka({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-fredoka' });
+const jetbrainsMono = localFont({
+    src: [
+        { path: './fonts/JetBrainsMono.woff2',        style: 'normal' },
+        { path: './fonts/JetBrainsMono-Italic.woff2', style: 'italic' },
+    ],
+    weight: '100 800',
+    variable: '--font-mono',
+    display: 'optional',
+    fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+});
+// 300–700 as one variable file, which covers the 500/600/700 this is used at.
+const fredoka = localFont({
+    src: './fonts/Fredoka.woff2',
+    weight: '300 700',
+    variable: '--font-fredoka',
+    display: 'swap',
+    fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+});
 
 // The landing page is the only surface on Open Sans — it rebinds --font-sans and
 // --font-display to this variable on its own root (see src/app/page.tsx).
-const openSans = Open_Sans({ subsets: ['latin'], variable: '--font-open-sans', display: 'swap' });
+const openSans = localFont({
+    src: [
+        { path: './fonts/OpenSans.woff2',        style: 'normal' },
+        { path: './fonts/OpenSans-Italic.woff2', style: 'italic' },
+    ],
+    weight: '300 800',
+    variable: '--font-open-sans',
+    display: 'swap',
+    fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://cheapestgo.com';
 
