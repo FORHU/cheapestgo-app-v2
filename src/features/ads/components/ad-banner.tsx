@@ -18,9 +18,13 @@ import { InHousePromo } from './in-house-promo';
 /** Our own promo, in the analytics events. */
 const IN_HOUSE = 'in-house';
 
+/**
+ * What the slot settled on, for `size`, the slot's own size at the breakpoint it was asked at. An
+ * ad's `fill` is the size of the creative it found: `size`, or the slot's stand-in.
+ */
 type Outcome =
     | { size: AdSize; kind: 'loading' }
-    | { size: AdSize; kind: 'ad'; ad: ResolvedAd }
+    | { size: AdSize; kind: 'ad'; ad: ResolvedAd; fill: AdSize }
     | { size: AdSize; kind: 'promo' }
     | { size: AdSize; kind: 'none' };
 
@@ -31,22 +35,26 @@ const VAR_KEY: Record<AdBreakpoint, string> = { mobile: 'm', tablet: 't', deskto
  * An ad slot: a banner from one of the brand's campaigns (config/adCampaigns.ts), labelled "Ad"
  * ("광고"), or "Sponsored" among results.
  *
- * `slot` is one of config/adSlots.ts's ids, which gives its sizes, its fallback and whether it is on;
- * `sizes` overrides the sizes for this one placement. The size follows the breakpoint: a phone's
- * under 768px, a tablet's from 768px (the phone's unless the slot names one), a desktop's from
- * 1024px.
+ * `slot` is one of config/adSlots.ts's ids, which gives its sizes, its stand-in size, its fallback
+ * and whether it is on; `sizes` overrides the sizes for this one placement. The size follows the
+ * breakpoint: a phone's under 768px, a tablet's from 768px (the phone's unless the slot names one),
+ * a desktop's from 1024px.
  *
- * Nothing moves when the banner arrives. The slot's box is drawn from the first paint, by CSS at
- * every breakpoint (its width, up to the column's, and the size's aspect ratio), before anything
- * is fetched; the creative fills it. A breakpoint where the slot shows nothing is hidden by CSS too.
+ * The slot's box is drawn from the first paint, by CSS at every breakpoint (its width, up to the
+ * column's, and the size's aspect ratio), before anything is fetched; the creative fills it, and
+ * nothing moves. A breakpoint where the slot shows nothing is hidden by CSS too. The one exception
+ * is the stand-in: when no campaign has a creative of the slot's own size and one of its stand-in
+ * size shows instead (a 300×250 where a desktop asked for a 728×90), the box takes the stand-in's
+ * size as it arrives. That is decided before the slot is in view (see Lazy, below), so the change
+ * happens below the screen unless the reader scrolls faster than the banner loads.
  * Where the slot's own place moves after the first paint — under content that takes its height
  * only in the browser — `appearBelowFold` keeps the box out until that place is below the screen,
  * so the box never stands in the first screen only to be pushed out of it.
  *
  * Lazy: it asks for a banner only once it comes within 300px of the viewport. Then it takes its
  * place on the page (at most five banners on one: lib/ad-page.ts) and asks the campaigns in rotation
- * order (lib/resolve.ts). With no creative from any, it folds away or shows our own promo, as the
- * slot says.
+ * order (lib/resolve.ts), for its own size and then, with none of that, for its stand-in size. With
+ * no creative of either from any, it folds away or shows our own promo, as the slot says.
  *
  * The creative is shown as issued, with a plain `<img>` (Next's optimiser would re-encode it and
  * stop an animated one, and programmes forbid altering their creatives), opening in a new tab as a
@@ -74,20 +82,29 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
     const [outcome, setOutcome] = useState<Outcome | null>(null);
 
     const map = sizes ?? config?.sizes;
+    const alternate = config?.alternate;
     const fallback = config?.fallback;
 
     // Where the slot shows, and at what size: where it has a size, and something to fill it with —
-    // a campaign of the brand's that offers the size, or our promo. Known on the server as well, so
-    // the box the server draws is the box the browser keeps.
-    const shown = useMemo(() => {
-        const at = (bp: AdBreakpoint): AdSize | null => {
-            const size = map ? sizeAt(map, bp) : null;
-            if (!size) return null;
-            return fallback === 'promo' || offersSize(campaigns, size) ? size : null;
+    // a campaign of the brand's that offers the size, or our promo; failing both, its stand-in size,
+    // when a campaign offers that. Known on the server as well, so the box the server draws is the
+    // box the browser keeps. `standIn` is the size to ask for next where the first comes back empty.
+    const { shown, standIn } = useMemo(() => {
+        const offered = (size: AdSize | null) => (size && offersSize(campaigns, size) ? size : null);
+        const at = (bp: AdBreakpoint) => {
+            const own = map ? sizeAt(map, bp) : null;
+            const second = offered(alternate ? sizeAt(alternate, bp) : null);
+            const first = own && (fallback === 'promo' || offersSize(campaigns, own)) ? own : second;
+            return { first, second: second !== first ? second : null };
         };
-        return { mobile: at('mobile'), tablet: at('tablet'), desktop: at('desktop') };
-    }, [map, fallback, campaigns]);
+        const [mobile, tablet, desktop] = (['mobile', 'tablet', 'desktop'] as const).map(at);
+        return {
+            shown:   { mobile: mobile.first, tablet: tablet.first, desktop: desktop.first },
+            standIn: { mobile: mobile.second, tablet: tablet.second, desktop: desktop.second },
+        };
+    }, [map, alternate, fallback, campaigns]);
     const size = breakpoint ? shown[breakpoint] : null;
+    const second = breakpoint ? standIn[breakpoint] : null;
 
     useEffect(() => {
         if (!config || !size || !near) return;
@@ -99,19 +116,22 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
         let live = true;
         let held: ResolvedAd | null = null;
         setOutcome({ size, kind: 'loading' });
-        void resolveAd({ slot, size, locale, campaigns, providerFor, page: adPage }).then(ad => {
-            if (!live) {
-                if (ad) adPage.dropCampaign(ad.campaign.id);
-                return;
-            }
-            if (ad) {
-                held = ad;
-                adPage.showCreative(ad.creative.href);
-                setOutcome({ size, kind: 'ad', ad });
-            } else {
-                setOutcome({ size, kind: config.fallback === 'promo' ? 'promo' : 'none' });
-            }
-        });
+        const ask = (s: AdSize) => resolveAd({ slot, size: s, locale, campaigns, providerFor, page: adPage });
+        void ask(size)
+            .then(async ad => (ad || !second || !live ? { ad, fill: size } : { ad: await ask(second), fill: second }))
+            .then(({ ad, fill }) => {
+                if (!live) {
+                    if (ad) adPage.dropCampaign(ad.campaign.id);
+                    return;
+                }
+                if (ad) {
+                    held = ad;
+                    adPage.showCreative(ad.creative.href);
+                    setOutcome({ size, kind: 'ad', ad, fill });
+                } else {
+                    setOutcome({ size, kind: config.fallback === 'promo' ? 'promo' : 'none' });
+                }
+            });
         return () => {
             live = false;
             adPage.release(token);
@@ -120,12 +140,12 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
                 adPage.hideCreative(held.creative.href);
             }
         };
-    }, [config, size, near, slot, locale, campaigns]);
+    }, [config, size, second, near, slot, locale, campaigns]);
 
     // What this slot shows now; an outcome for another size (before a resize) is not it.
     const now = outcome && outcome.size === size ? outcome : null;
     const event: AdEvent | null = now?.kind === 'ad'
-        ? { slot, brand, campaign: now.ad.campaign.id, partner: now.ad.campaign.partner, size: now.size, creative: now.ad.creative.creativeId, position }
+        ? { slot, brand, campaign: now.ad.campaign.id, partner: now.ad.campaign.partner, size: now.fill, creative: now.ad.creative.creativeId, position }
         : now?.kind === 'promo'
             ? { slot, brand, campaign: IN_HOUSE, partner: brand, size: now.size, creative: 'deals', position }
             : null;
@@ -138,9 +158,11 @@ export function AdBanner({ slot, sizes, className, position, appearBelowFold = f
     if (now?.kind === 'none') return null;
     if (!placed) return <div ref={marker} aria-hidden data-ad-pending={slot} />;
 
+    // The box at each breakpoint: the slot's size there, but the stand-in's where one is showing now.
+    const drawn = now?.kind === 'ad' && breakpoint ? { ...shown, [breakpoint]: now.fill } : shown;
     const box: Record<string, string> = {};
     for (const bp of ['mobile', 'tablet', 'desktop'] as const) {
-        const s = shown[bp];
+        const s = drawn[bp];
         if (!s) continue;
         const { width, height } = dimensionsOf(s);
         box[`--ad-w-${VAR_KEY[bp]}`] = `${width}px`;

@@ -262,6 +262,99 @@ describe('AdBanner', () => {
         expect(box.style.getPropertyValue('--ad-w-d')).toBe('970px');
     });
 
+    describe("on a desktop, the medium rectangle where no campaign has the slot's own size", () => {
+        /** Traveloka's answer by size: the banners `have` names for a size, none for any other. */
+        const bySize = (have: Record<string, Array<ReturnType<typeof kr>>>) => (url: string) => {
+            const size = /size=(\d+x\d+)/.exec(url)?.[1] ?? '';
+            return Promise.resolve({ banners: have[size] ?? [], market: { country: null, traveloka: 'global' } });
+        };
+        const asked = () => get.mock.calls.map(c => c[0]);
+        const box = () => document.querySelector('[data-ad-box]') as HTMLElement;
+
+        it("shows it, and its box keeps the slot's own size until then, the rectangle's after", async () => {
+            setWidth(1440);
+            get.mockImplementation(bySize({ '300x250': [kr('sq')] }));
+            renderSlot(<AdBanner slot="hotel_results_infeed" />, { brand: 'CheapestGo' });
+            await flush();
+            expect(box().style.getPropertyValue('--ad-w-d')).toBe('728px');
+
+            scrollIntoView();
+            await flush();
+            expect(asked()).toEqual(['/recommendations/banner?size=728x90', '/recommendations/banner?size=300x250']);
+            expect(screen.getByRole('img')).toHaveAttribute('src', kr('sq').image.src);
+            expect(box().style.getPropertyValue('--ad-w-d')).toBe('300px');
+            expect(box().style.getPropertyValue('--ad-r-d')).toBe('300 / 250');
+            // the phone's box is its own, untouched
+            expect(box().style.getPropertyValue('--ad-w-m')).toBe('300px');
+        });
+
+        it('counts it at the size it showed', async () => {
+            setWidth(1440);
+            get.mockImplementation(bySize({ '300x250': [kr('sq')] }));
+            renderSlot(<AdBanner slot="property_below_info" />, { brand: 'CheapestGo' });
+            await flush();
+            scrollIntoView();
+            await flush();
+            fireEvent.click(screen.getByRole('link'));
+            expect(window.dataLayer).toEqual([expect.objectContaining({ event: 'ad_click', ad_slot: 'property_below_info', ad_size: '300x250' })]);
+        });
+
+        it('stands in for the half page beside the flight results too', async () => {
+            setWidth(1440);
+            get.mockImplementation(bySize({ '300x250': [kr('sq')] }));
+            renderSlot(<AdBanner slot="flight_results_sidebar" />, { brand: 'CheapestGo' });
+            await flush();
+            scrollIntoView();
+            await flush();
+            expect(asked()).toEqual(['/recommendations/banner?size=300x600', '/recommendations/banner?size=300x250']);
+            expect(screen.getByRole('img')).toHaveAttribute('src', kr('sq').image.src);
+        });
+
+        it("shows the slot's own size when there is one, and asks nothing more", async () => {
+            setWidth(1440);
+            get.mockImplementation(bySize({ '728x90': [kr('wide', 728, 90)], '300x250': [kr('sq')] }));
+            renderSlot(<AdBanner slot="hotel_results_infeed" />, { brand: 'CheapestGo' });
+            await flush();
+            scrollIntoView();
+            await flush();
+            expect(asked()).toEqual(['/recommendations/banner?size=728x90']);
+            expect(screen.getByRole('img')).toHaveAttribute('width', '728');
+            expect(box().style.getPropertyValue('--ad-w-d')).toBe('728px');
+        });
+
+        it('folds away when there is neither', async () => {
+            setWidth(1440);
+            get.mockImplementation(bySize({}));
+            const { container } = renderSlot(<AdBanner slot="hotel_results_infeed" />, { brand: 'CheapestGo' });
+            await flush();
+            scrollIntoView();
+            await flush();
+            expect(asked()).toHaveLength(2);
+            expect(container).toBeEmptyDOMElement();
+        });
+
+        it("shows our own deals, at the slot's own size, only when there is neither", async () => {
+            setWidth(1440);
+            get.mockImplementation(bySize({}));
+            renderSlot(<AdBanner slot="trips_bottom" />, { brand: 'CheapestGo' });
+            await flush();
+            scrollIntoView();
+            await flush();
+            fireEvent.click(screen.getByRole('link', { name: /Today's best hotel deals/ }));
+            expect(window.dataLayer).toEqual([expect.objectContaining({ event: 'ad_click', ad_campaign_id: 'in-house', ad_size: '728x90' })]);
+        });
+
+        it("asks a phone for the slot's own size alone", async () => {
+            get.mockImplementation(bySize({ '300x250': [kr('sq')] }));
+            const { container } = renderSlot(<AdBanner slot="property_below_info" />, { brand: 'CheapestGo' });
+            await flush();
+            scrollIntoView();
+            await flush();
+            expect(asked()).toEqual(['/recommendations/banner?size=320x100']);
+            expect(container).toBeEmptyDOMElement();
+        });
+    });
+
     it('lets no more than five banners on a page: the sixth folds away', async () => {
         get.mockResolvedValue({ banners: [kr('a'), kr('b')], market: { country: 'KR', traveloka: 'KR' } });
         renderSlot(<>{Array.from({ length: 6 }, (_, i) => <AdBanner key={i} slot="hotel_results_infeed" position={i + 1} />)}</>);

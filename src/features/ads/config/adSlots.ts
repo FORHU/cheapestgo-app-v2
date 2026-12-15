@@ -17,9 +17,15 @@ import type { AdSizeMap } from './ad-sizes';
  *   - Never inside a form or beside a primary action: none is offered on checkout, payment or
  *     the booking form, and a slot near a button keeps a clear gap from it.
  *
- * `fallback`: `collapse` takes the slot away when no campaign fills it; `promo` shows our own deals
- * there instead (components/in-house-promo.tsx). A slot that collapses is lazy and below the fold,
- * so taking it away moves nothing the reader is looking at.
+ * `alternate`: a size the slot shows instead at a breakpoint when no campaign has a creative of its
+ * own size there. Every desktop slot that is not already a medium rectangle names one: every
+ * Traveloka campaign issues 300×250 creatives, and few issue the desktop sizes (on 2026-12-15 only
+ * the Korean campaign had a 728×90, and none a 970×250 or 300×600). Phones and tablets keep their
+ * own size alone.
+ *
+ * `fallback`, when neither size has a creative: `collapse` takes the slot away; `promo` shows our
+ * own deals there instead, at the slot's own size (components/in-house-promo.tsx). A slot that
+ * collapses is lazy and below the fold, so taking it away moves nothing the reader is looking at.
  */
 export type AdPage =
     | 'landing'
@@ -37,6 +43,8 @@ export interface AdSlotConfig {
     /** Where on the page, in words, for whoever edits this list. */
     placement: string;
     sizes: AdSizeMap;
+    /** The size to show where no campaign has one of `sizes`' (see above). */
+    alternate?: AdSizeMap;
     fallback: AdFallback;
     enabled: boolean;
     /** The word over it: "Ad" ("광고"), or "Sponsored" for one among results. */
@@ -48,11 +56,15 @@ export interface AdSlotConfig {
 
 export const MAX_ADS_PER_PAGE = 5;
 
+/** A desktop slot's stand-in: the medium rectangle, the size every campaign has. */
+const RECTANGLE_ON_DESKTOP = { desktop: '300x250' } as const satisfies AdSizeMap;
+
 export const AD_SLOTS = {
     landing_billboard: {
         page: 'landing',
         placement: 'Below the hero and its search, above the footer. Never inside the hero.',
         sizes: { mobile: '320x100', desktop: '970x250' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'promo',
         enabled: true,
         label: 'ad',
@@ -61,6 +73,7 @@ export const AD_SLOTS = {
         page: 'landing',
         placement: 'Between the stacked landing page\'s sections (phones, short screens, less motion); at most 2.',
         sizes: { mobile: '300x250', desktop: '728x90' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'collapse',
         enabled: true,
         label: 'ad',
@@ -70,6 +83,7 @@ export const AD_SLOTS = {
         page: 'flight_results',
         placement: 'Among the flight results, after every 5th, never after the last.',
         sizes: { mobile: '300x250', desktop: '728x90' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'collapse',
         enabled: true,
         label: 'sponsored',
@@ -81,6 +95,7 @@ export const AD_SLOTS = {
         page: 'flight_results',
         placement: 'Sticky right column beside the results; only where the results keep their full width (1360px and wider).',
         sizes: { desktop: '300x600' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'collapse',
         enabled: true,
         label: 'ad',
@@ -89,6 +104,7 @@ export const AD_SLOTS = {
         page: 'hotel_results',
         placement: 'Among the hotel list, after every 5th, never after the last. Never on the map.',
         sizes: { mobile: '300x250', desktop: '728x90' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'collapse',
         enabled: true,
         label: 'sponsored',
@@ -97,8 +113,9 @@ export const AD_SLOTS = {
     },
     property_below_info: {
         page: 'property',
-        placement: 'Hotel page: below the description, rooms and questions, above the guest reviews.',
+        placement: 'Hotel page: below the description, rooms and questions and the "Picked for your trip" strip, above the guest reviews.',
         sizes: { mobile: '320x100', desktop: '728x90' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'collapse',
         enabled: true,
         label: 'ad',
@@ -115,6 +132,7 @@ export const AD_SLOTS = {
         page: 'account',
         placement: 'Foot of the account page, on its Saved and Price alerts tabs (the other tabs are forms).',
         sizes: { mobile: '320x50', desktop: '728x90' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'promo',
         enabled: true,
         label: 'ad',
@@ -123,6 +141,7 @@ export const AD_SLOTS = {
         page: 'trips',
         placement: 'Foot of My trips, under the list.',
         sizes: { mobile: '320x50', desktop: '728x90' },
+        alternate: RECTANGLE_ON_DESKTOP,
         fallback: 'promo',
         enabled: true,
         label: 'ad',

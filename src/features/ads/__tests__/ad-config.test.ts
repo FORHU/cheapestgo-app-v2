@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { AD_SIZES, dimensionsOf, sizeAt } from '../config/ad-sizes';
-import { AD_SLOTS, MAX_ADS_PER_PAGE, adSlot, disabledSlots, inFeedAfter, type AdSlotId } from '../config/adSlots';
+import { AD_SLOTS, MAX_ADS_PER_PAGE, adSlot, disabledSlots, inFeedAfter, type AdSlotConfig, type AdSlotId } from '../config/adSlots';
 import { AD_CAMPAIGNS, campaignsFor, offersSize } from '../config/adCampaigns';
 import { parseAdCreatives } from '../config/ad-creatives';
 
@@ -58,6 +58,18 @@ describe('ad slots', () => {
 
     it('puts none on checkout or payment', () => {
         expect(ids.some(id => /checkout|payment/.test(id))).toBe(false);
+    });
+
+    it("stand in the medium rectangle on a desktop wherever a slot's own desktop size is another, and never on a phone or tablet", () => {
+        for (const id of ids) {
+            const slot: AdSlotConfig = AD_SLOTS[id];
+            const own = sizeAt(slot.sizes, 'desktop');
+            const standIn = slot.alternate ? sizeAt(slot.alternate, 'desktop') : null;
+            expect(standIn, id).toBe(own && own !== '300x250' ? '300x250' : null);
+            for (const bp of ['mobile', 'tablet'] as const) {
+                expect(slot.alternate ? sizeAt(slot.alternate, bp) : null, `${id} ${bp}`).toBeNull();
+            }
+        }
     });
 
     it('turns a slot off by its flag or by NEXT_PUBLIC_ADS_DISABLED_SLOTS', () => {
