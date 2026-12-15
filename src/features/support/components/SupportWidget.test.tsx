@@ -422,3 +422,76 @@ describe('attachments (ADR-0040)', () => {
 });
 
 
+
+/**
+ * Where the transcript sits when the box around it changes size.
+ *
+ * Reported from airanggo.com on a phone: "when you put text in, the previous message sits too
+ * far up and is barely visible — put it right above what the customer is writing". The pin ran
+ * on the message count alone, so anything that shrank the transcript without adding a message
+ * — the keyboard opening, the send-failed line appearing under it, a file being staged —
+ * carried the last message up and left it there.
+ *
+ * jsdom does no layout, so the element's metrics are stubbed: without them every element is
+ * 0×0, the box always reads as scrolled to the foot, and the test proves nothing.
+ */
+describe('keeping the newest message against the composer', () => {
+    const SCROLL_HEIGHT = 500;
+    const CLIENT_HEIGHT = 200;
+    let resize: () => void;
+
+    beforeEach(() => {
+        vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(SCROLL_HEIGHT);
+        vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(CLIENT_HEIGHT);
+        resize = () => {};
+        vi.stubGlobal('ResizeObserver', class {
+            constructor(cb: () => void) { resize = cb; }
+            observe() {}
+            disconnect() {}
+        });
+        signedIn(true);
+        api.fetchConversation.mockResolvedValue({
+            conversation,
+            messages: [{
+                id: 'm3', senderType: 'agent', body: 'Looking into it now.', noticeCode: null,
+                translatedBody: null, translatedLang: null, translationStatus: 'untranslated',
+                createdAt: '2026-09-25T10:01:00.000Z',
+            }],
+        });
+    });
+
+    /** The scrolling element: the only thing in the panel that scrolls. */
+    const transcript = (container: HTMLElement) =>
+        container.querySelector('.overflow-y-auto') as HTMLElement;
+
+    async function openPanel() {
+        const { container } = renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        await screen.findByText('Looking into it now.');
+        return transcript(container);
+    }
+
+    it('scrolls to the foot when the transcript loads', async () => {
+        expect((await openPanel()).scrollTop).toBe(SCROLL_HEIGHT);
+    });
+
+    it('puts it back when the box shrinks under it — the keyboard, the failed line, a staged file', async () => {
+        const box = await openPanel();
+
+        // What a shrinking box does: the content stays put and the foot goes out of view.
+        box.scrollTop = 0;
+        act(() => { resize(); });
+
+        expect(box.scrollTop).toBe(SCROLL_HEIGHT);
+    });
+
+    it('leaves someone who scrolled up to re-read where they are', async () => {
+        const box = await openPanel();
+
+        box.scrollTop = 0;
+        act(() => { box.dispatchEvent(new Event('scroll', { bubbles: true })); });
+        act(() => { resize(); });
+
+        expect(box.scrollTop).toBe(0);
+    });
+});

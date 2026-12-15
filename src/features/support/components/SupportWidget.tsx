@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { MessageCircle, X, Send, Loader2, Paperclip, FileText } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
@@ -230,7 +230,7 @@ function SupportPanel({
     const locale = useLocale();
     const [draft, setDraft] = useState('');
     const [answer, setAnswer] = useState<SuggestionId | null>(null);
-    const endRef = useRef<HTMLDivElement>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
     const boxRef = useRef<HTMLTextAreaElement>(null);
 
     // A draft a page asked with (useSupportWidget) goes into an empty box, never over the
@@ -277,10 +277,42 @@ function SupportPanel({
         onSend(t(`quick.${id}`));
     };
 
-    // Follow the conversation as it grows, including when a held reply finally appears.
-    // `scrollIntoView?.` because it is absent outside a real browser, and a transcript that
-    // cannot scroll itself is not a reason for the panel to fail to render.
-    useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }); }, [messages.length, translating]);
+    /**
+     * Keep the newest message against the composer.
+     *
+     * Not only when a message arrives. The transcript is `flex-1` inside a panel capped to
+     * `100dvh`, so it also shrinks when a phone's keyboard opens, when the send-failed line
+     * appears under it and when a file is staged — and each of those carried the last message
+     * up out of view with nothing to put it back. That is what someone typing actually sees,
+     * so the pin follows the box's size rather than the message count alone.
+     *
+     * `scrollTop` rather than `scrollIntoView`: that one scrolls every scrollable ancestor,
+     * which on a phone dragged the page itself under the panel.
+     */
+    const atBottom = useRef(true);
+    const pin = useCallback(() => {
+        const box = scrollRef.current;
+        if (box && atBottom.current) box.scrollTop = box.scrollHeight;
+    }, []);
+
+    useEffect(pin, [messages.length, translating, failed, staged.length, pin]);
+
+    // Guarded because jsdom has no ResizeObserver, and a transcript that cannot measure
+    // itself is not a reason for the panel to fail to render.
+    useEffect(() => {
+        const box = scrollRef.current;
+        if (!box || typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(pin);
+        observer.observe(box);
+        return () => observer.disconnect();
+    }, [pin]);
+
+    // Someone who scrolled up to re-read is not dragged back down by the next arrival.
+    // A few pixels of slack: a flung scroll rarely lands on the last one exactly.
+    const followScroll = () => {
+        const box = scrollRef.current;
+        if (box) atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+    };
 
     const reopen = availability && !availability.humanAvailable
         ? formatReopen(availability.nextOpening, locale)
@@ -321,7 +353,7 @@ function SupportPanel({
                 </p>
             )}
 
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+            <div ref={scrollRef} onScroll={followScroll} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
                 {messages.length === 0 && !answer && (
                     <QuickQuestions onPick={pick} />
                 )}
@@ -330,7 +362,6 @@ function SupportPanel({
                 {translating && (
                     <p className="text-center text-xs text-slate-400">{t('translating')}</p>
                 )}
-                <div ref={endRef} />
             </div>
 
             {failed && (
