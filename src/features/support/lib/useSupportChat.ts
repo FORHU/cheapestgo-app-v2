@@ -83,7 +83,11 @@ export function useSupportChat() {
      * — so both come through here rather than one of them assuming the other happened first.
      */
     const conversationForWriting = useCallback(async () => {
-        if (state.conversation) return state.conversation;
+        // Only one that still takes messages. A resolved chat is finished and never reopens
+        // (support.service.openConversation), so reusing the one `open` loaded would 409 every
+        // send behind a "try again" that never can. `openConversation` mints the next chat,
+        // and the reducer swaps the finished transcript out for it.
+        if (state.conversation && state.conversation.status !== 'resolved') return state.conversation;
         const conversation = await openConversation(locale);
         dispatch({ type: 'opened', conversation, messages: [] });
         return conversation;
