@@ -18,8 +18,9 @@ import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
 import { TripPriceComparison } from '@/features/recommendations/components/trip-price-comparison';
+import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
 import { AdBanner } from '@/features/ads/components/ad-banner';
-import { flightSearchRequest } from '@/features/recommendations/lib/build-request';
+import { flightSearchRequest, searchStripRequest } from '@/features/recommendations/lib/build-request';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
 import { FlightSearchTopBar } from '@/features/flights/components/flight-search-top-bar';
 import { PriceAlertButton } from '@/features/flights/components/PriceAlertButton';
@@ -539,7 +540,10 @@ export function FlightSearchClient() {
         params.tripType, params.returnDate, params.adults, params.children,
         shownCurrency, userCurrency, locale, allOffers,
     ]);
-    /** Our own fare picked in the price comparison goes through its card's select: the fare is re-checked first. */
+    /** The "Picked for your trip" strip asks about the same search. */
+    const stripRequest = useMemo(() => searchStripRequest(compareRequest), [compareRequest]);
+
+    /** Our own fare picked in the price comparison or the strip goes through its card's select: the fare is re-checked first. */
     const pickFlight = useCallback((offerId: string) => {
         const offer = allOffers.find((o) => o.offerId === offerId);
         if (offer) void handleSelect(offer);
@@ -721,6 +725,7 @@ export function FlightSearchClient() {
                                     </div>
                                 )}
 
+                                <TripRecommendations request={stripRequest} onFlightPick={pickFlight} className="mb-4" />
                                 {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
                                         <h3 className="font-medium text-slate-900 dark:text-white">{tAll('flights.results.noMatch')}</h3>

@@ -1,8 +1,11 @@
+import { http } from '@/shared/lib/http';
+
 /**
- * The partner offers' types, which the price comparison (compare.api.ts) and the landing's flight
- * deals are built on. They mirror api-v2 `src/lib/recommendations/types.ts`; keep the two in step.
- * They began as the "Picked for your trip" strip's (POST /api/v2/recommendations, Grokbot), which
- * is gone.
+ * POST /api/v2/recommendations — the "Picked for your trip" strip. These types mirror api-v2
+ * `src/lib/recommendations/types.ts`; keep the two in step. The price comparison's
+ * (compare.api.ts) and the landing's flight deals are built on them.
+ * Spec: docs/superpowers/specs/2026-12-04-grokbot-recommender-design.md (Grok since removed: the
+ * picks come in a fixed order).
  */
 
 export type PickKind = 'hotel' | 'flight' | 'activity' | 'esim' | 'insurance' | 'transfer' | 'airport_service';
@@ -103,4 +106,14 @@ export interface RecommendedPick {
     deal?: PickDeal | null;
     /** A flight's details; null otherwise. Absent from an api-v2 that predates them. */
     flight?: FlightDetails | null;
+}
+
+export interface RecommendationsResponse {
+    requestId: string;
+    /** Empty while api-v2 has no partner program or deal configured. */
+    picks: RecommendedPick[];
+}
+
+export function fetchRecommendations(body: RecommendationsRequest): Promise<RecommendationsResponse> {
+    return http.post<RecommendationsResponse>('/recommendations', body);
 }
