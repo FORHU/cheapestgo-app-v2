@@ -406,13 +406,13 @@ function SupportPanel({
                     maxLength={4000}
                     placeholder={t('placeholder')}
                     aria-label={t('placeholder')}
-                    className="max-h-24 flex-1 resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm
+                    className="min-h-11 max-h-24 min-w-0 flex-1 resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm
                                text-slate-900 outline-none transition-all focus:border-blue-400
                                focus-visible:ring-2 focus-visible:ring-blue-500/20
                                dark:border-white/10 dark:bg-white/5 dark:text-white"
                 />
                 {canAttach && (
-                    <label className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg
+                    <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg
                                       text-slate-500 outline-none transition-all hover:bg-slate-100
                                       focus-within:ring-2 focus-within:ring-blue-500/20 dark:hover:bg-white/10">
                         {attaching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
@@ -432,11 +432,14 @@ function SupportPanel({
                 )}
                 <Button
                     type="submit"
+                    size="icon"
                     disabled={sending || draft.trim().length === 0}
                     aria-label={t('send')}
-                    className="h-9 w-9 shrink-0 rounded-lg"
+                    aria-busy={sending}
+                    className="shrink-0 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-100
+                               disabled:shadow-none dark:disabled:bg-slate-800 dark:disabled:text-slate-300"
                 >
-                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                    {sending ? <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin" /> : <Send aria-hidden="true" className="size-5 shrink-0" />}
                 </Button>
             </form>
         </section>
