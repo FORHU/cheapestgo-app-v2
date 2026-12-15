@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { MessageCircle, X, Send, Loader2, Paperclip, FileText } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, Paperclip, FileText, CircleCheck } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/components/ui/button';
 import { NAV_SKIN } from '@/shared/components/common/MobileBottomNav';
@@ -39,7 +39,7 @@ export function SupportWidget() {
     const t = useTranslations('support');
     const {
         available, conversation, messages, translating, unread, panelOpen,
-        availability, sending, failed, open, close, send,
+        availability, sending, failed, open, close, send, resolved, checkingOnOpen, startNew,
         staged, attaching, canAttach, attach, unstage,
     } = useSupportChat();
     // The bottom nav's skin rather than the brand blue: both float over the page, so both
@@ -93,6 +93,9 @@ export function SupportWidget() {
             {available && panelOpen && (
                 <SupportPanel
                     reference={conversation?.reference ?? null}
+                    resolved={resolved}
+                    checkingOnOpen={checkingOnOpen}
+                    onStartNew={startNew}
                     messages={messages}
                     translating={translating}
                     availability={availability}
@@ -209,10 +212,13 @@ function SignInPrompt({ onClose }: { onClose: () => void }) {
 }
 
 function SupportPanel({
-    reference, messages, translating, availability, sending, failed,
+    reference, resolved, checkingOnOpen, onStartNew, messages, translating, availability, sending, failed,
     staged, attaching, canAttach, onAttach, onUnstage, onClose, onSend,
 }: {
     reference:    string | null;
+    resolved:     boolean;
+    checkingOnOpen: boolean;
+    onStartNew:   () => void;
     messages:     SupportMessageView[];
     translating:  boolean;
     availability: ReturnType<typeof useSupportChat>['availability'];
@@ -224,7 +230,7 @@ function SupportPanel({
     onAttach:     (file: File) => void;
     onUnstage:    (id: string) => void;
     onClose:      () => void;
-    onSend:       (body: string) => void;
+    onSend:       (body: string) => Promise<boolean>;
 }) {
     const t      = useTranslations('support');
     const locale = useLocale();
@@ -232,6 +238,12 @@ function SupportPanel({
     const [answer, setAnswer] = useState<SuggestionId | null>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
     const boxRef = useRef<HTMLTextAreaElement>(null);
+
+    const sendDraft = async () => {
+        if (sending || !draft.trim()) return;
+        setDraft('');
+        if (!await onSend(draft)) setDraft(current => current || draft);
+    };
 
     // A draft a page asked with (useSupportWidget) goes into an empty box, never over the
     // customer's own words; it is taken either way, so it cannot turn up later by surprise.
@@ -344,7 +356,7 @@ function SupportPanel({
                 </button>
             </header>
 
-            {reopen && (
+            {!resolved && reopen && (
                 // Said before they write, not after: someone messaging at 2am should know when
                 // an answer is coming rather than watching an empty chat.
                 <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900
@@ -354,21 +366,21 @@ function SupportPanel({
             )}
 
             <div ref={scrollRef} onScroll={followScroll} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-                {messages.length === 0 && !answer && (
+                {!resolved && !checkingOnOpen && messages.length === 0 && !answer && (
                     <QuickQuestions onPick={pick} />
                 )}
-                {answer && <AutomatedAnswer id={answer} onSolved={solved} onPerson={() => askAPerson(answer)} />}
+                {!resolved && answer && <AutomatedAnswer id={answer} onSolved={solved} onPerson={() => askAPerson(answer)} />}
                 {messages.map(message => <Bubble key={message.id} message={message} />)}
                 {translating && (
                     <p className="text-center text-xs text-slate-400">{t('translating')}</p>
                 )}
             </div>
 
-            {failed && (
+            {!resolved && failed && (
                 <p role="alert" className="px-4 pb-1 text-xs text-rose-600 dark:text-rose-400">{t('sendFailed')}</p>
             )}
 
-            {staged.length > 0 && (
+            {!resolved && staged.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5 px-3 pb-1">
                     {staged.map(file => (
                         <li key={file.id}
@@ -386,9 +398,27 @@ function SupportPanel({
                 </ul>
             )}
 
-            <form
+            {resolved ? (
+                <footer className="shrink-0 space-y-3 border-t border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-900">
+                    <p role="status" className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                        {t('resolved')}
+                    </p>
+                    <Button type="button" className="w-full" disabled={attaching || sending} onClick={() => {
+                        onStartNew();
+                        setAnswer(null);
+                        requestAnimationFrame(() => boxRef.current?.focus());
+                    }}>
+                        {t('startNew')}
+                    </Button>
+                </footer>
+            ) : checkingOnOpen ? (
+                <div role="status" aria-label={t('loading')} className="grid h-16 shrink-0 place-items-center border-t border-slate-200 dark:border-white/10">
+                    <Loader2 aria-hidden="true" className="size-5 animate-spin text-slate-500" />
+                </div>
+            ) : <form
                 className="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-white/10"
-                onSubmit={e => { e.preventDefault(); onSend(draft); setDraft(''); }}
+                onSubmit={e => { e.preventDefault(); void sendDraft(); }}
             >
                 <textarea
                     ref={boxRef}
@@ -396,10 +426,9 @@ function SupportPanel({
                     onChange={e => setDraft(e.target.value)}
                     onKeyDown={e => {
                         // Enter sends, Shift+Enter starts a line — a chat, not a form.
-                        if (e.key === 'Enter' && !e.shiftKey) {
+                        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                             e.preventDefault();
-                            onSend(draft);
-                            setDraft('');
+                            void sendDraft();
                         }
                     }}
                     rows={1}
@@ -441,7 +470,7 @@ function SupportPanel({
                 >
                     {sending ? <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin" /> : <Send aria-hidden="true" className="size-5 shrink-0" />}
                 </Button>
-            </form>
+            </form>}
         </section>
     );
 }

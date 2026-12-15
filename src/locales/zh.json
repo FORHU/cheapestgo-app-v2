@@ -2761,6 +2761,7 @@
     }
   },
   "support": {
+    "loading": "正在加载会话",
     "title": "客户支持",
     "open": "打开客服聊天",
     "close": "关闭客服聊天",
@@ -2769,6 +2770,8 @@
     "placeholder": "输入消息",
     "send": "发送",
     "sendFailed": "消息未能发送，请重试。",
+    "resolved": "此会话已结束。",
+    "startNew": "开始新会话",
     "translating": "翻译中…",
     "notTranslated": "无法翻译，按原文显示。",
     "showOriginal": "查看原文",
