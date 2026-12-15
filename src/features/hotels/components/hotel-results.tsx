@@ -129,7 +129,7 @@ export function HotelResults({
             list.sort((a, b) => (b.reviewScore ?? 0) - (a.reviewScore ?? 0));
         }
 
-        return list;
+        return list.sort((a, b) => Number(!!a.priceLoading) - Number(!!b.priceLoading));
     }, [hotels, filters.starRatings, filters.sortBy, minPrice, maxPrice]);
 
     const visible = filtered.slice(0, page * PAGE_SIZE);

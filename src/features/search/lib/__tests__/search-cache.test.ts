@@ -46,6 +46,7 @@ describe('the search cache', () => {
 
     /** An empty answer is not worth painting, and storing it would hide a real one. */
     it('stores nothing for an empty result', () => {
+        writeSearchCache(KEY, [hotel('previously-available')]);
         writeSearchCache(KEY, []);
 
         expect(readSearchCache(KEY)).toBeNull();
