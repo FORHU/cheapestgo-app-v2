@@ -894,6 +894,17 @@
       "prevPage": "Previous page",
       "refundable": "Refundable",
       "roomDetails": "Room details"
+    },
+    "referrals": {
+      "menuLabel": "Offers on {partner}",
+      "menuTitle": "{city} on {partner}",
+      "menuTitleNoCity": "Explore on {partner}",
+      "sectionTitle": "Recommended Referrals",
+      "hotels": "Hotels",
+      "thingsToDo": "Tours & things to do",
+      "transport": "Transport & airport transfers",
+      "stay": "{dates} · {count, plural, one {# guest} other {# guests}}",
+      "disclaimer": "Booked and paid on {partner}. Prices are confirmed there."
     }
   },
   "invoice": {

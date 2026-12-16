@@ -751,6 +751,23 @@ booked elsewhere: review it first.
 | `flights.referrals.redirect.home` | Back to the home page | 홈으로 돌아가기 | ホームに戻る | 返回首页 |
 | `flights.results.showMore` | Show More ({count} remaining) | 더 보기 ({count}개 남음) | さらに表示（残り{count}件） | 显示更多（还剩 {count} 个） |
 
+## Recommended Referrals — hotel search (Klook)
+
+The Klook menu on the hotel map's top bar and the section under the hotel list (2026-12-16). Written
+by Claude. The disclaimer is what tells a reader the booking happens on Klook: review it first.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `hotels.referrals.menuLabel` | Offers on {partner} | {partner} 상품 보기 | {partner}のおすすめを見る | 查看 {partner} 优惠 |
+| `hotels.referrals.menuTitle` | {city} on {partner} | {partner}에서 보는 {city} | {partner}で見る{city} | 在 {partner} 探索{city} |
+| `hotels.referrals.menuTitleNoCity` | Explore on {partner} | {partner}에서 둘러보기 | {partner}で探す | 在 {partner} 探索 |
+| `hotels.referrals.sectionTitle` | Recommended Referrals | 추천 제휴 상품 | おすすめの提携サービス | 推荐合作服务 |
+| `hotels.referrals.hotels` | Hotels | 호텔 | ホテル | 酒店 |
+| `hotels.referrals.thingsToDo` | Tours & things to do | 투어 & 액티비티 | ツアー・アクティビティ | 旅游和活动 |
+| `hotels.referrals.transport` | Transport & airport transfers | 교통 & 공항 이동 | 交通・空港送迎 | 交通和机场接送 |
+| `hotels.referrals.stay` | {dates} · {count} guest(s) | {dates} · 투숙객 {count}명 | {dates}・{count}名 | {dates} · {count} 位客人 |
+| `hotels.referrals.disclaimer` | Booked and paid on {partner}. Prices are confirmed there. | 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 在 {partner} 完成预订和付款，价格以该网站确认为准。 |
+
 ## Booking emails and PDF receipts (api-v2)
 
 Review the Korean, Japanese and Simplified Chinese text against the English source in `cheapestgo-api-v2/src/lib/i18n/documents/`. Check the payment state, who owes money, the free-cancellation deadline and the stated timezone first. On the rendered PDF, also check names, currency symbols and shared Han glyphs. The `amenity.*` entries reuse the storefront’s existing amenity translations.

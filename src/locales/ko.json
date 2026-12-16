@@ -894,6 +894,17 @@
       "prevPage": "이전 페이지",
       "refundable": "환불 가능",
       "roomDetails": "객실 상세 정보"
+    },
+    "referrals": {
+      "menuLabel": "{partner} 상품 보기",
+      "menuTitle": "{partner}에서 보는 {city}",
+      "menuTitleNoCity": "{partner}에서 둘러보기",
+      "sectionTitle": "추천 제휴 상품",
+      "hotels": "호텔",
+      "thingsToDo": "투어 & 액티비티",
+      "transport": "교통 & 공항 이동",
+      "stay": "{dates} · 투숙객 {count}명",
+      "disclaimer": "예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다."
     }
   },
   "invoice": {

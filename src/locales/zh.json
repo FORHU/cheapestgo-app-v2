@@ -894,6 +894,17 @@
       "prevPage": "上一页",
       "refundable": "可退款",
       "roomDetails": "房型详情"
+    },
+    "referrals": {
+      "menuLabel": "查看 {partner} 优惠",
+      "menuTitle": "在 {partner} 探索{city}",
+      "menuTitleNoCity": "在 {partner} 探索",
+      "sectionTitle": "推荐合作服务",
+      "hotels": "酒店",
+      "thingsToDo": "旅游和活动",
+      "transport": "交通和机场接送",
+      "stay": "{dates} · {count} 位客人",
+      "disclaimer": "在 {partner} 完成预订和付款，价格以该网站确认为准。"
     }
   },
   "invoice": {

@@ -894,6 +894,17 @@
       "prevPage": "前のページ",
       "refundable": "返金可能",
       "roomDetails": "客室の詳細"
+    },
+    "referrals": {
+      "menuLabel": "{partner}のおすすめを見る",
+      "menuTitle": "{partner}で見る{city}",
+      "menuTitleNoCity": "{partner}で探す",
+      "sectionTitle": "おすすめの提携サービス",
+      "hotels": "ホテル",
+      "thingsToDo": "ツアー・アクティビティ",
+      "transport": "交通・空港送迎",
+      "stay": "{dates}・{count}名",
+      "disclaimer": "ご予約とお支払いは{partner}で行います。料金はそちらで確定します。"
     }
   },
   "invoice": {
