@@ -1,4 +1,4 @@
-import { env } from '@/shared/lib/env';
+import { getTravelerBooking } from '@/features/trips/lib/traveler-booking.server';
 import type { Metadata } from 'next';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { FlatGround } from '@/shared/components/common/FlatGround';
@@ -13,15 +13,16 @@ export const metadata: Metadata = {
  * (`trips/[id]/page.tsx`) — so opening a receipt does not feel like leaving the app. The bar
  * is screen-only: the printed and downloaded copy is the document alone.
  */
-export default function TravelDocumentPage() {
+export default async function TravelDocumentPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    const booking = await getTravelerBooking(id);
     return (
         <div className="min-h-screen flex flex-col print:min-h-0">
-            <link rel="preload" href={`${env.NEXT_PUBLIC_API_URL}/bookings`} as="fetch" crossOrigin="use-credentials" />
             <FlatGround />
             <div className="print:hidden">
                 <LandingHeader tone="default" />
             </div>
-            <TravelDocumentView />
+            <TravelDocumentView key={id} initialBooking={booking} />
         </div>
     );
 }

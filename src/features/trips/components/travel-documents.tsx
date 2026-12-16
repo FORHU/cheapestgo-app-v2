@@ -46,7 +46,7 @@ const LABEL   = `text-[12px] ${MUTED}`;
 const VALUE   = `text-[14px] font-medium ${TEXT}`;
 
 const fmtDate = (d: string) =>
-    new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    new Date(d).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
 
 const fmtDateTime = (d: string) =>
     new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
