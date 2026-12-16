@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PartnerRedirect } from '@/features/referrals/components/partner-redirect';
-import { REFERRAL_PARTNERS, isReferralPartner } from '@/features/referrals/lib/partners';
+import { REFERRAL_PARTNERS, isReferralPartner, isReferralPlacement } from '@/features/referrals/lib/partners';
 
 type Params = Promise<{ locale: string; partner: string }>;
 
@@ -17,16 +17,24 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /**
- * /go/aviasales?to=<the fare on aviasales.com> — the "Taking you to Aviasales…" tab a referral
- * offer opens (features/referrals). Not a page anyone lands on from a search engine.
+ * /go/aviasales?to=<the fare on aviasales.com> or /go/klook?to=<a Klook page>&from=map_menu — the
+ * "Taking you to …" tab a referral link opens (features/referrals). `from` says where on our pages
+ * it was clicked; anything but a known placement is dropped. Not a page anyone lands on from a
+ * search engine.
  */
 export default async function PartnerRedirectPage({ params, searchParams }: {
     params: Params;
-    searchParams: Promise<{ to?: string | string[] }>;
+    searchParams: Promise<{ to?: string | string[]; from?: string | string[] }>;
 }) {
     const { locale, partner } = await params;
     if (!isReferralPartner(partner)) notFound();
     setRequestLocale(locale);
-    const { to } = await searchParams;
-    return <PartnerRedirect partner={partner} to={typeof to === 'string' ? to : null} />;
+    const { to, from } = await searchParams;
+    return (
+        <PartnerRedirect
+            partner={partner}
+            to={typeof to === 'string' ? to : null}
+            placement={isReferralPlacement(from) ? from : undefined}
+        />
+    );
 }

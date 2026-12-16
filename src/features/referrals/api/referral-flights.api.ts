@@ -1,5 +1,6 @@
 import { http } from '@/shared/lib/http';
 import type { ReferralFlightOffer } from '@/shared/types';
+import type { ReferralPartnerId, ReferralPlacement } from '../lib/partners';
 
 /**
  * The flight search the page sends Duffel (POST /flights/search), and the currency its cards
@@ -37,10 +38,16 @@ export interface ReferralLinkResponse {
 }
 
 /**
- * The link a "Book on Aviasales" click goes to (POST /referrals/link): the offer's Aviasales link,
- * made into one of Travelpayouts' own by api-v2, which is what counts the click on the
- * Travelpayouts dashboard. Asked by the "Taking you to Aviasales…" page as it opens.
+ * The link a referral click goes to (POST /referrals/link): the partner's own link, made into one
+ * of Travelpayouts' by api-v2, which is what counts the click on the Travelpayouts dashboard and
+ * credits the booking. Asked by the "Taking you to …" page as it opens. `placement` says where on
+ * our pages the link was clicked; it is left out of the body when unknown.
  */
-export function fetchReferralLink(partner: 'aviasales', url: string, signal?: AbortSignal): Promise<ReferralLinkResponse> {
-    return http.post<ReferralLinkResponse>('/referrals/link', { partner, url }, { signal });
+export function fetchReferralLink(
+    partner: ReferralPartnerId,
+    url: string,
+    { placement, signal }: { placement?: ReferralPlacement; signal?: AbortSignal } = {},
+): Promise<ReferralLinkResponse> {
+    const body = placement ? { partner, url, placement } : { partner, url };
+    return http.post<ReferralLinkResponse>('/referrals/link', body, { signal });
 }

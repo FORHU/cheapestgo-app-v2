@@ -2,11 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Plane } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { LogoWordmark } from '@/features/landing/components/logo-wordmark';
 import { fetchReferralLink } from '../api/referral-flights.api';
-import { REFERRAL_PARTNERS, partnerLink, type ReferralPartnerId } from '../lib/partners';
+import { REFERRAL_PARTNERS, partnerLink, type ReferralPartnerId, type ReferralPlacement } from '../lib/partners';
 
 /** Long enough to read where they are going, short enough not to feel like a wait. */
 export const REDIRECT_DELAY_MS = 1_000;
@@ -22,7 +22,7 @@ const httpsOnly = (raw: unknown): string | null => {
 };
 
 /**
- * "Taking you to Aviasales…": the tab a referral offer's "Book on Aviasales" opens. It says whose
+ * "Taking you to Aviasales…" (or Klook…): the tab a referral link opens. It says whose
  * site the booking happens on, then replaces itself with the partner's page (so Back does not
  * return here). Only a link on the partner's own hosts is opened (`partnerLink`); anything else is
  * refused, so this page cannot be used to send someone elsewhere.
@@ -36,10 +36,16 @@ const httpsOnly = (raw: unknown): string | null => {
  * A full-screen layer over the shell the locale layout draws (footer, support button, phone nav),
  * which has nothing to offer on a page that is gone in a second.
  */
-export function PartnerRedirect({ partner, to }: { partner: ReferralPartnerId; to: string | null }) {
+export function PartnerRedirect({ partner, to, placement }: {
+    partner: ReferralPartnerId;
+    to: string | null;
+    /** Where on our pages the link was clicked, from the page's `from`. */
+    placement?: ReferralPlacement;
+}) {
     const t = useTranslations('flights.referrals.redirect');
     const link = partnerLink(partner, to);
     const name = REFERRAL_PARTNERS[partner].name;
+    const PartnerIcon = REFERRAL_PARTNERS[partner].icon;
 
     // Where to go: Travelpayouts' link once api-v2 has made it, else the fare's own.
     const [destination, setDestination] = useState<string | null>(null);
@@ -51,7 +57,7 @@ export function PartnerRedirect({ partner, to }: { partner: ReferralPartnerId; t
         const giveUp = setTimeout(() => controller.abort(), TRACKED_LINK_TIMEOUT_MS);
         let shownTimer: ReturnType<typeof setTimeout> | undefined;
         const shown = new Promise<void>(resolve => { shownTimer = setTimeout(resolve, REDIRECT_DELAY_MS); });
-        const tracked = fetchReferralLink(partner, link, controller.signal)
+        const tracked = fetchReferralLink(partner, link, { placement, signal: controller.signal })
             .then(answer => httpsOnly(answer.url) ?? link)
             .catch((err: unknown) => {
                 if (!gone) console.warn('[referrals] tracked link unavailable, going on the fare link', err);
@@ -66,7 +72,7 @@ export function PartnerRedirect({ partner, to }: { partner: ReferralPartnerId; t
             clearTimeout(giveUp);
             clearTimeout(shownTimer);
         };
-    }, [link, partner]);
+    }, [link, partner, placement]);
 
     return (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center overflow-y-auto bg-slate-50 px-6 py-10 dark:bg-[#020617]">
@@ -78,7 +84,7 @@ export function PartnerRedirect({ partner, to }: { partner: ReferralPartnerId; t
                     <ArrowRight aria-hidden className="size-5 shrink-0 text-slate-400 dark:text-white/40" />
                     {/* The partner by name: its own logo is its to supply (Travelpayouts' brand assets). */}
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[15px] font-bold text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-slate-50">
-                        <Plane aria-hidden className="size-4 text-blue-600 dark:text-blue-400" />
+                        <PartnerIcon aria-hidden className="size-4 text-blue-600 dark:text-blue-400" />
                         {name}
                     </span>
                 </div>

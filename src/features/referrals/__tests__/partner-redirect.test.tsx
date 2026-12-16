@@ -140,3 +140,31 @@ describe('the partner redirect page', () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(ko.flights.referrals.redirect.title.replace('{partner}', 'Aviasales'));
     });
 });
+
+describe('the partner redirect page for Klook', () => {
+    const KLOOK = 'https://www.klook.com/destination/c13-seoul/4-transport/';
+    const KLOOK_TRACKED = 'https://klook.tpo.li/AbCdEf12';
+
+    it('names Klook, and asks for its link with where it was clicked', async () => {
+        api.post.mockImplementation(answerAfter(300, { url: KLOOK_TRACKED, tracked: true }));
+        renderWithIntl(<PartnerRedirect partner="klook" to={KLOOK} placement="map_menu" />);
+
+        expect(screen.getByRole('heading', { name: 'Taking you to Klook…' })).toBeInTheDocument();
+        expect(api.post).toHaveBeenCalledWith(
+            '/referrals/link',
+            { partner: 'klook', url: KLOOK, placement: 'map_menu' },
+            expect.objectContaining({ signal: expect.any(AbortSignal) }),
+        );
+
+        await advance(REDIRECT_DELAY_MS);
+        expect(replace).toHaveBeenCalledWith(KLOOK_TRACKED);
+    });
+
+    it("opens nothing for a link that is not Klook's", async () => {
+        renderWithIntl(<PartnerRedirect partner="klook" to="https://www.aviasales.com/search/MNL1201ICN2" />);
+
+        expect(screen.getByRole('heading', { name: 'This link can\'t be opened.' })).toBeInTheDocument();
+        await advance(TRACKED_LINK_TIMEOUT_MS * 2);
+        expect(api.post).not.toHaveBeenCalled();
+    });
+});
