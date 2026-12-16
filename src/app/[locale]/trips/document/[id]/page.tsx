@@ -1,3 +1,4 @@
+import { env } from '@/shared/lib/env';
 import type { Metadata } from 'next';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { FlatGround } from '@/shared/components/common/FlatGround';
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function TravelDocumentPage() {
     return (
         <div className="min-h-screen flex flex-col print:min-h-0">
+            <link rel="preload" href={`${env.NEXT_PUBLIC_API_URL}/bookings`} as="fetch" crossOrigin="use-credentials" />
             <FlatGround />
             <div className="print:hidden">
                 <LandingHeader tone="default" />

@@ -1,3 +1,4 @@
+import { env } from '@/shared/lib/env';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
@@ -26,6 +27,7 @@ export default async function TripDetailPage({ params }: PageProps) {
 
     return (
         <div className="min-h-screen flex flex-col">
+            <link rel="preload" href={`${env.NEXT_PUBLIC_API_URL}/bookings`} as="fetch" crossOrigin="use-credentials" />
             <FlatGround />
             <LandingHeader tone="default" />
             <BookingDetail id={id} />

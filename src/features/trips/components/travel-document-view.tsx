@@ -84,7 +84,6 @@ function Inner() {
     const params = useParams<{ id: string }>();
     const searchParams = useSearchParams();
     const id = params.id;
-    const type = searchParams.get('type') ?? 'hotel';
     const asked = searchParams.get('kind');
     const kind: TravelDocument = KINDS.includes(asked as TravelDocument) ? (asked as TravelDocument) : 'receipt';
 
@@ -102,13 +101,15 @@ function Inner() {
     const [property, setProperty] = useState<{ address?: string; phone?: string; checkInTime?: string; checkOutTime?: string } | null>(null);
 
     useEffect(() => {
-        if (isLoading) return;
+        // The API authenticates this read with the session cookie. Start it alongside /auth/me.
+        const request = new AbortController();
         setIsFetching(true);
-        fetchBooking(http, id)
-            .then((b) => { setBooking(b); setFetchError(''); })
-            .catch((err: Error) => setFetchError(err.message || 'Failed to load booking.'))
-            .finally(() => setIsFetching(false));
-    }, [id, type, isLoading]);
+        fetchBooking({ get: (path) => http.get(path, { signal: request.signal }) }, id)
+            .then((b) => { if (!request.signal.aborted) { setBooking(b); setFetchError(''); } })
+            .catch((err: Error) => { if (!request.signal.aborted) setFetchError(err.message || 'Failed to load booking.'); })
+            .finally(() => { if (!request.signal.aborted) setIsFetching(false); });
+        return () => request.abort();
+    }, [id]);
 
     // Best-effort: a voucher without a phone number is still a valid voucher, so a
     // property lookup that fails must not take the document down with it.

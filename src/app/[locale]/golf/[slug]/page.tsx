@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
+import type { GolfCourse } from '@/features/golf/types';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { GolfCourseView } from '@/features/golf/components/golf-course-view';
 import { hreflangAlternates } from '@/shared/lib/seo';
 
 /**
- * The course's name for the tab, or `missing` when api-v2 says no published course has this slug.
- * An outage is neither: the page renders and the view says what went wrong. Not cached, so a course
- * published a moment ago is not a 404 for anyone.
+ * Share the public course between the document title and first render within this request.
+ * Each navigation checks publication again. The browser can retry a temporary supplier failure.
  */
-async function lookUp(slug: string): Promise<{ name: string } | 'missing' | null> {
+const lookUp = cache(async (slug: string): Promise<GolfCourse | 'missing' | null> => {
     const base = process.env.NEXT_PUBLIC_API_URL;
     if (!base) return null;
     try {
@@ -19,12 +20,12 @@ async function lookUp(slug: string): Promise<{ name: string } | 'missing' | null
         });
         if (res.status === 404) return 'missing';
         if (!res.ok) return null;
-        const body = await res.json() as { data?: { name?: string } };
-        return body.data?.name ? { name: body.data.name } : null;
+        const body = await res.json() as { data?: GolfCourse };
+        return body.data?.slug === slug ? body.data : null;
     } catch {
         return null;
     }
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
@@ -58,6 +59,7 @@ export default async function GolfCoursePage({ params, searchParams }: {
     searchParams: Promise<Query>;
 }) {
     const [{ slug }, query] = await Promise.all([params, searchParams]);
-    if (await lookUp(slug) === 'missing') notFound();
-    return <GolfCourseView slug={slug} initial={selection(query)} />;
+    const course = await lookUp(slug);
+    if (course === 'missing') notFound();
+    return <GolfCourseView key={slug} slug={slug} initialCourse={course} initial={selection(query)} />;
 }
