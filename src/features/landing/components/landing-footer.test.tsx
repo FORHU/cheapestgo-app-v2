@@ -12,10 +12,9 @@ import { useAuthStore } from '@/shared/stores/auth.store';
 import ko from '@/locales/ko.json';
 
 vi.mock('@/shared/components/BrandProvider', async () => {
-    const { brandWordmark, brandProfile } = await import('@/shared/lib/brand');
+    const { brandProfile } = await import('@/shared/lib/brand');
     return {
         useBrandName:     () => 'CheapestGo',
-        useBrandWordmark: () => brandWordmark('CheapestGo'),
         useBrandProfile:  () => brandProfile('CheapestGo'),
     };
 });
