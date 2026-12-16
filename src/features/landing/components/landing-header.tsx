@@ -58,12 +58,17 @@ function LandingHeaderContent({ tone }: { tone: SelectorVariant }) {
                     : 'landing-header fixed inset-x-0 top-0 z-[5] bg-linear-to-b from-[#020617]/55 to-transparent pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]',
             )}
         >
-            <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 py-[18px]">
+            {/* The gap closes up below 360px: with the logo (and on AirangGo "by SHOPRO") and sign
+                in on one row, a 320px phone has no 24px to spare between them. */}
+            <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 py-[18px] max-[359px]:gap-3">
                 {/* "AirangGo by SHOPRO" on a brand that is a SHOPRO service: the wordmark is
                     still the home link, and the SHOPRO mark goes to SHOPRO (`ShoproByline`). */}
                 <div className="flex shrink-0 items-center">
                     <Link href="/" aria-label={`${brand} home`} className="flex shrink-0 items-center">
-                        <LogoWordmark height={44} tone={tone} />
+                        {/* The paper-plane logos are wide — CheapestGo's is 177px at this size,
+                            AirangGo's 142px plus 70 of "by SHOPRO" — so on a phone the logo steps
+                            down, to leave sign in its width on one line. */}
+                        <LogoWordmark height={44} tone={tone} className="max-[399px]:h-9 max-[359px]:h-8" />
                     </Link>
                     {shoproService && <ShoproByline tone={tone} />}
                 </div>
@@ -122,7 +127,9 @@ function AccountControl({ tone, touch = false }: { tone: SelectorVariant; touch?
         <Link
             href="/login"
             className={cn(
-                'rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110',
+                // `whitespace-nowrap`: squeezed by a wide logo, the label broke a letter to a
+                // line ("로 / 그 / 인") rather than staying a button.
+                'whitespace-nowrap rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110',
                 touch ? 'inline-flex h-11 items-center' : 'block py-2.5',
             )}
         >

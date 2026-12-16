@@ -2,14 +2,15 @@
 
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
-import { useBrandWordmark } from '@/shared/components/BrandProvider';
+import { useBrandName, useBrandProfile } from '@/shared/components/BrandProvider';
+import { BrandLogo } from '@/shared/components/BrandLogo';
 
 /**
  * The shell every auth screen sits in.
  *
  * A split panel: the form on one side, the brand on the other. That layout appears nowhere else
  * in the app, so the thing holding it to the product is the language rather than the shape —
- * the header's wordmark treatment, the accent tokens, `font-display`, and the same poster and
+ * the header's logo, the accent tokens, `font-display`, and the same poster and
  * scrim the landing page uses. Built as one component because login, register and the two
  * password screens had been copying the same markup, and a shell copied four times is a shell
  * that drifts three ways.
@@ -29,7 +30,8 @@ export function AuthLayout({
     children: ReactNode;
     pitch:    string;
 }) {
-    const wordmark = useBrandWordmark();
+    const brandName = useBrandName();
+    const { wordmark: art } = useBrandProfile();
 
     return (
         <div className="min-h-screen lg:grid lg:grid-cols-[1fr_1.1fr] bg-alabaster dark:bg-obsidian">
@@ -37,13 +39,9 @@ export function AuthLayout({
             <div className="flex min-h-screen flex-col justify-center px-6 py-12 sm:px-10 lg:min-h-0">
                 <div className="mx-auto w-full max-w-sm">
                     <Link href="/" className="inline-block transition-opacity hover:opacity-80">
-                        {/* The same treatment as the header: no icon, and the tail carries the
-                            accent. A plane glyph used to stand in for this and appears nowhere
-                            else in the product. */}
-                        <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                            {wordmark.head}
-                            <span className="text-alabaster-accent dark:text-obsidian-accent">{wordmark.tail}</span>
-                        </span>
+                        {/* The header's logo, one file per theme. A lucide plane icon used to
+                            stand in for it, and appears nowhere else in the product. */}
+                        <BrandLogo art={art} alt={brandName} height={28} />
                     </Link>
 
                     <h1 className="mt-8 font-display text-[clamp(26px,3vw,32px)] font-bold leading-tight tracking-[-0.025em] text-slate-900 dark:text-white">
@@ -86,7 +84,7 @@ export function AuthLayout({
                         {pitch}
                     </p>
                     <p className="mt-3 text-sm text-white/70">
-                        {wordmark.head}{wordmark.tail}
+                        {brandName}
                     </p>
                 </div>
             </div>

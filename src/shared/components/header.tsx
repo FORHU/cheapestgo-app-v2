@@ -11,19 +11,14 @@ import { useAuthStore } from '@/shared/auth/store';
 import { usePWAInstall } from '@/contexts/PWAInstallContext';
 import { CurrencySelector } from '@/shared/components/common/CurrencySelector';
 import { LocaleSelector } from '@/shared/components/common/LocaleSelector';
-import { useBrandName } from '@/shared/components/BrandProvider';
-import { brandProfile } from '@/shared/lib/brand';
+import { useBrandName, useBrandProfile } from '@/shared/components/BrandProvider';
+import { BrandLogo } from '@/shared/components/BrandLogo';
 import { cn } from '@/shared/lib/cn';
-import { useBrandWordmark } from '@/shared/components/BrandProvider';
 import { useTranslations } from 'next-intl';
 import { useSupportWidget } from '@/features/support/lib/supportWidget.store';
 import { useBookingsHref } from '@/features/trips/lib/bookings-href';
 
 const HeaderContent = () => {
-  // Split from the brand being shown rather than at module scope: a deployment with the brand
-  // preview on can show either brand, and the split is what keeps the trailing "Go" accented
-  // for a brand that is not ours.
-  const wordmark = useBrandWordmark();
   const bookingsHref = useBookingsHref();
   const { theme, toggleTheme } = useTheme();
   const router = useRouter();
@@ -36,7 +31,10 @@ const HeaderContent = () => {
   const { triggerInstall } = usePWAInstall();
   const t = useTranslations('nav');
   const tTheme = useTranslations('theme');
-  const offersChoice = brandProfile(useBrandName()).offersLocaleAndCurrency;
+  // The brand being shown, not the one the build was made for: a deployment with the brand
+  // preview on can show either.
+  const brandName = useBrandName();
+  const { offersLocaleAndCurrency: offersChoice, wordmark: art } = useBrandProfile();
   const requestSupport = useSupportWidget((s) => s.requestOpen);
 
   useEffect(() => {
@@ -65,8 +63,10 @@ const HeaderContent = () => {
         <div suppressHydrationWarning className="max-w-[1400px] mx-auto px-4 sm:px-6 h-11 md:h-14 flex items-center justify-between landscape-compact-header">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl text-slate-900 dark:text-white font-display font-bold tracking-tight truncate max-w-[180px] sm:max-w-none">
-              {wordmark.head}<span className="text-alabaster-accent dark:text-obsidian-accent">{wordmark.tail}</span>
+            {/* The brand's logo (`BrandProfile.wordmark`): 28px in the phone's 44px bar, 32px —
+                the landing header's — in the 56px one. */}
+            <h1>
+              <BrandLogo art={art} alt={brandName} height={32} className="h-7 md:h-8" />
             </h1>
           </Link>
 

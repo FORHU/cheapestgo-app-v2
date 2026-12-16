@@ -51,8 +51,11 @@ describe('the e-ticket', () => {
     it('sends the traveller to the airline for a boarding pass, and draws none itself', () => {
         const { container } = wrap(<FlightETicket booking={flight()} />);
         expect(screen.getByText(/check in with the airline/i)).toBeInTheDocument();
-        // An invented barcode scans as nothing at a gate, so there must not be one.
-        expect(container.querySelector('svg[class*="barcode"], canvas, img')).toBeNull();
+        // An invented barcode scans as nothing at a gate, so there must not be one. The only
+        // pictures are the masthead's logo (one file per theme).
+        expect(container.querySelector('svg[class*="barcode"], canvas')).toBeNull();
+        const pictures = [...container.querySelectorAll('img')].map((img) => img.getAttribute('alt'));
+        expect(pictures).toEqual(['CheapestGo', 'CheapestGo']);
         expect(container.textContent).not.toMatch(/boarding pass[^.]*\b(gate|zone|group)\b/i);
     });
 
