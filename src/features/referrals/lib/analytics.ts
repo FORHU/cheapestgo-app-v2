@@ -1,13 +1,16 @@
 /**
  * The referral events, pushed to `window.dataLayer` for whatever tag manager the site loads (Google
  * Tag Manager reads it as is). With none loaded the array fills and is dropped with the page. The
- * flight search's own (Duffel) offers send none of these.
+ * flight search's own (Duffel) offers and our own hotels send none of these.
  *
- *   referral_section_shown  the "Recommended Referrals" section came into view with offers in it,
- *                           once per search
+ *   referral_section_shown  the flight "Recommended Referrals" section came into view with offers
+ *                           in it, once per search
  *   referral_clicked        "Book on …" on one of its offers
+ *   referral_menu_opened    the Klook menu on the hotel map's top bar was opened
+ *   referral_link_clicked   one of Klook's links was clicked, in that menu or in the section under
+ *                           the hotel list
  */
-export type ReferralEventName = 'referral_section_shown' | 'referral_clicked';
+export type ReferralEventName = 'referral_section_shown' | 'referral_clicked' | 'referral_menu_opened' | 'referral_link_clicked';
 
 /** Every event says which search it was about. */
 export interface ReferralSearchContext {
@@ -36,6 +39,22 @@ export interface ReferralClicked extends ReferralSearchContext {
     position: number;
     airline: string;
     stops: number;
+}
+
+/** The Klook menu opened: the city it was opened for (none for a map area). */
+export interface ReferralMenuOpened {
+    partner: string;
+    city: string | null;
+}
+
+/** A Klook link clicked: which kind of thing, where on the page, and the search it was for. */
+export interface ReferralLinkClicked {
+    partner: string;
+    category: string;
+    placement: string;
+    city: string | null;
+    checkIn: string | null;
+    checkOut: string | null;
 }
 
 declare global {
@@ -70,6 +89,21 @@ export function trackReferralClicked(e: ReferralClicked): void {
         position: e.position,
         airline: e.airline,
         stops: e.stops,
+    });
+}
+
+export function trackReferralMenuOpened(e: ReferralMenuOpened): void {
+    push('referral_menu_opened', { referral_partner: e.partner, city: e.city ?? undefined });
+}
+
+export function trackReferralLinkClicked(e: ReferralLinkClicked): void {
+    push('referral_link_clicked', {
+        referral_partner: e.partner,
+        category: e.category,
+        placement: e.placement,
+        city: e.city ?? undefined,
+        check_in: e.checkIn ?? undefined,
+        check_out: e.checkOut ?? undefined,
     });
 }
 
