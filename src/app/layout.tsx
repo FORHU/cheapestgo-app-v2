@@ -70,7 +70,7 @@ const openSans = localFont({
     weight: '300 800',
     variable: '--font-open-sans',
     preload: false,
-    display: 'swap',
+    display: 'optional',
     fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
 });
 

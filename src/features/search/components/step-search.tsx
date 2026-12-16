@@ -592,7 +592,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                 </ol>
             </nav>
 
-            <div key={step} className="ss-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ss-gap,18px)' }}>
+            <div key={step} className={stepIndex > 0 ? 'ss-body' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ss-gap,18px)' }}>
                 {/* ── What is already answered, where it helps ── */}
                 {mode === 'flights' && (step === 'to' || step === 'when' || step === 'who') && (
                     <div className={step === 'to' ? undefined : 'ss-context-later'} style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '15px', color: 'rgba(255,255,255,.78)' }}>
