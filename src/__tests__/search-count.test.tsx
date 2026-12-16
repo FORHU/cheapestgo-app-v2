@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
-import HotelSearchPage from '@/app/[locale]/search/page';
+import HotelSearchPage from '@/app/[locale]/search/hotel-results-client';
 
 const params = new URLSearchParams({ destination: 'Manila', lat: '14.590449', lng: '120.980362' });
 vi.mock('next/navigation', () => ({ useSearchParams: () => params }));

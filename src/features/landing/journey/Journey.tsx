@@ -56,15 +56,23 @@ const SEARCH_STOP = STAGES.findIndex(s => s.id === 'stays') + 1;
  * a time makes that impossible rather than merely unlikely.
  */
 export function Journey({
-    showcaseStays,
+    showcaseStays = {}, featured,
 }: {
     /**
      * Promoted stay per showcase city, keyed by city name. Read from our own tables, never
      * from a supplier — see ADR 0005. Empty is an ordinary state: the Stays search's picture
      * tiles then name the destinations without quoting a price.
      */
-    showcaseStays: Record<string, FeaturedStay>;
+    showcaseStays?: Record<string, FeaturedStay>;
+    featured?: Promise<Record<string, FeaturedStay>>;
 }) {
+    const [loadedStays, setLoadedStays] = useState<Record<string, FeaturedStay>>();
+    useEffect(() => {
+        let current = true;
+        featured?.then(stays => { if (current) setLoadedStays(stays); });
+        return () => { current = false; };
+    }, [featured]);
+    const stays = loadedStays ?? showcaseStays;
     const trackRef = useRef<HTMLDivElement>(null);
     // The Journey's own box. Only the track is in flow, so its bottom edge is where the page's
     // footer begins — which is what the last stage reads to get out of the footer's way.
@@ -130,11 +138,11 @@ export function Journey({
         <>
             <StageShowcase journey={0} mode="stays" reducedMotion />
             <div data-stacked="" className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-4 sm:pb-24">
-                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={showcaseStays} mode={mode} onModeSelect={setMode} />)}
+                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={stays} mode={mode} onModeSelect={setMode} />)}
             </div>
         </>
     );
-    if (stills) return stillsPage;
+    if (stills) return <div key="stacked">{stillsPage}</div>;
 
     const heroOpacity = 1 - ramp(journey, 0.02, HERO_FADE_END);
     const heroOut = ramp(journey, 0, HERO_FADE_END);
@@ -225,7 +233,7 @@ export function Journey({
                     stage={active}
                     mode={mode}
                     journey={journey}
-                    stays={showcaseStays}
+                    stays={stays}
                     onModeSelect={setMode}
                     journeyRef={rootRef}
                 />
@@ -241,7 +249,7 @@ export function Journey({
             {trackPx > 0 && <JourneyTrack ref={trackRef} trackPx={trackPx} />}
         </div>
     );
-    if (stills === false) return docked;
+    if (stills === false) return <div key="docked">{docked}</div>;
 
     // Not known yet — the server's render and the browser's first. Both layouts are drawn and
     // globals.css shows the one this screen will get (`.journey-pending-*`, the same queries as
@@ -250,8 +258,8 @@ export function Journey({
     // so the stills' searches are the only ones mounted, as they are once the stills are chosen.
     return (
         <>
-            <div className="journey-pending-docked">{docked}</div>
-            <div className="journey-pending-stills">{stillsPage}</div>
+            <div key="docked" className="journey-pending-docked">{docked}</div>
+            <div key="stacked" className="journey-pending-stills">{stillsPage}</div>
         </>
     );
 }
@@ -294,6 +302,7 @@ function RevealChars({
     startIndex?: number;
     totalChars?: number;
 }) {
+    if (t >= 1) return <>{text}</>;
     const words = text.split(' ');
     const total = Math.max(1, (totalChars ?? text.replace(/ /g, '').length) - 1);
     let index = startIndex;

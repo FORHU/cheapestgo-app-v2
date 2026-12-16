@@ -2249,6 +2249,7 @@
     "nights": "{count} 晚",
     "listView": "列表视图",
     "mapView": "地图视图",
+    "openInteractiveMap": "打开互动地图",
     "metaTitle": "搜索酒店和住宿",
     "golf": {
       "findCourse": "搜索球场、城市、国家…",
@@ -2313,8 +2314,14 @@
       "q4": "CheapestGo 支持哪些货币？",
       "a4": "CheapestGo 支持多种货币，并根据您的偏好自动换算价格，让您随时以本地货币查看费用。"
     },
-    "homeTitle": "发现并预订您的下一段旅程",
-    "homeDescription": "发现全球最优惠的旅行价格。轻松规划机票和酒店，省钱出发，探索世界。"
+    "homeTitle": "比较特价酒店和低价机票",
+    "homeDescription": "比较出行日期内的酒店房价与机票价格，找到合适的低价选择并预订行程。",
+    "staysTitle": "比较特价酒店",
+    "staysDescription": "选择目的地和入住日期，比较房型和每晚价格，查找适合行程的低价酒店。",
+    "flightsTitle": "比较低价机票",
+    "flightsDescription": "选择出发地、目的地和旅行日期，比较航线票价并查找低价机票。",
+    "legalTitle": "法律条款与预订政策",
+    "legalDescription": "查看预订条款、隐私政策、Cookie 政策以及取消和退款规定。"
   },
   "theme": {
     "switchToDark": "切换深色模式",
@@ -2900,6 +2907,7 @@
     "singular": "目的地",
     "plural": "目的地",
     "hotelsAvailableFor": "{from} — {to} 可预订的酒店",
+    "metaDescription": "比较{place}的酒店房价，查找符合出行日期和预算的住宿。",
     "metaTitle": "{place}的酒店"
   },
   "documents": {

@@ -1114,7 +1114,7 @@ function RoomCard({
                         // eslint-disable-next-line @next/next/no-img-element
                         // A card in a list, not a full-bleed hero: 640×400 covers it at twice
                         // the pixel density and costs less than half the bytes.
-                        <img src={hotelImage(photo, HOTEL_IMAGE_SIZE.card)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                        <img loading="lazy" decoding="async" src={hotelImage(photo, HOTEL_IMAGE_SIZE.card)} alt="" className="absolute inset-0 h-full w-full object-cover" />
                     )}
                     {photoCount > 0 && (
                         <button

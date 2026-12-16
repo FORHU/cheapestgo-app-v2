@@ -4,7 +4,6 @@ import localFont from 'next/font/local';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ClientMonitoring } from './client-monitoring';
 import './globals.css';
-import 'mapbox-gl/dist/mapbox-gl.css';
 import { Providers } from '@/shared/components/providers';
 import { AuthListener } from '@/shared/auth/AuthListener';
 import { ExchangeRateListener } from '@/shared/components/ExchangeRateListener';
@@ -47,6 +46,7 @@ const jetbrainsMono = localFont({
     ],
     weight: '100 800',
     variable: '--font-mono',
+    preload: false,
     display: 'optional',
     fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
 });
@@ -55,6 +55,7 @@ const fredoka = localFont({
     src: './fonts/Fredoka.woff2',
     weight: '300 700',
     variable: '--font-fredoka',
+    preload: false,
     display: 'swap',
     fallback: ['system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
 });
@@ -68,6 +69,7 @@ const openSans = localFont({
     ],
     weight: '300 800',
     variable: '--font-open-sans',
+    preload: false,
     display: 'swap',
     fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
 });

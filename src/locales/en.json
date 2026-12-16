@@ -2249,6 +2249,7 @@
     "nights": "{count, plural, one {# night} other {# nights}}",
     "listView": "List View",
     "mapView": "Map View",
+    "openInteractiveMap": "Explore interactive map",
     "metaTitle": "Search hotels and stays",
     "golf": {
       "findCourse": "Search courses, cities, countries…",
@@ -2313,8 +2314,14 @@
       "q4": "What currencies does CheapestGo support?",
       "a4": "CheapestGo supports multiple currencies and automatically converts prices based on your preference so you can always see costs in your local currency."
     },
-    "homeTitle": "Discover and Book Your Next Global Journey",
-    "homeDescription": "Discover the best travel deals globally. Plan your flights and hotels easily, save money, and start exploring the world."
+    "homeTitle": "Compare Cheap Hotels and Flights",
+    "homeDescription": "Compare hotel rates and airfares side by side. Find the cheapest hotels and flights available for your travel dates, then book your trip.",
+    "staysTitle": "Compare cheap hotels",
+    "staysDescription": "Search by destination and dates to find the cheapest hotels available for your stay. Compare room types and nightly rates before you book.",
+    "flightsTitle": "Compare cheap flights",
+    "flightsDescription": "Choose your airports and travel dates to compare airfares and find the cheapest flights for your route.",
+    "legalTitle": "Legal and booking policies",
+    "legalDescription": "Read our booking terms, privacy policy, cookie policy, and refund and cancellation rules."
   },
   "theme": {
     "switchToDark": "Switch to dark mode",
@@ -2900,6 +2907,7 @@
     "singular": "Destination",
     "plural": "Destinations",
     "hotelsAvailableFor": "Hotels available for {from} — {to}",
+    "metaDescription": "Compare hotel prices in {place} and find a stay that fits your dates and budget.",
     "metaTitle": "Hotels in {place}"
   },
   "documents": {

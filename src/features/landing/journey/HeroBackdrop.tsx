@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
+import { SHORT_SCREEN_QUERY } from './useJourneyProgress';
 
 /** How far the wing layer may shift toward the pointer, in either axis. Small on purpose —
  *  this is meant to be noticed on the second look, not the first. */
@@ -57,18 +58,16 @@ export function HeroBackdrop() {
 
     return (
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-            <Image
-                src="/images/hero/wing-bg-1920.webp"
-                sizes="100vw"
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-35"
-                width={1920}
-                height={1280}
-                priority
-                fetchPriority="high"
-                decoding="async"
-                draggable={false}
-            />
+            <picture>
+                <source media={`${SHORT_SCREEN_QUERY}, (prefers-reduced-motion: reduce)`}
+                    srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img {...getImageProps({
+                    src: '/images/hero/wing-bg-1920.webp', width: 1920, height: 1280, sizes: '100vw',
+                    alt: '', loading: 'eager', fetchPriority: 'high', draggable: false,
+                    className: 'absolute inset-0 h-full w-full object-cover opacity-35',
+                }).props} alt="" />
+            </picture>
 
             {/* Hidden below the breakpoint where the parallax is tuned for a landscape
                 viewport anyway — a phone gets the plain dimmed photo above, same as before. */}
@@ -88,7 +87,7 @@ export function HeroBackdrop() {
                             className="h-full w-full object-cover opacity-60"
                             width={1920}
                             height={1280}
-                            loading="eager"
+                            loading="lazy"
                             decoding="async"
                             draggable={false}
                         />

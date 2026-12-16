@@ -781,7 +781,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                     {t('orPickOne')}
                                 </div>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'var(--ss-tiles,repeat(4,minmax(0,1fr)))', gap: '12px', maxWidth: '880px' }}>
-                                    {picks.map((p) => {
+                                    {picks.map((p, i) => {
                                         const chosen = stay?.type === 'city' && stay.title === p.city;
                                         return (
                                             <button
@@ -796,7 +796,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                                     boxShadow: chosen ? `0 0 0 3px ${BRAND.accent}` : `inset 0 0 0 1px ${BRAND.glassBorder}`,
                                                 }}
                                             >
-                                                <Image src={p.image} alt="" fill sizes="(max-width: 640px) 45vw, 220px" style={{ objectFit: 'cover' }} />
+                                                <Image src={p.image} alt="" fill loading={i < 2 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} sizes="(max-width: 640px) 45vw, 220px" style={{ objectFit: 'cover' }} />
                                                 <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,0,0,.78),transparent 62%)' }} />
                                                 <span style={{ position: 'absolute', left: '12px', right: '12px', bottom: '10px', display: 'flex', flexDirection: 'column' }}>
                                                     <span style={{ fontWeight: 700, fontSize: '16px' }}>{p.city}</span>

@@ -20,5 +20,5 @@ import { env } from '@/shared/lib/env';
  */
 export function TravelpayoutsDrive({ src = env.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC }: { src?: string }) {
     if (!src) return null;
-    return <Script id="travelpayouts-drive" src={src} strategy="afterInteractive" data-cmp-ab="2" />;
+    return <Script id="travelpayouts-drive" src={src} strategy="lazyOnload" data-cmp-ab="2" />;
 }
