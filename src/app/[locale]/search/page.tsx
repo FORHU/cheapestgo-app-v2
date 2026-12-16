@@ -29,6 +29,8 @@ import { cn } from '@/shared/lib/cn';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { SearchTopBar } from '@/features/search/components/search-top-bar';
+import { HotelReferrals } from '@/features/referrals/components/hotel-referrals';
+import { klookSearchFrom } from '@/features/referrals/lib/klook';
 import { readSearchCache, writeSearchCache, readSearchView, writeSearchView } from '@/features/search/lib/search-cache';
 import { StayEditor, type Stay } from '@/features/search/components/stay-editor';
 import { ACCENT, SORT_OPTIONS, sortPalette, type SortValue } from '@/features/search/components/search-chrome';
@@ -613,6 +615,13 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const canonicalCity = searchParams.get('canonicalCity') ?? '';
     const rung          = searchParams.get('rung')         ?? '';
     const searchQs    = searchParams.toString();
+
+    // Klook's offers for this search (features/referrals): the map bar's menu and the list's
+    // section. The stay is the one the page resolved, the same dates it is quoting.
+    const klookSearch = useMemo(
+        () => klookSearchFrom({ destination, canonicalCity, countryCode, checkIn, checkOut, adults, rooms }),
+        [destination, canonicalCity, countryCode, checkIn, checkOut, adults, rooms],
+    );
 
     const [hotels, setHotels]                   = useState<MappableProperty[]>([]);
     const [status, setStatus]                   = useState<StreamStatus>(hotelId ? 'loading' : 'idle');
@@ -1699,6 +1708,8 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             onFiltersChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                             onFiltersReset={() => setListFilters(EMPTY_FILTERS)}
                         />
+                        {/* Klook's offers for the city, apart from our own results, their sort and filters. */}
+                        <HotelReferrals search={klookSearch} className="mt-10" />
                     </div>
                 </div>
             </motion.div>
@@ -1769,6 +1780,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         onViewChange={setViewMode}
                         filters={{ open: filtersOpen, activeCount: activeFilterCount, onToggle: () => setFiltersOpen(v => !v) }}
                         pois={{ on: showPois, onToggle: () => setShowPois(v => !v) }}
+                        klook={klookSearch}
                         // The map covers the app header, so this bar is the only
                         // place on the screen these two can be reached from.
                         showRegionControls
