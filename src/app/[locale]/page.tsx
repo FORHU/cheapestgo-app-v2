@@ -1,7 +1,6 @@
 export const revalidate = 300;
 
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import type { CSSProperties } from 'react';
 import { brandProfile } from '@/shared/lib/brand';
 import { getBrandName } from '@/shared/lib/brand.server';
@@ -30,7 +29,6 @@ import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
 import { TravelpayoutsDrive } from '@/features/partners/components/travelpayouts-drive';
-import { Journey } from '@/features/landing/journey/Journey';
 import { JourneySection } from '@/features/landing/journey/journey-section';
 
 /**
@@ -89,11 +87,9 @@ export default async function HomePage() {
             {/* The Journey stands where the looping backdrop video used to: it paints the
                 fixed world behind the page and reserves the scroll distance the journey
                 needs. */}
-            <Suspense fallback={<Journey showcaseStays={{}} />}>
-                <JourneySection />
-            </Suspense>
+            <JourneySection />
 
-            <div className="relative z-[1] mt-auto">
+            <div className="relative z-[1] mt-auto max-sm:[content-visibility:auto] max-sm:[contain-intrinsic-size:auto_420px]">
                 <LandingFooter />
             </div>
         </main>

@@ -2249,6 +2249,7 @@
     "nights": "{count}박",
     "listView": "목록 보기",
     "mapView": "지도 보기",
+    "openInteractiveMap": "대화형 지도 열기",
     "metaTitle": "호텔·숙소 검색",
     "golf": {
       "findCourse": "골프장, 도시, 국가 검색…",
@@ -2313,8 +2314,14 @@
       "q4": "CheapestGo는 어떤 통화를 지원하나요?",
       "a4": "CheapestGo는 다양한 통화를 지원하며 설정에 따라 자동으로 가격을 변환해 현지 통화로 확인할 수 있습니다."
     },
-    "homeTitle": "다음 여행지를 찾아 예약하세요",
-    "homeDescription": "전 세계 최고의 여행 특가를 만나보세요. 항공편과 호텔을 손쉽게 계획하고, 비용을 아끼고, 세계를 탐험해 보세요."
+    "homeTitle": "호텔 최저가와 저렴한 항공권 비교",
+    "homeDescription": "여행 날짜에 맞는 호텔 요금과 항공권 가격을 비교하고 원하는 여행을 예약하세요.",
+    "staysTitle": "호텔 최저가 비교",
+    "staysDescription": "목적지와 숙박 날짜를 입력하고 객실 유형과 1박 요금을 비교하세요.",
+    "flightsTitle": "저렴한 항공권 비교",
+    "flightsDescription": "출발지와 도착지, 여행 날짜를 선택하고 노선별 항공권 최저가를 확인하세요.",
+    "legalTitle": "이용약관 및 예약 정책",
+    "legalDescription": "예약 이용약관, 개인정보 처리방침, 쿠키 정책 및 취소·환불 규정을 확인하세요."
   },
   "theme": {
     "switchToDark": "다크 모드로 전환",
@@ -2900,6 +2907,7 @@
     "singular": "여행지",
     "plural": "여행지",
     "hotelsAvailableFor": "{from} — {to} 이용 가능한 호텔",
+    "metaDescription": "{place} 호텔 요금을 비교하고 여행 날짜와 예산에 맞는 숙소를 찾아보세요.",
     "metaTitle": "{place} 호텔"
   },
   "documents": {

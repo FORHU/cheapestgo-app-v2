@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import MapboxMap, {
     type MapRef,
     type MapProps as MapboxMapProps,

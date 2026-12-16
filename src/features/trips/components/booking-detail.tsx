@@ -1,5 +1,6 @@
 'use client';
 
+import { useHydrated } from '@/shared/hooks/useHydrated';
 import { useTranslations } from 'next-intl';
 import { SpecialRequestsForm, ShareBookingForm } from './booking-self-service';
 import { DocumentLinks } from './travel-documents';
@@ -79,7 +80,7 @@ function DetailColumns({ main, side }: { main: React.ReactNode; side: React.Reac
 }
 
 function fmtDate(s: string, opts?: Intl.DateTimeFormatOptions) {
-    return new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', ...opts });
+    return new Date(s).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', ...opts });
 }
 
 // ─── Hotel Detail ─────────────────────────────────────────────────────────────
@@ -314,14 +315,17 @@ function FlightDetail({ booking, onSuccess }: FlightDetailProps) {
 
 interface BookingDetailProps {
     id: string;
+    initialBooking?: AnyBooking | null;
 }
 
-export function BookingDetail({ id }: BookingDetailProps) {
+export function BookingDetail({ id, initialBooking = null }: BookingDetailProps) {
+    const hydrated = useHydrated();
     const tAll = useTranslations();
     const t = useTranslations('trips');
     const router = useRouter();
-    const [booking, setBooking] = useState<AnyBooking | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [updatedBooking, setBooking] = useState<AnyBooking | null>(null);
+    const booking = updatedBooking ?? initialBooking;
+    const [isLoading, setIsLoading] = useState(!initialBooking);
     const [error, setError] = useState<string | null>(null);
 
     const fetchBooking = useCallback(() => {
@@ -342,9 +346,10 @@ export function BookingDetail({ id }: BookingDetailProps) {
     }, [id, router]);
 
     useEffect(() => {
-        fetchBooking();
-    }, [fetchBooking]);
+        if (!initialBooking) fetchBooking();
+    }, [fetchBooking, initialBooking]);
 
+    const waitingForLocalTime = booking?.type === 'flight' && !hydrated;
     // The reference to quote to support: ours for a stay, the airline's for a flight.
     const reference = booking?.type === 'hotel' ? booking.booking_id : booking?.pnr;
 
@@ -370,7 +375,7 @@ export function BookingDetail({ id }: BookingDetailProps) {
                 )}
             </div>
 
-            {isLoading && !booking && (
+            {((isLoading && !booking) || waitingForLocalTime) && (
                 <div className="space-y-5">
                     <BookingCardSkeleton />
                     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -393,7 +398,7 @@ export function BookingDetail({ id }: BookingDetailProps) {
                 />
             )}
 
-            {booking && (
+            {booking && !waitingForLocalTime && (
                 booking.type === 'hotel'
                     ? <HotelDetail booking={booking} />
                     : <FlightDetail booking={booking} onSuccess={fetchBooking} />

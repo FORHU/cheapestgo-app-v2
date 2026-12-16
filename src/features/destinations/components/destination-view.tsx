@@ -7,6 +7,8 @@
  * cannot export `generateMetadata`, so the page declared no canonical and no hreflang.
  */
 
+import Image from 'next/image';
+import { POPULAR_DESTINATIONS } from '@/shared/lib/destinations';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, use } from 'react';
 import { Header } from '@/shared/components/header';
@@ -40,6 +42,7 @@ export function DestinationView({ params }: Props) {
     const { slug } = use(params);
 
     const destination = slugToDestination(slug);
+    const cover = POPULAR_DESTINATIONS.find((place) => place.id === slug)?.imagePath;
     const checkIn     = offsetDate(1);
     const checkOut    = offsetDate(4);
 
@@ -163,7 +166,8 @@ export function DestinationView({ params }: Props) {
 
             {/* Hero */}
             <div className="relative bg-gradient-to-br from-blue-700 to-indigo-800 text-white py-16 px-4 text-center overflow-hidden">
-                <div className="absolute inset-0 bg-black/20" />
+                {cover && <Image src={cover} alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className="object-cover" />}
+                <div className={cover ? 'absolute inset-0 bg-slate-950/65' : 'absolute inset-0 bg-black/20'} />
                 <div className="relative max-w-2xl mx-auto space-y-3">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 rounded-full text-xs font-medium backdrop-blur-sm">
                         <MapPin size={11} />

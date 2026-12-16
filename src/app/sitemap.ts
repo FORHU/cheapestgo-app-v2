@@ -41,6 +41,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ...localeVariants('/',        { changeFrequency: 'daily',   priority: 1 }),
         ...localeVariants('/deals',   { changeFrequency: 'daily',   priority: 0.9 }),
 
+        ...['/search', '/flights', '/about', '/help', '/legal'].flatMap(path => localeVariants(path)),
+
         // Legal
         ...localeVariants('/terms',   { changeFrequency: 'monthly', priority: 0.4 }),
         ...localeVariants('/privacy', { changeFrequency: 'monthly', priority: 0.4 }),
