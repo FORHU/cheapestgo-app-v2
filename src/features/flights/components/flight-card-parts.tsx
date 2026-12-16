@@ -4,9 +4,8 @@ import React, { useState } from 'react';
 import { Plane } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 
-// The pieces of the flight card that other cards draw too: the trip cards, and the route line of the
-// recommendations' offer cards. Apart from the card itself, so a page that shows only these does not
-// load it.
+// The pieces of the flight card that other cards draw too: the trip cards. Apart from the card
+// itself, so a page that shows only these does not load it.
 
 /** Select Now, and the stop marker on the route line: the brand gradient. */
 export const CHIP = 'bg-linear-to-r from-blue-600 to-cyan-500 text-white';

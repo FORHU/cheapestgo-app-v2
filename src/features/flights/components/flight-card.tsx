@@ -1,11 +1,13 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plane, Luggage, BaggageClaim, Armchair, ChevronDown, ChevronUp, BadgeDollarSign } from 'lucide-react';
-import type { FlightOffer } from '@/shared/types';
+import { Plane, Luggage, BaggageClaim, Armchair, ChevronDown, ChevronUp, BadgeDollarSign, ExternalLink } from 'lucide-react';
+import { isReferralOffer, type FlightOffer, type ReferralFlightOffer } from '@/shared/types';
+import { REFERRAL_PARTNERS, partnerRedirectHref } from '@/features/referrals/lib/partners';
+import type { Locale } from '@/i18n/routing';
 import { cn } from '@/shared/lib/cn';
 import { SaveButton } from './SaveButton';
 import { useUserCurrency } from '@/shared/stores/search.store';
@@ -61,6 +63,12 @@ export interface FlightCardProps {
     checkingPrice?: boolean;
     /** Marked as the cheapest or the fastest of the results — on a phone, a badge by the airline. */
     highlight?: OfferHighlight;
+    /**
+     * Told when "Book on Aviasales" is clicked on a referral offer (`offer.source === 'aviasales'`),
+     * for analytics. The link itself opens our "Taking you to Aviasales" page in a new tab, which
+     * goes on to the partner: the fare is booked there, not here.
+     */
+    onReferralClick?: (offer: ReferralFlightOffer) => void;
 }
 
 /** The badge's colours: the cheapest in the refund line's green, the fastest in the brand's blue. */
@@ -69,13 +77,14 @@ const HIGHLIGHT_TONE: Record<OfferHighlight, string> = {
     fastest:  'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300',
 };
 
-export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, isSelected = false, checkingPrice = false, highlight }: FlightCardProps) {
+export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, isSelected = false, checkingPrice = false, highlight, onReferralClick }: FlightCardProps) {
     const tAll = useTranslations();
     const formatFlightDuration = (minutes?: number) => formatDuration(minutes, {
         hoursMinutes: (hours, mins) => tAll('flights.durationParts.hoursMinutes', { hours, minutes: mins }),
         minutesOnly: (mins) => tAll('flights.durationParts.minutesOnly', { minutes: mins }),
     });
     const router = useRouter();
+    const locale = useLocale() as Locale;
     const [expanded, setExpanded] = useState(false);
 
     // Every price on the card in the currency the traveller picked. Until the rates are live
@@ -112,6 +121,10 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
     const priceTotal = offer.price?.total ?? 0;
     const currency = offer.price?.currency ?? 'USD';
     const pricePerPerson = offer.price?.pricePerAdult ?? (adults > 0 ? priceTotal / adults : priceTotal);
+
+    // A partner's fare: booked on its site, with a price it found recently rather than a live one.
+    const referral = isReferralOffer(offer) ? offer : null;
+    const partnerName = referral ? REFERRAL_PARTNERS[referral.referral.partner].name : '';
 
     const handleSelect = (selectedOffer: FlightOffer) => {
         if (onSelect) {
@@ -225,7 +238,8 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                     {/* The fare's facts: on a phone, the refund terms and the bags as two chips; on the
                         desktop, all of them in a line with their icons. */}
                     <div className={cn('col-span-full row-start-3 mt-3 flex flex-wrap items-center gap-1.5 text-[12px] md:mt-[18px] md:gap-x-[18px] md:gap-y-1.5 md:text-[14px]', MUTED)}>
-                        <span className={cn(fact, chip, isRefundable ? 'text-emerald-600 dark:text-emerald-400' : chipText)}>{refundLabel}</span>
+                        {/* A referral fare's terms are the partner's to state: none is claimed here. */}
+                        {!referral && <span className={cn(fact, chip, isRefundable ? 'text-emerald-600 dark:text-emerald-400' : chipText)}>{refundLabel}</span>}
                         <span className={cn(fact, 'capitalize max-md:hidden')}><Armchair size={15} className={factIcon} />{cabin}</span>
                         {primary.aircraft && <span className={cn(fact, 'max-md:hidden')}><Plane size={15} className={factIcon} />{primary.aircraft}</span>}
                         {offer.baggage?.cabinBag != null && (
@@ -291,6 +305,9 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                                 <span className={cn('text-[15px] max-md:hidden', MUTED)}> / person</span>
                             </p>
                             <p className={cn('mt-1 text-[13px] first-letter:uppercase max-md:hidden', MUTED)}>{tAll('flights.card.includesTaxes')}</p>
+                            {referral?.referral.recentlyFound && (
+                                <p className={cn('mt-0.5 text-[11px] md:mt-1 md:text-[12px]', MUTED)}>{tAll('flights.referrals.recentlyFound')}</p>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => setExpanded(!expanded)}
@@ -300,6 +317,24 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                                 {tAll('flights.card.flightDetails')}
                             </button>
                         </div>
+                        {referral ? (
+                            <a
+                                href={partnerRedirectHref(referral.referral.partner, referral.referral.deepLink, locale)}
+                                target="_blank"
+                                rel="sponsored noopener"
+                                onClick={() => onReferralClick?.(referral)}
+                                className={cn(
+                                    'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-[14px] font-semibold whitespace-nowrap transition-opacity hover:opacity-85',
+                                    'md:h-[42px] md:w-full md:rounded-full md:px-6 md:text-[15px] md:font-medium',
+                                    CHIP,
+                                )}
+                            >
+                                {tAll('flights.referrals.bookOn', { partner: partnerName })}
+                                <ExternalLink aria-hidden className="size-4 shrink-0" />
+                                {/* The space keeps a screen reader from running the two together. */}
+                                <span className="sr-only">{' '}{tAll('flights.referrals.opensNewTab')}</span>
+                            </a>
+                        ) : (
                         <button
                             type="button"
                             onClick={() => handleSelect(offer)}
@@ -317,6 +352,7 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                                 </>
                             )}
                         </button>
+                        )}
                     </div>
                 </div>
             </div>

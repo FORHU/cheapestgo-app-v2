@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, Suspense, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,9 +10,6 @@ import Image from 'next/image';
 import type { MappableProperty, ApiHotel } from '@/shared/components/map/types';
 import { toMappable, applyContentPatch, isWithinKm, type ContentPatch } from '@/shared/components/map/toMappable';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
-import { TripPriceComparison } from '@/features/recommendations/components/trip-price-comparison';
-import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
-import { hotelSearchRequest, searchStripRequest } from '@/features/recommendations/lib/build-request';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
 import { HotelFilters, type HotelFiltersState } from '@/features/hotels/components/hotel-filters';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
@@ -717,7 +714,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     }, [hotelId, bboxParam]);
 
     const currency   = useUserCurrency();
-    const locale     = useLocale();
     /**
      * Only the card rail asks in JS — its width is a value, not a class. The
      * rest of the phone layout is plain `md:` breakpoints, which are already
@@ -1044,25 +1040,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             currency,
         })),
     [sorted, currency]);
-
-    /**
-     * The price comparison's request, once the stream has finished: while it runs, the list (and
-     * so the request) changes with every batch. The builder sends the cheapest ten priced stays,
-     * not the order on screen, so re-sorting builds an equal body and asks nothing new.
-     */
-    const compareRequest = useMemo(() => (status !== 'done' ? null : hotelSearchRequest({
-        destination,
-        countryCode,
-        checkIn,
-        checkOut,
-        adults:   Number(adults),
-        children: Number(children),
-        currency,
-        locale,
-        hotels:   listHotels,
-    })), [status, destination, countryCode, checkIn, checkOut, adults, children, currency, locale, listHotels]);
-    /** The "Picked for your trip" strip asks about the same search. */
-    const stripRequest = useMemo(() => searchStripRequest(compareRequest), [compareRequest]);
 
     /**
      * Price bounds for the filter panel's slider, in the user's own currency —
@@ -1712,11 +1689,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     edges at every width. */}
                 <div className={cn('py-6', SHELL_GUTTER)}>
                     <div className={cn('w-full', SHELL_CAP)}>
-                        <TripRecommendations
-                            request={stripRequest}
-                            hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
-                            className="mb-6"
-                        />
                         <HotelResults
                             hotels={listHotels as unknown as HotelResult[]}
                             loading={isLoading}
@@ -1726,12 +1698,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             filters={listFilters}
                             onFiltersChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                             onFiltersReset={() => setListFilters(EMPTY_FILTERS)}
-                            inFeedAds
-                        />
-                        <TripPriceComparison
-                            request={compareRequest}
-                            hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
-                            className="mt-8"
                         />
                     </div>
                 </div>

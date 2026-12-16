@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
@@ -17,10 +17,8 @@ import { BRAND, brandTheme } from '@/shared/lib/palette';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
-import { TripPriceComparison } from '@/features/recommendations/components/trip-price-comparison';
-import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
-import { AdBanner } from '@/features/ads/components/ad-banner';
-import { flightSearchRequest, searchStripRequest } from '@/features/recommendations/lib/build-request';
+import { RecommendedReferrals } from '@/features/referrals/components/recommended-referrals';
+import type { ReferralFlightsQuery } from '@/features/referrals/api/referral-flights.api';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
 import { FlightSearchTopBar } from '@/features/flights/components/flight-search-top-bar';
 import { PriceAlertButton } from '@/features/flights/components/PriceAlertButton';
@@ -515,39 +513,31 @@ export function FlightSearchClient() {
     // "Seoul (ICN)" from the search bar reads as "Seoul" in "Flights to …"; a bare code stays a code.
     const destinationCity = params.destination.replace(/\s*\([A-Z]{3}\)\s*$/, '') || params.destination;
 
-    const locale = useLocale();
     /**
-     * The price comparison's request, once the fares are in. Prices go in the currency the cards
-     * print (`shownCurrency`); a fare the page cannot show in it yet is left out.
+     * The same search for the "Recommended Referrals" section: the route this search resolved, its
+     * dates, travellers and cabin exactly as Duffel is asked, and the currency the cards print in.
+     * Asked as the page runs the search, beside Duffel and never waiting for it; none when the
+     * route cannot be resolved, which the search refuses too.
      */
-    const compareRequest = useMemo(() => (state.status !== 'success' ? null : flightSearchRequest({
-        destinationCity,
-        destinationIata: resolveIATA(params.destination),
-        originIata:      resolveIATA(params.origin),
-        departDate:      params.departure,
-        returnDate:      params.tripType === 'round-trip' ? params.returnDate : undefined,
-        adults:          params.adults,
-        children:        params.children,
-        currency:        shownCurrency,
-        locale,
-        offers:          allOffers,
-        priceOf: (offer) => {
-            const shown = convertForDisplay(offer.price.total, offer.price.currency, userCurrency);
-            return shown.currency === shownCurrency ? shown.amount : null;
-        },
-    })), [
-        state.status, destinationCity, params.destination, params.origin, params.departure,
-        params.tripType, params.returnDate, params.adults, params.children,
-        shownCurrency, userCurrency, locale, allOffers,
+    const referralQuery = useMemo<ReferralFlightsQuery | null>(() => {
+        const origin = resolveIATA(params.origin);
+        const destination = resolveIATA(params.destination);
+        if (!origin || !destination || origin === destination) return null;
+        return {
+            origin,
+            destination,
+            departureDate: params.departure,
+            returnDate:    params.returnDate || null,
+            adults:        params.adults,
+            children:      params.children,
+            infants:       params.infants,
+            cabinClass:    params.cabin,
+            currency:      userCurrency,
+        };
+    }, [
+        params.origin, params.destination, params.departure, params.returnDate,
+        params.adults, params.children, params.infants, params.cabin, userCurrency,
     ]);
-    /** The "Picked for your trip" strip asks about the same search. */
-    const stripRequest = useMemo(() => searchStripRequest(compareRequest), [compareRequest]);
-
-    /** Our own fare picked in the price comparison or the strip goes through its card's select: the fare is re-checked first. */
-    const pickFlight = useCallback((offerId: string) => {
-        const offer = allOffers.find((o) => o.offerId === offerId);
-        if (offer) void handleSelect(offer);
-    }, [allOffers, handleSelect]);
 
     const failed = state.status === 'timeout' || state.status === 'error';
 
@@ -623,6 +613,8 @@ export function FlightSearchClient() {
                     {state.status === 'error' && (
                         <div className="flex justify-center py-10"><ErrorBanner message={state.message} /></div>
                     )}
+                    {/* The partner's fares still stand when the airlines could not answer. */}
+                    {failed && <RecommendedReferrals query={referralQuery} className="mt-2" />}
 
                     {!failed && (
                         <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
@@ -725,7 +717,6 @@ export function FlightSearchClient() {
                                     </div>
                                 )}
 
-                                <TripRecommendations request={stripRequest} onFlightPick={pickFlight} className="mb-4" />
                                 {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
                                         <h3 className="font-medium text-slate-900 dark:text-white">{tAll('flights.results.noMatch')}</h3>
@@ -746,20 +737,11 @@ export function FlightSearchClient() {
                                         checkingOfferId={revalidating}
                                         highlights={highlights}
                                         skeletonCount={8}
-                                        inFeedAds
                                     />
                                 )}
-                                <TripPriceComparison request={compareRequest} onFlightPick={pickFlight} className="mt-8" />
-                            </div>
-
-                            {/* The half-page banner, held beside the results as they scroll, under
-                                the same sticky offset as the filters. Only from 1360px: under that,
-                                a 300px column beside the filters leaves the results narrower than
-                                their cards are laid out for. */}
-                            <div className="hidden w-[300px] shrink-0 self-stretch min-[1360px]:block">
-                                <div className="sticky top-24">
-                                    <AdBanner slot="flight_results_sidebar" className="text-slate-500 dark:text-white/60" />
-                                </div>
+                                {/* Under the flight offers, and apart from them: their sort and
+                                    filters never reach it, and its offers never join theirs. */}
+                                <RecommendedReferrals query={referralQuery} className="mt-8" />
                             </div>
                         </div>
                     )}

@@ -640,6 +640,7 @@
       "price": "Price",
       "saveUpTo": "Save up to 8%",
       "searchError": "Search Error",
+      "showMore": "Show More ({count} remaining)",
       "slowBody": "Flight providers are responding slowly. Please try again.",
       "slowHint": "Providers are responding slowly. Hang tight.",
       "slowTitle": "Search is taking longer than usual",
@@ -769,6 +770,21 @@
       "swap": "Swap origin and destination",
       "changeTrip": "Change dates and travellers",
       "cabin": "Cabin"
+    },
+    "referrals": {
+      "title": "Recommended Referrals",
+      "disclaimer": "These deals are booked on {partner}. Prices may change and are confirmed on the partner's site.",
+      "bookOn": "Book on {partner}",
+      "recentlyFound": "Recently found price",
+      "opensNewTab": "(opens in a new tab)",
+      "loading": "Finding partner fares…",
+      "redirect": {
+        "title": "Taking you to {partner}…",
+        "body": "You'll book and pay on {partner}. The price is confirmed there.",
+        "continue": "Not moving? Continue to {partner}",
+        "invalid": "This link can't be opened.",
+        "home": "Back to the home page"
+      }
     }
   },
   "footer": {
@@ -3221,62 +3237,6 @@
       "cancelling": "Cancelling…",
       "cancelFailed": "We couldn’t cancel this just now, and nothing has changed. Please try again.",
       "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement."
-    }
-  },
-  "recommendations": {
-    "title": "Picked for your trip",
-    "disclosure": "Prices and links from our partners are sponsored. We may earn a commission if you book with them, at no extra cost to you.",
-    "sponsored": "Sponsored",
-    "price": {
-      "nightly": "{price} / night",
-      "total": "{price} total",
-      "from": "from {price}"
-    },
-    "fromHint": "Indicative price from searches in the last 2 days. Current fares and availability may differ.",
-    "cta": {
-      "hotel": "View stay",
-      "flight": "Select flight",
-      "partner": "Open {brand}"
-    },
-    "partnerLine": {
-      "hotel": "Compare more stays on {brand}",
-      "flight": "Compare fares on {brand}",
-      "activity": "Tours and things to do on {brand}",
-      "esim": "Mobile data for your trip from {brand}",
-      "insurance": "Travel insurance from {brand}",
-      "transfer": "Airport transfers from {brand}",
-      "airport_service": "Fast track and lounges with {brand}"
-    },
-    "opensNewTab": "(opens in a new tab)",
-    "deal": {
-      "ends": "Ends {date}",
-      "code": "Code",
-      "copy": "Copy",
-      "copied": "Copied"
-    },
-    "compare": {
-      "title": "Compare prices",
-      "cheapest": "Cheapest",
-      "perNight": "{price} / night",
-      "perTraveller": "{price} / traveler",
-      "alsoCheck": "Also check prices on",
-      "seePrice": "Check {brand}",
-      "showMore": "Show more",
-      "showLess": "Show less"
-    },
-    "flightDeals": {
-      "title": "Flight deals from {city}",
-      "subtitle": "One-way fares found on {brand}"
-    }
-  },
-  "ads": {
-    "label": "Ad",
-    "sponsored": "Sponsored",
-    "region": "Advertisement",
-    "opensNewTab": "(opens in a new tab)",
-    "promo": {
-      "title": "Today's best hotel deals",
-      "cta": "See deals"
     }
   }
 }

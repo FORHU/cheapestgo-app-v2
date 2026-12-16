@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import {  AnimatePresence } from 'framer-motion';
 import { Search, AlertTriangle } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
@@ -9,14 +9,13 @@ import { StateScreen, stateActionClass } from '@/shared/components/StateScreen';
 import type { FlightOffer } from '@/shared/types';
 import type { OfferHighlight } from '../lib/filter-offers';
 import { FlightCard } from './flight-card';
-
-const PAGE_SIZE = 15;
+import { SHOW_MORE_STEP, ShowMoreButton, useShowMore } from './show-more';
 
 /**
  * The card's own shape, so nothing moves when results land: on a phone the airline's line, the
  * times, the chips and the price row; from `md` up the plate, itinerary and price column.
  */
-function FlightCardSkeleton({ index = 0 }: { index?: number }) {
+export function FlightCardSkeleton({ index = 0 }: { index?: number }) {
     const bar = 'rounded bg-slate-200 dark:bg-white/10';
     return (
         <>
@@ -108,35 +107,13 @@ export function FlightResults({
     highlights,
 }: FlightResultsProps) {
     const tAll = useTranslations();
-    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-    const [isAutoLoading, setIsAutoLoading] = useState(false);
-    const sentinelRef = useRef<HTMLDivElement>(null);
+    // Ten at first and ten more for each "Show More", back to ten for a new search, sort or filter.
+    // A button rather than loading more on scroll, so the list ends and what is under it (the
+    // "Recommended Referrals") can be reached.
+    const { shown, showMore, listRef } = useShowMore(offers.length, offers);
 
-    useEffect(() => { setVisibleCount(PAGE_SIZE); }, [offers]);
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && offers.length > visibleCount && !isAutoLoading) {
-                    setIsAutoLoading(true);
-                    setTimeout(() => {
-                        setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, offers.length));
-                        setIsAutoLoading(false);
-                    }, 1200);
-                }
-            },
-            { threshold: 0.1, rootMargin: '100px' }
-        );
-
-        if (sentinelRef.current) {
-            observer.observe(sentinelRef.current);
-        }
-
-        return () => observer.disconnect();
-    }, [offers.length, visibleCount, isAutoLoading]);
-
-    const visibleOffers = offers.slice(0, visibleCount);
-    const hasMore = offers.length > visibleCount;
+    const visibleOffers = offers.slice(0, shown);
+    const hasMore = offers.length > shown;
 
     // Loading state
     if (loading) {
@@ -193,13 +170,15 @@ export function FlightResults({
 
     // Results
     return (
-        <div className={cn('space-y-4', className)}>
+        <div ref={listRef} className={cn('space-y-4', className)}>
             <AnimatePresence mode="popLayout">
                 {visibleOffers.map((offer, idx) => (
                     <FlightCard
                         key={`${offer.offerId}-${idx}`}
                         offer={offer}
-                        index={idx}
+                        // The card's entrance waits on its index: counted within its group of ten,
+                        // so the 51st card does not wait a second and a half to appear.
+                        index={idx % SHOW_MORE_STEP}
                         onSelect={onSelect}
                         checkingPrice={checkingOfferId === offer.offerId}
                         highlight={highlights?.get(offer)}
@@ -207,26 +186,9 @@ export function FlightResults({
                 ))}
             </AnimatePresence>
 
-            <div ref={sentinelRef} className="h-1 w-full pointer-events-none" />
+            <ShowMoreButton shown={shown} total={offers.length} onClick={showMore} className="pt-4 pb-8" />
 
-
-            {(hasMore || isAutoLoading) && (
-                <div className="space-y-4 pb-8">
-                    <FlightCardSkeleton index={0} />
-                    <FlightCardSkeleton index={1} />
-                    <FlightCardSkeleton index={2} />
-                    <div className="flex flex-col items-center gap-2 py-4">
-                        <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 animate-pulse">
-                            <div className="w-1 h-1 rounded-full bg-indigo-500" />
-                            <p className="text-[10px] font-bold uppercase tracking-widest">
-                                Discovering more ({visibleOffers.length} / {offers.length})
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {!hasMore && !isAutoLoading && offers.length > 0 && (
+            {!hasMore && offers.length > 0 && (
                 <p className="pt-4 pb-12 text-center text-[12px] text-slate-400 dark:text-white/40">
                     All {offers.length} {offers.length === 1 ? 'flight' : 'flights'} shown
                 </p>

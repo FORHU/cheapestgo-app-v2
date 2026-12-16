@@ -729,70 +729,27 @@ do. Written by Claude (2026-11-18).
 | `hotels.filters.priceMinAboveMax` | Minimum can't be more than the maximum. | 최소 가격은 최대 가격보다 클 수 없습니다. | 最低料金は最高料金を超えられません。 | 最低价格不能高于最高价格。 |
 | `hotels.filters.priceMaxBelowMin` | Maximum can't be less than the minimum. | 최대 가격은 최소 가격보다 작을 수 없습니다. | 最高料金は最低料金を下回れません。 | 最高价格不能低于最低价格。 |
 
-## Partner offers — the strip and the price comparison
+## Recommended Referrals — flight search
 
-The "Picked for your trip" strip on the hotel search, flight search and property pages
-(2026-12-07); the price comparison and the flight deals share these. The disclosure is the line a
-reader relies on to tell our prices from paid ones. Review it first. Written by Claude.
-
-| Key | English | 한국어 | 日本語 | 中文 |
-|-----|---------|--------|--------|------|
-| `recommendations.title` | Picked for your trip | 여행 맞춤 추천 | あなたの旅へのおすすめ | 为您的旅程精选 |
-| `recommendations.disclosure` | Prices and links from our partners are sponsored. We may earn a commission if you book with them, at no extra cost to you. | 제휴사의 가격과 링크는 스폰서 콘텐츠입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다. | 提携先の料金とリンクはスポンサーによるものです。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。 | 合作伙伴的价格和链接为赞助内容。若您通过其预订，我们可能获得佣金，您无需额外付费。 |
-| `recommendations.sponsored` | Sponsored | 스폰서 | スポンサー | 赞助 |
-| `recommendations.price.nightly` | {price} / night | 1박 {price} | 1泊 {price} | {price} / 晚 |
-| `recommendations.price.total` | {price} total | 총 {price} | 合計 {price} | 共 {price} |
-| `recommendations.price.from` | from {price} | {price}부터 | {price}〜 | {price} 起 |
-| `recommendations.fromHint` | Indicative price from searches in the last 2 days. Current fares and availability may differ. | 최근 2일간의 검색 결과를 바탕으로 한 참고 요금입니다. 현재 요금과 좌석 상황은 다를 수 있습니다. | 過去2日間の検索結果に基づく参考料金です。現在の料金や空席状況とは異なる場合があります。 | 基于近 2 天搜索结果的参考价格，当前票价和余位可能有所不同。 |
-| `recommendations.cta.hotel` | View stay | 숙소 보기 | 宿泊施設を見る | 查看住宿 |
-| `recommendations.cta.flight` | Select flight | 항공편 선택 | このフライトを選択 | 选择航班 |
-| `recommendations.cta.partner` | Open {brand} | {brand}에서 보기 | {brand}で見る | 前往 {brand} |
-| `recommendations.partnerLine.hotel` | Compare more stays on {brand} | {brand}에서 더 많은 숙소 비교 | {brand}でほかの宿泊施設を比較 | 在 {brand} 比较更多住宿 |
-| `recommendations.partnerLine.flight` | Compare fares on {brand} | {brand}에서 항공권 요금 비교 | {brand}で航空券を比較 | 在 {brand} 比较机票价格 |
-| `recommendations.partnerLine.activity` | Tours and things to do on {brand} | {brand}의 투어 및 즐길 거리 | {brand}のツアー・アクティビティ | {brand} 上的旅游团和活动 |
-| `recommendations.partnerLine.esim` | Mobile data for your trip from {brand} | {brand}의 여행용 모바일 데이터 | {brand}の旅行用モバイルデータ | {brand} 的旅行流量 |
-| `recommendations.partnerLine.insurance` | Travel insurance from {brand} | {brand}의 여행자 보험 | {brand}の旅行保険 | {brand} 的旅行保险 |
-| `recommendations.partnerLine.transfer` | Airport transfers from {brand} | {brand}의 공항 픽업·샌딩 | {brand}の空港送迎 | {brand} 的机场接送 |
-| `recommendations.partnerLine.airport_service` | Fast track and lounges with {brand} | {brand}의 패스트트랙 및 라운지 | {brand}のファストトラック・ラウンジ | {brand} 的快速通道和贵宾室 |
-| `recommendations.opensNewTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
-| `recommendations.deal.ends` | Ends {date} | {date} 종료 | {date}まで | {date}截止 |
-| `recommendations.deal.code` | Code | 코드 | コード | 优惠码 |
-| `recommendations.deal.copy` | Copy | 복사 | コピー | 复制 |
-| `recommendations.deal.copied` | Copied | 복사됨 | コピーしました | 已复制 |
-
-## Ad slots
-
-The label over every ad slot ("Ad", which the brief gave as 광고 in Korean), the one among search
-results ("Sponsored"), the name a screen reader gives the slot, and our own promo that fills a slot
-no partner did. Korean "Sponsored" is 광고 as well, not 스폰서: 광고 is the label Korean shoppers
-read as paid placement, and the brief asks for it on every slot. Review it first. Written by Claude
-(2026-12-14).
+The Aviasales section under the flight offers, its "Book on Aviasales" link and the "Taking you to
+Aviasales…" page it opens (2026-12-15), and the "Show More" under both lists. The Korean title, 추천 제휴 항공권, was given by the product
+owner; everything else was written by Claude. The disclaimer is what tells a reader the fare is
+booked elsewhere: review it first.
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
-| `ads.label` | Ad | 광고 | 広告 | 广告 |
-| `ads.sponsored` | Sponsored | 광고 | スポンサー | 赞助 |
-| `ads.region` | Advertisement | 광고 | 広告 | 广告 |
-| `ads.opensNewTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
-| `ads.promo.title` | Today's best hotel deals | 오늘의 호텔 특가 | 本日のホテルお得情報 | 今日最佳酒店优惠 |
-| `ads.promo.cta` | See deals | 특가 보기 | お得情報を見る | 查看优惠 |
-
-## Price comparison — hotel and flight search
-
-The "Compare prices" section: our cheapest price and each partner fare, and links to partners that
-publish none. Written by Claude (2026-12-10).
-
-| Key | English | 한국어 | 日本語 | 中文 |
-|-----|---------|--------|--------|------|
-| `recommendations.compare.title` | Compare prices | 가격 비교 | 料金を比較 | 比较价格 |
-| `recommendations.compare.cheapest` | Cheapest | 최저가 | 最安値 | 最低价 |
-| `recommendations.compare.perNight` | {price} / night | 1박 {price} | 1泊 {price} | {price} / 晚 |
-| `recommendations.compare.perTraveller` | {price} per traveller | 1인 {price} | 1名 {price} | 每人 {price} |
-| `recommendations.compare.fromPerTraveller` | from {price} per traveller | 1인 {price}부터 | 1名 {price}〜 | 每人 {price} 起 |
-| `recommendations.compare.alsoCheck` | Also check prices on | 다른 사이트 가격도 확인해 보세요 | ほかのサイトの料金もチェック | 也可以在这些网站查看价格 |
-| `recommendations.compare.seePrice` | Check {brand} | {brand}에서 확인 | {brand}で確認 | 查看 {brand} |
-| `recommendations.compare.showAll` | Show all {count} prices | 가격 {count}개 모두 보기 | {count}件の料金をすべて表示 | 查看全部 {count} 个价格 |
-| `recommendations.compare.showFewer` | Show fewer | 간단히 보기 | 表示を減らす | 收起 |
+| `flights.referrals.title` | Recommended Referrals | 추천 제휴 항공권 | おすすめの提携航空券 | 推荐合作机票 |
+| `flights.referrals.disclaimer` | These deals are booked on {partner}. Prices may change and are confirmed on the partner's site. | 이 항공권은 {partner}에서 예약됩니다. 요금은 변동될 수 있으며 제휴사 사이트에서 최종 확인됩니다. | これらの航空券は{partner}で予約します。料金は変動する場合があり、提携先のサイトで確定します。 | 这些机票需在 {partner} 预订。价格可能变动，以合作伙伴网站确认的为准。 |
+| `flights.referrals.bookOn` | Book on {partner} | {partner}에서 예약 | {partner}で予約 | 在 {partner} 预订 |
+| `flights.referrals.recentlyFound` | Recently found price | 최근 확인된 요금 | 最近見つかった料金 | 近期查到的价格 |
+| `flights.referrals.opensNewTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
+| `flights.referrals.loading` | Finding partner fares… | 제휴 항공권을 찾는 중… | 提携先の航空券を検索中… | 正在查找合作伙伴机票… |
+| `flights.referrals.redirect.title` | Taking you to {partner}… | {partner} 사이트로 이동하는 중… | {partner}に移動しています… | 正在前往 {partner}… |
+| `flights.referrals.redirect.body` | You'll book and pay on {partner}. The price is confirmed there. | 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 您将在 {partner} 完成预订和付款，价格以该网站确认为准。 |
+| `flights.referrals.redirect.continue` | Not moving? Continue to {partner} | 이동되지 않나요? {partner} 사이트로 계속하기 | 移動しない場合は{partner}へ進む | 没有跳转？继续前往 {partner} |
+| `flights.referrals.redirect.invalid` | This link can't be opened. | 이 링크는 열 수 없습니다. | このリンクは開けません。 | 无法打开此链接。 |
+| `flights.referrals.redirect.home` | Back to the home page | 홈으로 돌아가기 | ホームに戻る | 返回首页 |
+| `flights.results.showMore` | Show More ({count} remaining) | 더 보기 ({count}개 남음) | さらに表示（残り{count}件） | 显示更多（还剩 {count} 个） |
 
 ## Booking emails and PDF receipts (api-v2)
 

@@ -640,6 +640,7 @@
       "price": "料金",
       "saveUpTo": "最大8%お得",
       "searchError": "検索エラー",
+      "showMore": "さらに表示（残り{count}件）",
       "slowBody": "航空会社の応答が遅くなっています。もう一度お試しください。",
       "slowHint": "提供元の応答が遅くなっています。少々お待ちください。",
       "slowTitle": "検索に通常より時間がかかっています",
@@ -769,6 +770,21 @@
       "swap": "出発地と到着地を入れ替える",
       "changeTrip": "日程と人数を変更",
       "cabin": "座席クラス"
+    },
+    "referrals": {
+      "title": "おすすめの提携航空券",
+      "disclaimer": "これらの航空券は{partner}で予約します。料金は変動する場合があり、提携先のサイトで確定します。",
+      "bookOn": "{partner}で予約",
+      "recentlyFound": "最近見つかった料金",
+      "opensNewTab": "（新しいタブで開きます）",
+      "loading": "提携先の航空券を検索中…",
+      "redirect": {
+        "title": "{partner}に移動しています…",
+        "body": "ご予約とお支払いは{partner}で行います。料金はそちらで確定します。",
+        "continue": "移動しない場合は{partner}へ進む",
+        "invalid": "このリンクは開けません。",
+        "home": "ホームに戻る"
+      }
     }
   },
   "footer": {
@@ -3221,62 +3237,6 @@
       "cancelling": "キャンセルしています…",
       "cancelFailed": "今はキャンセルできませんでした。変更はありません。もう一度お試しください。",
       "refunded": "{amount} を返金しました。明細に反映されるまで 5〜10 営業日かかる場合があります。"
-    }
-  },
-  "recommendations": {
-    "title": "あなたの旅へのおすすめ",
-    "disclosure": "提携先の料金とリンクはスポンサーによるものです。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。",
-    "sponsored": "スポンサー",
-    "price": {
-      "nightly": "1泊 {price}",
-      "total": "合計 {price}",
-      "from": "{price}〜"
-    },
-    "fromHint": "過去2日間の検索結果に基づく参考料金です。現在の料金や空席状況とは異なる場合があります。",
-    "cta": {
-      "hotel": "宿泊施設を見る",
-      "flight": "このフライトを選択",
-      "partner": "{brand}で見る"
-    },
-    "partnerLine": {
-      "hotel": "{brand}でほかの宿泊施設を比較",
-      "flight": "{brand}で航空券を比較",
-      "activity": "{brand}のツアー・アクティビティ",
-      "esim": "{brand}の旅行用モバイルデータ",
-      "insurance": "{brand}の旅行保険",
-      "transfer": "{brand}の空港送迎",
-      "airport_service": "{brand}のファストトラック・ラウンジ"
-    },
-    "opensNewTab": "（新しいタブで開きます）",
-    "deal": {
-      "ends": "{date}まで",
-      "code": "コード",
-      "copy": "コピー",
-      "copied": "コピーしました"
-    },
-    "compare": {
-      "title": "料金を比較",
-      "cheapest": "最安値",
-      "perNight": "1泊 {price}",
-      "perTraveller": "1名 {price}",
-      "alsoCheck": "ほかのサイトの料金もチェック",
-      "seePrice": "{brand}で確認",
-      "showMore": "さらに表示",
-      "showLess": "閉じる"
-    },
-    "flightDeals": {
-      "title": "{city}発の航空券セール",
-      "subtitle": "{brand}で見つかった片道運賃"
-    }
-  },
-  "ads": {
-    "label": "広告",
-    "sponsored": "スポンサー",
-    "region": "広告",
-    "opensNewTab": "（新しいタブで開きます）",
-    "promo": {
-      "title": "本日のホテルお得情報",
-      "cta": "お得情報を見る"
     }
   }
 }

@@ -34,16 +34,15 @@ vi.mock('@/shared/lib/http', () => ({
 vi.mock('@/shared/auth/store', () => ({ useAuthStore: () => ({ user: null, isLoading: false }) }));
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: vi.fn() }) }));
 // Not what is under test, and each brings a world of its own: the route and trip editors, the
-// currency and language menus, a price-alert subscription, the price comparison, the strip and the partner
-// banner (queries the app's root provider serves, tested in src/features/recommendations and
-// src/features/partners).
+// currency and language menus, a price-alert subscription, and the Recommended Referrals section
+// (its own query; tested in src/features/referrals). The stand-in shows the search it was given.
 vi.mock('@/features/flights/components/flight-search-top-bar', () => ({ FlightSearchTopBar: () => null }));
 vi.mock('@/features/flights/components/PriceAlertButton', () => ({ PriceAlertButton: () => null }));
-vi.mock('@/features/recommendations/components/trip-price-comparison', () => ({
-    TripPriceComparison: () => <div data-testid="price-comparison" />,
+vi.mock('@/features/referrals/components/recommended-referrals', () => ({
+    RecommendedReferrals: ({ query }: { query: unknown }) => (
+        <div data-testid="recommended-referrals" data-query={JSON.stringify(query)} />
+    ),
 }));
-vi.mock('@/features/recommendations/components/trip-recommendations', () => ({ TripRecommendations: () => null }));
-vi.mock('@/features/ads/components/ad-banner', () => ({ AdBanner: () => null }));
 
 import { FlightSearchClient } from '@/app/[locale]/flights/search/flight-search-client';
 
@@ -172,12 +171,46 @@ describe('a fare still on sale', () => {
     });
 });
 
-describe('the price comparison', () => {
-    it('comes after the results, at the bottom of the page', async () => {
+describe('the Recommended Referrals section', () => {
+    const referralQuery = () => JSON.parse(screen.getByTestId('recommended-referrals').dataset.query ?? 'null');
+
+    it('comes after the flight offers, at the bottom of the page', async () => {
         renderPage();
         const found = await screen.findAllByText('Yesterday Air', undefined, SHOWN);
-        const comparison = screen.getByTestId('price-comparison');
+        const section = screen.getByTestId('recommended-referrals');
         const last = found[found.length - 1];
-        expect(last.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(last.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("is asked the search Duffel is asked, at once and not after it", async () => {
+        post.mockImplementation(() => new Promise(() => {}));       // Duffel never answers
+        query = `origin=Manila&destination=Tokyo%20(NRT)&depart=${DEPART}&return=2027-12-01&adults=2&children=1&cabin=business`;
+        renderPage();
+        expect(referralQuery()).toEqual({
+            origin: 'MNL', destination: 'NRT', departureDate: DEPART, returnDate: '2027-12-01',
+            adults: 2, children: 1, infants: 0, cabinClass: 'business', currency: expect.any(String),
+        });
+        await waitFor(() => expect(searchCalls()).toHaveLength(1));
+        expect(searchCalls()[0][1]).toMatchObject({
+            origin: 'MNL', destination: 'NRT', departureDate: DEPART, returnDate: '2027-12-01',
+            adults: 2, children: 1, infants: 0, cabinClass: 'business',
+        });
+    });
+
+    it('stays when the airlines could not answer, under the error', async () => {
+        post.mockImplementation(async (path: string) => {
+            if (path === '/api/flights/search') return { offers: [], providersFailed: true };
+            throw new Error(`unexpected POST ${path}`);
+        });
+        renderPage();
+        expect(await screen.findByText(/could not reach the airlines/i, undefined, SHOWN)).toBeInTheDocument();
+        expect(referralQuery()).toMatchObject({ origin: 'MNL', destination: 'NRT' });
+    });
+
+    it('asks nothing for a route the search cannot resolve', async () => {
+        query = `origin=Nowhere&destination=NRT&depart=${DEPART}`;
+        renderPage();
+        expect(await screen.findByText(/tell us where/i, undefined, SHOWN)).toBeInTheDocument();
+        expect(referralQuery()).toBeNull();
     });
 });

@@ -30,7 +30,6 @@ import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
 import { TravelpayoutsDrive } from '@/features/partners/components/travelpayouts-drive';
-import { AdBanner } from '@/features/ads/components/ad-banner';
 import { Journey } from '@/features/landing/journey/Journey';
 import { JourneySection } from '@/features/landing/journey/journey-section';
 
@@ -95,14 +94,6 @@ export default async function HomePage() {
             </Suspense>
 
             <div className="relative z-[1] mt-auto">
-                {/* Below the hero and its search, never inside them: the Journey's hero and stage
-                    are fixed layers over the track, and this is the first place in the page's own
-                    flow after them. A client component that asks for its banner after load: the
-                    page itself is cached (revalidate) and the same for everyone, while the
-                    banner depends on the brand and the visitor's campaign. Below the fold only:
-                    until the Journey's track is measured this spot is in the first screen, and a
-                    box drawn there would be pushed out of it a moment later. */}
-                <AdBanner slot="landing_billboard" appearBelowFold className="mx-auto max-w-5xl px-4 pb-8 text-white/70" />
                 <LandingFooter />
             </div>
         </main>

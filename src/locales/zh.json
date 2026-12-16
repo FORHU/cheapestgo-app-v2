@@ -640,6 +640,7 @@
       "price": "价格",
       "saveUpTo": "最高省 8%",
       "searchError": "搜索出错",
+      "showMore": "显示更多（还剩 {count} 个）",
       "slowBody": "航班供应商响应缓慢，请重试。",
       "slowHint": "供应商响应缓慢，请稍候。",
       "slowTitle": "搜索用时比平常更长",
@@ -769,6 +770,21 @@
       "swap": "交换出发地和目的地",
       "changeTrip": "更改日期和出行人数",
       "cabin": "舱位"
+    },
+    "referrals": {
+      "title": "推荐合作机票",
+      "disclaimer": "这些机票需在 {partner} 预订。价格可能变动，以合作伙伴网站确认的为准。",
+      "bookOn": "在 {partner} 预订",
+      "recentlyFound": "近期查到的价格",
+      "opensNewTab": "（在新标签页中打开）",
+      "loading": "正在查找合作伙伴机票…",
+      "redirect": {
+        "title": "正在前往 {partner}…",
+        "body": "您将在 {partner} 完成预订和付款，价格以该网站确认为准。",
+        "continue": "没有跳转？继续前往 {partner}",
+        "invalid": "无法打开此链接。",
+        "home": "返回首页"
+      }
     }
   },
   "footer": {
@@ -3221,62 +3237,6 @@
       "cancelling": "正在取消…",
       "cancelFailed": "暂时无法取消，预订没有任何变化。请重试。",
       "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。"
-    }
-  },
-  "recommendations": {
-    "title": "为您的旅程精选",
-    "disclosure": "合作伙伴的价格和链接为赞助内容。若您通过其预订，我们可能获得佣金，您无需额外付费。",
-    "sponsored": "赞助",
-    "price": {
-      "nightly": "{price} / 晚",
-      "total": "共 {price}",
-      "from": "{price} 起"
-    },
-    "fromHint": "基于近 2 天搜索结果的参考价格，当前票价和余位可能有所不同。",
-    "cta": {
-      "hotel": "查看住宿",
-      "flight": "选择航班",
-      "partner": "前往 {brand}"
-    },
-    "partnerLine": {
-      "hotel": "在 {brand} 比较更多住宿",
-      "flight": "在 {brand} 比较机票价格",
-      "activity": "{brand} 上的旅游团和活动",
-      "esim": "{brand} 的旅行流量",
-      "insurance": "{brand} 的旅行保险",
-      "transfer": "{brand} 的机场接送",
-      "airport_service": "{brand} 的快速通道和贵宾室"
-    },
-    "opensNewTab": "（在新标签页中打开）",
-    "deal": {
-      "ends": "{date}截止",
-      "code": "优惠码",
-      "copy": "复制",
-      "copied": "已复制"
-    },
-    "compare": {
-      "title": "比较价格",
-      "cheapest": "最低价",
-      "perNight": "{price} / 晚",
-      "perTraveller": "每人 {price}",
-      "alsoCheck": "也可以在这些网站查看价格",
-      "seePrice": "查看 {brand}",
-      "showMore": "展开更多",
-      "showLess": "收起"
-    },
-    "flightDeals": {
-      "title": "从{city}出发的特价机票",
-      "subtitle": "在{brand}上找到的单程票价"
-    }
-  },
-  "ads": {
-    "label": "广告",
-    "sponsored": "赞助",
-    "region": "广告",
-    "opensNewTab": "（在新标签页中打开）",
-    "promo": {
-      "title": "今日最佳酒店优惠",
-      "cta": "查看优惠"
     }
   }
 }
