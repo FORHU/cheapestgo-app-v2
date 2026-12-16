@@ -66,3 +66,17 @@ export const ICON_BTN =
  * `background`; an icon takes it through `BRAND_STROKE` (`shared/components/BrandStroke`).
  */
 export const ACCENT = BRAND.gradient;
+
+/**
+ * The palette, plus the two looks a bar control takes: at rest, and the inverted chip a toggle
+ * takes while it is on. Here rather than in search-top-bar.tsx so a control the bar draws from
+ * another feature (the Klook menu, features/referrals) takes the same tokens without importing
+ * the bar that imports it. The bar re-exports it for the flight results bar.
+ */
+export function barStyles(tone: 'light' | 'dark') {
+    const chrome = sortPalette(tone);
+    const rest = { background: chrome.surface, border: `1px solid ${chrome.border}`, color: chrome.text };
+    // "On" is the brand gradient, the same as a selected sort or a card's price chip.
+    const lit  = { background: ACCENT, border: '1px solid transparent', color: '#FFFFFF' };
+    return { chrome, rest, lit };
+}

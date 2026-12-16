@@ -11,7 +11,7 @@ import SignInDropdown from '@/shared/auth/SignInDropdown';
 import type { DestinationSuggestion } from '../api/destinations.api';
 import { SearchBar } from './search-bar';
 import { StayEditor, type Stay } from './stay-editor';
-import { ACCENT, ICON_BTN, sortPalette } from './search-chrome';
+import { ACCENT, ICON_BTN, barStyles } from './search-chrome';
 import { CurrencySelector } from '@/shared/components/common/CurrencySelector';
 import { LocaleSelector } from '@/shared/components/common/LocaleSelector';
 import { useBrandName } from '@/shared/components/BrandProvider';
@@ -243,18 +243,11 @@ export function SearchTopBar({
 // ─── Parts shared with the flight results bar ─────────────────────────────────
 
 /**
- * The palette, plus the two looks a bar control takes: at rest, and the inverted
- * chip a toggle takes while it is on. Exported with the controls below so the
- * flight results bar (`flight-search-top-bar.tsx`) draws from the same tokens
- * rather than a copy of them.
+ * The palette and the two looks a bar control takes (search-chrome.ts), exported from here with
+ * the controls below so the flight results bar (`flight-search-top-bar.tsx`) draws from the same
+ * tokens rather than a copy of them.
  */
-export function barStyles(tone: 'light' | 'dark') {
-    const chrome = sortPalette(tone);
-    const rest = { background: chrome.surface, border: `1px solid ${chrome.border}`, color: chrome.text };
-    // "On" is the brand gradient, the same as a selected sort or a card's price chip.
-    const lit  = { background: ACCENT, border: '1px solid transparent', color: '#FFFFFF' };
-    return { chrome, rest, lit };
-}
+export { barStyles };
 
 /**
  * Filters. Lit while the panel is open or anything is set, so a narrowed list is
