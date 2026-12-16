@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isReferralPartner, partnerLink, partnerRedirectHref } from '../lib/partners';
+import { isReferralPartner, isReferralPlacement, partnerLink, partnerRedirectHref } from '../lib/partners';
 
 /**
  * Our redirect page (`/go/[partner]`) opens what its `to` says, so it must open only the partner's
@@ -42,9 +42,60 @@ describe('partnerRedirectHref', () => {
 });
 
 describe('isReferralPartner', () => {
-    it('knows Aviasales and nothing else', () => {
+    it('knows Aviasales and Klook, and nothing else', () => {
         expect(isReferralPartner('aviasales')).toBe(true);
+        expect(isReferralPartner('klook')).toBe(true);
         expect(isReferralPartner('traveloka')).toBe(false);
         expect(isReferralPartner('toString')).toBe(false);
+    });
+});
+
+const KLOOK = 'https://www.klook.com/hotels/searchresult/?city_id=13&stype=city&svalue=13&check_in=2027-01-12&check_out=2027-01-15&room_num=1&adult_num=2&child_num=0';
+
+describe('partnerLink for Klook', () => {
+    it.each([
+        ['its hotel search', KLOOK],
+        ['its site search', 'https://www.klook.com/search/result/?query=Seoul'],
+        ["a city's transport page", 'https://www.klook.com/destination/c13-seoul/4-transport/'],
+        ['its airport transfers', 'https://www.klook.com/airport-transfers/'],
+        ['its hotel home page', 'https://www.klook.com/hotels/'],
+        ['its home page', 'https://www.klook.com/'],
+        ['its bare host', 'https://klook.com/hotels/'],
+    ])('takes %s', (_, raw) => {
+        expect(partnerLink('klook', raw)).toBe(raw);
+    });
+
+    it.each([
+        ['plain http', 'http://www.klook.com/hotels/'],
+        ['another host', 'https://evil.example/hotels/'],
+        ['a host that only starts like it', 'https://www.klook.com.evil.example/hotels/'],
+        ['a login in the address', 'https://www.klook.com@evil.example/hotels/'],
+        ["another page of the partner's", 'https://www.klook.com/account/'],
+        ['an Aviasales link', LINK],
+    ])('refuses %s', (_, raw) => {
+        expect(partnerLink('klook', raw)).toBeNull();
+    });
+
+    it("does not take a Klook link as Aviasales'", () => {
+        expect(partnerLink('aviasales', KLOOK)).toBeNull();
+    });
+});
+
+describe('partnerRedirectHref with a placement', () => {
+    it('carries where the link was clicked', () => {
+        const url = new URL(partnerRedirectHref('klook', KLOOK, 'en', 'map_menu'), 'https://cheapestgo.com');
+        expect(url.pathname).toBe('/go/klook');
+        expect(url.searchParams.get('to')).toBe(KLOOK);
+        expect(url.searchParams.get('from')).toBe('map_menu');
+    });
+});
+
+describe('isReferralPlacement', () => {
+    it('knows the map menu and the list section, and nothing else', () => {
+        expect(isReferralPlacement('map_menu')).toBe(true);
+        expect(isReferralPlacement('list_section')).toBe(true);
+        expect(isReferralPlacement('footer')).toBe(false);
+        expect(isReferralPlacement(undefined)).toBe(false);
+        expect(isReferralPlacement(['map_menu'])).toBe(false);
     });
 });

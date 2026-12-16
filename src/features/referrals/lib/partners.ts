@@ -1,19 +1,38 @@
+import { Plane, Ticket } from 'lucide-react';
 import { getPathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 
 /**
  * The partners a referral offer can send someone to, and where each may send them. The redirect
- * page (`/go/[partner]`) opens only an https link on its partner's own hosts, so the page cannot be
- * used to send anyone to an address of someone else's choosing.
+ * page (`/go/[partner]`) opens only an https link on its partner's own hosts and pages, so the page
+ * cannot be used to send anyone to an address of someone else's choosing. api-v2 holds the same
+ * list (src/lib/referrals/links.ts) and converts nothing else.
+ *
+ * Klook's pages are the ones the hotel search's Klook menu and section open (klook.ts): its hotel
+ * search, its site search, a city's own pages, its airport transfers, and its home page for a
+ * search that names no city.
  */
 export const REFERRAL_PARTNERS = {
-    aviasales: { name: 'Aviasales', hosts: ['www.aviasales.com', 'aviasales.com'], paths: /^\/search\// },
+    aviasales: { name: 'Aviasales', icon: Plane, hosts: ['www.aviasales.com', 'aviasales.com'], paths: /^\/search\// },
+    klook: {
+        name: 'Klook',
+        icon: Ticket,
+        hosts: ['www.klook.com', 'klook.com'],
+        paths: /^\/(?:$|hotels\/|search\/result\/|destination\/|airport-transfers\/)/,
+    },
 } as const;
 
 export type ReferralPartnerId = keyof typeof REFERRAL_PARTNERS;
 
 export const isReferralPartner = (value: string): value is ReferralPartnerId =>
     Object.prototype.hasOwnProperty.call(REFERRAL_PARTNERS, value);
+
+/** Where on our pages a referral link was clicked: api-v2 files the click under a sub id for it. */
+export const REFERRAL_PLACEMENTS = ['map_menu', 'list_section'] as const;
+export type ReferralPlacement = (typeof REFERRAL_PLACEMENTS)[number];
+
+export const isReferralPlacement = (value: unknown): value is ReferralPlacement =>
+    typeof value === 'string' && (REFERRAL_PLACEMENTS as readonly string[]).includes(value);
 
 /** The link, if it is one the partner's redirect may open; otherwise null. */
 export function partnerLink(partner: ReferralPartnerId, raw: string | null | undefined): string | null {
@@ -30,8 +49,15 @@ export function partnerLink(partner: ReferralPartnerId, raw: string | null | und
     return url.toString();
 }
 
-/** Our "Taking you to …" page for a partner's link, in the page's language. */
-export function partnerRedirectHref(partner: ReferralPartnerId, deepLink: string, locale: Locale): string {
+/**
+ * Our "Taking you to …" page for a partner's link, in the page's language, with where on our pages
+ * it was clicked when that is said.
+ */
+export function partnerRedirectHref(
+    partner: ReferralPartnerId, deepLink: string, locale: Locale, placement?: ReferralPlacement,
+): string {
     const path = getPathname({ href: `/go/${partner}`, locale });
-    return `${path}?${new URLSearchParams({ to: deepLink }).toString()}`;
+    const query = new URLSearchParams({ to: deepLink });
+    if (placement) query.set('from', placement);
+    return `${path}?${query.toString()}`;
 }
