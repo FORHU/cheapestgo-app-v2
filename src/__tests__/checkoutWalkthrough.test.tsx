@@ -30,7 +30,7 @@ vi.mock('@/shared/auth/store', () => ({ useAuthStore: () => auth }));
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: vi.fn() }) }));
 vi.mock('@/shared/components/common/CurrencySelector', () => ({ CurrencySelector: () => null }));
 const stripeMock = vi.hoisted(() => ({ confirmPayment: vi.fn() }));
-vi.mock('@stripe/stripe-js', () => ({ loadStripe: vi.fn(async () => ({})) }));
+vi.mock('@stripe/stripe-js/pure', () => ({ loadStripe: vi.fn(async () => ({})) }));
 vi.mock('@stripe/react-stripe-js', () => ({
     Elements: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     PaymentElement: () => <div />,

@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import type { MappableProperty } from '@/shared/components/map/types';
-import HotelSearchPage from '@/app/[locale]/search/page';
+import HotelSearchPage from '@/app/[locale]/search/hotel-results-client';
 
 const params = new URLSearchParams({
     destination: 'A Hotel Baguio', hotelId: '6900272', checkIn: '2099-01-19', checkOut: '2099-01-21',
@@ -51,6 +51,19 @@ it('opens the exact hotel on the map with its dated rate, including after a supp
     for (const [url] of fetcher.mock.calls) {
         expect(String(url)).toMatch(/\/hotels\/property\/6900272\?checkIn=2099-01-19&checkOut=2099-01-21&adults=2&children=1$/);
     }
+});
+
+it('keeps the first mobile map lightweight until the traveler asks to explore it', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+        matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(available)));
+    renderWithIntl(<HotelSearchPage />);
+    const open = await screen.findByRole('button', { name: 'Explore interactive map' });
+    expect(screen.queryByText('A Hotel Baguio 2418 PHP @16.41219,120.59158')).toBeNull();
+    fireEvent.click(open);
+    await seen('A Hotel Baguio 2418 PHP @16.41219,120.59158');
+    expect(screen.queryByRole('button', { name: 'Explore interactive map' })).toBeNull();
 });
 
 it('shows the date editor when a named hotel has no rooms', async () => {

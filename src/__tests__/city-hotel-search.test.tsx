@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import type { MappableProperty } from '@/shared/components/map/types';
-import HotelSearchPage from '@/app/[locale]/search/page';
+import HotelSearchPage from '@/app/[locale]/search/hotel-results-client';
 
 
 const params = new URLSearchParams({ destination: 'Seoul', countryCode: 'KR', placeId: 'KR-11', rung: 'city',

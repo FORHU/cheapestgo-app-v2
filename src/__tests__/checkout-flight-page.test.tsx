@@ -55,7 +55,7 @@ vi.mock('@/shared/lib/currency', async (importOriginal) => {
 
 // Stripe: a card form whose pay button authorises — manual capture, so `requires_capture`.
 const stripeMock = vi.hoisted(() => ({ confirmPayment: vi.fn() }));
-vi.mock('@stripe/stripe-js', () => ({ loadStripe: vi.fn(async () => ({})) }));
+vi.mock('@stripe/stripe-js/pure', () => ({ loadStripe: vi.fn(async () => ({})) }));
 vi.mock('@stripe/react-stripe-js', () => ({
     Elements: ({ children }: { children: React.ReactNode }) => <div data-testid="stripe-elements">{children}</div>,
     PaymentElement: ({ options }: { options?: { defaultValues?: { billingDetails?: { address?: { country?: string } } } } }) => (

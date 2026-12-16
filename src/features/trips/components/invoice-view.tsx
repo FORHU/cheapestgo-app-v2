@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Download, Loader2, Printer } from 'lucide-react';
 import { useBrandName } from '@/shared/components/BrandProvider';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -10,8 +10,7 @@ import { brandProfile, canonicalBrandName } from '@/shared/lib/brand';
 import { ReceiptHotelPhoto, ReceiptAirlineLogo } from './receipt-artwork';
 import { env } from '@/shared/lib/env';
 import { useAuthStore } from '@/shared/auth/store';
-import { http } from '@/shared/lib/http';
-import { fetchBooking } from '@/features/trips/lib/bookings-api';
+import { useDocumentBooking } from '../lib/use-document-booking';
 import { formatCurrency } from '@/shared/lib/format';
 import type { HotelBooking, FlightBooking } from '@/shared/types';
 import { nightsBetween } from '@/shared/lib/stay';
@@ -27,8 +26,8 @@ function calculateNights(checkIn: string, checkOut: string): number {
     return nightsBetween(checkIn, checkOut) ?? 1;
 }
 
-function fmtDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+function fmtDate(dateStr: string, timeZone: string | undefined = 'UTC'): string {
+    return new Date(dateStr).toLocaleDateString('en-US', { timeZone, month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 // ─── Receipt actions ──────────────────────────────────────────────────────────
@@ -120,7 +119,7 @@ function InvoiceReceipt({ booking, isHotel, customerEmail }: InvoiceReceiptProps
     const brand = canonicalBrandName(booking.source_brand || storefront);
     const invoiceNumber = `INV-${booking.id.slice(0, 8).toUpperCase()}`;
     const issuedDate = new Date(booking.created_at).toLocaleDateString('en-US', {
-        year: 'numeric', month: 'long', day: 'numeric',
+        timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric',
     });
     const currency = booking.currency || 'PHP';
     const totalPrice = ('charged_price' in booking && booking.charged_price != null)
@@ -223,7 +222,7 @@ function InvoiceReceipt({ booking, isHotel, customerEmail }: InvoiceReceiptProps
                                         {seg.origin} → {seg.destination}
                                     </td>
                                     <td className="py-2.5 text-xs text-slate-500">
-                                        {fmtDate(seg.departure)}
+                                        {fmtDate(seg.departure, Intl.DateTimeFormat().resolvedOptions().timeZone)}
                                     </td>
                                 </tr>
                             ))}
@@ -303,36 +302,16 @@ function InvoiceReceipt({ booking, isHotel, customerEmail }: InvoiceReceiptProps
 
 // ─── Inner page — uses useParams + useSearchParams ────────────────────────────
 
-function InvoicePageContent() {
+function InvoicePageContent({ initialBooking }: { initialBooking: AnyBooking | null }) {
     const tAll = useTranslations();
     const params = useParams<{ id: string }>();
     const id = params.id;
     const hintedType = useSearchParams().get('type') === 'hotel' ? 'hotel' : 'flight';
 
     const user = useAuthStore((s) => s.user);
-    const isLoading = useAuthStore((s) => s.isLoading);
+    const { booking, fetchError, isFetching } = useDocumentBooking(id, initialBooking);
 
-    const [booking, setBooking] = useState<AnyBooking | null>(null);
-    const [fetchError, setFetchError] = useState('');
-    const [isFetching, setIsFetching] = useState(true);
-
-    useEffect(() => {
-        if (isLoading) return;
-
-        setIsFetching(true);
-        // `type` is a hint from the link, not a filter: a flight opened without it must still be found.
-        fetchBooking(http, id)
-            .then((b) => {
-                setBooking(b);
-                setFetchError('');
-            })
-            .catch((err: Error) => {
-                setFetchError(err.message || 'Failed to load booking.');
-            })
-            .finally(() => setIsFetching(false));
-    }, [id, isLoading]);
-
-    if (isLoading || isFetching) {
+    if (isFetching) {
         return (
             <div className="max-w-3xl mx-auto animate-pulse space-y-4">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg h-96" />
@@ -370,7 +349,7 @@ function InvoicePageContent() {
 
 // ─── View ─────────────────────────────────────────────────────────────────────
 
-export function InvoiceView() {
+export function InvoiceView({ initialBooking }: { initialBooking: AnyBooking | null }) {
     return (
         <div className="min-h-screen bg-slate-100 dark:bg-slate-950 py-8 px-4">
             <Suspense fallback={
@@ -378,7 +357,7 @@ export function InvoiceView() {
                     <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg h-96" />
                 </div>
             }>
-                <InvoicePageContent />
+                <InvoicePageContent initialBooking={initialBooking} />
             </Suspense>
 
             <style>{`

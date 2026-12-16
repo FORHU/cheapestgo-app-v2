@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const t = await getTranslations('destinations');
     return {
         title:      t('metaTitle', { place: titleCase(slug) }),
+        description: t('metaDescription', { place: titleCase(slug) }),
         alternates: await hreflangAlternates(`/destinations/${slug}`),
     };
 }

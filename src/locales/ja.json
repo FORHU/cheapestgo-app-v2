@@ -2249,6 +2249,7 @@
     "nights": "{count}泊",
     "listView": "リスト表示",
     "mapView": "地図表示",
+    "openInteractiveMap": "地図を操作する",
     "metaTitle": "ホテル・宿泊先の検索",
     "golf": {
       "findCourse": "ゴルフ場・都市・国を検索…",
@@ -2313,8 +2314,14 @@
       "q4": "CheapestGo はどの通貨に対応していますか？",
       "a4": "CheapestGo は複数の通貨に対応しており、設定に基づいて自動的に価格を換算し、いつでも現地通貨で確認できます。"
     },
-    "homeTitle": "次の旅を見つけて予約",
-    "homeDescription": "世界中のお得な旅行情報をご覧ください。航空券とホテルを簡単に計画し、費用を抑えて世界を旅しましょう。"
+    "homeTitle": "格安ホテルと航空券を料金比較",
+    "homeDescription": "旅行日程に合わせてホテルと航空券の料金を比較し、お得なプランを見つけて予約しましょう。",
+    "staysTitle": "格安ホテルを比較",
+    "staysDescription": "行き先と宿泊日を選び、客室タイプや1泊あたりの料金を比較して宿を探せます。",
+    "flightsTitle": "格安航空券を比較",
+    "flightsDescription": "出発地と到着地、旅行日を選び、路線ごとの航空券の最安値を比較できます。",
+    "legalTitle": "利用規約と予約ポリシー",
+    "legalDescription": "予約条件、プライバシー、Cookie、キャンセルと返金の各ポリシーをご確認ください。"
   },
   "theme": {
     "switchToDark": "ダークモードに切り替え",
@@ -2900,6 +2907,7 @@
     "singular": "目的地",
     "plural": "目的地",
     "hotelsAvailableFor": "{from} — {to} にご利用いただけるホテル",
+    "metaDescription": "{place}のホテル料金を比較し、日程と予算に合う宿を探しましょう。",
     "metaTitle": "{place}のホテル"
   },
   "documents": {

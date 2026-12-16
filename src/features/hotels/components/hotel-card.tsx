@@ -145,6 +145,7 @@ export function HotelCard({ hotel, index = 0, searchQs = '' }: HotelCardProps) {
                             fill
                             sizes="(max-width: 768px) 100vw, 305px"
                             className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            fetchPriority={index === 0 ? 'high' : undefined}
                             loading={index === 0 ? undefined : 'lazy'}
                             priority={index === 0}
                         />
