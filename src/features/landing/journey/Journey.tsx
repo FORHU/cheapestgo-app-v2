@@ -136,7 +136,6 @@ export function Journey({
     // that row need not be kept.
     const stillsPage = (
         <>
-            <StageShowcase journey={0} mode="stays" reducedMotion />
             <div data-stacked="" className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-4 sm:pb-24">
                 {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={stays} mode={mode} onModeSelect={setMode} />)}
             </div>
@@ -153,7 +152,7 @@ export function Journey({
     // last stage rides up ahead of it once the two would meet — see `useFooterClearance`.
     const docked = (
         <div ref={rootRef}>
-            <StageShowcase journey={journey} mode={mode} reducedMotion={false} />
+            {stills === false && <StageShowcase journey={journey} mode={mode} reducedMotion={false} />}
 
             {/* Hero. Fades rather than scrolls away, so the page's first movement is the
                 product arriving, not the headline leaving. */}
@@ -223,7 +222,7 @@ export function Journey({
                 </div>
             )}
 
-            <AltitudeReadout journey={journey} />
+            {stills === false && <AltitudeReadout journey={journey} />}
 
             {/* The docked stage: heading and the product surface it is about. Left-weighted,
                 leaving the right clear for the altitude readout, as the reference lays it out. */}

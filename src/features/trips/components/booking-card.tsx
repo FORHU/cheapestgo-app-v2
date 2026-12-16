@@ -43,10 +43,10 @@ function HotelCard({ booking, index, detail }: { booking: HotelBooking; index: n
 
     // The year only when it is not this one: "Nov 10" is enough to find a stay by, and
     // both ends of the line have to fit across a phone.
-    const thisYear = new Date().getFullYear();
+    const thisYear = new Date().getUTCFullYear();
     const day = (d: Date) => formatDate(
         d,
-        d.getFullYear() === thisYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' },
+        { timeZone: 'UTC', month: 'short', day: 'numeric', year: d.getUTCFullYear() === thisYear ? undefined : 'numeric' },
     );
 
     const adults = booking.guests_adults ?? 0;

@@ -796,7 +796,8 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                                     boxShadow: chosen ? `0 0 0 3px ${BRAND.accent}` : `inset 0 0 0 1px ${BRAND.glassBorder}`,
                                                 }}
                                             >
-                                                <Image src={p.image} alt="" width={240} height={140} loading={i < 2 ? 'eager' : 'lazy'}
+                                                <Image src={p.image} alt="" width={240} height={136} unoptimized={p.image.startsWith('/images/destinations/tiles/')}
+                                                    loading={i < 2 ? 'eager' : 'lazy'}
                                                     fetchPriority={i === 0 ? 'high' : 'auto'} className="absolute inset-0 h-full w-full object-cover" />
                                                 <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,0,0,.78),transparent 62%)' }} />
                                                 <span style={{ position: 'absolute', left: '12px', right: '12px', bottom: '10px', display: 'flex', flexDirection: 'column' }}>

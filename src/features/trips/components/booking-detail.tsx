@@ -80,7 +80,7 @@ function DetailColumns({ main, side }: { main: React.ReactNode; side: React.Reac
 }
 
 function fmtDate(s: string, opts?: Intl.DateTimeFormatOptions) {
-    return new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', ...opts });
+    return new Date(s).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', ...opts });
 }
 
 // ─── Hotel Detail ─────────────────────────────────────────────────────────────
@@ -349,6 +349,7 @@ export function BookingDetail({ id, initialBooking = null }: BookingDetailProps)
         if (!initialBooking) fetchBooking();
     }, [fetchBooking, initialBooking]);
 
+    const waitingForLocalTime = booking?.type === 'flight' && !hydrated;
     // The reference to quote to support: ours for a stay, the airline's for a flight.
     const reference = booking?.type === 'hotel' ? booking.booking_id : booking?.pnr;
 
@@ -374,7 +375,7 @@ export function BookingDetail({ id, initialBooking = null }: BookingDetailProps)
                 )}
             </div>
 
-            {((isLoading && !booking) || (booking && !hydrated)) && (
+            {((isLoading && !booking) || waitingForLocalTime) && (
                 <div className="space-y-5">
                     <BookingCardSkeleton />
                     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -397,7 +398,7 @@ export function BookingDetail({ id, initialBooking = null }: BookingDetailProps)
                 />
             )}
 
-            {booking && hydrated && (
+            {booking && !waitingForLocalTime && (
                 booking.type === 'hotel'
                     ? <HotelDetail booking={booking} />
                     : <FlightDetail booking={booking} onSuccess={fetchBooking} />

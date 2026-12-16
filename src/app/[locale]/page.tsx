@@ -89,7 +89,7 @@ export default async function HomePage() {
                 needs. */}
             <JourneySection />
 
-            <div className="relative z-[1] mt-auto">
+            <div className="relative z-[1] mt-auto max-sm:[content-visibility:auto] max-sm:[contain-intrinsic-size:auto_420px]">
                 <LandingFooter />
             </div>
         </main>
