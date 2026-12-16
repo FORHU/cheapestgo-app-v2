@@ -3,7 +3,7 @@
 - **Date:** 2026-12-16
 - **Status:** approved in brainstorming, not yet planned
 - **Repos:** cheapestgo-app-v2 (most of it), cheapestgo-api-v2 (the click link only)
-- **Branch it builds on:** `feat/price-comparison` in both, where the flight "Recommended Referrals" live
+- **Branch it builds on:** `feat/referral-offers` in both (renamed from `feat/price-comparison`), where the flight "Recommended Referrals" live
 
 ## Goal
 

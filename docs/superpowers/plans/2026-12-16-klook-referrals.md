@@ -14,7 +14,7 @@
 
 ## Before you start
 
-Two repositories, both on branch `feat/price-comparison`, both clean when this plan was written:
+Two repositories, both on branch `feat/referral-offers` (renamed from `feat/price-comparison` on 2026-12-16), both clean when this plan was written:
 
 - **api** — `cheapestgo-api-v2` (on this machine: `c:\Users\USER\Documents\GitHub\cheapestgo-api-v2-nearby`)
 - **app** — `cheapestgo-app-v2` (on this machine: `c:\Users\USER\Documents\GitHub\cheapestgo-app-v2-nearby`)
