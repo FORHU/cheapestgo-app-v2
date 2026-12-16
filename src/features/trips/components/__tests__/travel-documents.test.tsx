@@ -89,6 +89,18 @@ describe('the hotel voucher', () => {
 });
 
 describe('the payment receipt', () => {
+    it('uses the booked hotel photo and the issuing brand', () => {
+        const booking = hotel({ source_brand: 'AirangGo', property_image: 'https://cdn.worldota.net/t/{size}/booked.jpg' });
+        wrap(<PaymentReceipt booking={booking} />);
+        expect(screen.getByRole('img', { name: booking.property_name })).toHaveAttribute('src', 'https://cdn.worldota.net/t/640x400/booked.jpg');
+        expect(screen.getAllByAltText('AirangGo')[0].getAttribute('src')).toContain('airanggo-wordmark-light');
+    });
+
+    it('shows the booked carrier beside the flight number', () => {
+        const { container } = wrap(<PaymentReceipt booking={flight()} />);
+        expect(container.querySelector('img[src="https://pics.avs.io/200/200/7C.png"]')).toBeInTheDocument();
+        expect(screen.getByText('7C 2104')).toBeInTheDocument();
+    });
     it('says outright that it is not a travel document', () => {
         wrap(<PaymentReceipt booking={flight()} />);
         expect(screen.getByText(/not a travel document/i)).toBeInTheDocument();

@@ -281,6 +281,7 @@ export interface Booking {
 
 /** Extended hotel booking as returned by GET /api/bookings */
 export interface HotelBooking {
+    source_brand?: string | null;
     id: string;
     type: 'hotel';
     status: HotelBookingStatus;
@@ -330,6 +331,7 @@ export interface HotelBooking {
 
 /** Extended flight booking as returned by GET /api/bookings */
 export interface FlightBooking {
+    source_brand?: string | null;
     id: string;
     type: 'flight';
     status: FlightBookingStatus;
