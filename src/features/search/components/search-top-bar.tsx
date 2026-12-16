@@ -12,6 +12,8 @@ import type { DestinationSuggestion } from '../api/destinations.api';
 import { SearchBar } from './search-bar';
 import { StayEditor, type Stay } from './stay-editor';
 import { ACCENT, ICON_BTN, barStyles } from './search-chrome';
+import { KlookMenu } from '@/features/referrals/components/klook-menu';
+import type { KlookSearch } from '@/features/referrals/lib/klook';
 import { CurrencySelector } from '@/shared/components/common/CurrencySelector';
 import { LocaleSelector } from '@/shared/components/common/LocaleSelector';
 import { useBrandName } from '@/shared/components/BrandProvider';
@@ -77,6 +79,13 @@ export interface SearchTopBarProps {
     pois?: { on: boolean; onToggle: () => void };
 
     /**
+     * The search as Klook's offers are built from it. Present → the Klook menu is drawn beside
+     * nearby places, as `pois` is: the map view passes it, the list view shows the same offers
+     * in a section under its results instead (features/referrals).
+     */
+    klook?: KlookSearch;
+
+    /**
      * Currency and language, drawn on the bar itself.
      *
      * A flag rather than the optional objects above because neither control
@@ -98,7 +107,7 @@ export function SearchTopBar({
     summary, searching, proximity, onSearchSubmit, stay,
     theme, onToggleTheme,
     view, onViewChange,
-    filters, pois,
+    filters, pois, klook,
     showRegionControls = false,
 }: SearchTopBarProps) {
     const tAll = useTranslations();
@@ -165,7 +174,7 @@ export function SearchTopBar({
 
                 Below `lg` the cluster is the bar's whole second row
                 (`basis-full` is what wraps it there). The spacer splits that
-                row in two: the map's own tools — filters, nearby places — on
+                row in two: the map's own tools — filters, nearby places, Klook — on
                 the left under back, and what the session is set to — currency,
                 language, theme, view — on the right under dates. */}
             <div className="flex basis-full items-center gap-1.5 md:gap-2 lg:ml-auto lg:basis-auto lg:shrink-0">
@@ -192,6 +201,9 @@ export function SearchTopBar({
                         <MapPinned size={16} className="md:size-[17px]" />
                     </button>
                 )}
+
+                {/* Klook's offers for the city: the map's own, beside its other tools. */}
+                {klook && <KlookMenu search={klook} tone={tone} />}
 
                 <span aria-hidden="true" className="flex-1 lg:hidden" />
 
