@@ -614,14 +614,14 @@ function PropertyContent({ initialContent }: PropertyProps) {
                         drawn and a 24px square is tapped (the `before:` box); on a phone
                         the gap opens to 16px so neighbouring targets meet, not overlap. */}
                     {heroCount > 1 && (
-                        <div className="gap-4 md:gap-2" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', zIndex: 2 }}>
+                        <div className="mx-auto flex max-w-full gap-4 overflow-x-auto px-3 py-2 md:gap-2" style={{ zIndex: 2 }}>
                             {heroImages.map((src, i) => (
                                 <button
                                     key={src}
                                     onClick={() => setHeroIndex(i)}
                                     aria-label={`Photo ${i + 1} of ${heroCount}`}
                                     aria-current={i === heroIndex || undefined}
-                                    className="relative before:absolute before:-inset-2 before:content-['']"
+                                    className="relative shrink-0 before:absolute before:-inset-2 before:content-['']"
                                     style={{
                                         width: 8, height: 8, borderRadius: '50%',
                                         border: 'none', padding: 0, cursor: 'pointer',

@@ -130,7 +130,7 @@ export function ImmersiveSearchBar({
                     <div style={{ position: 'relative', minHeight: 'inherit', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'var(--imm-pad,clamp(28px,4.5vw,48px))', gap: 'var(--imm-gap,18px)', boxSizing: 'border-box' }}>
 
                         {/* ── Mode tabs ── */}
-                        <div style={{ display: 'inline-flex', alignSelf: 'flex-start', background: 'rgba(2,6,23,.35)', border: `1px solid ${BRAND.glassBorder}`, backdropFilter: 'blur(24px)', borderRadius: '100px', padding: '4px', gap: '2px' }}>
+                        <div style={{ display: 'inline-flex', alignSelf: 'flex-start', background: 'rgba(2,6,23,.35)', border: `1px solid ${BRAND.glassBorder}`, backdropFilter: 'var(--search-backdrop, blur(24px))', borderRadius: '100px', padding: '4px', gap: '2px' }}>
                             {/* Golf only where it is on sale — and it must match the stage's
                                 faces in `stages.ts`, which drop the golf face under the same
                                 flag. A tab with no face behind it slides the panel to a place

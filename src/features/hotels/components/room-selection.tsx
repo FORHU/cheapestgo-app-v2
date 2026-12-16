@@ -17,6 +17,7 @@ import { useTheme } from '@/shared/components/ThemeContext';
 import { currencySymbol } from '@/shared/lib/format';
 import { convertCurrency } from '@/shared/lib/currency';
 import { SECTION_HEADING } from '@/shared/lib/layout';
+import Image from 'next/image';
 import { hotelImage, HOTEL_IMAGE_SIZE } from '@/shared/lib/hotel-image';
 import { DetailSectionGrid, KeyFactsRow } from './room-content';
 import { Lightbox } from './lightbox';
@@ -1111,10 +1112,8 @@ function RoomCard({
                     room's details, where the gallery is. */}
                 <div className={cn('relative h-48 w-full overflow-hidden @lg:h-auto @lg:min-h-60', palette.imageBg)}>
                     {photo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        // A card in a list, not a full-bleed hero: 640×400 covers it at twice
-                        // the pixel density and costs less than half the bytes.
-                        <img loading="lazy" decoding="async" src={hotelImage(photo, HOTEL_IMAGE_SIZE.card)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                        <Image fill sizes="(max-width: 639px) 94vw, 260px" src={hotelImage(photo, HOTEL_IMAGE_SIZE.card)}
+                            alt="" className="object-cover" />
                     )}
                     {photoCount > 0 && (
                         <button

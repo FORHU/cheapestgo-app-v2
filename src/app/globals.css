@@ -127,9 +127,10 @@ html[data-support-launcher] {
      for the docked Journey, where nothing scrolls under it. The stacked page does, and its headings
      and searches ran through the wordmark, so on the screens that get that page it has a ground. */
   .landing-header {
-    background: rgba(2, 6, 23, 0.82);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    background: #0a1324;
+  }
+  [data-stacked] {
+    --search-backdrop: none;
   }
 }
 
