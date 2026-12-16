@@ -48,6 +48,24 @@ describe('AdminSidebar', () => {
         expect(linked).toEqual(pagesOnDisk());
     });
 
+    /**
+     * It read "CheapestGo" in type on every deployment, so AirangGo's back office named the other
+     * brand. The logo is the one drawn for a dark ground: the sidebar is slate-900 in either theme.
+     */
+    for (const [brand, file] of [['CheapestGo', 'cheapestgo'], ['AirangGo', 'airanggo']] as const) {
+        it(`wears ${brand}’s logo on ${brand}`, () => {
+            vi.stubEnv('NEXT_PUBLIC_BRAND_NAME', brand);
+            try {
+                render(<AdminSidebar />);
+                const logos = screen.getAllByRole('img', { name: brand });
+                expect(logos.length).toBeGreaterThan(0);
+                for (const logo of logos) expect(logo.getAttribute('src')).toContain(`${file}-wordmark-dark.png`);
+            } finally {
+                vi.unstubAllEnvs();
+            }
+        });
+    }
+
     it('lights only the most specific link, so a page under another page does not light both', () => {
         nav.pathname = '/admin/golf/bookings';
         render(<AdminSidebar />);
