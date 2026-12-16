@@ -19,7 +19,10 @@
  */
 import { useLocale, useTranslations } from 'next-intl';
 import { Plane, Hotel, Receipt as ReceiptIcon, ExternalLink, UserRound, Users, CreditCard, Info, type LucideIcon } from 'lucide-react';
-import { LogoWordmark } from '@/features/landing/components/logo-wordmark';
+import { BrandLogo } from '@/shared/components/BrandLogo';
+import { useBrandName } from '@/shared/components/BrandProvider';
+import { brandProfile, canonicalBrandName } from '@/shared/lib/brand';
+import { ReceiptHotelPhoto, ReceiptAirlineLogo } from './receipt-artwork';
 import { formatCurrency } from '@/shared/lib/format';
 import { nightsBetween } from '@/shared/lib/stay';
 import type { FlightBooking, HotelBooking } from '@/shared/types';
@@ -55,7 +58,8 @@ const TONE = {
     slate: 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
 } as const;
 
-function Shell({ title, icon, reference, issued, status, children }: {
+function Shell({ title, icon, reference, issued, status, children, brand }: {
+    brand?: string | null;
     title: string;
     icon: React.ReactNode;
     reference?: string | null;
@@ -64,12 +68,14 @@ function Shell({ title, icon, reference, issued, status, children }: {
     status: { label: string; tone: keyof typeof TONE };
     children: React.ReactNode;
 }) {
+    const storefront = useBrandName();
+    const issuer = canonicalBrandName(brand || storefront);
     return (
         <div className={CARD}>
             {/* The masthead: who issued it, what it is, and how to find it again. */}
             <div className={`${PAD} pt-6 pb-5`}>
                 <div className="flex items-center justify-between gap-4">
-                    <LogoWordmark tone="default" height={22} />
+                    <BrandLogo art={brandProfile(issuer).wordmark} alt={issuer} height={24} />
                     <BookingStatusBadge label={status.label} color={TONE[status.tone]} />
                 </div>
                 <h1 className={`mt-5 flex items-center gap-2.5 text-[20px] font-bold leading-tight ${TITLE}`}>
@@ -349,6 +355,7 @@ export function PaymentReceipt({ booking, cardLast4 }: {
         <Shell
             title={t(booking.type === 'flight' ? 'documents.receipt.titleItinerary' : 'documents.receipt.title')}
             icon={<ReceiptIcon size={18} />}
+            brand={booking.source_brand}
             reference={number}
             issued={t('documents.receipt.issuedOn', { date: fmtDate(booking.created_at) })}
             status={isCancelled(booking)
@@ -491,6 +498,7 @@ function FlightReceiptBody({ booking, number }: { booking: FlightBooking; number
                             )}
                             <div className={ROW}>
                                 <Cell label={legLabels.flight}>
+                                    <ReceiptAirlineLogo segment={s} />
                                     <span className="block font-mono font-semibold text-slate-700 dark:text-slate-100">{fmtFlight(s.airline, s.flight_number)}</span>
                                     <span className="block text-xs text-emerald-600 dark:text-emerald-400">{segmentStatus}</span>
                                 </Cell>
@@ -529,6 +537,7 @@ function HotelReceiptBody({ booking, number }: { booking: HotelBooking; number: 
         <>
             <Band icon={Hotel}>{t('documents.receipt.sections.stay')}</Band>
             <div className={`${PAD} pt-4`}>
+                <ReceiptHotelPhoto hotel={booking} />
                 <p className="text-base font-bold text-slate-900 dark:text-white">{booking.property_name}</p>
                 {booking.room_name && <p className="text-xs text-slate-500">{booking.room_name}</p>}
             </div>
