@@ -8,10 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatCurrency } from '@/shared/lib/format';
 import type { PriceAlert } from '@/shared/types';
 
-export function PriceAlertsSection({ onLoaded }: {
-    /** Called once the list has loaded and has its height. */
-    onLoaded?: () => void;
-} = {}) {
+export function PriceAlertsSection() {
     const tAll = useTranslations();
     const [alerts, setAlerts] = useState<PriceAlert[]>([]);
     const [loading, setLoading] = useState(true);
@@ -26,10 +23,6 @@ export function PriceAlertsSection({ onLoaded }: {
             .catch(() => {})
             .finally(() => setLoading(false));
     }, []);
-
-    useEffect(() => {
-        if (!loading) onLoaded?.();
-    }, [loading, onLoaded]);
 
     const handleDelete = async (id: string) => {
         setRemovingId(id);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { BRAND } from '@/shared/lib/palette';
@@ -10,8 +10,6 @@ import type { StayPick } from '@/features/search/components/step-search';
 import type { FeaturedStay } from '@/features/landing/api/featured.api';
 import { formatCurrency } from '@/shared/lib/format';
 import { isGolfFace } from '@/features/golf/lib/last-search';
-import { AdBanner } from '@/features/ads/components/ad-banner';
-import { AD_SLOTS } from '@/features/ads/config/adSlots';
 import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
 import type { GolfCourse } from '@/features/golf/types';
 import {
@@ -397,20 +395,13 @@ function StillsStage({ stage, stays }: { stage: Stage; stays: Record<string, Fea
                     <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={setMode} />
                 </div>
             </section>
-            {ownSections.map((f, i) => (
-                <React.Fragment key={f.id}>
-                    {/* Between this stage's sections, the stacked page's only gaps between content;
-                        the docked journey has none, its stages being fixed layers. */}
-                    {i < AD_SLOTS.landing_between_sections.maxPerPage && (
-                        <AdBanner slot="landing_between_sections" position={i + 1} className="text-white/70" />
-                    )}
-                    <section id={`stage-${f.id}`}>
-                        <StageHeading stage={f} />
-                        <div className="mt-8">
-                            <StageSurface stage={f} stays={stays} />
-                        </div>
-                    </section>
-                </React.Fragment>
+            {ownSections.map(f => (
+                <section key={f.id} id={`stage-${f.id}`}>
+                    <StageHeading stage={f} />
+                    <div className="mt-8">
+                        <StageSurface stage={f} stays={stays} />
+                    </div>
+                </section>
             ))}
         </>
     );

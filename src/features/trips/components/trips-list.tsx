@@ -143,10 +143,7 @@ function EmptyState({ tab }: { tab: TabValue }) {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export function TripsList({ footer }: {
-    /** What goes under the list, such as the page's ad: shown once the list has loaded. */
-    footer?: React.ReactNode;
-} = {}) {
+export function TripsList() {
     const router = useRouter();
     const [bookings, setBookings] = useState<AnyBooking[]>([]);
     const [golf, setGolf] = useState<GolfBooking[]>([]);
@@ -298,10 +295,6 @@ export function TripsList({ footer }: {
                     ))}
                 </div>
             )}
-
-            {/* Only once the list has its height: drawn under the skeletons, it would be moved
-                when they give way to rows of another height. */}
-            {!loading && footer}
         </div>
     );
 }
