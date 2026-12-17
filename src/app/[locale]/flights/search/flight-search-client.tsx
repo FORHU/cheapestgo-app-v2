@@ -18,6 +18,7 @@ import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
 import { RecommendedReferrals } from '@/features/referrals/components/recommended-referrals';
+import { AirportLounges } from '@/features/referrals/components/airport-lounges';
 import type { ReferralFlightsQuery } from '@/features/referrals/api/referral-flights.api';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
 import { FlightSearchTopBar } from '@/features/flights/components/flight-search-top-bar';
@@ -615,6 +616,8 @@ export function FlightSearchClient() {
                     )}
                     {/* The partner's fares still stand when the airlines could not answer. */}
                     {failed && <RecommendedReferrals query={referralQuery} className="mt-2" />}
+                    {/* The lounges at the airports the trip leaves from stand too. */}
+                    {failed && <AirportLounges query={referralQuery} className="mt-8" />}
 
                     {!failed && (
                         <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
@@ -742,6 +745,8 @@ export function FlightSearchClient() {
                                 {/* Under the flight offers, and apart from them: their sort and
                                     filters never reach it, and its offers never join theirs. */}
                                 <RecommendedReferrals query={referralQuery} className="mt-8" />
+                                {/* Under the referrals, and as apart from Duffel's offers as they are. */}
+                                <AirportLounges query={referralQuery} className="mt-8" />
                             </div>
                         </div>
                     )}

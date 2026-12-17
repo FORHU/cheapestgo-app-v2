@@ -43,6 +43,11 @@ vi.mock('@/features/referrals/components/recommended-referrals', () => ({
         <div data-testid="recommended-referrals" data-query={JSON.stringify(query)} />
     ),
 }));
+vi.mock('@/features/referrals/components/airport-lounges', () => ({
+    AirportLounges: ({ query }: { query: unknown }) => (
+        <div data-testid="airport-lounges" data-query={JSON.stringify(query)} />
+    ),
+}));
 
 import { FlightSearchClient } from '@/app/[locale]/flights/search/flight-search-client';
 
@@ -212,5 +217,33 @@ describe('the Recommended Referrals section', () => {
         renderPage();
         expect(await screen.findByText(/tell us where/i, undefined, SHOWN)).toBeInTheDocument();
         expect(referralQuery()).toBeNull();
+    });
+});
+
+describe('the Airport lounges section', () => {
+    const loungeQuery = () => JSON.parse(screen.getByTestId('airport-lounges').dataset.query ?? 'null');
+
+    it('comes after the Recommended Referrals', async () => {
+        renderPage();
+        await screen.findAllByText('Yesterday Air', undefined, SHOWN);
+        const referrals = screen.getByTestId('recommended-referrals');
+        const lounges = screen.getByTestId('airport-lounges');
+        expect(referrals.compareDocumentPosition(lounges) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('is given the search the referrals are given', async () => {
+        renderPage();
+        await screen.findAllByText('Yesterday Air', undefined, SHOWN);
+        expect(loungeQuery()).toEqual(JSON.parse(screen.getByTestId('recommended-referrals').dataset.query ?? 'null'));
+    });
+
+    it('stays when the airlines could not answer, under the referrals', async () => {
+        post.mockImplementation(async (path: string) => {
+            if (path === '/api/flights/search') return { offers: [], providersFailed: true };
+            throw new Error(`unexpected POST ${path}`);
+        });
+        renderPage();
+        expect(await screen.findByText(/could not reach the airlines/i, undefined, SHOWN)).toBeInTheDocument();
+        expect(loungeQuery()).toMatchObject({ origin: 'MNL', destination: 'NRT' });
     });
 });
