@@ -3268,5 +3268,25 @@
       "copy": "复制",
       "copied": "已复制"
     }
+  },
+  "oauth": {
+    "consentMetaTitle": "批准登录",
+    "consentTitle": "继续前往 {partner}",
+    "consentSubtitle": "{partner} 希望使用您的 {brand} 帐户为您登录。",
+    "consentPitch": "一个帐户。登录一次，即可在合作网站上继续使用。",
+    "signedInAs": "当前登录帐户",
+    "willShare": "将共享以下信息：",
+    "scopeOpenid": "您拥有帐户这一事实（以便下次识别您）",
+    "scopeEmail": "您的电子邮箱地址",
+    "scopeProfile": "您的姓名和头像",
+    "noPassword": "{partner} 永远看不到您的密码，您可以随时解除连接。",
+    "allow": "继续前往 {partner}",
+    "continuing": "正在连接…",
+    "deny": "取消",
+    "onceOnly": "对于 {partner}，此确认只会出现一次。",
+    "failed": "无法完成，请重试。",
+    "invalidTitle": "没有需要批准的请求",
+    "invalidSubtitle": "此页面会在您从合作网站登录时打开。目前没有待处理的请求。",
+    "goHome": "返回首页"
   }
 }

@@ -3268,5 +3268,25 @@
       "copy": "コピー",
       "copied": "コピーしました"
     }
+  },
+  "oauth": {
+    "consentMetaTitle": "ログインの承認",
+    "consentTitle": "{partner} に進む",
+    "consentSubtitle": "{partner} がお客様の {brand} アカウントでのログインを求めています。",
+    "consentPitch": "アカウントは一つ。一度ログインすれば、提携サイトでもそのまま使えます。",
+    "signedInAs": "ログイン中のアカウント",
+    "willShare": "次の情報が共有されます:",
+    "scopeOpenid": "アカウントをお持ちであること（次回もお客様を識別できます）",
+    "scopeEmail": "メールアドレス",
+    "scopeProfile": "お名前とプロフィール写真",
+    "noPassword": "{partner} がパスワードを見ることはありません。連携はいつでも解除できます。",
+    "allow": "{partner} に進む",
+    "continuing": "接続しています…",
+    "deny": "キャンセル",
+    "onceOnly": "{partner} については、この確認は最初の一回だけです。",
+    "failed": "完了できませんでした。もう一度お試しください。",
+    "invalidTitle": "承認する要求がありません",
+    "invalidSubtitle": "このページは提携サイトからのログイン時に開きます。現在、待機中の要求はありません。",
+    "goHome": "ホームへ"
   }
 }
