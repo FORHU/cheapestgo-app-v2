@@ -16,7 +16,7 @@ import { trackLoungeClicked } from '../lib/analytics';
 import { loungeAirports } from '../lib/loungepair';
 import { REFERRAL_PARTNERS, partnerRedirectHref } from '../lib/partners';
 
-/** Rows an airport shows before "See all": enough to compare, not enough to push the page down. */
+/** Cards an airport shows before "See all": with its tile, one row of four on a wide screen. */
 export const ROWS_PER_AIRPORT = 3;
 
 const PARTNER = 'loungepair' as const;
@@ -24,8 +24,10 @@ const PARTNER = 'loungepair' as const;
 /**
  * "Airport lounges": LoungePair's lounges at the airports the searched trip leaves from, under the
  * flight results and the "Recommended Referrals", and outside both: their sorting, filters and
- * "Show more" never reach it. Compact rows (photo, name, terminal and location, "from" price), at
- * most ROWS_PER_AIRPORT an airport, then "See all" for the airport's LoungePair page.
+ * "Show more" never reach it. Square photo cards, the "From" price and the terminal over the foot
+ * of the photo, at most ROWS_PER_AIRPORT an airport, then a "See all" tile for the airport's
+ * LoungePair page. The design leaves the lounge's name off the card: screen readers hear it first,
+ * and a pointer that rests on the card shows it.
  *
  * Every link opens our "Taking you to LoungePair…" page in a new tab, which adds the brand's tag
  * LoungePair credits (partner-redirect.tsx). Nothing is drawn while api-v2 answers, when no
@@ -92,49 +94,68 @@ function AirportGroup({ group }: { group: LoungeGroup }) {
             <h3 className="mb-2 text-[13px] font-semibold text-slate-700 md:text-sm dark:text-white/80">
                 {t(group.leg === 'outbound' ? 'flyingOut' : 'flyingHome', { airport: where })}
             </h3>
-            <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/5 dark:border-white/10 dark:bg-slate-900">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {group.lounges.slice(0, ROWS_PER_AIRPORT).map((lounge, i) => {
-                    const meta = [lounge.terminal, lounge.location].filter(Boolean).join(' · ');
                     const price = fromPrice(lounge);
+                    // The design's two lines: the price over where the lounge is. Without a price
+                    // the name takes the first line, so the card still says something.
+                    const spot = lounge.terminal ?? lounge.location;
                     return (
                         <li key={lounge.id}>
                             <a
                                 href={partnerRedirectHref(PARTNER, lounge.url, locale)}
                                 target="_blank"
                                 rel="sponsored noopener"
+                                title={lounge.name}
                                 onClick={reportClick(lounge, i + 1)}
-                                className="flex items-center gap-3 p-3 transition-colors hover:bg-slate-50 md:p-4 dark:hover:bg-white/5"
+                                className="group relative block aspect-square overflow-hidden rounded-xl bg-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:bg-slate-800 dark:focus-visible:ring-offset-[#020617]"
                             >
-                                <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-white/10">
-                                    {lounge.image
-                                        ? <Image src={lounge.image} alt="" fill sizes="56px" className="object-cover" />
-                                        : <Sofa aria-hidden className="size-6 text-slate-400 dark:text-white/40" />}
+                                {lounge.image ? (
+                                    <Image
+                                        src={lounge.image}
+                                        alt=""
+                                        fill
+                                        sizes="(min-width: 1024px) 280px, (min-width: 640px) 25vw, 50vw"
+                                        className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105"
+                                    />
+                                ) : (
+                                    // No photo: a quiet tile with a sofa where the photo would be.
+                                    <span aria-hidden className="absolute inset-0 flex items-start justify-center bg-linear-to-br from-slate-400 to-slate-600 pt-[22%] dark:from-slate-700 dark:to-slate-900">
+                                        <Sofa className="size-10 text-white/45" />
+                                    </span>
+                                )}
+                                {/* Keeps the white words legible on any photo. */}
+                                <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/70 via-black/25 to-transparent" />
+                                <span className="absolute inset-x-0 bottom-0 p-3 text-white">
+                                    {price && <span className="sr-only">{lounge.name}, </span>}
+                                    <span className="block truncate text-[15px] leading-tight font-bold md:text-base">{price ?? lounge.name}</span>
+                                    {spot && <span className="mt-0.5 block truncate text-xs text-white/85">{spot}</span>}
                                 </span>
-                                <span className="min-w-0 flex-1">
-                                    <span className="block truncate text-[15px] font-semibold text-slate-900 dark:text-slate-50">{lounge.name}</span>
-                                    {meta && <span className="mt-0.5 block truncate text-[12px] text-slate-500 dark:text-white/60">{meta}</span>}
-                                </span>
-                                {price && <span className="shrink-0 text-[13px] font-semibold text-slate-900 dark:text-slate-50">{price}</span>}
-                                <ExternalLink aria-hidden className="size-4 shrink-0 text-slate-400 dark:text-white/40" />
                                 {newTab}
                             </a>
                         </li>
                     );
                 })}
+                {group.lounges.length > ROWS_PER_AIRPORT && (
+                    <li>
+                        <a
+                            href={partnerRedirectHref(PARTNER, group.airportUrl, locale)}
+                            target="_blank"
+                            rel="sponsored noopener"
+                            onClick={reportClick(null, null)}
+                            className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 p-3 text-center text-[13px] font-semibold text-blue-600 transition-colors outline-none hover:border-blue-400 hover:bg-blue-50/60 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/15 dark:text-blue-400 dark:hover:border-blue-400/60 dark:hover:bg-white/5"
+                        >
+                            <span aria-hidden className="text-2xl leading-none font-bold">+{group.lounges.length - ROWS_PER_AIRPORT}</span>
+                            {/* Korean breaks between words, not inside them; balanced over two lines. */}
+                            <span className="inline-flex items-center gap-1 break-keep text-balance">
+                                {t('seeAll', { count: group.lounges.length, code: group.airport })}
+                                <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                            </span>
+                            {newTab}
+                        </a>
+                    </li>
+                )}
             </ul>
-            {group.lounges.length > ROWS_PER_AIRPORT && (
-                <a
-                    href={partnerRedirectHref(PARTNER, group.airportUrl, locale)}
-                    target="_blank"
-                    rel="sponsored noopener"
-                    onClick={reportClick(null, null)}
-                    className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-blue-600 underline-offset-2 hover:underline dark:text-blue-400"
-                >
-                    {t('seeAll', { count: group.lounges.length, code: group.airport })}
-                    <ExternalLink aria-hidden className="size-3.5" />
-                    {newTab}
-                </a>
-            )}
         </div>
     );
 }

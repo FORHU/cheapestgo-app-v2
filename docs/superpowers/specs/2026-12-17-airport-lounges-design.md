@@ -44,11 +44,11 @@ used (entered), credited to the brand whose tag the visit carried.
 
 | Question | Decision |
 |---|---|
-| How lounges look | **Compact rows**: photo, name, terminal and location, "from" price. Up to 3 per airport, then "See all N lounges at ICN". |
+| How lounges look | **Photo cards** (the user's design, 2026-12-17): square, the photo edge to edge, "From" price and terminal in white over its foot. Up to 3 per airport, then a "See all N lounges at ICN" tile. First built as compact rows; changed the same day. |
 | Where | **Flight search results only**, under the "Recommended Referrals" section. Also under the error when the airlines could not answer, as the referrals are. |
 | Which airports | **Every departure on the trip** the search knows: the origin, and on a round trip the destination, which the return leaves from. |
 | Connection airports | Not shown. They depend on the flight a traveller picks, and the section is about the search, not one offer. Revisit if lounges ever go inside a flight's details. |
-| Price currency | Converted to the traveller's currency once rates are live, as the referral flight cards are; LoungePair's own until then. Whole units ("from $39"): it is a "from" price, and LoungePair confirms it. |
+| Price currency | Converted to the traveller's currency once rates are live, as the referral flight cards are; LoungePair's own until then. Whole units ("From $39"): it is a "from" price, and LoungePair confirms it. |
 | While loading, or none found | Nothing at all. The section is under the referrals, below the fold, so it has no skeleton to jump around. |
 | Which brand's tag | The build's brand (`DEPLOYMENT_BRAND_NAME`): `airango` on AirangGo, `cheapestgo` otherwise. Attribution follows the deployment, as api-v2's bookings do, not the brand preview. |
 | Where the tag is added | In the app's redirect page, at the moment it leaves. The API's links carry no tag; any `ref` the provider sends is removed. |
@@ -57,6 +57,7 @@ used (entered), credited to the brand whose tag the visit carried.
 
 | Layout | Why not chosen |
 |---|---|
+| **Compact rows** (photo thumbnail, name, terminal and location, price on the right) | Built first, then replaced by the user's card design on 2026-12-17. |
 | **Photo cards you swipe** (horizontal strip) | More room and more motion for three items; LoungePair's photo quality decides how it looks; swiping hides all but the first card on a phone. |
 | **One line that opens a list** ("6 lounges at ICN from $35" → bottom sheet) | Least room, but nobody sees a lounge without a tap, and the sheet is a new component to build and test. A good fit for a crowded screen such as the booking confirmation, if lounges go there later. |
 | **Tabs per airport** | Pays off with three or more airports (connections). The search knows at most two, which read fine stacked. |
@@ -70,23 +71,19 @@ Airport lounges
 Booked and paid on LoungePair. Prices are confirmed there.
 
 Flying out of Manila (MNL)
-┌──────────────────────────────────────────────────┐
-│ [photo] Garden Lounge                  from $30  │
-│         Terminal 3 · Airside, level 4         ↗  │
-├──────────────────────────────────────────────────┤
-│ [photo] Skyline Lounge                 from $35  │
-│         Terminal 1                            ↗  │
-├──────────────────────────────────────────────────┤
-│ [sofa]  Runway Lounge                            │
-│         Terminal 1 · Near gate 7              ↗  │
-└──────────────────────────────────────────────────┘
-See all 5 lounges at MNL
+┌───────────┐ ┌───────────┐ ┌───────────┐ ┌ ─ ─ ─ ─ ─ ┐
+│  [photo]  │ │  [photo]  │ │  [sofa]   │      +2
+│           │ │           │ │           │ │ See all 5 │
+│ From $28  │ │ From $30  │ │ From $35  │   lounges at
+│ Terminal 2│ │ Terminal 3│ │ Terminal 1│ │ MNL ↗     │
+└───────────┘ └───────────┘ └───────────┘ └ ─ ─ ─ ─ ─ ┘
 
 Flying home from Seoul (ICN)
-┌──────────────────────────────────────────────────┐
-│ [photo] Harbour Lounge                 from $39  │
-│ …                                                │
-└──────────────────────────────────────────────────┘
+┌───────────┐ ┌───────────┐
+│  [photo]  │ │  [photo]  │
+│ From $39  │ │ From $45  │
+│ Terminal 1│ │ Terminal 2│
+└───────────┘ └───────────┘
 ```
 
 - **Heading:** "Airport lounges" (h2, the referrals section's sizes), with the line "Booked and
@@ -95,15 +92,19 @@ Flying home from Seoul (ICN)
   on a round trip "Flying home from {city} ({code})" (h3). The city comes from api-v2's airport
   list; an airport not on it shows its code alone. An airport with no lounges has no group; with
   none anywhere there is no section.
-- **Rows**, cheapest first, priced ones before unpriced, at most 3:
-  - a 56px square photo, or a sofa icon on a grey tile when there is none;
-  - the name (one line, cut with an ellipsis), and under it terminal and location joined by " · ";
-  - "from {price}" on the right, left out when LoungePair gives no price;
-  - an external-link icon, and "(opens in a new tab)" for screen readers.
-- **"See all {count} lounges at {code}"** under the rows when there are more than 3: the airport's
-  LoungePair page.
+- **Cards**, cheapest first, priced ones before unpriced, at most 3, square with rounded corners:
+  - the photo edge to edge (slightly larger on hover), or a sofa on a grey gradient when there is
+    none; a dark fade at the foot keeps the words legible on any photo;
+  - "From {price}" in bold white, and under it the terminal (the location when there is no
+    terminal), each one line cut with an ellipsis;
+  - the lounge's name is not on the card, as in the design: screen readers hear it first, and it
+    shows as the card's tooltip. A lounge without a price shows its name in the price's place;
+  - "(opens in a new tab)" for screen readers.
+- **A "See all {count} lounges at {code}" tile** after the cards when there are more than 3, the
+  same size, dashed, with "+{the rest}": the airport's LoungePair page.
 - Every link opens `/go/loungepair?to=<LoungePair page>` in a new tab, `rel="sponsored noopener"`.
-- Phones: the same rows, full width. Dark mode: the referrals sections' colours.
+- Two cards across on a phone, four from 640px up (three cards and the tile fill a row). Dark
+  mode: the referrals sections' colours.
 
 ### The redirect page
 
@@ -186,7 +187,7 @@ order kept. Anything else is a 422.
   failure, order, city), and the route (validation, answer, no-store).
 - app-v2: the visibility flag, the tag per brand and airport choice, the partner allow-list, the
   redirect page for LoungePair (no API call, tag added, leaves after the delay), the hook, the
-  section (groups, at most three rows, "See all", prices, missing photo, links, click event), the
+  section (groups, at most three cards, "See all", prices, missing photo, links, click event), the
   strings in four languages, and the flight page placing the section and passing it the search.
 - By hand: both servers with `LOUNGE_PROVIDER=mock`, a one-way and a round-trip search, a phone
   width, dark mode, Korean, and a click through to loungepair.com with `ref=cheapestgo`.

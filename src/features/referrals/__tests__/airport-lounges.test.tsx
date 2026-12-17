@@ -6,8 +6,9 @@ import { airport, answer, loungeAt } from './lounge-fixtures';
 
 /**
  * "Airport lounges" under the flight results: LoungePair's lounges at each airport the trip leaves
- * from, three rows an airport at most, each opening LoungePair through our redirect page (which
- * adds the brand's tag). Not there at all while loading, without lounges, or when api-v2 fails.
+ * from, three photo cards an airport at most, each opening LoungePair through our redirect page
+ * (which adds the brand's tag). Not there at all while loading, without lounges, or when api-v2
+ * fails.
  */
 
 const api = vi.hoisted(() => ({ post: vi.fn() }));
@@ -64,7 +65,7 @@ describe('the Airport lounges section', () => {
         api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 5)));
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
         await screen.findByRole('region', { name: 'Airport lounges' });
-        expect(screen.getAllByRole('listitem')).toHaveLength(3);
+        expect(screen.getAllByRole('link', { name: /Lounge \d/ })).toHaveLength(3);
 
         const seeAll = screen.getByRole('link', { name: /See all 5 lounges at MNL/ });
         const url = new URL(seeAll.getAttribute('href')!, 'https://cheapestgo.com');
@@ -79,25 +80,35 @@ describe('the Airport lounges section', () => {
         expect(screen.queryByRole('link', { name: /See all/ })).toBeNull();
     });
 
-    it('draws a lounge with its name, where it is, its price, and its photo or a sofa', async () => {
+    it('draws a lounge as a photo card: its price and terminal on the photo, its name for screen readers', async () => {
         api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 2)));
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
 
         const first = await screen.findByRole('link', { name: /Lounge 1/ });
-        expect(within(first).getByText('Terminal 1 · Airside, near gate 11')).toBeInTheDocument();
-        expect(within(first).getByText('from $31')).toBeInTheDocument();
+        expect(within(first).getByText('From $31')).toBeInTheDocument();
+        expect(within(first).getByText('Terminal 1')).toBeInTheDocument();
+        expect(first).toHaveAttribute('title', 'Lounge 1');
         expect(first.querySelector('img')).toHaveAttribute('src', 'https://images.loungepair.com/1.jpg');
 
+        // No photo: the card keeps its shape, with a sofa where the photo would be.
         const second = screen.getByRole('link', { name: /Lounge 2/ });
         expect(within(second).getByText('Terminal 2')).toBeInTheDocument();
         expect(second.querySelector('img')).toBeNull();
     });
 
-    it('leaves the price out when LoungePair gives none', async () => {
+    it('names where the lounge is when LoungePair gives no terminal', async () => {
+        api.post.mockResolvedValue(answer({ ...airport('MNL', 'Manila', 0), lounges: [loungeAt('MNL', 1, { terminal: null })] }));
+        renderWithIntl(<AirportLounges query={ONE_WAY} />);
+        const card = await screen.findByRole('link', { name: /Lounge 1/ });
+        expect(within(card).getByText('Airside, near gate 11')).toBeInTheDocument();
+    });
+
+    it('shows the name in place of a price when LoungePair gives none', async () => {
         api.post.mockResolvedValue(answer({ ...airport('MNL', 'Manila', 0), lounges: [loungeAt('MNL', 1, { price: null })] }));
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
-        const row = await screen.findByRole('link', { name: /Lounge 1/ });
-        expect(within(row).queryByText(/^from /)).toBeNull();
+        const card = await screen.findByRole('link', { name: /Lounge 1/ });
+        expect(within(card).queryByText(/^From /)).toBeNull();
+        expect(within(card).getByText('Lounge 1', { selector: ':not(.sr-only)' })).toBeInTheDocument();
     });
 
     it('sends each lounge through our redirect page, in a new tab, marked sponsored', async () => {

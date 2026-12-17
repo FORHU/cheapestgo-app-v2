@@ -201,6 +201,36 @@ html.dark body.flat-ground .flat-ground-strip {
   }
 }
 
+/* A scroll bar meant to be seen: the filter card in the results sidebar, once its sections
+   outgrow the window. Thin and grey on a clear track, with room kept for it so the card's
+   contents do not shift when it appears. Chrome, Edge and Safari take the -webkit- rules: an
+   8px pill with a 2px clear border, no arrow buttons. `scrollbar-width` is kept to Firefox,
+   which has no -webkit- rules, because Chrome drops them once it sees it and draws its own
+   thin bar with arrows at both ends. */
+@utility panel-scrollbar {
+  scrollbar-gutter: stable;
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.6) transparent;
+  }
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.6);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
+  }
+}
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

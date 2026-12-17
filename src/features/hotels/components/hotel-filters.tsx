@@ -66,6 +66,13 @@ interface HotelFiltersProps {
         options: readonly { value: string; label: string }[];
         onChange: (value: string) => void;
     };
+    /**
+     * Cap the panel to the window and scroll inside it, for a dropdown hung off a
+     * bar that stays put — the page scrolling cannot bring its foot into view, so
+     * the panel has to. Off, it is drawn at its full height, which is what the
+     * sidebars want: they keep a tall panel whole with `useStickyTop` instead.
+     */
+    scrollable?: boolean;
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
@@ -81,7 +88,7 @@ const STAR_OPTIONS = [5, 4, 3, 2, 1];
 // ─── Panel ────────────────────────────────────────────────────────────────────
 
 export function HotelFilters({
-    filters, onChange, onReset, priceRange, currency = 'USD', onCollapse, tone, showSort = true, sort,
+    filters, onChange, onReset, priceRange, currency = 'USD', onCollapse, tone, showSort = true, sort, scrollable = false,
 }: HotelFiltersProps) {
     const tAll = useTranslations();
     const [open, setOpen] = useState({ sort: true, stars: true, price: true });
@@ -113,10 +120,10 @@ export function HotelFilters({
             {/* Same surface as the map view's rail cards, so the panel and the
                 results it filters read as one material. */}
             <aside className={cn('w-full overflow-hidden rounded-[20px]', palette.panel)}>
-                {/* Still scrolls when the sections outgrow the viewport — the bar
-                    is what's gone, not the overflow. A 3px thumb on a panel this
-                    narrow was mostly a seam down its right edge. */}
-                <div className="no-scrollbar max-h-[calc(100dvh-7rem)] overflow-y-auto px-[18px] py-6">
+                {/* Full height unless `scrollable`. When it does scroll it has no
+                    bar: a 3px thumb on a panel this narrow was mostly a seam down
+                    its right edge. */}
+                <div className={cn('px-[18px] py-6', scrollable && 'no-scrollbar max-h-[calc(100dvh-7rem)] overflow-y-auto')}>
                     {/* Header */}
                     <div className="flex items-center gap-2.5 px-1">
                         <SlidersHorizontal size={17} strokeWidth={1.75} className={cn('shrink-0', palette.icon)} />

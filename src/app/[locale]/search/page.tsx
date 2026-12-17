@@ -1649,6 +1649,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                         priceRange={priceRange}
                                         currency={currency}
                                         tone={theme}
+                                        scrollable
                                     />
                                 </motion.div>
                             )}
@@ -1918,6 +1919,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                     priceRange={priceRange}
                                     currency={currency}
                                     tone={uiTone}
+                                    scrollable
                                     sort={{
                                         value: sortBy,
                                         options: SORT_OPTIONS,

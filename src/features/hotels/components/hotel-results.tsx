@@ -7,12 +7,17 @@ import { HotelFilters, type HotelFiltersState } from './hotel-filters';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/shared/components/ui/button';
+import { useStickyTop } from '@/shared/hooks/useStickyTop';
 
 const PAGE_SIZE = 20;
 
 /** The panel's width, and the width of the column once it is only the handle. */
 const PANEL_W  = 280;
 const HANDLE_W = 42;
+/** Where the sidebar pins below the sticky search bar, and the gap it keeps above
+ *  the window's foot when it is too tall to pin there whole. */
+const SIDEBAR_TOP = 96;
+const SIDEBAR_FOOT_GAP = 16;
 /**
  * The slide the column and the results share.
  *
@@ -69,6 +74,7 @@ export function HotelResults({
     const [page, setPage] = useState(1);
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     const [filtersCollapsed, setFiltersCollapsed] = useState(false);
+    const sidebar = useStickyTop(SIDEBAR_TOP, SIDEBAR_FOOT_GAP);
 
     const controlled = onFiltersChange !== undefined;
     const filters = controlled ? controlledFilters ?? DEFAULT_FILTERS : ownFilters;
@@ -192,7 +198,9 @@ export function HotelResults({
                 animate={{ width: filtersCollapsed ? HANDLE_W : PANEL_W }}
                 transition={FILTER_SLIDE}
             >
-                <div className="sticky top-24">
+                {/* The panel is drawn whole, so a tall one pins by its foot
+                    rather than at the top — see `useStickyTop`. */}
+                <div ref={sidebar.ref} className="sticky" style={{ top: sidebar.top }}>
                     {/* `mode="wait"` so the handle arrives into an empty column
                         instead of crossing the panel on its way out. */}
                     <AnimatePresence initial={false} mode="wait">

@@ -34,6 +34,7 @@ import type { FlightOffer } from '@/shared/types';
 import { FARE_GONE_PARAM, flightCheckoutQuery } from '@/features/flights/lib/flight-checkout-query';
 import { CURRENCIES } from '@/shared/components/common/CurrencySelector';
 import { useUserCurrency } from '@/shared/stores/search.store';
+import { useStickyTop } from '@/shared/hooks/useStickyTop';
 
 // ─── City name → IATA code lookup ─────────────────────────────────────────────
 const CITY_TO_IATA: Record<string, string> = {
@@ -98,6 +99,10 @@ const PANEL_W = 280;
 const HANDLE_W = 42;
 const FILTER_SLIDE = { type: 'spring' as const, damping: 30, stiffness: 260, mass: 0.7 };
 const PANEL_FADE = { duration: 0.18 };
+/** Where the sidebar pins below the sticky search bar, and the gap it keeps above
+ *  the window's foot when it is too tall to pin there whole. */
+const SIDEBAR_TOP = 96;
+const SIDEBAR_FOOT_GAP = 16;
 
 /**
  * The page ground — slate-100, as the hotel list view has it, or the landing canvas in the dark — painted on the
@@ -234,6 +239,7 @@ export function FlightSearchClient() {
     // Filter state
     const [filters, setFilters] = useState<FlightFilterState>(DEFAULT_FLIGHT_FILTERS);
     const [filtersCollapsed, setFiltersCollapsed] = useState(false);
+    const sidebar = useStickyTop(SIDEBAR_TOP, SIDEBAR_FOOT_GAP);
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     // allOffers holds the unfiltered list (used to populate the filter panel)
     const [allOffers, setAllOffers] = useState<FlightOffer[]>([]);
@@ -634,7 +640,11 @@ export function FlightSearchClient() {
                                 animate={{ width: filtersCollapsed ? HANDLE_W : PANEL_W }}
                                 transition={FILTER_SLIDE}
                             >
-                                <div className="sticky top-24">
+                                {/* The panel caps itself to the window and scrolls
+                                    inside (`scrollable`), so it always fits and pins at
+                                    SIDEBAR_TOP; `useStickyTop` only matters if it ever
+                                    grows past the window again. */}
+                                <div ref={sidebar.ref} className="sticky" style={{ top: sidebar.top }}>
                                     <AnimatePresence initial={false} mode="wait">
                                         {filtersCollapsed ? (
                                             <motion.button
@@ -660,7 +670,7 @@ export function FlightSearchClient() {
                                                 transition={PANEL_FADE}
                                                 style={{ width: PANEL_W }}
                                             >
-                                                <FlightFilters {...panelProps} onCollapse={() => setFiltersCollapsed(true)} />
+                                                <FlightFilters {...panelProps} scrollable onCollapse={() => setFiltersCollapsed(true)} />
                                             </motion.div>
                                         )}
                                     </AnimatePresence>

@@ -49,7 +49,7 @@ describe('the airport lounge strings in English', () => {
         expect(t('disclaimer', { partner: 'LoungePair' })).toBe('Booked and paid on LoungePair. Prices are confirmed there.');
         expect(t('flyingOut', { airport: 'Manila (MNL)' })).toBe('Flying out of Manila (MNL)');
         expect(t('flyingHome', { airport: 'Seoul (ICN)' })).toBe('Flying home from Seoul (ICN)');
-        expect(t('fromPrice', { price: '$39' })).toBe('from $39');
+        expect(t('fromPrice', { price: '$39' })).toBe('From $39');
         expect(t('seeAll', { count: 5, code: 'MNL' })).toBe('See all 5 lounges at MNL');
     });
 });
