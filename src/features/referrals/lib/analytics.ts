@@ -9,8 +9,12 @@
  *   referral_menu_opened    the Klook menu on the hotel map's top bar was opened
  *   referral_link_clicked   one of Klook's links was clicked, in that menu or in the section under
  *                           the hotel list
+ *   lounge_clicked          a LoungePair link under the flight results: a lounge, or "See all" for
+ *                           an airport. LoungePair reports one tag per brand, so this is the only
+ *                           count of which placement sends people there
  */
-export type ReferralEventName = 'referral_section_shown' | 'referral_clicked' | 'referral_menu_opened' | 'referral_link_clicked';
+export type ReferralEventName =
+    | 'referral_section_shown' | 'referral_clicked' | 'referral_menu_opened' | 'referral_link_clicked' | 'lounge_clicked';
 
 /** Every event says which search it was about. */
 export interface ReferralSearchContext {
@@ -55,6 +59,23 @@ export interface ReferralLinkClicked {
     city: string | null;
     checkIn: string | null;
     checkOut: string | null;
+}
+
+/** A LoungePair link clicked under the flight results. */
+export interface LoungeClicked {
+    partner: string;
+    /** The airport's IATA code. */
+    airport: string;
+    /** `outbound` or `return`. */
+    leg: string;
+    /** `lounge`: one lounge's row; `airport`: "See all" for the airport. */
+    kind: 'lounge' | 'airport';
+    loungeId: string | null;
+    /** Where the row stood under its airport, from 1; null for "See all". */
+    position: number | null;
+    /** The "from" price as LoungePair gave it, before any conversion. */
+    price: number | null;
+    currency: string | null;
 }
 
 declare global {
@@ -104,6 +125,19 @@ export function trackReferralLinkClicked(e: ReferralLinkClicked): void {
         city: e.city ?? undefined,
         check_in: e.checkIn ?? undefined,
         check_out: e.checkOut ?? undefined,
+    });
+}
+
+export function trackLoungeClicked(e: LoungeClicked): void {
+    push('lounge_clicked', {
+        referral_partner: e.partner,
+        airport: e.airport,
+        leg: e.leg,
+        kind: e.kind,
+        lounge_id: e.loungeId ?? undefined,
+        position: e.position ?? undefined,
+        price: e.price ?? undefined,
+        currency: e.currency ?? undefined,
     });
 }
 
