@@ -785,6 +785,14 @@
         "invalid": "无法打开此链接。",
         "home": "返回首页"
       }
+    },
+    "lounges": {
+      "title": "机场贵宾室",
+      "disclaimer": "在 {partner} 完成预订和付款，价格以该网站确认为准。",
+      "flyingOut": "从 {airport} 出发",
+      "flyingHome": "返程从 {airport} 出发",
+      "fromPrice": "{price} 起",
+      "seeAll": "查看 {code} 全部 {count} 个贵宾室"
     }
   },
   "footer": {

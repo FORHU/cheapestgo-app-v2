@@ -1028,3 +1028,17 @@ its own reads as "personal information". All by Claude (2026-12-14).
 |-----|---------|--------|--------|------|
 | `footer.faq` | FAQ | 자주 묻는 질문 | よくある質問 | 常见问题 |
 | `footer.privacy` (ko only) | Privacy | 개인정보처리방침 | — | — |
+
+## Airport lounges — flight search (LoungePair)
+
+The "Airport lounges" section under the flight results (`flights.lounges`). All by Claude
+(2026-12-17). `{airport}` is "Manila (MNL)"; `{price}` is a formatted amount such as "$39".
+`flights.lounges.disclaimer` repeats `hotels.referrals.disclaimer` word for word, listed above.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.title` | Airport lounges | 공항 라운지 | 空港ラウンジ | 机场贵宾室 |
+| `flights.lounges.flyingOut` | Flying out of {airport} | {airport} 출발 | {airport}発 | 从 {airport} 出发 |
+| `flights.lounges.flyingHome` | Flying home from {airport} | 귀국편 {airport} 출발 | 復路 {airport}発 | 返程从 {airport} 出发 |
+| `flights.lounges.fromPrice` | from {price} | {price}부터 | {price}〜 | {price} 起 |
+| `flights.lounges.seeAll` | See all {count} lounges at {code} | {code} 라운지 {count}곳 모두 보기 | {code}のラウンジ{count}件をすべて見る | 查看 {code} 全部 {count} 个贵宾室 |

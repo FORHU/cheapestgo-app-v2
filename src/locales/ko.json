@@ -785,6 +785,14 @@
         "invalid": "이 링크는 열 수 없습니다.",
         "home": "홈으로 돌아가기"
       }
+    },
+    "lounges": {
+      "title": "공항 라운지",
+      "disclaimer": "예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다.",
+      "flyingOut": "{airport} 출발",
+      "flyingHome": "귀국편 {airport} 출발",
+      "fromPrice": "{price}부터",
+      "seeAll": "{code} 라운지 {count}곳 모두 보기"
     }
   },
   "footer": {

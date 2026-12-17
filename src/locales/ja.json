@@ -785,6 +785,14 @@
         "invalid": "このリンクは開けません。",
         "home": "ホームに戻る"
       }
+    },
+    "lounges": {
+      "title": "空港ラウンジ",
+      "disclaimer": "ご予約とお支払いは{partner}で行います。料金はそちらで確定します。",
+      "flyingOut": "{airport}発",
+      "flyingHome": "復路 {airport}発",
+      "fromPrice": "{price}〜",
+      "seeAll": "{code}のラウンジ{count}件をすべて見る"
     }
   },
   "footer": {

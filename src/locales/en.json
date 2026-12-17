@@ -785,6 +785,14 @@
         "invalid": "This link can't be opened.",
         "home": "Back to the home page"
       }
+    },
+    "lounges": {
+      "title": "Airport lounges",
+      "disclaimer": "Booked and paid on {partner}. Prices are confirmed there.",
+      "flyingOut": "Flying out of {airport}",
+      "flyingHome": "Flying home from {airport}",
+      "fromPrice": "from {price}",
+      "seeAll": "See all {count} lounges at {code}"
     }
   },
   "footer": {
