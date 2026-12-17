@@ -29,8 +29,8 @@ export function toMappable(h: ApiHotel): MappableProperty | null {
     return {
         id,
         name: h.name as string,
-        price: typeof h.price === 'number' ? h.price : parseFloat(h.price ?? '0'),
-        currency: h.currency ?? 'USD',
+        price: h.retail?.nightly ?? (typeof h.price === 'number' ? h.price : parseFloat(h.price ?? '0')),
+        currency: h.retail?.currency ?? h.currency ?? 'USD',
         coordinates: { lat, lng },
         images: h.images?.length ? h.images : h.thumbnailUrl ? [h.thumbnailUrl] : [],
         image: h.images?.[0] ?? h.thumbnailUrl ?? (h.image || undefined),

@@ -467,7 +467,7 @@ function StripePaymentForm({
                 the button rides at the bottom of the screen rather than at the foot of the scroll. */}
             <div className="cg-cta">
                 <PrimaryBtn onClick={handlePay} loading={submitting || clicking} disabled={!stripe || !elements}>
-                    {t('payNow', { amount: amountLabel ?? `${currency} ${total.toLocaleString(undefined, { maximumFractionDigits: 0 })}` })}
+                    {t('payNow', { amount: amountLabel ?? formatMoney(total, currency) })}
                 </PrimaryBtn>
             </div>
         </>
@@ -510,6 +510,7 @@ function CheckoutContent() {
     const hotelCountry = searchParams.get('hotelCountry') ?? '';
     const hotelImage   = searchParams.get('hotelImage')   ?? '';
     // A total the browser did not convert, to compare the server's quote with; absent otherwise.
+    const expectedChargedTotal = Number(searchParams.get('expectedChargedTotal'));
     const expectedTotalParam = parseFloat(searchParams.get('expectedTotal') ?? '');
     // The search may have asked for several rooms. Checkout books one, and says so.
     const roomsRequested = Math.max(1, parseInt(searchParams.get('rooms') ?? '1', 10) || 1);
@@ -656,6 +657,7 @@ function CheckoutContent() {
         rateKey,
         stay,
         placeholderTotal: totalPrice,
+        initialExpectedChargedTotal: expectedChargedTotal > 0 ? expectedChargedTotal : undefined,
         initialExpectedTotal: Number.isFinite(expectedTotalParam) && expectedTotalParam > 0 ? expectedTotalParam : undefined,
     });
     const hotelState: HotelCheckoutState = hotel.state;
@@ -862,10 +864,8 @@ function CheckoutContent() {
     // the page shows the room price it arrived with and no fee — a fee line computed in the
     // browser is exactly what drifted from the charge before.
     const shownCurrency = display?.currency ?? currency;
-    const roomTotal     = display?.total ?? totalPrice;
-    const nightlyPrice  = nights && roomTotal ? roomTotal / nights : roomTotal;
-    const fee           = display?.serviceFee ?? 0;
-    const total         = display?.chargedTotal ?? roomTotal;
+    const total = display?.chargedTotal ?? totalPrice;
+    const nightlyPrice = nights && total ? total / nights : total;
     /** What a flight costs, from the server: what the card is held for once it is, the quote
      *  until then. Null when neither is known, and the page falls back to the link's fare. */
     const flightPrice = held
@@ -1034,7 +1034,6 @@ function CheckoutContent() {
                 currency={shownCurrency}
                 nightlyPrice={nightlyPrice}
                 nights={nights}
-                fee={fee}
                 total={total}
                 backLabel={tAll('property.v2.goBack')}
                 onBack={() => router.back()}
@@ -1196,10 +1195,9 @@ function CheckoutContent() {
                                 {rule}
 
                                 <div style={{ display: 'grid', gap: 8 }}>
-                                    {nights && nightlyPrice > 0 && (
+                                    {!!nights && nights > 1 && nightlyPrice > 0 && (
                                         <div style={row}>
-                                            <span>{shownCurrency} {Math.round(nightlyPrice).toLocaleString()} × {t('nightsCount', { count: nights })}</span>
-                                            <span>{shownCurrency} {roomTotal.toLocaleString()}</span>
+                                            <span>{formatMoney(nightlyPrice, shownCurrency)} × {t('nightsCount', { count: nights })}</span>
                                         </div>
                                     )}
                                     {/* No service fee line: it is folded into the total below

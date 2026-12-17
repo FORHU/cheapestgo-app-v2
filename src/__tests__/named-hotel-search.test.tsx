@@ -24,8 +24,8 @@ vi.mock('next/dynamic', () => ({ default: () =>
 const available = {
     content: { name: 'A Hotel Baguio', lat: 16.41219, lng: 120.59158 },
     rooms: [{ id: 'standard', rates: [
-        { offerId: 'refundable', price: 2468, currency: 'PHP' },
-        { offerId: 'room-only', price: 2418, currency: 'PHP' },
+        { offerId: 'refundable', price: 2468, currency: 'PHP', retail: { nightly: 2686, total: 5372, currency: 'PHP' } },
+        { offerId: 'room-only', price: 2418, currency: 'PHP', retail: { nightly: 2630, total: 5260, currency: 'PHP' } },
     ] }],
 };
 
@@ -46,10 +46,10 @@ it('opens the exact hotel on the map with its dated rate, including after a supp
     vi.stubGlobal('fetch', fetcher);
     renderWithIntl(<HotelSearchPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
-    await seen('A Hotel Baguio 2418 PHP @16.41219,120.59158');
+    await seen('A Hotel Baguio 2630 PHP @16.41219,120.59158');
     expect(fetcher).toHaveBeenCalledTimes(2);
     for (const [url] of fetcher.mock.calls) {
-        expect(String(url)).toMatch(/\/hotels\/property\/6900272\?checkIn=2099-01-19&checkOut=2099-01-21&adults=2&children=1$/);
+        expect(String(url)).toMatch(/\/hotels\/property\/6900272\?checkIn=2099-01-19&checkOut=2099-01-21&adults=2&children=1&currency=[A-Z]{3}$/);
     }
 });
 
@@ -60,9 +60,9 @@ it('keeps the first mobile map lightweight until the traveler asks to explore it
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(available)));
     renderWithIntl(<HotelSearchPage />);
     const open = await screen.findByRole('button', { name: 'Explore interactive map' });
-    expect(screen.queryByText('A Hotel Baguio 2418 PHP @16.41219,120.59158')).toBeNull();
+    expect(screen.queryByText('A Hotel Baguio 2630 PHP @16.41219,120.59158')).toBeNull();
     fireEvent.click(open);
-    await seen('A Hotel Baguio 2418 PHP @16.41219,120.59158');
+    await seen('A Hotel Baguio 2630 PHP @16.41219,120.59158');
     expect(screen.queryByRole('button', { name: 'Explore interactive map' })).toBeNull();
 });
 
@@ -71,5 +71,5 @@ it('shows the date editor when a named hotel has no rooms', async () => {
     renderWithIntl(<HotelSearchPage />);
     await seen('No rooms available for the selected dates.');
     expect(screen.getByRole('button', { name: /change dates/i })).toBeVisible();
-    expect(screen.queryByText(/2418 PHP/)).toBeNull();
+    expect(screen.queryByText(/2630 PHP/)).toBeNull();
 });

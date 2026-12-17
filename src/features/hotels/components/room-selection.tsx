@@ -180,6 +180,7 @@ export function ratesOf(room: RoomOption): RateRow[] {
     if (room.rates?.length) return room.rates;
     return [{
         offerId:       room.offerId ?? room.id,
+        retail:        room.retail,
         price:         room.price,
         currency:      room.currency,
         boardCode:     room.boardType,
