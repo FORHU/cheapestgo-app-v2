@@ -3268,5 +3268,25 @@
       "copy": "Copy",
       "copied": "Copied"
     }
+  },
+  "oauth": {
+    "consentMetaTitle": "Approve sign-in",
+    "consentTitle": "Continue to {partner}",
+    "consentSubtitle": "{partner} wants to use your {brand} account to sign you in.",
+    "consentPitch": "One account. Sign in once, and use it on the sites we work with.",
+    "signedInAs": "Signed in as",
+    "willShare": "This will share:",
+    "scopeOpenid": "That you have an account, so they can recognise you next time",
+    "scopeEmail": "Your email address",
+    "scopeProfile": "Your name and profile photo",
+    "noPassword": "{partner} never sees your password, and you can disconnect them at any time.",
+    "allow": "Continue to {partner}",
+    "continuing": "Connecting…",
+    "deny": "Cancel",
+    "onceOnly": "You will only be asked this once for {partner}.",
+    "failed": "That could not be completed. Please try again.",
+    "invalidTitle": "Nothing to approve",
+    "invalidSubtitle": "This page opens during sign-in from a partner site. There is no request waiting right now.",
+    "goHome": "Go to the homepage"
   }
 }

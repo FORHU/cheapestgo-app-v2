@@ -3268,5 +3268,25 @@
       "copy": "복사",
       "copied": "복사됨"
     }
+  },
+  "oauth": {
+    "consentMetaTitle": "로그인 승인",
+    "consentTitle": "{partner}(으)로 계속하기",
+    "consentSubtitle": "{partner}에서 회원님의 {brand} 계정으로 로그인하려고 합니다.",
+    "consentPitch": "계정 하나로 충분합니다. 한 번 로그인하면 제휴 사이트에서도 그대로 사용할 수 있습니다.",
+    "signedInAs": "로그인 계정",
+    "willShare": "다음 정보가 공유됩니다:",
+    "scopeOpenid": "계정이 있다는 사실 (다음에도 회원님을 알아볼 수 있습니다)",
+    "scopeEmail": "이메일 주소",
+    "scopeProfile": "이름과 프로필 사진",
+    "noPassword": "{partner}은(는) 회원님의 비밀번호를 볼 수 없으며, 연결은 언제든지 해제할 수 있습니다.",
+    "allow": "{partner}(으)로 계속하기",
+    "continuing": "연결 중…",
+    "deny": "취소",
+    "onceOnly": "{partner}에 대해서는 이 확인을 한 번만 받습니다.",
+    "failed": "완료하지 못했습니다. 다시 시도해 주세요.",
+    "invalidTitle": "승인할 요청이 없습니다",
+    "invalidSubtitle": "이 페이지는 제휴 사이트에서 로그인할 때 열립니다. 지금은 대기 중인 요청이 없습니다.",
+    "goHome": "홈으로 가기"
   }
 }
