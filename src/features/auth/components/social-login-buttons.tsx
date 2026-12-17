@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { env } from '@/shared/lib/env';
+import { sameOriginTarget } from '@/shared/lib/return-target';
 
 const GoogleIcon = () => (
     <svg viewBox="0 0 24 24" width="20" height="20">
@@ -28,7 +29,26 @@ export function SocialLoginButtons({ label }: Props) {
      * identical and nothing changes.
      */
     const [href, setHref] = useState(`${process.env.NEXT_PUBLIC_API_URL}/auth/google`);
-    useEffect(() => { setHref(`${env.NEXT_PUBLIC_API_URL}/auth/google`); }, []);
+    useEffect(() => {
+        /*
+         * The destination travels with the sign-in, or it is lost.
+         *
+         * The password form reads `returnTo` itself and goes back where it came from. This is
+         * a plain link out to api-v2, so nothing here reads anything — and partner sign-in
+         * broke exactly there: `/oauth/authorize` sent someone to /login?returnTo=…, they
+         * clicked Google instead of typing a password, and the callback dropped them on the
+         * home page with the partner still waiting. Same screen, same link, two different
+         * endings depending on which button was pressed.
+         *
+         * api-v2 sanitises this again and only ever appends it to an origin from its own
+         * allowlist, so a tampered value cannot send anyone off-site. Passing only a path is
+         * what makes that possible.
+         */
+        const query = new URLSearchParams(window.location.search);
+        const back = sameOriginTarget(query.get('returnTo') ?? query.get('redirect'), window.location.origin);
+        const suffix = back === '/' ? '' : `?returnTo=${encodeURIComponent(back)}`;
+        setHref(`${env.NEXT_PUBLIC_API_URL}/auth/google${suffix}`);
+    }, []);
 
     return (
         <div className="space-y-3">
