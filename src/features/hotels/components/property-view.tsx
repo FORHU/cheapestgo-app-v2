@@ -32,6 +32,7 @@ import { StayEditor } from '@/features/search/components/stay-editor';
 import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
 import { propertyRequest } from '@/features/recommendations/lib/build-request';
 import { useUserCurrency } from '@/stores/searchStore';
+import { withRetailPrice } from '@/features/hotels/types/property.types';
 import { checkoutMoney, checkoutExpectedTotal } from '@/features/hotels/lib/checkout-money';
 import { convertForDisplay } from '@/shared/lib/currency';
 import { useLiveRates } from '@/shared/lib/use-live-rates';
@@ -237,6 +238,7 @@ function PropertyContent({ initialContent }: PropertyProps) {
         setSelectedOffer(null);
 
         const qs = new URLSearchParams();
+        qs.set('currency', currency);
         qs.set('checkIn',  checkIn);
         qs.set('checkOut', checkOut);
         if (adults)    qs.set('adults',    String(adults));
@@ -248,10 +250,10 @@ function PropertyContent({ initialContent }: PropertyProps) {
             .finally(()=> { if (!cancelled) setLoading(false); });
 
         return () => { cancelled = true; };
-    }, [hotelId, checkIn, checkOut, adults, children, t, attempt]);
+    }, [hotelId, checkIn, checkOut, adults, children, currency, t, attempt]);
 
     const content      = data ? data.content : initialContent;
-    const rooms        = useMemo(() => data?.rooms ?? [], [data?.rooms]);
+    const rooms        = useMemo(() => data?.rooms?.map(room => ({ ...withRetailPrice(room), rates: room.rates?.map(withRetailPrice) })) ?? [], [data?.rooms]);
     /** Stays are off sale — the rooms are absent for our reason, not the hotel's. */
     const maintenance  = data?.maintenance === true;
     const reviewItems  = data?.reviewItems ?? [];
@@ -363,7 +365,10 @@ function PropertyContent({ initialContent }: PropertyProps) {
         // Only when the browser did no converting, so the server's quote is compared with a
         // figure from the same source rather than from a second set of exchange rates.
         const expected = checkoutExpectedTotal(selectedRate, currency, nights);
-        if (expected) p.set('expectedTotal', expected);
+        if (selectedRate.retail?.currency === currency) {
+            p.set('expectedChargedTotal', String(selectedRate.retail.total));
+            p.set('totalPrice', String(selectedRate.retail.total));
+        } else if (!selectedRate.retail && expected) p.set('expectedTotal', expected);
         if (content?.address) p.set('hotelAddress',  content.address);
         if (content?.city)    p.set('hotelCity',     content.city);
         if (content?.country) p.set('hotelCountry',  content.country);

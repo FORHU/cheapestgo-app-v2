@@ -12,6 +12,7 @@ import { POPULAR_DESTINATIONS } from '@/shared/lib/destinations';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, use } from 'react';
 import { Header } from '@/shared/components/header';
+import { useUserCurrency } from '@/shared/stores/search.store';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
 import { searchFrames, framedHotels } from '@/features/hotels/lib/search-stream';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
@@ -39,6 +40,7 @@ interface Props {
 
 export function DestinationView({ params }: Props) {
     const tAll = useTranslations();
+    const currency = useUserCurrency();
     const { slug } = use(params);
 
     const destination = slugToDestination(slug);
@@ -80,10 +82,11 @@ export function DestinationView({ params }: Props) {
         void (async () => {
             // Kept by id, because a stay is sent more than once: unpriced first, then priced.
             const byId = new Map<string, HotelResult>();
-            const show = () => { if (!cancelled) setHotels([...byId.values()]); };
+            const show = () => { if (!cancelled) setHotels([...byId.values()].map(hotel => hotel.retail
+                ? { ...hotel, price: hotel.retail.nightly, currency: hotel.retail.currency } : hotel)); };
 
             try {
-                const query = { destination, checkIn, checkOut, adults: 2, children: 0, rooms: 1 };
+                const query = { destination, checkIn, checkOut, currency, adults: 2, children: 0, rooms: 1 };
                 for await (const frame of searchFrames(query, { signal: ctrl.signal })) {
                     if (cancelled) return;
 

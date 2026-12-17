@@ -88,6 +88,7 @@ type ViewMode = 'map' | 'list';
  * after the hotel itself did. Only the three fields the merge below reads.
  */
 interface PriceUpdate {
+    retail?: ApiHotel['retail'];
     hotelId: string;
     price?: number;
     currency?: string;
@@ -699,7 +700,8 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
 
     // Declared here rather than beside the stream effect that reads it: the restored view and
     // the results cache are both keyed by it, and both are read while state is being set up.
-    const searchKey = JSON.stringify([destination, placeId, countryCode, canonicalCity, rung, districtName, bboxParam,
+    const currency = useUserCurrency();
+    const searchKey = JSON.stringify([currency, destination, placeId, countryCode, canonicalCity, rung, districtName, bboxParam,
         citySearch, nearby, checkIn, checkOut, adults, children, childAges, rooms, lat, lng, hotelId]);
     const selectNearby = (enabled: boolean) => {
         const params = new URLSearchParams(searchQs);
@@ -739,7 +741,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         return parts as [number, number, number, number];
     }, [hotelId, bboxParam]);
 
-    const currency   = useUserCurrency();
     const locale     = useLocale();
     /**
      * Only the card rail asks in JS — its width is a value, not a class. The
@@ -805,7 +806,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     useEffect(() => {
         if (!hotelId) return;
         const ctrl = new AbortController();
-        const qs = new URLSearchParams({ checkIn, checkOut, adults, children });
+        const qs = new URLSearchParams({ checkIn, checkOut, adults, children, currency });
         setStatus('loading');
         setHotels([]);
         setSelectedId(null);
@@ -830,7 +831,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             })
             .catch(() => { if (!ctrl.signal.aborted) setStatus('error'); });
         return () => ctrl.abort();
-    }, [hotelId, destination, checkIn, checkOut, adults, children, lat, lng, attempt, requestedView]);
+    }, [hotelId, destination, checkIn, checkOut, adults, children, lat, lng, attempt, requestedView, currency]);
 
     useEffect(() => {
         if (hotelId) return;
@@ -875,7 +876,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
 
         const run = async () => {
             const body: Record<string, string | number | number[]> = {
-                destination, checkIn, checkOut,
+                currency, destination, checkIn, checkOut,
                 adults: Number(adults), children: Number(children), rooms: Number(rooms),
             };
             if (citySearch) body.cityScope = nearby ? 'nearby' : 'city';
@@ -957,7 +958,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             const pm = new Map<string, PriceUpdate>(
                                 (chunk.data as PriceUpdate[]).map((p) => [p.hotelId, p]),
                             );
-                            if (!cancelled) setHotels(prev => prev.map(h => { const p = pm.get(h.id); return p ? { ...h, price: p.price ?? h.price, currency: p.currency ?? h.currency, priceLoading: false } : h; }));
+                            if (!cancelled) setHotels(prev => prev.map(h => { const p = pm.get(h.id); return p ? { ...h, price: p.retail?.nightly ?? p.price ?? h.price, currency: p.retail?.currency ?? p.currency ?? h.currency, priceLoading: false } : h; }));
                         } else if (chunk.type === 'content' && chunk.data) {
                             // Name, position and pictures for cards already on screen. The
                             // server sends these after the hotels — a listing with no photo
