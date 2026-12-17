@@ -467,7 +467,7 @@ function StripePaymentForm({
                 the button rides at the bottom of the screen rather than at the foot of the scroll. */}
             <div className="cg-cta">
                 <PrimaryBtn onClick={handlePay} loading={submitting || clicking} disabled={!stripe || !elements}>
-                    {t('payNow', { amount: amountLabel ?? `${currency} ${total.toLocaleString(undefined, { maximumFractionDigits: 0 })}` })}
+                    {t('payNow', { amount: amountLabel ?? formatMoney(total, currency) })}
                 </PrimaryBtn>
             </div>
         </>

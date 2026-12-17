@@ -112,7 +112,7 @@ describe('a traveller books a room', () => {
         }
         fireEvent.click(screen.getByRole('button', { name: /continue to payment/i }));
 
-        const payBtn = await screen.findByRole('button', { name: /pay usd/i });
+        const payBtn = await screen.findByRole('button', { name: /^pay usd 338\.91$/i });
         step(5, 'payment step — the card form', visible().slice(0, 500));
 
         fireEvent.click(payBtn);
