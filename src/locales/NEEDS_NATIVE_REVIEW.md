@@ -1019,3 +1019,34 @@ its own reads as "personal information". All by Claude (2026-12-14).
 |-----|---------|--------|--------|------|
 | `footer.faq` | FAQ | 자주 묻는 질문 | よくある質問 | 常见问题 |
 | `footer.privacy` (ko only) | Privacy | 개인정보처리방침 | — | — |
+
+## Partner sign-in — the consent screen
+
+The screen shown the first time someone signs in to a partner site with their account, and
+never again for that partner. `{partner}` is the partner (Shopro, say) and `{brand}` is ours.
+
+This one wants a speaker more than most of the others do. It is the only screen in the flow
+where a person is asked to agree to something, and consent read in a language that is merely
+understandable is not consent read in one that is clear. The Korean matters most: Shopro users
+are the population it was built for. All written by Claude (2026-12-17).
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `oauth.consentMetaTitle` | Approve sign-in | 로그인 승인 | ログインの承認 | 批准登录 |
+| `oauth.consentTitle` | Continue to {partner} | {partner}(으)로 계속하기 | {partner} に進む | 继续前往 {partner} |
+| `oauth.consentSubtitle` | {partner} wants to use your {brand} account to sign you in. | {partner}에서 회원님의 {brand} 계정으로 로그인하려고 합니다. | {partner} がお客様の {brand} アカウントでのログインを求めています。 | {partner} 希望使用您的 {brand} 帐户为您登录。 |
+| `oauth.consentPitch` | One account. Sign in once, and use it on the sites we work with. | 계정 하나로 충분합니다. 한 번 로그인하면 제휴 사이트에서도 그대로 사용할 수 있습니다. | アカウントは一つ。一度ログインすれば、提携サイトでもそのまま使えます。 | 一个帐户。登录一次，即可在合作网站上继续使用。 |
+| `oauth.signedInAs` | Signed in as | 로그인 계정 | ログイン中のアカウント | 当前登录帐户 |
+| `oauth.willShare` | This will share: | 다음 정보가 공유됩니다: | 次の情報が共有されます: | 将共享以下信息： |
+| `oauth.scopeOpenid` | That you have an account, so they can recognise you next time | 계정이 있다는 사실 (다음에도 회원님을 알아볼 수 있습니다) | アカウントをお持ちであること（次回もお客様を識別できます） | 您拥有帐户这一事实（以便下次识别您） |
+| `oauth.scopeEmail` | Your email address | 이메일 주소 | メールアドレス | 您的电子邮箱地址 |
+| `oauth.scopeProfile` | Your name and profile photo | 이름과 프로필 사진 | お名前とプロフィール写真 | 您的姓名和头像 |
+| `oauth.noPassword` | {partner} never sees your password, and you can disconnect them at any time. | {partner}은(는) 회원님의 비밀번호를 볼 수 없으며, 연결은 언제든지 해제할 수 있습니다. | {partner} がパスワードを見ることはありません。連携はいつでも解除できます。 | {partner} 永远看不到您的密码，您可以随时解除连接。 |
+| `oauth.allow` | Continue to {partner} | {partner}(으)로 계속하기 | {partner} に進む | 继续前往 {partner} |
+| `oauth.continuing` | Connecting… | 연결 중… | 接続しています… | 正在连接… |
+| `oauth.deny` | Cancel | 취소 | キャンセル | 取消 |
+| `oauth.onceOnly` | You will only be asked this once for {partner}. | {partner}에 대해서는 이 확인을 한 번만 받습니다. | {partner} については、この確認は最初の一回だけです。 | 对于 {partner}，此确认只会出现一次。 |
+| `oauth.failed` | That could not be completed. Please try again. | 완료하지 못했습니다. 다시 시도해 주세요. | 完了できませんでした。もう一度お試しください。 | 无法完成，请重试。 |
+| `oauth.invalidTitle` | Nothing to approve | 승인할 요청이 없습니다 | 承認する要求がありません | 没有需要批准的请求 |
+| `oauth.invalidSubtitle` | This page opens during sign-in from a partner site. There is no request waiting right now. | 이 페이지는 제휴 사이트에서 로그인할 때 열립니다. 지금은 대기 중인 요청이 없습니다. | このページは提携サイトからのログイン時に開きます。現在、待機中の要求はありません。 | 此页面会在您从合作网站登录时打开。目前没有待处理的请求。 |
+| `oauth.goHome` | Go to the homepage | 홈으로 가기 | ホームへ | 返回首页 |
