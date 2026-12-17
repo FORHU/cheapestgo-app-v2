@@ -79,6 +79,7 @@ export function computeBounds(properties: MappableProperty[]): MapBounds {
  * the API does not promise.
  */
 export interface ApiHotel {
+    retail?: import('@/features/hotels/types/property.types').HotelRetailPrice;
     id?: string;
     hotelId?: string;
     name?: string;

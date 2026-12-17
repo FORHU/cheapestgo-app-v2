@@ -40,12 +40,12 @@ vi.mock('@stripe/react-stripe-js', () => ({
 
 import CheckoutPage from '@/app/[locale]/checkout/page';
 
-const DISPLAY = { currency: 'USD', subtotal: 290, taxes: 23, total: 313, serviceFee: 0.37, chargedTotal: 313.19, converted: false };
+const DISPLAY = { currency: 'USD', subtotal: 290, taxes: 22.82, total: 312.82, serviceFee: 26.09, chargedTotal: 338.91, converted: false };
 const STAY = {
     hotelId: '9866104', offerId: 'TGX:offer', rateKey: 'TGX:offer',
     roomName: '2 Bedrooms Executive Triple room', hotelName: 'The Grand Mansion Menteng',
     checkIn: '2026-12-11', checkOut: '2026-12-13', adults: '4', children: '0',
-    currency: 'USD', totalPrice: '375.07',
+    currency: 'USD', totalPrice: '338.91', expectedChargedTotal: '338.91',
     // The property page sends these from hotel_content; without them the screen shows no address.
     hotelAddress: 'Jl. Borobudur No.10 Pegangsaan', hotelCity: 'Jakarta', hotelCountry: 'Indonesia',
 };
@@ -74,7 +74,7 @@ describe('a traveller books a room', () => {
             }
             if (path.endsWith('/create-payment')) {
                 step(4, 'server opens a Stripe authorisation  POST /hotels/create-payment', JSON.stringify(body, null, 1));
-                return { success: true, data: { clientSecret: 'cs_sim', paymentIntentId: 'pi_sim', bookingReference: 'CG-SIM001', chargedTotal: 313.19, serviceFee: 0.37 } };
+                return { success: true, data: { clientSecret: 'cs_sim', paymentIntentId: 'pi_sim', bookingReference: 'CG-SIM001', chargedTotal: 338.91, serviceFee: 26.09 } };
             }
             if (path.endsWith('/confirm')) {
                 step(6, 'card authorised — server books the supplier and captures  POST /hotels/confirm', JSON.stringify(body, null, 1));
@@ -99,7 +99,7 @@ describe('a traveller books a room', () => {
 
         render(<NextIntlClientProvider locale="en" messages={en as never}><CheckoutPage /></NextIntlClientProvider>);
 
-        await screen.findByText(/USD 313.19/);
+        await screen.findByText(/USD 338.91/);
         step(3, 'the price the server quoted replaces the URL placeholder', visible().slice(0, 600));
 
         await waitFor(() => expect(screen.getByRole('button', { name: /continue to payment/i })).toBeEnabled());
@@ -112,11 +112,13 @@ describe('a traveller books a room', () => {
         }
         fireEvent.click(screen.getByRole('button', { name: /continue to payment/i }));
 
-        const payBtn = await screen.findByRole('button', { name: /pay usd/i });
+        const payBtn = await screen.findByRole('button', { name: /^pay usd 338\.91$/i });
         step(5, 'payment step — the card form', visible().slice(0, 500));
 
         fireEvent.click(payBtn);
         await screen.findByText('CG-SIM001');
+        expect(post).toHaveBeenCalledWith(expect.stringContaining('/create-payment'), expect.objectContaining({ amount: 312.82, displayedTotal: 338.91 }));
+        expect(screen.queryByText('Service fee')).toBeNull();
         step(7, 'CONFIRMATION SCREEN — what the traveller sees', visible());
 
         // The page has no URL of its own — it is client state after a successful confirm, and

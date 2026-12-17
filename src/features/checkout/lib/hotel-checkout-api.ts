@@ -73,6 +73,7 @@ export async function requestQuote(
         locale?:    string;
         /** The room total the traveller was last *shown by the server*, in `currency`. */
         expectedTotal?: number;
+        expectedChargedTotal?: number;
     },
 ): Promise<HotelQuote> {
     const res = await client.post<PrebookResponse>('/api/hotels/prebook', {
@@ -82,6 +83,7 @@ export async function requestQuote(
         adults:   input.adults,
         children: input.children,
         currency: input.currency,
+        ...(input.expectedChargedTotal && input.expectedChargedTotal > 0 ? { expectedChargedTotal: input.expectedChargedTotal } : {}),
         ...(input.expectedTotal && input.expectedTotal > 0 ? { expectedTotal: input.expectedTotal } : {}),
     });
 

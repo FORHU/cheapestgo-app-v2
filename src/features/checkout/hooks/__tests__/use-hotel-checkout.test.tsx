@@ -93,6 +93,14 @@ describe('arriving', () => {
         expect(prebookBodies(c)[0]).toMatchObject({ expectedTotal: 240 });
     });
 
+    it('compares a new room link against its fee-inclusive stay total', async () => {
+        const c = fakeClient();
+        setup(c, { initialExpectedChargedTotal: 254 });
+        await waitFor(() => expect(prebookBodies(c)).toHaveLength(1));
+        expect(prebookBodies(c)[0]).toMatchObject({ expectedChargedTotal: 254 });
+        expect(prebookBodies(c)[0]).not.toHaveProperty('expectedTotal');
+    });
+
     it('treats a sold-out room as a place to be, not an error to retry', async () => {
         const c = fakeClient({ prebook: () => { throw httpError(409, { error: 'UNAVAILABLE', message: 'gone' }); } });
         const { result } = setup(c);
@@ -149,7 +157,7 @@ describe('a price that moved', () => {
 
         const bodies = prebookBodies(c);
         expect(bodies[0]).toMatchObject({ expectedTotal: 999 });
-        expect(bodies[1]).toMatchObject({ expectedTotal: 240 });
+        expect(bodies[1]).toMatchObject({ expectedChargedTotal: 254 });
     });
 
     it('does not compare across currencies', async () => {
@@ -234,7 +242,7 @@ describe('paying', () => {
         await waitFor(() => expect(prebookBodies(c)).toHaveLength(2));
         expect(pays).toBe(1);
         // The re-quote carries what the traveller was shown, so the server can say by how much.
-        expect(prebookBodies(c)[1]).toMatchObject({ expectedTotal: 240 });
+        expect(prebookBodies(c)[1]).toMatchObject({ expectedChargedTotal: 254 });
     });
 
     it('keeps the form, with the reason, when the supplier is down', async () => {

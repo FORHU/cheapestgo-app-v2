@@ -12,6 +12,7 @@ import { useLiveRates } from '@/shared/lib/use-live-rates';
 import { useUserCurrency } from '@/shared/stores/search.store';
 
 export interface HotelResult {
+    retail?: import('@/features/hotels/types/property.types').HotelRetailPrice;
     id: string;
     hotelId?: string;
     name: string;
