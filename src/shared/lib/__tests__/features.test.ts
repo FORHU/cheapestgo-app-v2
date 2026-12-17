@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { golfVisible } from '../features';
+import { golfVisible, loungesVisible } from '../features';
 
 /**
  * Which deployments sell golf.
@@ -52,5 +52,42 @@ describe('whether this deployment sells golf', () => {
         expect(golfVisible()).toBe(false);
         as('development', '1');
         expect(golfVisible()).toBe(true);
+    });
+});
+
+/**
+ * Whether this deployment shows the airport lounges. LoungePair confirms every placement before it
+ * goes live, so a production build that says nothing must not show them.
+ */
+describe('whether this deployment shows airport lounges', () => {
+    const LOUNGES = process.env.NEXT_PUBLIC_SHOW_LOUNGES;
+    const lounges = (nodeEnv: string, shown?: string) => {
+        (process.env as Record<string, string | undefined>).NODE_ENV = nodeEnv;
+        (process.env as Record<string, string | undefined>).NEXT_PUBLIC_SHOW_LOUNGES = shown;
+    };
+    afterEach(() => {
+        (process.env as Record<string, string | undefined>).NEXT_PUBLIC_SHOW_LOUNGES = LOUNGES;
+    });
+
+    it('is hidden on a deployed build that says nothing', () => {
+        lounges('production', undefined);
+        expect(loungesVisible()).toBe(false);
+    });
+
+    it('is shown on a deployed build that says so', () => {
+        lounges('production', 'true');
+        expect(loungesVisible()).toBe(true);
+    });
+
+    it('is hidden anywhere that says so', () => {
+        lounges('development', 'false');
+        expect(loungesVisible()).toBe(false);
+    });
+
+    it('is shown in development and in tests without a word', () => {
+        lounges('development', undefined);
+        expect(loungesVisible()).toBe(true);
+        lounges('test', undefined);
+        expect(loungesVisible()).toBe(true);
     });
 });

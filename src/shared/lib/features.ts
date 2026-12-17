@@ -36,3 +36,18 @@ export function golfVisible(): boolean {
     if (shown === 'false') return false;
     return process.env.NODE_ENV !== 'production';
 }
+
+/**
+ * Airport lounges (LoungePair) under the flight search results: built, and not shown in production
+ * until LoungePair has confirmed the placement, which its affiliate terms ask for before anything
+ * goes live.
+ *
+ * Read from `NEXT_PUBLIC_SHOW_LOUNGES`, by golf's rules above: `true` shows, `false` hides, and
+ * unset hides on a production build (staging included) and shows in local development and tests.
+ */
+export function loungesVisible(): boolean {
+    const shown = process.env.NEXT_PUBLIC_SHOW_LOUNGES;
+    if (shown === 'true')  return true;
+    if (shown === 'false') return false;
+    return process.env.NODE_ENV !== 'production';
+}
