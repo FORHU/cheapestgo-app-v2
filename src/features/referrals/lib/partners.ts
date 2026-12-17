@@ -1,24 +1,47 @@
-import { Plane, Ticket } from 'lucide-react';
+import { Plane, Sofa, Ticket } from 'lucide-react';
 import { getPathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 
 /**
- * The partners a referral offer can send someone to, and where each may send them. The redirect
- * page (`/go/[partner]`) opens only an https link on its partner's own hosts and pages, so the page
- * cannot be used to send anyone to an address of someone else's choosing. api-v2 holds the same
- * list (src/lib/referrals/links.ts) and converts nothing else.
+ * The partners a referral offer can send someone to, where each may send them, and how each
+ * credits the visit to us. The redirect page (`/go/[partner]`) opens only an https link on its
+ * partner's own hosts and pages, so the page cannot be used to send anyone to an address of
+ * someone else's choosing.
+ *
+ * `tracking`:
+ * - `travelpayouts` (Aviasales, Klook): the redirect page asks api-v2 to make the link into a
+ *   Travelpayouts one (POST /referrals/link), the only kind that counts. api-v2 holds the same
+ *   hosts and pages for these (src/lib/referrals/links.ts) and converts nothing else.
+ * - `ref` (LoungePair): the redirect page adds our brand's tag to the link itself
+ *   (loungepair.ts). api-v2's lounge links keep to the same hosts and pages
+ *   (src/lib/lounges/normalize.ts).
  *
  * Klook's pages are the ones the hotel search's Klook menu and section open (klook.ts): its hotel
  * search, its site search, a city's own pages, its airport transfers, and its home page for a
- * search that names no city.
+ * search that names no city. LoungePair's: its home page, and anything under an airport's page
+ * (`/at/ICN/`, `/at/ICN/<lounge>/`).
  */
 export const REFERRAL_PARTNERS = {
-    aviasales: { name: 'Aviasales', icon: Plane, hosts: ['www.aviasales.com', 'aviasales.com'], paths: /^\/search\// },
+    aviasales: {
+        name: 'Aviasales',
+        icon: Plane,
+        hosts: ['www.aviasales.com', 'aviasales.com'],
+        paths: /^\/search\//,
+        tracking: 'travelpayouts',
+    },
     klook: {
         name: 'Klook',
         icon: Ticket,
         hosts: ['www.klook.com', 'klook.com'],
         paths: /^\/(?:$|hotels\/|search\/result\/|destination\/|airport-transfers\/)/,
+        tracking: 'travelpayouts',
+    },
+    loungepair: {
+        name: 'LoungePair',
+        icon: Sofa,
+        hosts: ['www.loungepair.com', 'loungepair.com'],
+        paths: /^\/(?:$|at\/)/,
+        tracking: 'ref',
     },
 } as const;
 

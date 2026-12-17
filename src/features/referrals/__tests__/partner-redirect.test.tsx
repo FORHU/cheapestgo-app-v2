@@ -18,6 +18,11 @@ vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>,
 }));
 vi.mock('@/features/landing/components/logo-wordmark', () => ({ LogoWordmark: () => <span>CheapestGo</span> }));
+// The tag LoungePair credits follows the build's brand; these tests are a CheapestGo build.
+vi.mock('@/shared/lib/brand', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/shared/lib/brand')>()),
+    DEPLOYMENT_BRAND_NAME: 'CheapestGo',
+}));
 
 import { PartnerRedirect, REDIRECT_DELAY_MS, TRACKED_LINK_TIMEOUT_MS } from '../components/partner-redirect';
 
@@ -166,5 +171,34 @@ describe('the partner redirect page for Klook', () => {
         expect(screen.getByRole('heading', { name: 'This link can\'t be opened.' })).toBeInTheDocument();
         await advance(TRACKED_LINK_TIMEOUT_MS * 2);
         expect(api.post).not.toHaveBeenCalled();
+    });
+});
+
+describe('the redirect to LoungePair', () => {
+    const LOUNGE = 'https://www.loungepair.com/at/ICN/';
+    const TAGGED = 'https://www.loungepair.com/at/ICN/?ref=cheapestgo';
+
+    it('asks api-v2 nothing, and goes on the link with our tag once the page has been read', async () => {
+        renderWithIntl(<PartnerRedirect partner="loungepair" to={LOUNGE} />);
+        expect(screen.getByRole('heading', { name: 'Taking you to LoungePair…' })).toBeInTheDocument();
+
+        await advance(REDIRECT_DELAY_MS - 1);
+        expect(replace).not.toHaveBeenCalled();
+        await advance(1);
+        expect(replace).toHaveBeenCalledWith(TAGGED);
+        expect(replace).toHaveBeenCalledTimes(1);
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it('points "Continue" at the tagged link from the start', () => {
+        renderWithIntl(<PartnerRedirect partner="loungepair" to={LOUNGE} />);
+        expect(screen.getByRole('link', { name: 'Not moving? Continue to LoungePair' })).toHaveAttribute('href', TAGGED);
+    });
+
+    it('opens no LoungePair page it does not sell on', async () => {
+        renderWithIntl(<PartnerRedirect partner="loungepair" to="https://www.loungepair.com/account/signup" />);
+        expect(screen.getByRole('heading', { name: "This link can't be opened." })).toBeInTheDocument();
+        await advance(REDIRECT_DELAY_MS);
+        expect(replace).not.toHaveBeenCalled();
     });
 });

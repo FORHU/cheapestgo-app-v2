@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isReferralPartner, isReferralPlacement, partnerLink, partnerRedirectHref } from '../lib/partners';
+import { REFERRAL_PARTNERS, isReferralPartner, isReferralPlacement, partnerLink, partnerRedirectHref } from '../lib/partners';
 
 /**
  * Our redirect page (`/go/[partner]`) opens what its `to` says, so it must open only the partner's
@@ -97,5 +97,34 @@ describe('isReferralPlacement', () => {
         expect(isReferralPlacement('footer')).toBe(false);
         expect(isReferralPlacement(undefined)).toBe(false);
         expect(isReferralPlacement(['map_menu'])).toBe(false);
+    });
+});
+
+describe('LoungePair links', () => {
+    it.each([
+        'https://www.loungepair.com/',
+        'https://www.loungepair.com/at/ICN/',
+        'https://loungepair.com/at/ADL/adelaide-international-airport-domestic-departures-plaza-premium-lounge/',
+    ])('takes %s', (link) => {
+        expect(partnerLink('loungepair', link)).toBe(link);
+    });
+
+    it.each([
+        ['plain http', 'http://www.loungepair.com/at/ICN/'],
+        ['another host', 'https://evil.example/at/ICN/'],
+        ['a host that only ends like it', 'https://notloungepair.com/at/ICN/'],
+        ['its sign-up page', 'https://www.loungepair.com/account/signup'],
+    ])('refuses %s', (_, link) => {
+        expect(partnerLink('loungepair', link)).toBeNull();
+    });
+
+    it('is a partner the redirect page knows', () => {
+        expect(isReferralPartner('loungepair')).toBe(true);
+    });
+
+    it('is credited by its own tag, the others through Travelpayouts', () => {
+        expect(REFERRAL_PARTNERS.loungepair.tracking).toBe('ref');
+        expect(REFERRAL_PARTNERS.aviasales.tracking).toBe('travelpayouts');
+        expect(REFERRAL_PARTNERS.klook.tracking).toBe('travelpayouts');
     });
 });

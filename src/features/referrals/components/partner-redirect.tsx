@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { LogoWordmark } from '@/features/landing/components/logo-wordmark';
+import { DEPLOYMENT_BRAND_NAME } from '@/shared/lib/brand';
+import { withLoungePairRef } from '../lib/loungepair';
 import { fetchReferralLink } from '../api/referral-flights.api';
 import { REFERRAL_PARTNERS, partnerLink, type ReferralPartnerId, type ReferralPlacement } from '../lib/partners';
 
@@ -33,6 +35,9 @@ const httpsOnly = (raw: unknown): string | null => {
  * TRACKED_LINK_TIMEOUT_MS, or cannot be had, it goes to the fare's own link, which carries our
  * Partner ID — the fare still opens, the click just is not counted.
  *
+ * LoungePair counts a visit by our brand's tag on its own link (`tracking: 'ref'`), so for it
+ * nothing is asked: the page adds the tag and goes after REDIRECT_DELAY_MS.
+ *
  * A full-screen layer over the shell the locale layout draws (footer, support button, phone nav),
  * which has nothing to offer on a page that is gone in a second.
  */
@@ -44,14 +49,21 @@ export function PartnerRedirect({ partner, to, placement }: {
 }) {
     const t = useTranslations('flights.referrals.redirect');
     const link = partnerLink(partner, to);
-    const name = REFERRAL_PARTNERS[partner].name;
-    const PartnerIcon = REFERRAL_PARTNERS[partner].icon;
+    const { name, icon: PartnerIcon, tracking } = REFERRAL_PARTNERS[partner];
+    // The link as the partner should get it: LoungePair's with our brand's tag, which is what
+    // credits the visit; the others' as they are, until api-v2's tracked link replaces them.
+    const ownLink = link && tracking === 'ref' ? withLoungePairRef(link, DEPLOYMENT_BRAND_NAME) : link;
 
     // Where to go: Travelpayouts' link once api-v2 has made it, else the fare's own.
     const [destination, setDestination] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!link) return;
+        if (!link || !ownLink) return;
+        if (tracking === 'ref') {
+            // Nothing to ask api-v2 for: the tag on the link is what LoungePair counts.
+            const timer = setTimeout(() => window.location.replace(ownLink), REDIRECT_DELAY_MS);
+            return () => clearTimeout(timer);
+        }
         let gone = false;
         const controller = new AbortController();
         const giveUp = setTimeout(() => controller.abort(), TRACKED_LINK_TIMEOUT_MS);
@@ -72,7 +84,7 @@ export function PartnerRedirect({ partner, to, placement }: {
             clearTimeout(giveUp);
             clearTimeout(shownTimer);
         };
-    }, [link, partner, placement]);
+    }, [link, ownLink, partner, placement, tracking]);
 
     return (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center overflow-y-auto bg-slate-50 px-6 py-10 dark:bg-[#020617]">
@@ -98,7 +110,7 @@ export function PartnerRedirect({ partner, to, placement }: {
                         <h1 className="mt-4 text-lg font-bold text-slate-900 md:text-xl dark:text-slate-50">{t('title', { partner: name })}</h1>
                         <p className="mt-1.5 text-sm text-slate-500 dark:text-white/60">{t('body', { partner: name })}</p>
                         <a
-                            href={destination ?? link}
+                            href={destination ?? ownLink ?? link}
                             rel="sponsored noopener"
                             className="mt-6 text-sm font-medium text-blue-600 underline underline-offset-2 hover:opacity-80 dark:text-blue-400"
                         >
