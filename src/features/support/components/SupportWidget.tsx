@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/components/ui/button';
 import { NAV_SKIN } from '@/shared/components/common/MobileBottomNav';
 import { useChromeTone } from '@/shared/components/ChromeToneContext';
+import { useAuthStore as useTraveler } from '@/shared/auth/store';
 import { useSupportChat } from '@/features/support/lib/useSupportChat';
 import {
     useSupportWidget, openSupportAfterSignIn, takeSupportAfterSignIn, takeSupportCaseAfterSignIn,
@@ -36,6 +37,11 @@ const SUPPORT_EMAIL = 'support@cheapestgo.com';
  * answered by people, so a new chat is already waiting for one.
  */
 export function SupportWidget() {
+    const account = useTraveler(s => s.user?.id);
+    return <TravelerSupportWidget key={account ?? 'signed-out'} />;
+}
+
+function TravelerSupportWidget() {
     const t = useTranslations('support');
     const {
         available, conversation, messages, translating, unread, panelOpen,
@@ -382,7 +388,7 @@ function SupportPanel({
             <div ref={scrollRef} onScroll={followScroll} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
                 {availability?.humanAvailable && availability.hoursToday && <p className="text-xs text-slate-500">{t('caseHours', { hours: availability.hoursToday })}</p>}
                 {conversation && !resolved && messages.some(m => !m.pending && ['guest', 'customer'].includes(m.senderType)) && (
-                    <div role="status" className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-slate-900 dark:border-blue-800 dark:bg-blue-950 dark:text-slate-100">
+                    <div role="status" className="sticky top-0 z-10 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-slate-900 dark:border-blue-800 dark:bg-blue-950 dark:text-slate-100">
                         <p className="font-semibold">{conversation.hasOwner
                             ? conversation.ownerName ? t('caseOwner', { name: conversation.ownerName }) : t('caseTeam')
                             : t('caseReceived')}</p>
