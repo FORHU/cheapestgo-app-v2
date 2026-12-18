@@ -95,11 +95,11 @@ export async function sendMessage(conversationId: string, body: string, attachme
  * Multipart, so no `Content-Type` header is set by hand — the browser has to add the boundary.
  * The response names the attachment by id; the send that follows lists those ids.
  */
-export async function uploadAttachment(conversationId: string, file: File): Promise<SupportAttachmentView> {
+export async function uploadAttachment(conversationId: string, file: File, followUp = false): Promise<SupportAttachmentView> {
     const form = new FormData();
     form.append('file', file);
 
-    const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/support/conversation/${conversationId}/attachments`, {
+    const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/support/conversation/${conversationId}/attachments${followUp ? '?followUp=1' : ''}`, {
         method: 'POST', body: form, credentials: 'include',
     });
     if (!res.ok) {

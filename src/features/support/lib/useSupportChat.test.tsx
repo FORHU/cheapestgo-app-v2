@@ -56,8 +56,12 @@ describe('useSupportChat — writing into a chat that is already resolved', () =
         const { result } = await openedWith('resolved');
         act(() => result.current.followUp());
         expect(api.sendMessage).not.toHaveBeenCalled();
+        api.uploadAttachment.mockResolvedValue({ id: 'file' });
+        await act(async () => { await result.current.attach(new File(['x'], 'receipt.png')); });
+        expect(api.uploadAttachment).toHaveBeenCalledWith('conv-resolved', expect.any(File), true);
         await act(async () => { await result.current.send('Any news on my refund?'); });
-        expect(api.sendMessage).toHaveBeenCalledWith('conv-resolved', 'Any news on my refund?', [], true);
+        expect(api.sendMessage).toHaveBeenCalledWith('conv-resolved', 'Any news on my refund?', ['file'], true);
+        expect(result.current.resolved).toBe(true); // A later resolution needs fresh consent to follow up.
         expect(api.openConversation).not.toHaveBeenCalled();
     });
 

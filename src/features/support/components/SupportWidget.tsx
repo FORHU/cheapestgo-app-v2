@@ -9,7 +9,7 @@ import { NAV_SKIN } from '@/shared/components/common/MobileBottomNav';
 import { useChromeTone } from '@/shared/components/ChromeToneContext';
 import { useSupportChat } from '@/features/support/lib/useSupportChat';
 import {
-    useSupportWidget, openSupportAfterSignIn, takeSupportAfterSignIn,
+    useSupportWidget, openSupportAfterSignIn, takeSupportAfterSignIn, takeSupportCaseAfterSignIn,
 } from '@/features/support/lib/supportWidget.store';
 import { Link } from '@/i18n/navigation';
 import { useAuthStore as useSessionStore } from '@/shared/stores/auth.store';
@@ -39,7 +39,7 @@ export function SupportWidget() {
     const t = useTranslations('support');
     const {
         available, conversation, messages, translating, unread, panelOpen,
-        availability, sending, failed, open, close, send, resolved, checkingOnOpen, startNew, followUp, linkError, target,
+        availability, sending, failed, open, close, send, resolved, checkingOnOpen, startNew, followUp, linkError, target, openCase,
         staged, attaching, canAttach, attach, unstage,
     } = useSupportChat();
     // The bottom nav's skin rather than the brand blue: both float over the page, so both
@@ -66,8 +66,11 @@ export function SupportWidget() {
     useEffect(() => {
         if (!available) return;
         setPromptOpen(false);
-        if (takeSupportAfterSignIn()) void open();
-    }, [available, open]);
+        const id = takeSupportCaseAfterSignIn();
+        if (takeSupportAfterSignIn()) {
+            if (id) openCase(id); else void open();
+        }
+    }, [available, open, openCase]);
 
     useEffect(() => {
         if (target && !available) setPromptOpen(true);

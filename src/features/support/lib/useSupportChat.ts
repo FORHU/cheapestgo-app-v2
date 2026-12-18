@@ -121,6 +121,11 @@ export function useSupportChat() {
         if (state.conversation && (state.conversation.status !== 'resolved' || following)) return state.conversation;
         const conversation = await openConversation(locale);
         setTarget(undefined);
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('supportCase')) {
+            url.searchParams.delete('supportCase');
+            window.history.replaceState(window.history.state, '', url);
+        }
         ++readVersion.current; // Discard reads started while the old conversation was current.
         dispatch({ type: 'opened', conversation, messages: [] });
         return conversation;
@@ -140,14 +145,14 @@ export function useSupportChat() {
         setFailed(false);
         try {
             const conversation = await conversationForWriting();
-            const stored = await uploadAttachment(conversation.id, file);
+            const stored = following ? await uploadAttachment(conversation.id, file, true) : await uploadAttachment(conversation.id, file);
             setStaged(prev => [...prev, stored]);
         } catch {
             setFailed(true);
         } finally {
             setAttaching(false);
         }
-    }, [conversationForWriting, resolved]);
+    }, [conversationForWriting, resolved, following]);
 
     const unstage = useCallback((id: string) => setStaged(prev => prev.filter(a => a.id !== id)), []);
 
@@ -165,7 +170,7 @@ export function useSupportChat() {
             const conversation = await conversationForWriting();
             const ids = files.map(f => f.id);
             const message = following ? await sendMessage(conversation.id, text, ids, true) : await sendMessage(conversation.id, text, ids);
-            if (following) await refresh();
+            if (following) { setFollowId(null); await refresh(); }
             dispatch({ type: 'confirmed', clientId, message });
             // Only once they are bound to a message; a failed send leaves them staged to retry.
             setStaged([]);
@@ -189,7 +194,7 @@ export function useSupportChat() {
         resolved,
         checkingOnOpen,
         startNew,
-        linkError, target,
+        linkError, target, openCase: setTarget,
         followUp: () => { if (resolved && state.conversation) setFollowId(state.conversation.id); },
         unread:       state.unread,
         panelOpen:    state.panelOpen,
