@@ -43,7 +43,21 @@ const AFTER_SIGN_IN_KEY = 'cg-support-after-sign-in';
 const AFTER_SIGN_IN_TTL_MS = 30 * 60 * 1000;
 
 export function openSupportAfterSignIn(now = Date.now()): void {
-    try { sessionStorage.setItem(AFTER_SIGN_IN_KEY, String(now)); } catch { /* see above */ }
+    try {
+        sessionStorage.setItem(AFTER_SIGN_IN_KEY, String(now));
+        const id = new URLSearchParams(window.location.search).get('supportCase');
+        if (id && /^[0-9a-f-]{36}$/i.test(id)) sessionStorage.setItem(AFTER_SIGN_IN_KEY + '-case', id);
+        else sessionStorage.removeItem(AFTER_SIGN_IN_KEY + '-case');
+    } catch { /* see above */ }
+}
+
+export function takeSupportCaseAfterSignIn(now = Date.now()): string | undefined {
+    try {
+        const at = Number(sessionStorage.getItem(AFTER_SIGN_IN_KEY));
+        const id = sessionStorage.getItem(AFTER_SIGN_IN_KEY + '-case');
+        sessionStorage.removeItem(AFTER_SIGN_IN_KEY + '-case');
+        if (id && now >= at && now - at < AFTER_SIGN_IN_TTL_MS && /^[0-9a-f-]{36}$/i.test(id)) return id;
+    } catch { /* Opening the widget manually remains available. */ }
 }
 
 /** True once, if a sign-in for the chat is still fresh; clears the flag either way. */

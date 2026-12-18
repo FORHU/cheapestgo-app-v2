@@ -1,9 +1,19 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { openSupportAfterSignIn, takeSupportAfterSignIn } from './supportWidget.store';
+import { openSupportAfterSignIn, takeSupportAfterSignIn, takeSupportCaseAfterSignIn } from './supportWidget.store';
 
 /** "Open the chat once they have signed in", carried across the trip to sign in and back. */
 describe('openSupportAfterSignIn / takeSupportAfterSignIn', () => {
     beforeEach(() => sessionStorage.clear());
+
+    it('keeps only the requested case across an external sign-in', () => {
+        const id = '11300000-0000-4000-8000-000000000009';
+        window.history.replaceState({}, '', '/?supportCase=' + id);
+        openSupportAfterSignIn(1000);
+        window.history.replaceState({}, '', '/');
+        expect(takeSupportCaseAfterSignIn(2000)).toBe(id);
+        expect(takeSupportCaseAfterSignIn(2000)).toBeUndefined();
+        expect(takeSupportAfterSignIn(2000)).toBe(true);
+    });
 
     it('is false when nobody asked', () => {
         expect(takeSupportAfterSignIn()).toBe(false);

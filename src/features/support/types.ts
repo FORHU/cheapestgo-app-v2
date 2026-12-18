@@ -7,6 +7,11 @@
  */
 
 export interface SupportConversationView {
+    waitingOn?: string;
+    ownerName?: string | null;
+    hasOwner?: boolean;
+    nextUpdateAt?: string | null;
+    refundIssued?: boolean;
     id:        string;
     /** The Chat Reference a customer quotes when they write in about the chat itself. */
     reference: string;
@@ -51,6 +56,8 @@ export interface SupportMessageView {
 /** Whether a person can be reached right now, and when they next can. */
 export interface SupportAvailability {
     humanAvailable: boolean;
+    typicalMinutes?: number | null;
+    hoursToday?: string | null;
     /** Whether a bucket is configured at all; false hides the paperclip. */
     attachments?:   boolean;
     hours: {
