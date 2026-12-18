@@ -39,7 +39,7 @@ export function SupportWidget() {
     const t = useTranslations('support');
     const {
         available, conversation, messages, translating, unread, panelOpen,
-        availability, sending, failed, open, close, send, resolved, checkingOnOpen, startNew,
+        availability, sending, failed, open, close, send, resolved, checkingOnOpen, startNew, followUp, linkError, target,
         staged, attaching, canAttach, attach, unstage,
     } = useSupportChat();
     // The bottom nav's skin rather than the brand blue: both float over the page, so both
@@ -69,6 +69,10 @@ export function SupportWidget() {
         if (takeSupportAfterSignIn()) void open();
     }, [available, open]);
 
+    useEffect(() => {
+        if (target && !available) setPromptOpen(true);
+    }, [target, available]);
+
     // Tells the page the launcher is floating over its foot, so scrolling pages keep their last
     // lines clear of it (`--fab-clear`, globals.css). Always now: the launcher is there signed out too.
     useEffect(() => {
@@ -96,6 +100,9 @@ export function SupportWidget() {
                     resolved={resolved}
                     checkingOnOpen={checkingOnOpen}
                     onStartNew={startNew}
+                    onFollowUp={followUp}
+                    conversation={conversation}
+                    linkError={linkError}
                     messages={messages}
                     translating={translating}
                     availability={availability}
@@ -212,9 +219,12 @@ function SignInPrompt({ onClose }: { onClose: () => void }) {
 }
 
 function SupportPanel({
-    reference, resolved, checkingOnOpen, onStartNew, messages, translating, availability, sending, failed,
+    reference, resolved, checkingOnOpen, onStartNew, onFollowUp, conversation, linkError, messages, translating, availability, sending, failed,
     staged, attaching, canAttach, onAttach, onUnstage, onClose, onSend,
 }: {
+    onFollowUp: () => void;
+    conversation: ReturnType<typeof useSupportChat>['conversation'];
+    linkError: boolean;
     reference:    string | null;
     resolved:     boolean;
     checkingOnOpen: boolean;
@@ -356,6 +366,7 @@ function SupportPanel({
                 </button>
             </header>
 
+            {linkError && <p role="alert" className="px-4 py-2 text-sm">{t('caseMissing')}</p>}
             {!resolved && reopen && (
                 // Said before they write, not after: someone messaging at 2am should know when
                 // an answer is coming rather than watching an empty chat.
@@ -366,6 +377,19 @@ function SupportPanel({
             )}
 
             <div ref={scrollRef} onScroll={followScroll} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+                {availability?.humanAvailable && availability.hoursToday && <p className="text-xs text-slate-500">{t('caseHours', { hours: availability.hoursToday })}</p>}
+                {conversation && !resolved && messages.some(m => !m.pending && ['guest', 'customer'].includes(m.senderType)) && (
+                    <div role="status" className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-slate-900 dark:border-blue-800 dark:bg-blue-950 dark:text-slate-100">
+                        <p className="font-semibold">{conversation.hasOwner
+                            ? conversation.ownerName ? t('caseOwner', { name: conversation.ownerName }) : t('caseTeam')
+                            : t('caseReceived')}</p>
+                        <p>{conversation.waitingOn === 'traveler' ? t('caseTraveler') : conversation.waitingOn === 'hotel' ? t('caseHotel')
+                            : conversation.waitingOn === 'payment' ? t('casePayment') : t('caseSaved')}</p>
+                        {conversation.nextUpdateAt && <p>{t('caseNext', { when: new Date(conversation.nextUpdateAt).toLocaleString(locale) })}</p>}
+                        {!conversation.hasOwner && availability?.typicalMinutes && <p>{t('caseTypical', { minutes: availability.typicalMinutes })}</p>}
+                    </div>
+                )}
+                {conversation?.refundIssued && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{t('caseRefund')}</p>}
                 {!resolved && !checkingOnOpen && messages.length === 0 && !answer && (
                     <QuickQuestions onPick={pick} />
                 )}
@@ -404,7 +428,8 @@ function SupportPanel({
                         <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                         {t('resolved')}
                     </p>
-                    <Button type="button" className="w-full" disabled={attaching || sending} onClick={() => {
+                    <Button type="button" className="w-full" onClick={() => { onFollowUp(); setAnswer(null); requestAnimationFrame(() => boxRef.current?.focus()); }}>{t('caseFollow')}</Button>
+                    <Button type="button" variant="outline" className="w-full" disabled={attaching || sending} onClick={() => {
                         onStartNew();
                         setAnswer(null);
                         requestAnimationFrame(() => boxRef.current?.focus());
@@ -412,7 +437,7 @@ function SupportPanel({
                         {t('startNew')}
                     </Button>
                 </footer>
-            ) : checkingOnOpen ? (
+            ) : linkError ? null : checkingOnOpen ? (
                 <div role="status" aria-label={t('loading')} className="grid h-16 shrink-0 place-items-center border-t border-slate-200 dark:border-white/10">
                     <Loader2 aria-hidden="true" className="size-5 animate-spin text-slate-500" />
                 </div>

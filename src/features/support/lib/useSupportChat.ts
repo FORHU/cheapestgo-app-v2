@@ -4,7 +4,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { useAuthStore } from '@/shared/auth/store';
 import {
-    fetchAvailability, fetchConversation, openConversation, openStream, sendMessage, uploadAttachment,
+    fetchAvailability, fetchConversation, markReplyRead, openConversation, openStream, sendMessage, uploadAttachment,
 } from '@/features/support/api/support.api';
 import {
     initialSupportState, supportReducer, visibleMessages, awaitingTranslation,
@@ -39,8 +39,16 @@ export function useSupportChat() {
 
     // A new draft stays local until the customer writes or attaches a file (ADR-0044).
     const [draftAfter, setDraftAfter] = useState<string | null>(null);
+    const [followId, setFollowId] = useState<string | null>(null);
+    const [target, setTarget] = useState<string>();
+    const [linkError, setLinkError] = useState(false);
+    useEffect(() => {
+        const id = new URLSearchParams(window.location.search).get('supportCase');
+        if (id && /^[0-9a-f-]{36}$/i.test(id)) setTarget(id);
+    }, []);
+    const following = !!followId && state.conversation?.id === followId && state.conversation.status === 'resolved';
     const draftingNew = state.conversation?.status === 'resolved' && state.conversation.id === draftAfter;
-    const resolved = state.conversation?.status === 'resolved' && !draftingNew;
+    const resolved = state.conversation?.status === 'resolved' && !draftingNew && !following;
     const readVersion = useRef(0);
     const [checkingOnOpen, setCheckingOnOpen] = useState(false);
 
@@ -51,10 +59,11 @@ export function useSupportChat() {
     /** Pull the transcript and replay it; the reducer decides what is new. */
     const refresh = useCallback(async () => {
         const version = ++readVersion.current;
-        const found = await fetchConversation().catch(() => null);
+        const found = await fetchConversation(target).catch(() => null);
+        if (target && version === readVersion.current) setLinkError(!found);
         if (!found || version !== readVersion.current) return;
         dispatch({ type: 'opened', conversation: found.conversation, messages: found.messages });
-    }, []);
+    }, [target]);
 
     const open = useCallback(async () => {
         setCheckingOnOpen(true);
@@ -63,18 +72,40 @@ export function useSupportChat() {
         finally { setCheckingOnOpen(false); }
     }, [refresh]);
 
+    const openedLink = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (!target || !user || openedLink.current === target) return;
+        openedLink.current = target;
+        void open();
+    }, [target, user, open]);
+
+    const seenReply = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        const caseId = state.conversation?.id;
+        const reply = visibleMessages(state).filter(m => m.senderType === 'agent').at(-1);
+        if (!state.panelOpen || !caseId || !reply) return;
+        const read = () => {
+            if (document.hidden || seenReply.current === reply.id) return;
+            seenReply.current = reply.id;
+            void markReplyRead(caseId, reply.id).catch(() => { if (seenReply.current === reply.id) seenReply.current = undefined; });
+        };
+        read();
+        document.addEventListener('visibilitychange', read);
+        return () => document.removeEventListener('visibilitychange', read);
+    }, [state]);
+
     const close = useCallback(() => dispatch({ type: 'closed' }), []);
 
     // The live stream, once there is something to follow.
     const conversationId = state.conversation?.id ?? null;
     useEffect(() => {
         if (!conversationId) return;
-        const source = openStream();
+        const source = openStream(target);
         // The API emits its named open frame after subscribing, including on reconnect.
         source.addEventListener('open', event => { if (event instanceof MessageEvent) void refresh(); });
         source.addEventListener('support', () => { void refresh(); });
         return () => source.close();
-    }, [conversationId, refresh]);
+    }, [conversationId, refresh, target]);
 
     /**
      * A chat to write into, created on demand.
@@ -87,15 +118,17 @@ export function useSupportChat() {
         // (support.service.openConversation), so reusing the one `open` loaded would 409 every
         // send behind a "try again" that never can. `openConversation` mints the next chat,
         // and the reducer swaps the finished transcript out for it.
-        if (state.conversation && state.conversation.status !== 'resolved') return state.conversation;
+        if (state.conversation && (state.conversation.status !== 'resolved' || following)) return state.conversation;
         const conversation = await openConversation(locale);
+        setTarget(undefined);
         ++readVersion.current; // Discard reads started while the old conversation was current.
         dispatch({ type: 'opened', conversation, messages: [] });
         return conversation;
-    }, [state.conversation, locale]);
+    }, [state.conversation, locale, following]);
 
     const startNew = () => {
         if (!resolved || !state.conversation || attaching || sending) return;
+        setFollowId(null);
         setDraftAfter(state.conversation.id);
         setStaged([]);
         setFailed(false);
@@ -130,7 +163,9 @@ export function useSupportChat() {
 
         try {
             const conversation = await conversationForWriting();
-            const message = await sendMessage(conversation.id, text, files.map(f => f.id));
+            const ids = files.map(f => f.id);
+            const message = following ? await sendMessage(conversation.id, text, ids, true) : await sendMessage(conversation.id, text, ids);
+            if (following) await refresh();
             dispatch({ type: 'confirmed', clientId, message });
             // Only once they are bound to a message; a failed send leaves them staged to retry.
             setStaged([]);
@@ -143,7 +178,7 @@ export function useSupportChat() {
         } finally {
             setSending(false);
         }
-    }, [conversationForWriting, staged, resolved, sending, refresh]);
+    }, [conversationForWriting, staged, resolved, sending, refresh, following]);
 
     return {
         // ADR-0032: a chat is answered inside the app, so it is offered only to an account.
@@ -154,6 +189,8 @@ export function useSupportChat() {
         resolved,
         checkingOnOpen,
         startNew,
+        linkError, target,
+        followUp: () => { if (resolved && state.conversation) setFollowId(state.conversation.id); },
         unread:       state.unread,
         panelOpen:    state.panelOpen,
         availability,
