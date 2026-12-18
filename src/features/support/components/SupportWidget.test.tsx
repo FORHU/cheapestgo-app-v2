@@ -28,6 +28,7 @@ const api = vi.hoisted(() => ({
     fetchAvailability: vi.fn(),
     fetchConversation: vi.fn(),
     openConversation:  vi.fn(),
+    markReplyRead: vi.fn().mockResolvedValue(undefined),
     sendMessage:       vi.fn(),
     openStream:        vi.fn(),
 }));

@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
     fetchAvailability:  vi.fn(),
     fetchConversation:  vi.fn(),
     openConversation:   vi.fn(),
+    markReplyRead: vi.fn().mockResolvedValue(undefined),
     sendMessage:        vi.fn(),
     uploadAttachment:   vi.fn(),
     openStream:         vi.fn(),
@@ -51,6 +52,19 @@ async function openedWith(status: string) {
 }
 
 describe('useSupportChat — writing into a chat that is already resolved', () => {
+    it('keeps the reference and transcript on an explicit follow-up', async () => {
+        const { result } = await openedWith('resolved');
+        act(() => result.current.followUp());
+        expect(api.sendMessage).not.toHaveBeenCalled();
+        api.uploadAttachment.mockResolvedValue({ id: 'file' });
+        await act(async () => { await result.current.attach(new File(['x'], 'receipt.png')); });
+        expect(api.uploadAttachment).toHaveBeenCalledWith('conv-resolved', expect.any(File), true);
+        await act(async () => { await result.current.send('Any news on my refund?'); });
+        expect(api.sendMessage).toHaveBeenCalledWith('conv-resolved', 'Any news on my refund?', ['file'], true);
+        expect(result.current.resolved).toBe(true); // A later resolution needs fresh consent to follow up.
+        expect(api.openConversation).not.toHaveBeenCalled();
+    });
+
     it('starts a new chat rather than sending into the resolved one', async () => {
         api.openConversation.mockResolvedValue(conversation('open'));
         const { result } = await openedWith('resolved');
