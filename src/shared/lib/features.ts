@@ -38,9 +38,9 @@ export function golfVisible(): boolean {
 }
 
 /**
- * Airport lounges (LoungePair) under the flight search results: built, and not shown in production
- * until LoungePair has confirmed the placement, which its affiliate terms ask for before anything
- * goes live.
+ * Airport lounges (LoungePair) under the flight search results. LoungePair confirmed the placement on
+ * 2026-12-18; a deployment still says when it shows them, since it also needs an api-v2 with
+ * LOUNGE_PROVIDER=loungepair behind it.
  *
  * Read from `NEXT_PUBLIC_SHOW_LOUNGES`, by golf's rules above: `true` shows, `false` hides, and
  * unset hides on a production build (staging included) and shows in local development and tests.

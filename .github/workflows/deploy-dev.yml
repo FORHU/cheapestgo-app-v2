@@ -241,6 +241,9 @@ jobs:
             # the landing's stage faces and the search bar's tabs, so a runtime value would
             # arrive after the bundle was built with the default baked in.
             NEXT_PUBLIC_SHOW_GOLF=${{ vars.NEXT_PUBLIC_SHOW_GOLF }}
+            # LoungePair's airport lounges under the flight results. `true` shows them; unset hides
+            # them. api-v2 for the same environment needs LOUNGE_PROVIDER=loungepair, or there are none.
+            NEXT_PUBLIC_SHOW_LOUNGES=${{ vars.NEXT_PUBLIC_SHOW_LOUNGES }}
           tags: ${{ steps.tag.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.tag.outputs.tag }}
 
       # This project's own secrets only. Anything unset is omitted rather than
