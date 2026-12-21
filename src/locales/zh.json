@@ -794,6 +794,8 @@
       "fromPrice": "{price} 起",
       "compare": "比较贵宾室",
       "compareAt": "比较贵宾室（{airport}）",
+      "leavesFrom": "您的航班从 {terminal} 出发。",
+      "leavesFromFirst": "您的航班从 {terminal} 出发，因此优先显示该航站楼的贵宾室。",
       "page": {
         "titleIn": "{airport} 机场贵宾室",
         "titleInShort": "{airport} 贵宾室",

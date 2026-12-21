@@ -10,7 +10,7 @@
  *   referral_link_clicked   one of Klook's links was clicked, in that menu or in the section under
  *                           the hotel list
  *   lounge_clicked          a lounge opened on LoungePair, from its card under the flight results or
- *                           from the lounges page. LoungePair reports one tag per brand, so this is
+ *                           on the flight confirmation, or from the lounges page. LoungePair reports one tag per brand, so this is
  *                           the only count of which placement sends people there
  */
 export type ReferralEventName =
@@ -64,8 +64,8 @@ export interface ReferralLinkClicked {
 /** A lounge opened on LoungePair. */
 export interface LoungeClicked {
     partner: string;
-    /** The section under the flight results, or the page it opens to compare one airport's. */
-    placement: 'flight_results' | 'lounges_page';
+    /** The section under the flight results, the page it opens to compare one airport's, or the flight confirmation. */
+    placement: 'flight_results' | 'lounges_page' | 'booking_confirmed';
     /** The airport's IATA code. */
     airport: string;
     /** `outbound` or `return`. */

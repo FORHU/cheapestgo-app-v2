@@ -794,6 +794,8 @@
       "fromPrice": "{price}〜",
       "compare": "ラウンジを比較",
       "compareAt": "{airport}のラウンジを比較",
+      "leavesFrom": "ご利用のフライトは{terminal}から出発します。",
+      "leavesFromFirst": "ご利用のフライトは{terminal}から出発するため、そのターミナルのラウンジを先に表示しています。",
       "page": {
         "titleIn": "{airport}の空港ラウンジ",
         "titleInShort": "{airport}のラウンジ",

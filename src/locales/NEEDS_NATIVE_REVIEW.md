@@ -1074,3 +1074,11 @@ LoungePair's own wording, "Terminal 1", in English in every language; `{date}` i
 | `flights.lounges.page.noMatch` | No lounges match these filters | 조건에 맞는 라운지가 없습니다 | 条件に合うラウンジがありません | 没有符合筛选条件的贵宾室 |
 | `flights.lounges.page.noneTitle` | No lounges to show right now | 지금 표시할 라운지가 없습니다 | 現在表示できるラウンジがありません | 暂时没有可显示的贵宾室 |
 | `flights.lounges.page.noneBody` | We could not find lounge passes at this airport. Try again, or go back to your flights. | 이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 항공편으로 돌아가세요. | この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。 | 未能找到该机场的贵宾室通行券。请重试，或返回航班。 |
+
+The lounges on the flight confirmation, by Claude (2026-12-21). `{terminal}` is `flights.itinerary.terminal`,
+"Terminal 3", already in the language of the page.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.leavesFrom` | Your flight leaves from {terminal}. | 항공편은 {terminal}에서 출발합니다. | ご利用のフライトは{terminal}から出発します。 | 您的航班从 {terminal} 出发。 |
+| `flights.lounges.leavesFromFirst` | Your flight leaves from {terminal}, so lounges there come first. | 항공편이 {terminal}에서 출발하므로 해당 터미널의 라운지를 먼저 보여드립니다. | ご利用のフライトは{terminal}から出発するため、そのターミナルのラウンジを先に表示しています。 | 您的航班从 {terminal} 出发，因此优先显示该航站楼的贵宾室。 |

@@ -139,11 +139,26 @@ hours or passes sold by us.
   showers and Wi-Fi were drawn; "Lowest price at this airport" where it said "in your departure terminal", because a
   search does not know the terminal; and the traveller is asked to check their terminal instead of being told how far
   the walk is.
-- **Analytics:** `lounge_clicked` says which of the two it came from, in `placement`: `flight_results` or
-  `lounges_page`.
+- **Analytics:** `lounge_clicked` says where it came from, in `placement`: `flight_results` or `lounges_page`.
 
 It makes no calls of its own kind: the page asks the same api-v2 route as the section, for one airport, and the same
 ten-minute answer serves both.
+
+## After the flight is booked
+
+Asked for by the user on 2026-12-21. The flight confirmation shows the same cards, under "Complete your trip"
+(`trip-lounges.tsx`), once the airline has confirmed. A booking still being confirmed shows none, and neither does a
+hotel booking, which has no airport.
+
+- **Which airports:** the first flight of each direction, read off the offer bought. Each is asked about with the
+  flight that leaves it, not the trip's two ends: a domestic hop before a flight abroad leaves from the domestic side,
+  where an international lounge cannot be reached.
+- **The terminal** is known by now, so the page says which one the flight leaves from and puts the lounges there first.
+  LoungePair's "Terminal 1 - Concourse D" counts as Terminal 1. A name that is not a terminal number or letter is not
+  matched, and an airline that gives no terminal leaves the lounges cheapest first.
+- **Leaving:** every card opens a new tab, and there is no "Compare lounges" link, because the confirmation lives in the
+  page's state and leaving it would lose the receipt. The printed and downloaded receipt leaves the lounges out.
+- **Analytics:** `placement` is `booking_confirmed`.
 
 ## When things go wrong
 
@@ -184,8 +199,8 @@ Bangkok, Dubai and Singapore.
 ## To confirm before production
 
 1. **The placement.** LoungePair's approval is taken to cover the section as built: a photo card for every lounge at each
-   departure airport, under the flight results. The page for one airport came after that approval, so send LoungePair a
-   screenshot of both first; terms 2.1 allows only the integration they approved.
+   departure airport, under the flight results. The page for one airport and the cards on the flight confirmation
+   came after that approval, so send LoungePair a screenshot of all three first; terms 2.1 allows only the integration they approved.
 2. **The rate limit**, shown on the API Access page of the LoungePair account. It should allow at least 151 calls in ten
    minutes for each environment that has the section on.
 
@@ -195,4 +210,4 @@ Bangkok, Dubai and Singapore.
 - LoungePair's order webhooks and `ref_id`: we do not receive orders.
 - Its dining, spa, sleep and activity offers.
 - How long a pass lasts (`durationMinutes`) on the card: the card design has two lines, price and terminal.
-- Lounges at connection airports, on the booking confirmation or on the trip page, as before.
+- Lounges at connection airports, or on the trip page, as before.

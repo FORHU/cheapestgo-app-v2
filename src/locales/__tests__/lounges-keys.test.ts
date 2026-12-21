@@ -6,9 +6,10 @@ import ja from '../ja.json';
 import zh from '../zh.json';
 
 /**
- * The "Airport lounges" section under the flight results, and the page that compares one airport's,
- * in every language the storefront serves. A missing key falls back to English mid-page; a translation that drops `{partner}`
- * names no one, where the point is to say whose site the pass is bought on. Wording not yet
+ * The "Airport lounges" section under the flight results and on the flight confirmation, and the
+ * page that compares one airport's, in every language the storefront serves. A missing key falls
+ * back to English mid-page; a translation that drops `{partner}` names no one, where the point is
+ * to say whose site the pass is bought on. Wording not yet
  * checked by a speaker is listed in NEEDS_NATIVE_REVIEW.md.
  */
 
@@ -21,7 +22,7 @@ const read = (messages: Messages, path: string): unknown =>
         messages,
     );
 
-/** Every key the section and the page ask for, with its placeholders. */
+/** Every key they ask for, with its placeholders. */
 const USED: Record<string, string[]> = {
     'flights.lounges.title': [],
     'flights.lounges.disclaimer': ['partner'],
@@ -30,6 +31,8 @@ const USED: Record<string, string[]> = {
     'flights.lounges.fromPrice': ['price'],
     'flights.lounges.compare': [],
     'flights.lounges.compareAt': ['airport'],
+    'flights.lounges.leavesFrom': ['terminal'],
+    'flights.lounges.leavesFromFirst': ['terminal'],
     'flights.lounges.page.titleIn': ['airport'],
     'flights.lounges.page.titleInShort': ['airport'],
     'flights.lounges.page.backToFlights': [],

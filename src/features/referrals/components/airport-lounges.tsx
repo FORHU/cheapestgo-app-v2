@@ -11,7 +11,8 @@ import type { Lounge } from '../api/lounges.api';
 import type { ReferralFlightsQuery } from '../api/referral-flights.api';
 import { useLoungePrices } from '../hooks/useLoungePrices';
 import { useLounges, type LoungeGroup } from '../hooks/useLounges';
-import { trackLoungeClicked } from '../lib/analytics';
+import { trackLoungeClicked, type LoungeClicked } from '../lib/analytics';
+import { isInTerminal } from '../lib/booked-lounges';
 import { loungeAirports } from '../lib/loungepair';
 import { loungesPageHref } from '../lib/lounges-page';
 import { REFERRAL_PARTNERS, partnerRedirectHref } from '../lib/partners';
@@ -53,14 +54,22 @@ export function AirportLounges({ query, search, className }: {
                 </p>
             </div>
             <div className="space-y-6">
-                {state.groups.map(group => <AirportGroup key={group.airport} group={group} search={search} />)}
+                {state.groups.map(group => <AirportGroup key={group.airport} group={group} search={search} placement="flight_results" />)}
             </div>
         </section>
     );
 }
 
-/** One airport: which way the traveller leaves it, and its lounges. */
-function AirportGroup({ group, search }: { group: LoungeGroup; search?: string }) {
+/**
+ * One airport: which way the traveller leaves it, and its lounges, cheapest first. On a booked trip
+ * `terminal` is where the flight leaves from: it is said, and the lounges there come before the rest.
+ */
+export function AirportGroup({ group, search, terminal, placement }: {
+    group: LoungeGroup;
+    search?: string;
+    terminal?: string | null;
+    placement: LoungeClicked['placement'];
+}) {
     const t = useTranslations('flights.lounges');
     const tAll = useTranslations();
     const locale = useLocale() as Locale;
@@ -76,7 +85,7 @@ function AirportGroup({ group, search }: { group: LoungeGroup; search?: string }
 
     const reportClick = (lounge: Lounge, position: number) => () => trackLoungeClicked({
         partner: PARTNER,
-        placement: 'flight_results',
+        placement,
         airport: group.airport,
         leg: group.leg,
         loungeId: lounge.id,
@@ -85,8 +94,15 @@ function AirportGroup({ group, search }: { group: LoungeGroup; search?: string }
         currency: lounge.price?.currency ?? null,
     });
 
+    // Each with its place among the airport's lounges by price, which the click reports.
+    const ranked = group.lounges.map((lounge, i) => ({ lounge, position: i + 1 }));
+    const near = terminal ? ranked.filter(({ lounge }) => isInTerminal(lounge.terminal, terminal)) : [];
+    const cards = [...near, ...ranked.filter(r => !near.includes(r))];
+    const nearFirst = near.length > 0 && near.length < cards.length;
+
     return (
-        <div>
+        // The cards go by the column's width, not the window's: the flight confirmation's is narrower.
+        <div className="@container">
             <div className="mb-2 flex items-center justify-between gap-4">
                 <h3 className="text-[13px] font-semibold text-slate-700 md:text-sm dark:text-white/80">
                     {t(group.leg === 'outbound' ? 'flyingOut' : 'flyingHome', { airport: where })}
@@ -102,8 +118,13 @@ function AirportGroup({ group, search }: { group: LoungeGroup; search?: string }
                     </Link>
                 )}
             </div>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {group.lounges.map((lounge, i) => {
+            {terminal && (
+                <p className="-mt-1 mb-2.5 text-[13px] text-slate-500 dark:text-slate-400">
+                    {t(nearFirst ? 'leavesFromFirst' : 'leavesFrom', { terminal: tAll('flights.itinerary.terminal', { terminal }) })}
+                </p>
+            )}
+            <ul className="grid grid-cols-2 gap-3 @md:grid-cols-3 @xl:grid-cols-4">
+                {cards.map(({ lounge, position }) => {
                     const price = fromPrice(lounge);
                     // The design's two lines: the price over where the lounge is. Without a price
                     // the name takes the first line, so the card still says something.
@@ -115,7 +136,7 @@ function AirportGroup({ group, search }: { group: LoungeGroup; search?: string }
                                 target="_blank"
                                 rel="sponsored noopener"
                                 title={lounge.name}
-                                onClick={reportClick(lounge, i + 1)}
+                                onClick={reportClick(lounge, position)}
                                 className="group relative block aspect-square overflow-hidden rounded-xl bg-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:bg-slate-800 dark:focus-visible:ring-offset-[#020617]"
                             >
                                 {lounge.image ? (

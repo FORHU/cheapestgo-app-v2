@@ -38,8 +38,9 @@ export function golfVisible(): boolean {
 }
 
 /**
- * Airport lounges (LoungePair) under the flight search results. LoungePair confirmed the placement on
- * 2026-12-18; a deployment still says when it shows them, since it also needs an api-v2 with
+ * Airport lounges (LoungePair): under the flight search results, on the page that compares one
+ * airport's, and on the flight confirmation. LoungePair confirmed the first on 2026-12-18; the other
+ * two came after. A deployment says when it shows them, since it also needs an api-v2 with
  * LOUNGE_PROVIDER=loungepair behind it.
  *
  * Read from `NEXT_PUBLIC_SHOW_LOUNGES`, by golf's rules above: `true` shows, `false` hides, and

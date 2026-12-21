@@ -794,6 +794,8 @@
       "fromPrice": "{price}부터",
       "compare": "라운지 비교",
       "compareAt": "{airport} 라운지 비교",
+      "leavesFrom": "항공편은 {terminal}에서 출발합니다.",
+      "leavesFromFirst": "항공편이 {terminal}에서 출발하므로 해당 터미널의 라운지를 먼저 보여드립니다.",
       "page": {
         "titleIn": "{airport} 공항 라운지",
         "titleInShort": "{airport} 라운지",

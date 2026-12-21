@@ -794,6 +794,8 @@
       "fromPrice": "From {price}",
       "compare": "Compare lounges",
       "compareAt": "Compare lounges at {airport}",
+      "leavesFrom": "Your flight leaves from {terminal}.",
+      "leavesFromFirst": "Your flight leaves from {terminal}, so lounges there come first.",
       "page": {
         "titleIn": "Airport lounges in {airport}",
         "titleInShort": "Lounges in {airport}",
