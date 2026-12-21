@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { env } from '@/shared/lib/env';
 import { sameOriginTarget } from '@/shared/lib/return-target';
+import { ShoproSignInButton } from '@/features/shopro/components/shopro-sign-in-button';
 
 const GoogleIcon = () => (
     <svg viewBox="0 0 24 24" width="20" height="20">
@@ -52,6 +53,8 @@ export function SocialLoginButtons({ label }: Props) {
 
     return (
         <div className="space-y-3">
+            {/* AirangGo only: renders nothing for a brand that is not a SHOPRO service. */}
+            <ShoproSignInButton />
             <a
                 href={href}
                 className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-lg hover:bg-slate-50 dark:hover:bg-white/10 transition-colors font-medium text-slate-700 dark:text-white"
