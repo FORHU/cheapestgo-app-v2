@@ -194,6 +194,10 @@ order kept. Anything else is a 422.
 
 ## After this design: the real provider
 
+> **Done differently.** LoungePair opened the API on 2026-12-18. The design for it is
+> `docs/superpowers/specs/2026-12-21-loungepair-live-provider-design.md`, which replaces this section. Its terms
+> do not allow saving a real response as a fixture, or keeping an answer for 6 hours.
+
 When LoungePair sends the API access and docs, one short plan:
 
 1. Ask them, if the docs do not say: the authentication, the rate limit, how long a response may
