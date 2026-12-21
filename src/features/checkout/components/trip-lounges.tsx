@@ -4,14 +4,10 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import type { Palette } from '@/features/checkout/lib/palette';
 import { AirportGroup } from '@/features/referrals/components/airport-lounges';
-import { useLounges } from '@/features/referrals/hooks/useLounges';
-import { bookedDepartures, type BookedDeparture } from '@/features/referrals/lib/booked-lounges';
+import { useBookedLounges } from '@/features/referrals/hooks/useBookedLounges';
+import { bookedDepartures } from '@/features/referrals/lib/booked-lounges';
 import { REFERRAL_PARTNERS } from '@/features/referrals/lib/partners';
 import type { NormalizedSegment } from '@/shared/types';
-
-/** Asked about on its own: each airport's lounges depend on the flight that leaves it. */
-const useLoungesFor = (departure: BookedDeparture | undefined) =>
-    useLounges(departure ? [departure.airport] : [], departure?.route ?? null);
 
 /**
  * The airport lounges, offered once the flight is paid for: LoungePair's at each airport the trip
@@ -24,10 +20,7 @@ const useLoungesFor = (departure: BookedDeparture | undefined) =>
  */
 export function TripLounges({ palette, slices }: { palette: Palette; slices: NormalizedSegment[][] }) {
     const t = useTranslations('flights.lounges');
-    const departures = bookedDepartures(slices);
-    const answers = [useLoungesFor(departures[0]), useLoungesFor(departures[1])];
-    const groups = answers.flatMap((answer, i) =>
-        answer.status === 'ready' ? answer.groups.map(group => ({ group, terminal: departures[i].terminal })) : []);
+    const groups = useBookedLounges(bookedDepartures(slices));
 
     if (groups.length === 0) return null;
 

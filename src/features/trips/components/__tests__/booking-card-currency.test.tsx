@@ -8,10 +8,9 @@
  * out until the rates are live, and when the two are the same currency.
  */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { NextIntlClientProvider } from 'next-intl';
-import en from '@/locales/en.json';
+import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import type { FlightBooking, HotelBooking } from '@/shared/types';
 
 const live = vi.hoisted(() => ({ on: false, currency: 'KRW' }));
@@ -74,8 +73,7 @@ const HOTEL: HotelBooking = {
     guests_adults: 2, guests_children: 0, total_price: 264, currency: 'USD', created_at: '2026-10-01T00:00:00.000Z',
 };
 
-const wrap = (ui: React.ReactElement) =>
-    render(<NextIntlClientProvider locale="en" messages={en as never}>{ui}</NextIntlClientProvider>);
+const wrap = (ui: React.ReactElement) => renderWithIntl(ui);
 
 beforeEach(() => {
     live.on = false;

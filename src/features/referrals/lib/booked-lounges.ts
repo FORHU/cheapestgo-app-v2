@@ -15,18 +15,36 @@ export interface BookedDeparture {
     route: LoungeRoute;
     /** The airline's terminal code ("3", "2E"); null when it gives none, or a name instead of one. */
     terminal: string | null;
+    /** The first flight's departure, on the airport's own clock. */
+    leavesAt: string;
 }
 
-/** The airports a booked trip leaves from: on the way out, and on the way home when there is one. */
+/**
+ * The airports a booked trip leaves from, in order: the way out, and the way home when there are
+ * just those two. A trip of several cities has no way home to name, so all its stops are ways out.
+ */
 export function bookedDepartures(slices: NormalizedSegment[][]): BookedDeparture[] {
-    return slices.slice(0, 2).flatMap((slice, i): BookedDeparture[] => {
+    return slices.flatMap((slice, i): BookedDeparture[] => {
         const first = slice[0];
         return first ? [{
-            airport: { code: first.origin, leg: i === 0 ? 'outbound' : 'return' },
+            airport: { code: first.origin, leg: slices.length === 2 && i === 1 ? 'return' : 'outbound' },
             route: { origin: first.origin, destination: first.destination },
             terminal: terminalCode(first.departure.terminal),
+            leavesAt: first.departure.time,
         }] : [];
     });
+}
+
+/** How far behind UTC the westernmost clocks run. */
+const FURTHEST_BEHIND_UTC_MS = 12 * 60 * 60_000;
+
+/**
+ * Whether a saved booking's flight has yet to leave. Its time is the airport's own clock, which
+ * api-v2 (on UTC) stores as if it were UTC, so the moment itself is not known: this errs towards
+ * "yes", and never says a flight has gone while it is still to come.
+ */
+export function isStillAhead(departure: BookedDeparture, now: number): boolean {
+    return Date.parse(departure.leavesAt) + FURTHEST_BEHIND_UTC_MS > now;
 }
 
 /** "3" from "3", "T3" or "Terminal 3". A name ("Main", "Concourse A") is no code, so null. */

@@ -157,7 +157,10 @@ export function AirportGroup({ group, search, terminal, placement }: {
                                 <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/70 via-black/25 to-transparent" />
                                 <span className="absolute inset-x-0 bottom-0 p-3 text-white">
                                     {price && <span className="sr-only">{lounge.name}, </span>}
-                                    <span className="block truncate text-[15px] leading-tight font-bold md:text-base">{price ?? lounge.name}</span>
+                                    {/* A name may be cut short, a price never is: it is set smaller in a narrow column, and wraps. */}
+                                    <span className={cn('block text-[13px] leading-tight font-bold @2xs:text-[15px] @xl:text-base', !price && 'truncate')}>
+                                        {price ?? lounge.name}
+                                    </span>
                                     {spot && <span className="mt-0.5 block truncate text-xs text-white/85">{spot}</span>}
                                 </span>
                                 {newTab}

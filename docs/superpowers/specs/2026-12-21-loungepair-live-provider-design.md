@@ -160,6 +160,16 @@ hotel booking, which has no airport.
   page's state and leaving it would lose the receipt. The printed and downloaded receipt leaves the lounges out.
 - **Analytics:** `placement` is `booking_confirmed`.
 
+The booking's own page under My Trips shows them too (`flight-lounges.tsx`, `placement` is `trip_page`), by the same
+rules, read off the saved flights. There they last only as long as they are of use:
+
+- **Airports still to be left.** After the flight out, only the way home is shown, and after that nothing. A saved
+  departure is the airport's own clock stored as if it were UTC, so a flight counts as gone only 12 hours past it. The
+  offers may linger for some hours, but never vanish before the flight.
+- **Bookings going ahead.** A booking that failed, or is cancelled, being cancelled or refunded, shows none.
+- **Last on a phone,** after the payment, the documents and the cancel button. On a wide screen they stand under the
+  passengers.
+
 ## When things go wrong
 
 | What happens | What the traveller sees | In the log |
@@ -200,7 +210,7 @@ Bangkok, Dubai and Singapore.
 
 1. **The placement.** LoungePair's approval is taken to cover the section as built: a photo card for every lounge at each
    departure airport, under the flight results. The page for one airport and the cards on the flight confirmation
-   came after that approval, so send LoungePair a screenshot of all three first; terms 2.1 allows only the integration they approved.
+   and the booking's page came after that approval, so send LoungePair a screenshot of all four first; terms 2.1 allows only the integration they approved.
 2. **The rate limit**, shown on the API Access page of the LoungePair account. It should allow at least 151 calls in ten
    minutes for each environment that has the section on.
 
@@ -210,4 +220,4 @@ Bangkok, Dubai and Singapore.
 - LoungePair's order webhooks and `ref_id`: we do not receive orders.
 - Its dining, spa, sleep and activity offers.
 - How long a pass lasts (`durationMinutes`) on the card: the card design has two lines, price and terminal.
-- Lounges at connection airports, or on the trip page, as before.
+- Lounges at connection airports, as before.
