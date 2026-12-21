@@ -36,3 +36,23 @@ export function golfVisible(): boolean {
     if (shown === 'false') return false;
     return process.env.NODE_ENV !== 'production';
 }
+
+/**
+ * "Continue with SHOPRO": built, and offered only where SHOPRO sign-in is set up.
+ *
+ * The button is AirangGo's alone (`shoproService`), and it is a link to api-v2's
+ * `/auth/shopro/start` — which answers 404 until that deployment's SHOPRO_* settings are in.
+ * Shown before then, every press would land on a "not found" page. So a deployment turns it on
+ * once its API holds SHOPRO's credentials: dev.airanggo.com against SHOPRO's QA client, and
+ * airanggo.com once SHOPRO's production client is live.
+ *
+ * Read from `NEXT_PUBLIC_SHOPRO_SIGN_IN`, hidden unless a deployment says otherwise, and shown
+ * without configuration in local development and the test run — the same reading, and the same
+ * reasons, as `golfVisible` above. A build arg in the Dockerfile for the same reason too.
+ */
+export function shoproSignInVisible(): boolean {
+    const shown = process.env.NEXT_PUBLIC_SHOPRO_SIGN_IN;
+    if (shown === 'true')  return true;
+    if (shown === 'false') return false;
+    return process.env.NODE_ENV !== 'production';
+}

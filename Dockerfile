@@ -45,6 +45,9 @@ ARG NEXT_PUBLIC_STAFF_HOST
 # unset, which is production — hides it. A build arg because `golfVisible()` decides the
 # landing's stage faces and the search bar's tabs at module scope.
 ARG NEXT_PUBLIC_SHOW_GOLF
+# "Continue with SHOPRO" on AirangGo: `true` shows it, anything else hides it. Turned on only
+# where the API holds SHOPRO's credentials (shoproSignInVisible in shared/lib/features.ts).
+ARG NEXT_PUBLIC_SHOPRO_SIGN_IN
 
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build

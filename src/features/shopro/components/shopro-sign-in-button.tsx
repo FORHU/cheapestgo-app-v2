@@ -6,12 +6,14 @@ import { env } from '@/shared/lib/env';
 import { sameOriginTarget } from '@/shared/lib/return-target';
 import { useBrandProfile } from '@/shared/components/BrandProvider';
 import { SHOPRO_WORDMARK } from '@/shared/config/shopro';
+import { shoproSignInVisible } from '@/shared/lib/features';
 
 /**
  * "Continue with SHOPRO" on the sign-in and sign-up screens — AirangGo only.
  *
  * Shown for a brand that is a SHOPRO service (`shoproService`, true for AirangGo alone), so
- * CheapestGo never shows it. api-v2 refuses the route on CheapestGo too; this is the half that
+ * CheapestGo never shows it, and only on a deployment that has switched SHOPRO sign-in on
+ * (`NEXT_PUBLIC_SHOPRO_SIGN_IN`, see `shared/lib/features.ts`). api-v2 refuses the route on CheapestGo too; this is the half that
  * keeps the button from being offered at all.
  *
  * A plain link to api-v2's start route, which is the same route SHOPRO's own button opens. The
@@ -19,8 +21,10 @@ import { SHOPRO_WORDMARK } from '@/shared/config/shopro';
  */
 export function ShoproSignInButton() {
     // Decided before any other hook, so a brand without SHOPRO renders nothing and needs nothing.
+    // `shoproSignInVisible` is the deployment's switch: off until its API holds SHOPRO's
+    // credentials, so no one is offered a button that leads to "not found".
     const { shoproService } = useBrandProfile();
-    return shoproService ? <ShoproLink /> : null;
+    return shoproService && shoproSignInVisible() ? <ShoproLink /> : null;
 }
 
 function ShoproLink() {
