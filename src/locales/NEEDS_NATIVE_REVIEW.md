@@ -1050,3 +1050,9 @@ are the population it was built for. All written by Claude (2026-12-17).
 | `oauth.invalidTitle` | Nothing to approve | 승인할 요청이 없습니다 | 承認する要求がありません | 没有需要批准的请求 |
 | `oauth.invalidSubtitle` | This page opens during sign-in from a partner site. There is no request waiting right now. | 이 페이지는 제휴 사이트에서 로그인할 때 열립니다. 지금은 대기 중인 요청이 없습니다. | このページは提携サイトからのログイン時に開きます。現在、待機中の要求はありません。 | 此页面会在您从合作网站登录时打开。目前没有待处理的请求。 |
 | `oauth.goHome` | Go to the homepage | 홈으로 가기 | ホームへ | 返回首页 |
+
+## `auth.shopro.*` — SHOPRO sign-in (AirangGo), 2026-12-21
+
+Written for AirangGo's SHOPRO sign-in: the "Continue with SHOPRO" button, the first-visit page
+(`/auth/shopro`) and the sign-in errors. Korean is the audience that matters here and was written
+first; Japanese and Chinese are machine-quality and need a native reader before they are relied on.
