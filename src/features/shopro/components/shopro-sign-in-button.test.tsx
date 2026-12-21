@@ -5,7 +5,7 @@
 
 import { render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { BrandProvider } from '@/shared/components/BrandProvider';
 import { SocialLoginButtons } from '@/features/auth/components/social-login-buttons';
 import { env } from '@/shared/lib/env';
@@ -55,6 +55,37 @@ describe('ShoproSignInButton', () => {
         renderFor('AirangGo');
         await waitFor(() => expect(screen.getByTestId('shopro-sign-in').getAttribute('href'))
             .toBe(`${API}/auth/shopro/start`));
+    });
+
+    it('is hidden where the deployment has not switched SHOPRO sign-in on', () => {
+        vi.stubEnv('NEXT_PUBLIC_SHOPRO_SIGN_IN', 'false');
+        try {
+            renderFor('AirangGo');
+            expect(screen.queryByTestId('shopro-sign-in')).toBeNull();
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
+    it('is shown where the deployment has switched it on, even in a production build', () => {
+        vi.stubEnv('NEXT_PUBLIC_SHOPRO_SIGN_IN', 'true');
+        vi.stubEnv('NODE_ENV', 'production');
+        try {
+            renderFor('AirangGo');
+            expect(screen.getByTestId('shopro-sign-in')).toBeInTheDocument();
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
+    it('is hidden in a production build that says nothing', () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        try {
+            renderFor('AirangGo');
+            expect(screen.queryByTestId('shopro-sign-in')).toBeNull();
+        } finally {
+            vi.unstubAllEnvs();
+        }
     });
 
     it('does not send someone linking an account back into another SHOPRO sign-in', async () => {
