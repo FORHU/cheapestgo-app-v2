@@ -37,7 +37,7 @@ const PARTNER = 'loungepair' as const;
 export function AirportLounges({ query, className }: { query: ReferralFlightsQuery | null; className?: string }) {
     const t = useTranslations('flights.lounges');
     const headingId = useId();
-    const state = useLounges(loungeAirports(query));
+    const state = useLounges(loungeAirports(query), query && { origin: query.origin, destination: query.destination });
 
     if (state.status !== 'ready') return null;
 

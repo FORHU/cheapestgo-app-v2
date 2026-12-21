@@ -43,11 +43,13 @@ beforeEach(() => {
 afterEach(() => warn.mockRestore());
 
 describe('the Airport lounges section', () => {
-    it('asks api-v2 for the airports the trip leaves from', async () => {
+    it('asks api-v2 for the airports the trip leaves from, saying where it goes', async () => {
         api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 2)));
         renderWithIntl(<AirportLounges query={ROUND_TRIP} />);
         await screen.findByRole('region', { name: 'Airport lounges' });
-        expect(api.post).toHaveBeenCalledWith('/referrals/lounges', { airports: ['MNL', 'ICN'] }, expect.anything());
+        expect(api.post).toHaveBeenCalledWith(
+            '/referrals/lounges', { airports: ['MNL', 'ICN'], route: { origin: 'MNL', destination: 'ICN' } }, expect.anything(),
+        );
     });
 
     it('groups the lounges by airport, in trip order, saying which way the traveller is flying', async () => {

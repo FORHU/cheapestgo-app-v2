@@ -31,7 +31,13 @@ export interface LoungesResponse {
     mode: 'live' | 'mock' | null;
 }
 
+/** The trip's two ends: with them api-v2 leaves out lounges only the other kind of flight can reach. */
+export interface LoungeRoute {
+    origin: string;
+    destination: string;
+}
+
 /** The lounges at the airports a trip leaves from. LoungePair's credentials stay on the server. */
-export function fetchLounges(airports: string[], signal?: AbortSignal): Promise<LoungesResponse> {
-    return http.post<LoungesResponse>('/referrals/lounges', { airports }, { signal });
+export function fetchLounges(airports: string[], route: LoungeRoute | null, signal?: AbortSignal): Promise<LoungesResponse> {
+    return http.post<LoungesResponse>('/referrals/lounges', route ? { airports, route } : { airports }, { signal });
 }

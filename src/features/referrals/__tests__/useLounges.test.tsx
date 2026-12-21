@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { airport, answer } from './lounge-fixtures';
 
@@ -14,14 +14,15 @@ vi.mock('@/shared/lib/http', () => ({ http: { get: vi.fn(), post: api.post, dele
 const visible = vi.hoisted(() => ({ value: true }));
 vi.mock('@/shared/lib/features', () => ({ loungesVisible: () => visible.value }));
 
-import { useLounges } from '../hooks/useLounges';
+import { KEEP_MS, useLounges } from '../hooks/useLounges';
 import type { LoungeAirport } from '../lib/loungepair';
 
 const ROUND_TRIP: LoungeAirport[] = [{ code: 'MNL', leg: 'outbound' }, { code: 'ICN', leg: 'return' }];
+const ROUTE = { origin: 'MNL', destination: 'ICN' };
 
 function renderLounges(airports: LoungeAirport[]) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-    return renderHook(() => useLounges(airports), {
+    return renderHook(() => useLounges(airports, ROUTE), {
         wrapper: ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
     });
 }
@@ -32,7 +33,10 @@ beforeEach(() => {
     visible.value = true;
     warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
-afterEach(() => warn.mockRestore());
+afterEach(() => {
+    warn.mockRestore();
+    vi.useRealTimers();
+});
 
 describe('useLounges', () => {
     it("asks api-v2 once for the trip's airports, and answers those with lounges, in trip order, with their leg", async () => {
@@ -42,7 +46,9 @@ describe('useLounges', () => {
 
         await waitFor(() => expect(result.current.status).toBe('ready'));
         expect(api.post).toHaveBeenCalledTimes(1);
-        expect(api.post).toHaveBeenCalledWith('/referrals/lounges', { airports: ['MNL', 'ICN'] }, expect.objectContaining({ signal: expect.any(AbortSignal) }));
+        expect(api.post).toHaveBeenCalledWith(
+            '/referrals/lounges', { airports: ['MNL', 'ICN'], route: ROUTE }, expect.objectContaining({ signal: expect.any(AbortSignal) }),
+        );
         expect(result.current).toEqual({ status: 'ready', groups: [{ ...airport('MNL', 'Manila', 2), leg: 'outbound' }] });
     });
 
@@ -57,6 +63,24 @@ describe('useLounges', () => {
         const { result } = renderLounges(ROUND_TRIP);
         await waitFor(() => expect(result.current).toEqual({ status: 'hidden' }));
         expect(warn).toHaveBeenCalledWith('[lounges] airport lounges unavailable', expect.any(Error));
+    });
+
+    it("asks again before a price is older than LoungePair allows, and hides the section when it cannot", async () => {
+        // api-v2 keeps an answer ten minutes; LoungePair allows 15 in all.
+        expect(10 * 60_000 + KEEP_MS).toBeLessThan(15 * 60_000);
+
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 1), airport('ICN', 'Seoul', 0)));
+        const { result } = renderLounges(ROUND_TRIP);
+        await waitFor(() => expect(result.current.status).toBe('ready'));
+
+        await act(() => vi.advanceTimersByTimeAsync(KEEP_MS));
+        expect(api.post).toHaveBeenCalledTimes(2);
+        expect(result.current.status).toBe('ready');
+
+        api.post.mockRejectedValue(new Error('offline'));
+        await act(() => vi.advanceTimersByTimeAsync(KEEP_MS));
+        await waitFor(() => expect(result.current).toEqual({ status: 'hidden' }));
     });
 
     it('asks nothing without airports', () => {
