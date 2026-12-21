@@ -1041,4 +1041,3 @@ The "Airport lounges" section under the flight results (`flights.lounges`). All 
 | `flights.lounges.flyingOut` | Flying out of {airport} | {airport} 출발 | {airport}発 | 从 {airport} 出发 |
 | `flights.lounges.flyingHome` | Flying home from {airport} | 귀국편 {airport} 출발 | 復路 {airport}発 | 返程从 {airport} 出发 |
 | `flights.lounges.fromPrice` | From {price} | {price}부터 | {price}〜 | {price} 起 |
-| `flights.lounges.seeAll` | See all {count} lounges at {code} | {code} 라운지 {count}곳 모두 보기 | {code}のラウンジ{count}件をすべて見る | 查看 {code} 全部 {count} 个贵宾室 |

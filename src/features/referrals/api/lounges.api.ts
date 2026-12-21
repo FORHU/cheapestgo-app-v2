@@ -17,8 +17,6 @@ export interface Lounge {
 export interface AirportLounges {
     airport: string;
     city: string | null;
-    /** The airport's LoungePair page, for "See all". */
-    airportUrl: string;
     /** Cheapest first, unpriced last. */
     lounges: Lounge[];
 }

@@ -79,7 +79,8 @@ From <https://www.loungepair.com/api-terms/> (effective 2026-12-07), the collect
 | Question | Decision |
 |---|---|
 | Currency | **Always ask in USD**; the app converts to the traveller's currency, as it does now. One stored answer per airport serves everyone, amounts can be sorted, and no currency LoungePair does not know can fail a call. Asking in the traveller's currency would match LoungePair's figure more closely, but costs a call per currency per airport. A price that comes back in another currency is treated as no price. |
-| Not lounges | Left out. The section, its "See all 9 lounges" and its sofa icon all say lounges. |
+| How many cards | **Every lounge at the airport** (the user's choice, 2026-12-21), four across, two on a phone. This replaces the first design's three cards and "See all" tile. |
+| Not lounges | Left out. The section and its sofa icon both say lounges. |
 | Arrivals-only lounges | Left out, always: the section is about airports the trip leaves *from*. "Departures & Arrivals" stays. |
 | Domestic or international | The app now also sends the trip's two ends. api-v2 compares their countries and leaves out lounges marked for the other kind of flight. Marked for neither or both, or an airport api-v2 does not know: the lounge stays. |
 | Terminal | The first part of `location`; the rest is the location. A one-part location is a location with no terminal. |
@@ -159,8 +160,8 @@ Bangkok, Dubai and Singapore.
 
 ## To confirm before production
 
-1. **The placement.** LoungePair's approval is taken to cover the section as built: up to three photo cards per
-   departure airport under the flight results, then "See all". If something else was proposed to them, send a
+1. **The placement.** LoungePair's approval is taken to cover the section as built: a photo card for every lounge at each
+   departure airport, under the flight results. If something else was proposed to them, send a
    screenshot first; terms 2.1 allows only the integration they approved.
 2. **The rate limit**, shown on the API Access page of the LoungePair account. It should allow at least 151 calls in ten
    minutes for each environment that has the section on.

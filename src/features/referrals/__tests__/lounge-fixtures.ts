@@ -16,7 +16,6 @@ export const loungeAt = (code: string, n: number, over: Partial<Lounge> = {}): L
 export const airport = (code: string, city: string | null, count: number): AirportLounges => ({
     airport: code,
     city,
-    airportUrl: `https://www.loungepair.com/at/${code}/`,
     lounges: Array.from({ length: count }, (_, i) => loungeAt(code, i + 1)),
 });
 

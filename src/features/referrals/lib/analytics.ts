@@ -9,9 +9,9 @@
  *   referral_menu_opened    the Klook menu on the hotel map's top bar was opened
  *   referral_link_clicked   one of Klook's links was clicked, in that menu or in the section under
  *                           the hotel list
- *   lounge_clicked          a LoungePair link under the flight results: a lounge, or "See all" for
- *                           an airport. LoungePair reports one tag per brand, so this is the only
- *                           count of which placement sends people there
+ *   lounge_clicked          a lounge under the flight results, opened on LoungePair. LoungePair
+ *                           reports one tag per brand, so this is the only count of which placement
+ *                           sends people there
  */
 export type ReferralEventName =
     | 'referral_section_shown' | 'referral_clicked' | 'referral_menu_opened' | 'referral_link_clicked' | 'lounge_clicked';
@@ -61,18 +61,16 @@ export interface ReferralLinkClicked {
     checkOut: string | null;
 }
 
-/** A LoungePair link clicked under the flight results. */
+/** A lounge clicked under the flight results. */
 export interface LoungeClicked {
     partner: string;
     /** The airport's IATA code. */
     airport: string;
     /** `outbound` or `return`. */
     leg: string;
-    /** `lounge`: one lounge's row; `airport`: "See all" for the airport. */
-    kind: 'lounge' | 'airport';
-    loungeId: string | null;
-    /** Where the row stood under its airport, from 1; null for "See all". */
-    position: number | null;
+    loungeId: string;
+    /** Where the card stood under its airport, from 1, the cheapest. */
+    position: number;
     /** The "from" price as LoungePair gave it, before any conversion. */
     price: number | null;
     currency: string | null;
@@ -133,9 +131,8 @@ export function trackLoungeClicked(e: LoungeClicked): void {
         referral_partner: e.partner,
         airport: e.airport,
         leg: e.leg,
-        kind: e.kind,
-        lounge_id: e.loungeId ?? undefined,
-        position: e.position ?? undefined,
+        lounge_id: e.loungeId,
+        position: e.position,
         price: e.price ?? undefined,
         currency: e.currency ?? undefined,
     });

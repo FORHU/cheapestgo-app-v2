@@ -28,7 +28,6 @@ const USED: Record<string, string[]> = {
     'flights.lounges.flyingOut': ['airport'],
     'flights.lounges.flyingHome': ['airport'],
     'flights.lounges.fromPrice': ['price'],
-    'flights.lounges.seeAll': ['code', 'count'],
 };
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
@@ -50,6 +49,5 @@ describe('the airport lounge strings in English', () => {
         expect(t('flyingOut', { airport: 'Manila (MNL)' })).toBe('Flying out of Manila (MNL)');
         expect(t('flyingHome', { airport: 'Seoul (ICN)' })).toBe('Flying home from Seoul (ICN)');
         expect(t('fromPrice', { price: '$39' })).toBe('From $39');
-        expect(t('seeAll', { count: 5, code: 'MNL' })).toBe('See all 5 lounges at MNL');
     });
 });

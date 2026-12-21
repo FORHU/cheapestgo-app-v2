@@ -791,8 +791,7 @@
       "disclaimer": "예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다.",
       "flyingOut": "{airport} 출발",
       "flyingHome": "귀국편 {airport} 출발",
-      "fromPrice": "{price}부터",
-      "seeAll": "{code} 라운지 {count}곳 모두 보기"
+      "fromPrice": "{price}부터"
     }
   },
   "footer": {

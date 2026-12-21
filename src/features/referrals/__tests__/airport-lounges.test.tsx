@@ -6,7 +6,7 @@ import { airport, answer, loungeAt } from './lounge-fixtures';
 
 /**
  * "Airport lounges" under the flight results: LoungePair's lounges at each airport the trip leaves
- * from, three photo cards an airport at most, each opening LoungePair through our redirect page
+ * from, every one as a photo card, each opening LoungePair through our redirect page
  * (which adds the brand's tag). Not there at all while loading, without lounges, or when api-v2
  * fails.
  */
@@ -63,23 +63,12 @@ describe('the Airport lounges section', () => {
         ]);
     });
 
-    it("shows three lounges an airport at most, then sends the rest to the airport's LoungePair page", async () => {
-        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 5)));
+    it('shows every lounge LoungePair has at the airport, and no "See all"', async () => {
+        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 9)));
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
         await screen.findByRole('region', { name: 'Airport lounges' });
-        expect(screen.getAllByRole('link', { name: /Lounge \d/ })).toHaveLength(3);
-
-        const seeAll = screen.getByRole('link', { name: /See all 5 lounges at MNL/ });
-        const url = new URL(seeAll.getAttribute('href')!, 'https://cheapestgo.com');
-        expect(url.pathname).toBe('/go/loungepair');
-        expect(url.searchParams.get('to')).toBe('https://www.loungepair.com/at/MNL/');
-    });
-
-    it('has no "See all" with three lounges or fewer', async () => {
-        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 3)));
-        renderWithIntl(<AirportLounges query={ONE_WAY} />);
-        await screen.findByRole('region', { name: 'Airport lounges' });
-        expect(screen.queryByRole('link', { name: /See all/ })).toBeNull();
+        expect(screen.getAllByRole('link', { name: /Lounge \d/ })).toHaveLength(9);
+        expect(screen.getAllByRole('link')).toHaveLength(9);
     });
 
     it('draws a lounge as a photo card: its price and terminal on the photo, its name for screen readers', async () => {
@@ -129,18 +118,14 @@ describe('the Airport lounges section', () => {
         });
     });
 
-    it('reports a click on a lounge and on "See all"', async () => {
-        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 4)));
+    it('reports a click on a lounge, with where it stood', async () => {
+        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 5)));
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
-        fireEvent.click(await screen.findByRole('link', { name: /Lounge 2/ }));
-        fireEvent.click(screen.getByRole('link', { name: /See all/ }));
-        expect(window.dataLayer).toEqual([
-            {
-                event: 'lounge_clicked', referral_partner: 'loungepair', airport: 'MNL', leg: 'outbound', kind: 'lounge',
-                lounge_id: 'MNL-2', position: 2, price: 32, currency: 'USD',
-            },
-            { event: 'lounge_clicked', referral_partner: 'loungepair', airport: 'MNL', leg: 'outbound', kind: 'airport' },
-        ]);
+        fireEvent.click(await screen.findByRole('link', { name: /Lounge 5/ }));
+        expect(window.dataLayer).toEqual([{
+            event: 'lounge_clicked', referral_partner: 'loungepair', airport: 'MNL', leg: 'outbound',
+            lounge_id: 'MNL-5', position: 5, price: 35, currency: 'USD',
+        }]);
     });
 
     it('is not there when no airport has lounges', async () => {

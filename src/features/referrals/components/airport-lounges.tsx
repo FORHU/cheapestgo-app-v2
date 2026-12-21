@@ -3,7 +3,7 @@
 import React, { useId } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { ExternalLink, Sofa } from 'lucide-react';
+import { Sofa } from 'lucide-react';
 import type { Locale } from '@/i18n/routing';
 import { cn } from '@/shared/lib/cn';
 import { convertForDisplay } from '@/shared/lib/currency';
@@ -16,18 +16,15 @@ import { trackLoungeClicked } from '../lib/analytics';
 import { loungeAirports } from '../lib/loungepair';
 import { REFERRAL_PARTNERS, partnerRedirectHref } from '../lib/partners';
 
-/** Cards an airport shows before "See all": with its tile, one row of four on a wide screen. */
-export const ROWS_PER_AIRPORT = 3;
-
 const PARTNER = 'loungepair' as const;
 
 /**
  * "Airport lounges": LoungePair's lounges at the airports the searched trip leaves from, under the
  * flight results and the "Recommended Referrals", and outside both: their sorting, filters and
- * "Show more" never reach it. Square photo cards, the "From" price and the terminal over the foot
- * of the photo, at most ROWS_PER_AIRPORT an airport, then a "See all" tile for the airport's
- * LoungePair page. The design leaves the lounge's name off the card: screen readers hear it first,
- * and a pointer that rests on the card shows it.
+ * "Show more" never reach it. Every lounge api-v2 answers with is there, cheapest first: square
+ * photo cards, the "From" price and the terminal over the foot of the photo. The design leaves the
+ * lounge's name off the card: screen readers hear it first, and a pointer that rests on the card
+ * shows it.
  *
  * Every link opens our "Taking you to LoungePair…" page in a new tab, which adds the brand's tag
  * LoungePair credits (partner-redirect.tsx). Nothing is drawn while api-v2 answers, when no
@@ -57,7 +54,7 @@ export function AirportLounges({ query, className }: { query: ReferralFlightsQue
     );
 }
 
-/** One airport: which way the traveller leaves it, its cheapest lounges, and "See all". */
+/** One airport: which way the traveller leaves it, and its lounges. */
 function AirportGroup({ group }: { group: LoungeGroup }) {
     const t = useTranslations('flights.lounges');
     const tAll = useTranslations();
@@ -78,15 +75,14 @@ function AirportGroup({ group }: { group: LoungeGroup }) {
         return t('fromPrice', { price: figure });
     };
 
-    const reportClick = (lounge: Lounge | null, position: number | null) => () => trackLoungeClicked({
+    const reportClick = (lounge: Lounge, position: number) => () => trackLoungeClicked({
         partner: PARTNER,
         airport: group.airport,
         leg: group.leg,
-        kind: lounge ? 'lounge' : 'airport',
-        loungeId: lounge?.id ?? null,
+        loungeId: lounge.id,
         position,
-        price: lounge?.price?.amount ?? null,
-        currency: lounge?.price?.currency ?? null,
+        price: lounge.price?.amount ?? null,
+        currency: lounge.price?.currency ?? null,
     });
 
     return (
@@ -95,7 +91,7 @@ function AirportGroup({ group }: { group: LoungeGroup }) {
                 {t(group.leg === 'outbound' ? 'flyingOut' : 'flyingHome', { airport: where })}
             </h3>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {group.lounges.slice(0, ROWS_PER_AIRPORT).map((lounge, i) => {
+                {group.lounges.map((lounge, i) => {
                     const price = fromPrice(lounge);
                     // The design's two lines: the price over where the lounge is. Without a price
                     // the name takes the first line, so the card still says something.
@@ -136,25 +132,6 @@ function AirportGroup({ group }: { group: LoungeGroup }) {
                         </li>
                     );
                 })}
-                {group.lounges.length > ROWS_PER_AIRPORT && (
-                    <li>
-                        <a
-                            href={partnerRedirectHref(PARTNER, group.airportUrl, locale)}
-                            target="_blank"
-                            rel="sponsored noopener"
-                            onClick={reportClick(null, null)}
-                            className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 p-3 text-center text-[13px] font-semibold text-blue-600 transition-colors outline-none hover:border-blue-400 hover:bg-blue-50/60 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/15 dark:text-blue-400 dark:hover:border-blue-400/60 dark:hover:bg-white/5"
-                        >
-                            <span aria-hidden className="text-2xl leading-none font-bold">+{group.lounges.length - ROWS_PER_AIRPORT}</span>
-                            {/* Korean breaks between words, not inside them; balanced over two lines. */}
-                            <span className="inline-flex items-center gap-1 break-keep text-balance">
-                                {t('seeAll', { count: group.lounges.length, code: group.airport })}
-                                <ExternalLink aria-hidden className="size-3.5 shrink-0" />
-                            </span>
-                            {newTab}
-                        </a>
-                    </li>
-                )}
             </ul>
         </div>
     );

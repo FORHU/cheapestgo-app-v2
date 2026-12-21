@@ -791,8 +791,7 @@
       "disclaimer": "Booked and paid on {partner}. Prices are confirmed there.",
       "flyingOut": "Flying out of {airport}",
       "flyingHome": "Flying home from {airport}",
-      "fromPrice": "From {price}",
-      "seeAll": "See all {count} lounges at {code}"
+      "fromPrice": "From {price}"
     }
   },
   "footer": {
