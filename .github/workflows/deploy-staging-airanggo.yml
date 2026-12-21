@@ -9,7 +9,7 @@ name: Deploy Staging AirangGo
 #
 # Deliberately thin, as deploy-prod.yml is: deploy-dev.yml does the work for the
 # `staging-airanggo` target, which names its own container, port and env file and builds the
-# AirangGo bundle (brand, address, KRW/KR, SHOPRO button). Concurrency there is per target, so
+# AirangGo bundle (brand, address, Korean, KRW/KR, SHOPRO button). Concurrency there is per target, so
 # this never queues behind, or cancels, CheapestGo's dev deploy. It runs the same branches dev does.
 
 on:

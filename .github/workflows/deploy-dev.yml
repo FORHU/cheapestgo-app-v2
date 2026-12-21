@@ -182,6 +182,9 @@ jobs:
             out api_url        https://dev.airanggo.com/api/v2
             out site_url       https://dev.airanggo.com
             out brand_name     AirangGo
+            # Korean only, as production-airanggo is. `staging` holds CheapestGo dev's lock (`en`),
+            # and with that baked in every AirangGo page, /ko included, rendered English.
+            out locale         ko
             out currency       KRW
             out country        KR
             # On here by default: this is where SHOPRO sign-in is tried before SHOPRO's own
@@ -247,7 +250,7 @@ jobs:
             NEXT_PUBLIC_API_URL=${{ steps.cfg.outputs.api_url || vars.NEXT_PUBLIC_API_URL || vars.DEV_NEXT_PUBLIC_API_URL }}
             NEXT_PUBLIC_SITE_URL=${{ steps.cfg.outputs.site_url || vars.NEXT_PUBLIC_SITE_URL || vars.DEV_NEXT_PUBLIC_SITE_URL }}
             NEXT_PUBLIC_BRAND_NAME=${{ steps.cfg.outputs.brand_name || vars.NEXT_PUBLIC_BRAND_NAME }}
-            NEXT_PUBLIC_LOCALE=${{ vars.NEXT_PUBLIC_LOCALE }}
+            NEXT_PUBLIC_LOCALE=${{ steps.cfg.outputs.locale || vars.NEXT_PUBLIC_LOCALE }}
             # The money and market a visitor starts on, per brand: AirangGo KRW/KR,
             # CheapestGo USD/US. Build args, not runtime env — the store reads them at
             # module scope, so a value supplied at `docker run` arrives after the bundle
