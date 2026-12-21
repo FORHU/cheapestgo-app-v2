@@ -87,7 +87,7 @@ export function SupportWidget() {
         // launcher sat entirely under its Settings button — on a phone there was no way to
         // open the chat. So it rides above the nav there, at the offset the brand switcher
         // keeps on the other side, and drops to the corner where the nav is gone.
-        <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] z-50 flex flex-col items-end gap-3 print:hidden lg:bottom-4">
+        <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(env(safe-area-inset-bottom,0px)+92px+var(--foot-bar,0px))] z-50 flex flex-col items-end gap-3 print:hidden lg:bottom-[calc(1rem+var(--foot-bar,0px))]">
             {!available && promptOpen && <SignInPrompt onClose={() => setPromptOpen(false)} />}
 
             {available && panelOpen && (

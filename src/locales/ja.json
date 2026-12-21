@@ -791,7 +791,35 @@
       "disclaimer": "ご予約とお支払いは{partner}で行います。料金はそちらで確定します。",
       "flyingOut": "{airport}発",
       "flyingHome": "復路 {airport}発",
-      "fromPrice": "{price}〜"
+      "fromPrice": "{price}〜",
+      "compare": "ラウンジを比較",
+      "compareAt": "{airport}のラウンジを比較",
+      "page": {
+        "titleIn": "{airport}の空港ラウンジ",
+        "titleInShort": "{airport}のラウンジ",
+        "backToFlights": "フライトに戻る",
+        "outOn": "{date}出発",
+        "homeOn": "復路 {date}出発",
+        "travellers": "{count}名",
+        "found": "ラウンジ{count}件",
+        "cheapest": "安い順",
+        "byTerminal": "ターミナル順",
+        "terminal": "ターミナル",
+        "pricePerPerson": "1名あたりの料金",
+        "upTo": "上限",
+        "upToEach": "1名あたりの上限",
+        "leadAirport": "この空港の最安値",
+        "leadTerminal": "{terminal}の最安値",
+        "terminalTip": "利用券を購入する前に、フライトの出発ターミナルをご確認ください。",
+        "priceEach": "<big>{price}</big>〜<unit> / 1名</unit>",
+        "selected": "選択中",
+        "passes": "大人利用券{count}枚",
+        "continue": "続ける",
+        "continueOn": "{partner}で続ける",
+        "noMatch": "条件に合うラウンジがありません",
+        "noneTitle": "現在表示できるラウンジがありません",
+        "noneBody": "この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。"
+      }
     }
   },
   "footer": {

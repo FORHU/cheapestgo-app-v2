@@ -791,7 +791,35 @@
       "disclaimer": "예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다.",
       "flyingOut": "{airport} 출발",
       "flyingHome": "귀국편 {airport} 출발",
-      "fromPrice": "{price}부터"
+      "fromPrice": "{price}부터",
+      "compare": "라운지 비교",
+      "compareAt": "{airport} 라운지 비교",
+      "page": {
+        "titleIn": "{airport} 공항 라운지",
+        "titleInShort": "{airport} 라운지",
+        "backToFlights": "항공편으로 돌아가기",
+        "outOn": "{date} 출발",
+        "homeOn": "귀국편 {date} 출발",
+        "travellers": "여행객 {count}명",
+        "found": "라운지 {count}개",
+        "cheapest": "최저가순",
+        "byTerminal": "터미널순",
+        "terminal": "터미널",
+        "pricePerPerson": "1인 요금",
+        "upTo": "최대",
+        "upToEach": "1인 최대",
+        "leadAirport": "이 공항 최저가",
+        "leadTerminal": "{terminal} 최저가",
+        "terminalTip": "이용권을 구매하기 전에 항공편이 출발하는 터미널을 확인하세요.",
+        "priceEach": "<big>{price}</big>부터<unit> / 1인</unit>",
+        "selected": "선택됨",
+        "passes": "성인 이용권 {count}장",
+        "continue": "계속",
+        "continueOn": "{partner}에서 계속",
+        "noMatch": "조건에 맞는 라운지가 없습니다",
+        "noneTitle": "지금 표시할 라운지가 없습니다",
+        "noneBody": "이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 항공편으로 돌아가세요."
+      }
     }
   },
   "footer": {

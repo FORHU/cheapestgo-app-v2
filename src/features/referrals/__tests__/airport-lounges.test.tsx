@@ -17,6 +17,9 @@ vi.mock('@/shared/stores/search.store', () => ({ useUserCurrency: () => 'USD' })
 vi.mock('@/i18n/navigation', () => ({
     // next-intl's own, for `localePrefix: 'as-needed'`: English unprefixed, the rest under theirs.
     getPathname: ({ href, locale }: { href: string; locale: string }) => (locale === 'en' ? '' : `/${locale}`) + href,
+    Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode } & Record<string, unknown>) => (
+        <a href={href} {...rest}>{children}</a>
+    ),
 }));
 vi.mock('next/image', () => ({
     // eslint-disable-next-line @next/next/no-img-element
@@ -123,9 +126,19 @@ describe('the Airport lounges section', () => {
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
         fireEvent.click(await screen.findByRole('link', { name: /Lounge 5/ }));
         expect(window.dataLayer).toEqual([{
-            event: 'lounge_clicked', referral_partner: 'loungepair', airport: 'MNL', leg: 'outbound',
+            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'flight_results', airport: 'MNL', leg: 'outbound',
             lounge_id: 'MNL-5', position: 5, price: 35, currency: 'USD',
         }]);
+    });
+
+    it("opens each airport's own page, carrying the search, where there are lounges to compare", async () => {
+        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 2), airport('ICN', 'Seoul', 1)));
+        renderWithIntl(<AirportLounges query={ROUND_TRIP} search="origin=MNL&destination=ICN&depart=2027-01-12" />);
+        const link = await screen.findByRole('link', { name: 'Compare lounges at Manila (MNL)' });
+        expect(link).toHaveAttribute('href', '/flights/lounges?origin=MNL&destination=ICN&depart=2027-01-12&airport=MNL');
+        expect(link).not.toHaveAttribute('target');
+        // Seoul has the one: nothing to compare it with.
+        expect(screen.queryByRole('link', { name: /Seoul/ })).toBeNull();
     });
 
     it('is not there when no airport has lounges', async () => {

@@ -791,7 +791,35 @@
       "disclaimer": "Booked and paid on {partner}. Prices are confirmed there.",
       "flyingOut": "Flying out of {airport}",
       "flyingHome": "Flying home from {airport}",
-      "fromPrice": "From {price}"
+      "fromPrice": "From {price}",
+      "compare": "Compare lounges",
+      "compareAt": "Compare lounges at {airport}",
+      "page": {
+        "titleIn": "Airport lounges in {airport}",
+        "titleInShort": "Lounges in {airport}",
+        "backToFlights": "Back to flights",
+        "outOn": "Flying out {date}",
+        "homeOn": "Flying home {date}",
+        "travellers": "{count, plural, one {# traveller} other {# travellers}}",
+        "found": "{count, plural, one {# lounge found} other {# lounges found}}",
+        "cheapest": "Cheapest",
+        "byTerminal": "By terminal",
+        "terminal": "Terminal",
+        "pricePerPerson": "Price per person",
+        "upTo": "Up to",
+        "upToEach": "Up to, per person",
+        "leadAirport": "Lowest price at this airport",
+        "leadTerminal": "Lowest price in {terminal}",
+        "terminalTip": "Check which terminal your flight leaves from before you buy a pass.",
+        "priceEach": "From <big>{price}</big><unit> / person</unit>",
+        "selected": "Selected",
+        "passes": "{count, plural, one {# adult pass} other {# adult passes}}",
+        "continue": "Continue",
+        "continueOn": "Continue on {partner}",
+        "noMatch": "No lounges match these filters",
+        "noneTitle": "No lounges to show right now",
+        "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights."
+      }
     }
   },
   "footer": {

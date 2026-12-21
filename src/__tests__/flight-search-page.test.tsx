@@ -44,8 +44,8 @@ vi.mock('@/features/referrals/components/recommended-referrals', () => ({
     ),
 }));
 vi.mock('@/features/referrals/components/airport-lounges', () => ({
-    AirportLounges: ({ query }: { query: unknown }) => (
-        <div data-testid="airport-lounges" data-query={JSON.stringify(query)} />
+    AirportLounges: ({ query, search }: { query: unknown; search?: string }) => (
+        <div data-testid="airport-lounges" data-query={JSON.stringify(query)} data-search={search} />
     ),
 }));
 
@@ -235,6 +235,13 @@ describe('the Airport lounges section', () => {
         renderPage();
         await screen.findAllByText('Yesterday Air', undefined, SHOWN);
         expect(loungeQuery()).toEqual(JSON.parse(screen.getByTestId('recommended-referrals').dataset.query ?? 'null'));
+    });
+
+    it("is given the page's own address to come back to, without the note that a fare had gone", async () => {
+        query = `${SEARCH}&fareGone=1`;
+        renderPage();
+        await screen.findAllByText('Yesterday Air', undefined, SHOWN);
+        expect(screen.getByTestId('airport-lounges').dataset.search).toBe(SEARCH);
     });
 
     it('stays when the airlines could not answer, under the referrals', async () => {

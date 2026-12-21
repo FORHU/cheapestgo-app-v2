@@ -106,6 +106,15 @@ html[data-support-launcher] {
 }
 
 /*
+ * A bar of the page's own riding the foot of the screen: the lounge picked, on the lounges page
+ * (PickedLoungeBar), which marks <html> while it is there. The buttons that float over that corner,
+ * SupportWidget and BrandPreviewSwitcher, add this to their offset, or they would sit on its button.
+ */
+html[data-foot-bar] {
+  --foot-bar: 84px;
+}
+
+/*
  * The landing Journey before it knows its layout (Journey.tsx). Both are server-rendered; these
  * show the one this screen will get, so its first paint is the page it keeps. The queries are
  * `useStills`' (useJourneyProgress.ts): less motion asked for, or `SHORT_SCREEN_QUERY`.

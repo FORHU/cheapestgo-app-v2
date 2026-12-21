@@ -1041,3 +1041,36 @@ The "Airport lounges" section under the flight results (`flights.lounges`). All 
 | `flights.lounges.flyingOut` | Flying out of {airport} | {airport} 출발 | {airport}発 | 从 {airport} 出发 |
 | `flights.lounges.flyingHome` | Flying home from {airport} | 귀국편 {airport} 출발 | 復路 {airport}発 | 返程从 {airport} 出发 |
 | `flights.lounges.fromPrice` | From {price} | {price}부터 | {price}〜 | {price} 起 |
+
+The lounges page opened from it (`/flights/lounges`), by Claude (2026-12-21). `{terminal}` is
+LoungePair's own wording, "Terminal 1", in English in every language; `{date}` is a formatted day,
+"Thu, Jan 14"; `<big>` and `<unit>` only set the type. "Pass" is one person's entry to a lounge.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.compare` | Compare lounges | 라운지 비교 | ラウンジを比較 | 比较贵宾室 |
+| `flights.lounges.compareAt` | Compare lounges at {airport} | {airport} 라운지 비교 | {airport}のラウンジを比較 | 比较贵宾室（{airport}） |
+| `flights.lounges.page.titleIn` | Airport lounges in {airport} | {airport} 공항 라운지 | {airport}の空港ラウンジ | {airport} 机场贵宾室 |
+| `flights.lounges.page.titleInShort` | Lounges in {airport} | {airport} 라운지 | {airport}のラウンジ | {airport} 贵宾室 |
+| `flights.lounges.page.backToFlights` | Back to flights | 항공편으로 돌아가기 | フライトに戻る | 返回航班 |
+| `flights.lounges.page.outOn` | Flying out {date} | {date} 출발 | {date}出発 | {date} 出发 |
+| `flights.lounges.page.homeOn` | Flying home {date} | 귀국편 {date} 출발 | 復路 {date}出発 | 返程 {date} 出发 |
+| `flights.lounges.page.travellers` | {count, plural, one {# traveller} other {# travellers}} | 여행객 {count}명 | {count}名 | {count} 位旅客 |
+| `flights.lounges.page.found` | {count, plural, one {# lounge found} other {# lounges found}} | 라운지 {count}개 | ラウンジ{count}件 | 找到 {count} 间贵宾室 |
+| `flights.lounges.page.cheapest` | Cheapest | 최저가순 | 安い順 | 价格最低 |
+| `flights.lounges.page.byTerminal` | By terminal | 터미널순 | ターミナル順 | 按航站楼 |
+| `flights.lounges.page.terminal` | Terminal | 터미널 | ターミナル | 航站楼 |
+| `flights.lounges.page.pricePerPerson` | Price per person | 1인 요금 | 1名あたりの料金 | 每人价格 |
+| `flights.lounges.page.upTo` | Up to | 최대 | 上限 | 最高 |
+| `flights.lounges.page.upToEach` | Up to, per person | 1인 최대 | 1名あたりの上限 | 每人最高 |
+| `flights.lounges.page.leadAirport` | Lowest price at this airport | 이 공항 최저가 | この空港の最安値 | 本机场最低价 |
+| `flights.lounges.page.leadTerminal` | Lowest price in {terminal} | {terminal} 최저가 | {terminal}の最安値 | {terminal} 最低价 |
+| `flights.lounges.page.terminalTip` | Check which terminal your flight leaves from before you buy a pass. | 이용권을 구매하기 전에 항공편이 출발하는 터미널을 확인하세요. | 利用券を購入する前に、フライトの出発ターミナルをご確認ください。 | 购买通行券前，请先确认您的航班从哪个航站楼出发。 |
+| `flights.lounges.page.priceEach` | From <big>{price}</big><unit> / person</unit> | <big>{price}</big>부터<unit> / 1인</unit> | <big>{price}</big>〜<unit> / 1名</unit> | <big>{price}</big> 起<unit> / 人</unit> |
+| `flights.lounges.page.selected` | Selected | 선택됨 | 選択中 | 已选择 |
+| `flights.lounges.page.passes` | {count, plural, one {# adult pass} other {# adult passes}} | 성인 이용권 {count}장 | 大人利用券{count}枚 | {count} 张成人通行券 |
+| `flights.lounges.page.continue` | Continue | 계속 | 続ける | 继续 |
+| `flights.lounges.page.continueOn` | Continue on {partner} | {partner}에서 계속 | {partner}で続ける | 继续前往 {partner} |
+| `flights.lounges.page.noMatch` | No lounges match these filters | 조건에 맞는 라운지가 없습니다 | 条件に合うラウンジがありません | 没有符合筛选条件的贵宾室 |
+| `flights.lounges.page.noneTitle` | No lounges to show right now | 지금 표시할 라운지가 없습니다 | 現在表示できるラウンジがありません | 暂时没有可显示的贵宾室 |
+| `flights.lounges.page.noneBody` | We could not find lounge passes at this airport. Try again, or go back to your flights. | 이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 항공편으로 돌아가세요. | この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。 | 未能找到该机场的贵宾室通行券。请重试，或返回航班。 |

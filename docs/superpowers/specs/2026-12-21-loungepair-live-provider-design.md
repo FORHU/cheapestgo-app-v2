@@ -122,6 +122,29 @@ api-v2 can be deployed first.
 
 **In the answer:** each lounge gains `serves: 'international' | 'domestic' | null`. The app does not read it.
 
+## The page for one airport
+
+Added later on 2026-12-21, from the user's lounge offers canvas. The canvas holds five layouts; the page follows
+**A · Photo grid**, the only one LoungePair's data can fill. The other four need walking times, terminal maps, opening
+hours or passes sold by us.
+
+- **Where:** `/flights/lounges`, with the flight search's own query and `airport=SIN`. "Compare lounges" beside each
+  airport in the section opens it, when that airport has more than one lounge. An airport that is not on the trip is a
+  404, as is the whole page while the section is hidden. Search engines are told not to list it.
+- **What it does:** sorts by price or terminal, filters by terminal and price, and keeps the lounge picked in a bar at
+  the foot. Continue goes through `/go/loungepair` in a new tab, as the section's cards do. Nothing is sold here.
+- **The total in the bar** is the "from" price times the trip's adults. It leaves children out, because LoungePair's
+  price is an adult's.
+- **What differs from the drawing, for want of data:** how to reach the lounge ("Airside (after security)") stands where
+  showers and Wi-Fi were drawn; "Lowest price at this airport" where it said "in your departure terminal", because a
+  search does not know the terminal; and the traveller is asked to check their terminal instead of being told how far
+  the walk is.
+- **Analytics:** `lounge_clicked` says which of the two it came from, in `placement`: `flight_results` or
+  `lounges_page`.
+
+It makes no calls of its own kind: the page asks the same api-v2 route as the section, for one airport, and the same
+ten-minute answer serves both.
+
 ## When things go wrong
 
 | What happens | What the traveller sees | In the log |
@@ -161,8 +184,8 @@ Bangkok, Dubai and Singapore.
 ## To confirm before production
 
 1. **The placement.** LoungePair's approval is taken to cover the section as built: a photo card for every lounge at each
-   departure airport, under the flight results. If something else was proposed to them, send a
-   screenshot first; terms 2.1 allows only the integration they approved.
+   departure airport, under the flight results. The page for one airport came after that approval, so send LoungePair a
+   screenshot of both first; terms 2.1 allows only the integration they approved.
 2. **The rate limit**, shown on the API Access page of the LoungePair account. It should allow at least 151 calls in ten
    minutes for each environment that has the section on.
 

@@ -6,8 +6,8 @@ import ja from '../ja.json';
 import zh from '../zh.json';
 
 /**
- * The "Airport lounges" section under the flight results, in every language the storefront
- * serves. A missing key falls back to English mid-page; a translation that drops `{partner}`
+ * The "Airport lounges" section under the flight results, and the page that compares one airport's,
+ * in every language the storefront serves. A missing key falls back to English mid-page; a translation that drops `{partner}`
  * names no one, where the point is to say whose site the pass is bought on. Wording not yet
  * checked by a speaker is listed in NEEDS_NATIVE_REVIEW.md.
  */
@@ -21,16 +21,42 @@ const read = (messages: Messages, path: string): unknown =>
         messages,
     );
 
-/** Every key the section asks for, with its placeholders. */
+/** Every key the section and the page ask for, with its placeholders. */
 const USED: Record<string, string[]> = {
     'flights.lounges.title': [],
     'flights.lounges.disclaimer': ['partner'],
     'flights.lounges.flyingOut': ['airport'],
     'flights.lounges.flyingHome': ['airport'],
     'flights.lounges.fromPrice': ['price'],
+    'flights.lounges.compare': [],
+    'flights.lounges.compareAt': ['airport'],
+    'flights.lounges.page.titleIn': ['airport'],
+    'flights.lounges.page.titleInShort': ['airport'],
+    'flights.lounges.page.backToFlights': [],
+    'flights.lounges.page.outOn': ['date'],
+    'flights.lounges.page.homeOn': ['date'],
+    'flights.lounges.page.travellers': ['count'],
+    'flights.lounges.page.found': ['count'],
+    'flights.lounges.page.cheapest': [],
+    'flights.lounges.page.byTerminal': [],
+    'flights.lounges.page.terminal': [],
+    'flights.lounges.page.pricePerPerson': [],
+    'flights.lounges.page.upTo': [],
+    'flights.lounges.page.upToEach': [],
+    'flights.lounges.page.leadAirport': [],
+    'flights.lounges.page.leadTerminal': ['terminal'],
+    'flights.lounges.page.terminalTip': [],
+    'flights.lounges.page.priceEach': ['price'],
+    'flights.lounges.page.selected': [],
+    'flights.lounges.page.passes': ['count'],
+    'flights.lounges.page.continue': [],
+    'flights.lounges.page.continueOn': ['partner'],
+    'flights.lounges.page.noMatch': [],
+    'flights.lounges.page.noneTitle': [],
+    'flights.lounges.page.noneBody': [],
 };
 
-const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)[,}]/g)].map(m => m[1]).sort();
 
 describe.each(LANGS)('the airport lounge strings in %s', (_locale, messages) => {
     it.each(Object.entries(USED))('has %s, with its placeholders', (key, wanted) => {
@@ -38,6 +64,17 @@ describe.each(LANGS)('the airport lounge strings in %s', (_locale, messages) => 
         expect(typeof text, key).toBe('string');
         expect((text as string).trim(), key).not.toBe('');
         expect(placeholders(text as string), key).toEqual([...wanted].sort());
+    });
+
+    // Whoever says the words on the button has to be saying part of its name.
+    it.each([['compare', 'compareAt'], ['page.continue', 'page.continueOn']])('says %s inside %s', (shown, name) => {
+        expect(read(messages, `flights.lounges.${name}`)).toContain(read(messages, `flights.lounges.${shown}`));
+    });
+
+    it('marks up the price the same way', () => {
+        const text = read(messages, 'flights.lounges.page.priceEach') as string;
+        expect(text).toMatch(/<big>\{price\}<\/big>/);
+        expect(text).toMatch(/<unit>.+<\/unit>/);
     });
 });
 

@@ -3,17 +3,17 @@
 import React, { useId } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { Sofa } from 'lucide-react';
+import { ChevronRight, Sofa } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { cn } from '@/shared/lib/cn';
-import { convertForDisplay } from '@/shared/lib/currency';
-import { useLiveRates } from '@/shared/lib/use-live-rates';
-import { useUserCurrency } from '@/shared/stores/search.store';
 import type { Lounge } from '../api/lounges.api';
 import type { ReferralFlightsQuery } from '../api/referral-flights.api';
+import { useLoungePrices } from '../hooks/useLoungePrices';
 import { useLounges, type LoungeGroup } from '../hooks/useLounges';
 import { trackLoungeClicked } from '../lib/analytics';
 import { loungeAirports } from '../lib/loungepair';
+import { loungesPageHref } from '../lib/lounges-page';
 import { REFERRAL_PARTNERS, partnerRedirectHref } from '../lib/partners';
 
 const PARTNER = 'loungepair' as const;
@@ -24,14 +24,19 @@ const PARTNER = 'loungepair' as const;
  * "Show more" never reach it. Every lounge api-v2 answers with is there, cheapest first: square
  * photo cards, the "From" price and the terminal over the foot of the photo. The design leaves the
  * lounge's name off the card: screen readers hear it first, and a pointer that rests on the card
- * shows it.
+ * shows it. An airport with more than one has a page to compare them on, by name, terminal and price
+ * (lounges-view.tsx), which `search`, the flight search's own query, opens and comes back from.
  *
  * Every link opens our "Taking you to LoungePair…" page in a new tab, which adds the brand's tag
  * LoungePair credits (partner-redirect.tsx). Nothing is drawn while api-v2 answers, when no
  * airport has lounges, or when it fails: the section sits below the fold, so it has no skeleton
  * to jump around, and it is never something the traveller came for.
  */
-export function AirportLounges({ query, className }: { query: ReferralFlightsQuery | null; className?: string }) {
+export function AirportLounges({ query, search, className }: {
+    query: ReferralFlightsQuery | null;
+    search?: string;
+    className?: string;
+}) {
     const t = useTranslations('flights.lounges');
     const headingId = useId();
     const state = useLounges(loungeAirports(query), query && { origin: query.origin, destination: query.destination });
@@ -48,35 +53,30 @@ export function AirportLounges({ query, className }: { query: ReferralFlightsQue
                 </p>
             </div>
             <div className="space-y-6">
-                {state.groups.map(group => <AirportGroup key={group.airport} group={group} />)}
+                {state.groups.map(group => <AirportGroup key={group.airport} group={group} search={search} />)}
             </div>
         </section>
     );
 }
 
 /** One airport: which way the traveller leaves it, and its lounges. */
-function AirportGroup({ group }: { group: LoungeGroup }) {
+function AirportGroup({ group, search }: { group: LoungeGroup; search?: string }) {
     const t = useTranslations('flights.lounges');
     const tAll = useTranslations();
     const locale = useLocale() as Locale;
-    // Prices in the currency the page prints, once the rates are live; LoungePair's until then.
-    const userCurrency = useUserCurrency();
-    useLiveRates();
+    const { shown, format } = useLoungePrices();
 
     const where = group.city ? `${group.city} (${group.airport})` : group.airport;
     const newTab = <span className="sr-only">{' '}{tAll('flights.referrals.opensNewTab')}</span>;
 
     const fromPrice = (lounge: Lounge): string | null => {
-        if (!lounge.price) return null;
-        const shown = convertForDisplay(lounge.price.amount, lounge.price.currency, userCurrency);
-        const figure = new Intl.NumberFormat(locale, {
-            style: 'currency', currency: shown.currency, minimumFractionDigits: 0, maximumFractionDigits: 0,
-        }).format(shown.amount);
-        return t('fromPrice', { price: figure });
+        const price = shown(lounge);
+        return price && t('fromPrice', { price: format(price.amount, price.currency) });
     };
 
     const reportClick = (lounge: Lounge, position: number) => () => trackLoungeClicked({
         partner: PARTNER,
+        placement: 'flight_results',
         airport: group.airport,
         leg: group.leg,
         loungeId: lounge.id,
@@ -87,9 +87,21 @@ function AirportGroup({ group }: { group: LoungeGroup }) {
 
     return (
         <div>
-            <h3 className="mb-2 text-[13px] font-semibold text-slate-700 md:text-sm dark:text-white/80">
-                {t(group.leg === 'outbound' ? 'flyingOut' : 'flyingHome', { airport: where })}
-            </h3>
+            <div className="mb-2 flex items-center justify-between gap-4">
+                <h3 className="text-[13px] font-semibold text-slate-700 md:text-sm dark:text-white/80">
+                    {t(group.leg === 'outbound' ? 'flyingOut' : 'flyingHome', { airport: where })}
+                </h3>
+                {search && group.lounges.length > 1 && (
+                    <Link
+                        href={loungesPageHref(search, group.airport)}
+                        aria-label={t('compareAt', { airport: where })}
+                        className="-my-3 flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg text-[13px] font-semibold text-blue-600 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 md:text-sm dark:text-blue-400"
+                    >
+                        {t('compare')}
+                        <ChevronRight aria-hidden className="size-4" />
+                    </Link>
+                )}
+            </div>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {group.lounges.map((lounge, i) => {
                     const price = fromPrice(lounge);

@@ -9,9 +9,9 @@
  *   referral_menu_opened    the Klook menu on the hotel map's top bar was opened
  *   referral_link_clicked   one of Klook's links was clicked, in that menu or in the section under
  *                           the hotel list
- *   lounge_clicked          a lounge under the flight results, opened on LoungePair. LoungePair
- *                           reports one tag per brand, so this is the only count of which placement
- *                           sends people there
+ *   lounge_clicked          a lounge opened on LoungePair, from its card under the flight results or
+ *                           from the lounges page. LoungePair reports one tag per brand, so this is
+ *                           the only count of which placement sends people there
  */
 export type ReferralEventName =
     | 'referral_section_shown' | 'referral_clicked' | 'referral_menu_opened' | 'referral_link_clicked' | 'lounge_clicked';
@@ -61,15 +61,17 @@ export interface ReferralLinkClicked {
     checkOut: string | null;
 }
 
-/** A lounge clicked under the flight results. */
+/** A lounge opened on LoungePair. */
 export interface LoungeClicked {
     partner: string;
+    /** The section under the flight results, or the page it opens to compare one airport's. */
+    placement: 'flight_results' | 'lounges_page';
     /** The airport's IATA code. */
     airport: string;
     /** `outbound` or `return`. */
     leg: string;
     loungeId: string;
-    /** Where the card stood under its airport, from 1, the cheapest. */
+    /** Where the lounge stands at its airport, from 1, the cheapest. */
     position: number;
     /** The "from" price as LoungePair gave it, before any conversion. */
     price: number | null;
@@ -129,6 +131,7 @@ export function trackReferralLinkClicked(e: ReferralLinkClicked): void {
 export function trackLoungeClicked(e: LoungeClicked): void {
     push('lounge_clicked', {
         referral_partner: e.partner,
+        placement: e.placement,
         airport: e.airport,
         leg: e.leg,
         lounge_id: e.loungeId,
