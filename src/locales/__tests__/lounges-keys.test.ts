@@ -57,6 +57,17 @@ const USED: Record<string, string[]> = {
     'flights.lounges.page.noMatch': [],
     'flights.lounges.page.noneTitle': [],
     'flights.lounges.page.noneBody': [],
+    'flights.lounges.landingIn': ['airport'],
+    'flights.lounges.titleMore': [],
+    'flights.lounges.kinds.lounge': [],
+    'flights.lounges.kinds.spa': [],
+    'flights.lounges.kinds.sleep': [],
+    'flights.lounges.kinds.dining': [],
+    'flights.lounges.kinds.activity': [],
+    'flights.lounges.page.titleInMore': ['airport'],
+    'flights.lounges.page.titleInShortMore': ['airport'],
+    'flights.lounges.page.foundMore': ['count'],
+    'flights.lounges.page.kind': [],
 };
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)[,}]/g)].map(m => m[1]).sort();

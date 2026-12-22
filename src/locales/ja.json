@@ -796,9 +796,22 @@
       "compareAt": "{airport}のラウンジを比較",
       "leavesFrom": "ご利用のフライトは{terminal}から出発します。",
       "leavesFromFirst": "ご利用のフライトは{terminal}から出発するため、そのターミナルのラウンジを先に表示しています。",
+      "landingIn": "{airport}着",
+      "titleMore": "空港ラウンジなど",
+      "kinds": {
+        "lounge": "ラウンジ",
+        "spa": "スパ",
+        "sleep": "仮眠カプセル",
+        "dining": "ダイニング",
+        "activity": "アクティビティ"
+      },
       "page": {
         "titleIn": "{airport}の空港ラウンジ",
         "titleInShort": "{airport}のラウンジ",
+        "titleInMore": "{airport}の空港ラウンジなど",
+        "titleInShortMore": "{airport}のラウンジなど",
+        "foundMore": "{count}件",
+        "kind": "種類",
         "backToFlights": "フライトに戻る",
         "outOn": "{date}出発",
         "homeOn": "復路 {date}出発",
@@ -818,7 +831,7 @@
         "passes": "大人利用券{count}枚",
         "continue": "続ける",
         "continueOn": "{partner}で続ける",
-        "noMatch": "条件に合うラウンジがありません",
+        "noMatch": "条件に合う結果がありません",
         "noneTitle": "現在表示できるラウンジがありません",
         "noneBody": "この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。"
       }

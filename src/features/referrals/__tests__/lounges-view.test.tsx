@@ -187,7 +187,7 @@ describe('sorting and filtering', () => {
         fireEvent.click(within(sidebar()).getByRole('button', { name: /^Terminal 3/ }));
         fireEvent.change(within(sidebar()).getByRole('slider'), { target: { value: '35' } });
         expect(screen.queryAllByRole('article')).toHaveLength(0);
-        expect(screen.getByText('No lounges match these filters')).toBeInTheDocument();
+        expect(screen.getByText('Nothing matches these filters')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
         expect(cards()).toHaveLength(4);
     });

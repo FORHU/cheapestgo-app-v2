@@ -796,9 +796,22 @@
       "compareAt": "Compare lounges at {airport}",
       "leavesFrom": "Your flight leaves from {terminal}.",
       "leavesFromFirst": "Your flight leaves from {terminal}, so lounges there come first.",
+      "landingIn": "Landing in {airport}",
+      "titleMore": "Airport lounges and more",
+      "kinds": {
+        "lounge": "Lounges",
+        "spa": "Spas",
+        "sleep": "Sleep pods",
+        "dining": "Dining",
+        "activity": "Activities"
+      },
       "page": {
         "titleIn": "Airport lounges in {airport}",
         "titleInShort": "Lounges in {airport}",
+        "titleInMore": "Lounges and more in {airport}",
+        "titleInShortMore": "Lounges & more in {airport}",
+        "foundMore": "{count} found",
+        "kind": "Type",
         "backToFlights": "Back to flights",
         "outOn": "Flying out {date}",
         "homeOn": "Flying home {date}",
@@ -818,7 +831,7 @@
         "passes": "{count, plural, one {# adult pass} other {# adult passes}}",
         "continue": "Continue",
         "continueOn": "Continue on {partner}",
-        "noMatch": "No lounges match these filters",
+        "noMatch": "Nothing matches these filters",
         "noneTitle": "No lounges to show right now",
         "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights."
       }

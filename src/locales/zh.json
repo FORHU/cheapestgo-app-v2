@@ -796,9 +796,22 @@
       "compareAt": "比较贵宾室（{airport}）",
       "leavesFrom": "您的航班从 {terminal} 出发。",
       "leavesFromFirst": "您的航班从 {terminal} 出发，因此优先显示该航站楼的贵宾室。",
+      "landingIn": "抵达 {airport}",
+      "titleMore": "机场贵宾室及更多",
+      "kinds": {
+        "lounge": "贵宾室",
+        "spa": "水疗",
+        "sleep": "睡眠舱",
+        "dining": "餐饮",
+        "activity": "活动"
+      },
       "page": {
         "titleIn": "{airport} 机场贵宾室",
         "titleInShort": "{airport} 贵宾室",
+        "titleInMore": "{airport} 机场贵宾室及更多",
+        "titleInShortMore": "{airport} 贵宾室及更多",
+        "foundMore": "找到 {count} 项",
+        "kind": "类型",
         "backToFlights": "返回航班",
         "outOn": "{date} 出发",
         "homeOn": "返程 {date} 出发",
@@ -818,7 +831,7 @@
         "passes": "{count} 张成人通行券",
         "continue": "继续",
         "continueOn": "继续前往 {partner}",
-        "noMatch": "没有符合筛选条件的贵宾室",
+        "noMatch": "没有符合筛选条件的结果",
         "noneTitle": "暂时没有可显示的贵宾室",
         "noneBody": "未能找到该机场的贵宾室通行券。请重试，或返回航班。"
       }
