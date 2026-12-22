@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { DestinationView } from '@/features/destinations/components/destination-view';
 import { hreflangAlternates } from '@/shared/lib/seo';
 import { SeoDestination } from '@/features/seo/components/seo-guide';
+import { destinationName } from '@/shared/lib/destinations';
 
 /** `hong-kong` in the URL, "Hong Kong" in the tab title. */
 const titleCase = (slug: string) =>
@@ -14,10 +15,12 @@ const titleCase = (slug: string) =>
  */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
-    const t = await getTranslations('destinations');
+    const [t, tAll] = await Promise.all([getTranslations('destinations'), getTranslations()]);
+    // In the page's language — 보라카이 on AirangGo — which is what a traveller searches for.
+    const place = destinationName(tAll, slug, titleCase(slug));
     return {
-        title:      t('metaTitle', { place: titleCase(slug) }),
-        description: t('metaDescription', { place: titleCase(slug) }),
+        title:      t('metaTitle', { place }),
+        description: t('metaDescription', { place }),
         alternates: await hreflangAlternates(`/destinations/${slug}`),
     };
 }

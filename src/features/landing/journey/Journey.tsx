@@ -177,6 +177,10 @@ export function Journey({
                         >
                             {tAll('landing.journey.hero.kicker')}
                         </span>
+                        {/* The spaces between the lines are for whoever reads the heading as text — a
+                            search engine, a screen reader. Each line is a block, so on screen they
+                            change nothing; without them the H1 read "최저가 항공권과 호텔한 번의 검색.". */}
+                        {' '}
                         <span className="mt-6 block text-5xl leading-[0.9] sm:text-7xl lg:text-8xl">
                             <span
                                 className="block will-change-transform"
@@ -184,6 +188,7 @@ export function Journey({
                             >
                                 {tAll('landing.journey.hero.titleLine1')}
                             </span>
+                            {' '}
                             <span
                                 className="block will-change-transform"
                                 style={{ transform: `translate(${heroOut * 64}px, ${-heroOut * 110}px)` }}

@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { POPULAR_DESTINATIONS } from '@/shared/lib/destinations';
+import { POPULAR_DESTINATIONS, destinationName } from '@/shared/lib/destinations';
 
 /**
  * Readable, server-rendered copy under a page's search, written for the searches people
@@ -107,7 +107,7 @@ export async function SeoGuide({ topic }: { topic: SeoGuideTopic }) {
 
 /** One plain link per destination page, which until now only the sitemap pointed at. */
 export async function DestinationLinks({ exclude }: { exclude?: string } = {}) {
-    const tLinks = await getTranslations('seoGuide.links');
+    const [tLinks, tAll] = await Promise.all([getTranslations('seoGuide.links'), getTranslations()]);
     return (
         <>
             <h3 className="mt-8 text-lg font-semibold text-white">{tLinks('destinationsTitle')}</h3>
@@ -115,7 +115,7 @@ export async function DestinationLinks({ exclude }: { exclude?: string } = {}) {
                 {POPULAR_DESTINATIONS.filter((place) => place.id !== exclude).map((place) => (
                     <li key={place.id}>
                         <Link href={`/destinations/${place.id}`} className="text-sky-300 hover:text-white hover:underline">
-                            {tLinks('destination', { place: place.city })}
+                            {tLinks('destination', { place: destinationName(tAll, place.id, place.city) })}
                         </Link>
                     </li>
                 ))}
@@ -128,12 +128,13 @@ export async function DestinationLinks({ exclude }: { exclude?: string } = {}) {
 export async function SeoDestination({ slug }: { slug: string }) {
     const place = POPULAR_DESTINATIONS.find((p) => p.id === slug);
     if (!place) return null;
-    const t = await getTranslations('seoGuide.destination');
+    const [t, tAll] = await Promise.all([getTranslations('seoGuide.destination'), getTranslations()]);
+    const name = destinationName(tAll, place.id, place.city);
     return (
         <section className="bg-slate-950">
             <div className="mx-auto w-full max-w-5xl px-6 py-14 text-slate-300">
-                <h2 className="text-2xl font-bold tracking-tight text-white">{t('heading', { place: place.city })}</h2>
-                <p className="mt-4 max-w-3xl leading-relaxed">{t('body', { place: place.city, country: place.country })}</p>
+                <h2 className="text-2xl font-bold tracking-tight text-white">{t('heading', { place: name })}</h2>
+                <p className="mt-4 max-w-3xl leading-relaxed">{t('body', { place: name, country: place.country })}</p>
                 <p className="mt-4">
                     <Link href="/flights" className="text-sky-300 hover:text-white hover:underline">{t('flightsLink')}</Link>
                 </p>

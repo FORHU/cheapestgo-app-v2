@@ -3445,5 +3445,27 @@
       "destinationsTitle": "人気の行き先の格安ホテル",
       "destination": "{place}のホテル"
     }
+  },
+  "destinationNames": {
+    "boracay": "ボラカイ",
+    "palawan": "パラワン",
+    "siargao": "シアルガオ",
+    "cebu": "セブ",
+    "manila": "マニラ",
+    "bali": "バリ",
+    "bangkok": "バンコク",
+    "phuket": "プーケット",
+    "singapore": "シンガポール",
+    "kuala-lumpur": "クアラルンプール",
+    "ho-chi-minh": "ホーチミン",
+    "da-nang": "ダナン",
+    "tokyo": "東京",
+    "osaka": "大阪",
+    "seoul": "ソウル",
+    "hong-kong": "香港",
+    "taipei": "台北",
+    "maldives": "モルディブ",
+    "sydney": "シドニー",
+    "melbourne": "メルボルン"
   }
 }
