@@ -29,7 +29,7 @@ export function BrandPreviewSwitcher({ current }: { current: string }) {
             // Above the mobile bottom nav's 80px bar and its safe-area inset; on a desktop it sits
             // in the corner. Low-contrast chrome on purpose — it is a tool for the people building
             // this, not part of the design.
-            className="fixed left-3 bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] z-[70] flex items-center gap-1 rounded-full border border-slate-300/70 bg-white/90 p-1 text-[11px] font-medium text-slate-700 shadow-lg backdrop-blur dark:border-white/10 dark:bg-slate-900/90 dark:text-slate-200 lg:bottom-3"
+            className="fixed left-3 bottom-[calc(env(safe-area-inset-bottom,0px)+92px+var(--foot-bar,0px))] z-[70] flex items-center gap-1 rounded-full border border-slate-300/70 bg-white/90 p-1 text-[11px] font-medium text-slate-700 shadow-lg backdrop-blur dark:border-white/10 dark:bg-slate-900/90 dark:text-slate-200 lg:bottom-3"
         >
             <span className="px-2 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Preview</span>
             {CHOICES.map(({ slug, label }) => {

@@ -270,6 +270,13 @@ jobs:
             # the landing's stage faces and the search bar's tabs, so a runtime value would
             # arrive after the bundle was built with the default baked in.
             NEXT_PUBLIC_SHOW_GOLF=${{ vars.NEXT_PUBLIC_SHOW_GOLF }}
+            # LoungePair's airport lounges under the flight results. `true` shows them; unset hides
+            # them. api-v2 for the same environment needs LOUNGE_PROVIDER=loungepair, or there are none.
+            NEXT_PUBLIC_SHOW_LOUNGES=${{ vars.NEXT_PUBLIC_SHOW_LOUNGES }}
+            # Klook's offers on the hotel search and Aviasales' fares on the flight search. `true`
+            # shows each; unset hides it. Both need api-v2's Travelpayouts values to credit a click.
+            NEXT_PUBLIC_SHOW_KLOOK=${{ vars.NEXT_PUBLIC_SHOW_KLOOK }}
+            NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS=${{ vars.NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS }}
             # "Continue with SHOPRO" (AirangGo). `true` only where the API holds SHOPRO's
             # credentials; unset hides it. See shoproSignInVisible in src/shared/lib/features.ts.
             NEXT_PUBLIC_SHOPRO_SIGN_IN=${{ steps.cfg.outputs.shopro_sign_in || vars.NEXT_PUBLIC_SHOPRO_SIGN_IN }}

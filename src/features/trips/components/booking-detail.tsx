@@ -4,6 +4,7 @@ import { useHydrated } from '@/shared/hooks/useHydrated';
 import { useTranslations } from 'next-intl';
 import { SpecialRequestsForm, ShareBookingForm } from './booking-self-service';
 import { DocumentLinks } from './travel-documents';
+import { FlightLounges } from './flight-lounges';
 import { isCancelled } from '../lib/documents';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -68,13 +69,19 @@ function CancelPanel({ label, onClick, note }: { label: string; onClick: () => v
     );
 }
 
-/** The two columns under the card: the trip on the left, the money and the paperwork on the right. */
-function DetailColumns({ main, side }: { main: React.ReactNode; side: React.ReactNode }) {
+/**
+ * The two columns under the card: the trip on the left, the money and the paperwork on the right.
+ * `offers` go under the trip on a wide screen, and last of all on a phone, where the paperwork
+ * matters more than anything that could be bought.
+ */
+function DetailColumns({ main, side, offers }: { main: React.ReactNode; side: React.ReactNode; offers?: React.ReactNode }) {
     return (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        // The second row takes what the side column adds, so the offers stay close under the trip.
+        <div className={cn('grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]', offers && 'lg:grid-rows-[auto_1fr]')}>
             <div className="space-y-5">{main}</div>
             {/* Held in view beside a long stay page, under the navbar. */}
-            <div className="space-y-5 lg:sticky lg:top-24">{side}</div>
+            <div className={cn('space-y-5 lg:sticky lg:top-24', offers && 'lg:col-start-2 lg:row-span-2 lg:row-start-1')}>{side}</div>
+            {offers && <div className="min-w-0 empty:hidden lg:col-start-1 lg:row-start-2">{offers}</div>}
         </div>
     );
 }
@@ -297,6 +304,8 @@ function FlightDetail({ booking, onSuccess }: FlightDetailProps) {
                         )}
                     </>
                 }
+                // Not once it is being cancelled, a cancellation that failed included.
+                offers={canCancel && !isCancelled(booking) && <FlightLounges booking={booking} />}
             />
 
             <CancellationModal

@@ -3,10 +3,9 @@
  * cancellation made at Duffel (dashboard or airline) showing up when the page opens.
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { NextIntlClientProvider } from 'next-intl';
-import en from '@/locales/en.json';
+import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 
 const get = vi.fn();
 const post = vi.fn();
@@ -43,8 +42,7 @@ const FLIGHT_ROW = {
 
 let row: Record<string, unknown>;
 
-const wrap = (ui: React.ReactElement) =>
-    render(<NextIntlClientProvider locale="en" messages={en as never}>{ui}</NextIntlClientProvider>);
+const wrap = (ui: React.ReactElement) => renderWithIntl(ui);
 
 beforeEach(() => {
     vi.clearAllMocks();

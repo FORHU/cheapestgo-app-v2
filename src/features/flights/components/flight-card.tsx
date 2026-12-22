@@ -1,11 +1,16 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plane, Luggage, BaggageClaim, Armchair, ChevronDown, ChevronUp, BadgeDollarSign } from 'lucide-react';
-import type { FlightOffer } from '@/shared/types';
+import { Plane, Luggage, BaggageClaim, Armchair, ChevronDown, ChevronUp, BadgeDollarSign, ExternalLink } from 'lucide-react';
+import { isReferralOffer, type FlightOffer, type ReferralFlightOffer } from '@/shared/types';
+import { REFERRAL_PARTNERS, partnerRedirectHref } from '@/features/referrals/lib/partners';
+import type { AirportLounges } from '@/features/referrals/api/lounges.api';
+import { FlightCardLounges } from '@/features/referrals/components/flight-card-lounges';
+import { terminalLounges } from '@/features/referrals/lib/terminal-lounges';
+import type { Locale } from '@/i18n/routing';
 import { cn } from '@/shared/lib/cn';
 import { SaveButton } from './SaveButton';
 import { useUserCurrency } from '@/shared/stores/search.store';
@@ -14,6 +19,10 @@ import { useLiveRates } from '@/shared/lib/use-live-rates';
 import { cabinTranslationKey, dayOffset, formatDuration, formatTime, groupSegmentsBySlice } from '../lib/flight-utils';
 import type { OfferHighlight } from '../lib/filter-offers';
 import { FlightItinerary } from './flight-itinerary';
+import { AirlineBadge, CHIP, RouteLine } from './flight-card-parts';
+
+// Where the trip cards find them.
+export { AirlineBadge, RouteLine };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -43,99 +52,6 @@ const TITLE    = 'text-slate-900 dark:text-slate-50';
 const TEXT     = 'text-slate-700 dark:text-slate-100';
 const MUTED    = 'text-slate-500 dark:text-slate-400';
 const HAIRLINE = 'border-slate-200 dark:border-white/10';
-/** Select Now, and the stop marker on the route line: the brand gradient. */
-const CHIP     = 'bg-linear-to-r from-blue-600 to-cyan-500 text-white';
-
-// ─── Airline wordmark ─────────────────────────────────────────────────────────
-
-/**
- * The card's plate: the airline's logo in a white disc.
- *
- * The disc is what lets a logo show in its own colours on either plate. Tinted
- * white to sit straight on the dark plate, a logo drawn on a solid shape (Scoot's)
- * came out as a white blob; untinted, a dark one had nothing to stand out against.
- * White is the ground every airline draws its mark for.
- *
- * The square edition from pics.avs.io — a wide mark centred in a transparent
- * square, so it sits across the disc's middle. The two-letter code holds the disc
- * until the image lands, and stays if it never does.
- *
- * Exported for the trip cards, which draw a booked flight the way it was found.
- */
-export function AirlineBadge({ code, name, className }: { code: string; name: string; className?: string }) {
-    const [loaded, setLoaded] = useState(false);
-    const [failed, setFailed] = useState(false);
-    const iata = (code ?? '').toUpperCase().slice(0, 3);
-    const showLogo = !!iata && !failed;
-
-    return (
-        <span
-            className={cn(
-                'relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-500 group-hover:scale-[1.04] md:size-[120px] md:shadow-md',
-                className,
-            )}
-        >
-            {showLogo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                    src={`https://pics.avs.io/200/200/${iata}.png`}
-                    alt={name}
-                    className={cn('size-full object-contain p-1 md:p-2', !loaded && 'invisible')}
-                    onLoad={() => setLoaded(true)}
-                    onError={() => setFailed(true)}
-                />
-            )}
-            {(!showLogo || !loaded) && (
-                <span aria-hidden={showLogo} className="absolute text-[13px] font-bold tracking-wide text-slate-700 md:text-[22px]">
-                    {iata || name.slice(0, 2).toUpperCase()}
-                </span>
-            )}
-        </span>
-    );
-}
-
-// ─── Route line ───────────────────────────────────────────────────────────────
-
-/**
- * The line between departure and arrival: a glowing streak of the brand
- * gradient, with a plane flying it towards the destination and a dot at the
- * midpoint for a connection.
- *
- * The track is taller than the line so the plane has room, and clipped so the
- * plane enters from behind the departure end rather than over the clock; its
- * negative margin keeps the card's rhythm what it was with a 1px rule. The
- * motion itself is `.route-flight` in globals.css: the plane waits at the
- * departure end and flies only while the card is hovered.
- *
- * Without the plane it is the line a hotel stay's card draws between check-in
- * and check-out (`booking-card.tsx`) — same streak, nothing flying it.
- */
-export function RouteLine({ stops, plane = true }: { stops: number; plane?: boolean }) {
-    return (
-        <span aria-hidden className="relative -my-[7px] block h-4 w-full overflow-hidden">
-            <span
-                className={cn(
-                    'absolute inset-x-0 top-1/2 h-px -translate-y-1/2',
-                    'bg-linear-to-r from-blue-500/40 via-cyan-400/70 to-blue-500/40',
-                    'shadow-[0_0_6px_rgba(37,99,235,0.35)] dark:shadow-[0_0_8px_rgba(34,211,238,0.55)]',
-                )}
-            />
-            {stops > 0 && (
-                <span className={cn('absolute top-1/2 left-1/2 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full', CHIP)} />
-            )}
-            {plane && (
-                <span className="route-flight absolute inset-0">
-                    {/* The streak the plane leaves behind it. */}
-                    <span className="absolute top-1/2 right-2 h-[2px] w-2/5 -translate-y-1/2 rounded-full bg-linear-to-r from-transparent to-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
-                    <Plane
-                        size={14}
-                        className="absolute top-1/2 right-0 -translate-y-1/2 rotate-45 fill-current text-blue-600 drop-shadow-[0_0_4px_rgba(37,99,235,0.7)] dark:text-cyan-300 dark:drop-shadow-[0_0_5px_rgba(34,211,238,0.9)]"
-                    />
-                </span>
-            )}
-        </span>
-    );
-}
 
 // ─── FlightCard ───────────────────────────────────────────────────────────────
 
@@ -150,6 +66,22 @@ export interface FlightCardProps {
     checkingPrice?: boolean;
     /** Marked as the cheapest or the fastest of the results — on a phone, a badge by the airline. */
     highlight?: OfferHighlight;
+    /**
+     * Told when "Book on Aviasales" is clicked on a referral offer (`offer.source === 'aviasales'`),
+     * for analytics. The link itself opens our "Taking you to Aviasales" page in a new tab, which
+     * goes on to the partner: the fare is booked there, not here.
+     */
+    onReferralClick?: (offer: ReferralFlightOffer) => void;
+    /**
+     * LoungePair's offers at the airports the results leave from (`useLounges`): the card shows
+     * the lounges in the terminal its flight leaves from, under a row that opens them. None, no row.
+     */
+    lounges?: AirportLounges[];
+    /** Whether that row is open: the results keep one open at a time. */
+    loungesOpen?: boolean;
+    onToggleLounges?: () => void;
+    /** The page that compares every offer at the airport, linked under the lounges (`compareLoungesHref`). */
+    loungesCompareHref?: string | null;
 }
 
 /** The badge's colours: the cheapest in the refund line's green, the fastest in the brand's blue. */
@@ -158,13 +90,17 @@ const HIGHLIGHT_TONE: Record<OfferHighlight, string> = {
     fastest:  'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300',
 };
 
-export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, isSelected = false, checkingPrice = false, highlight }: FlightCardProps) {
+export function FlightCard({
+    offer, adults = 1, className, index = 0, onSelect, isSelected = false, checkingPrice = false, highlight, onReferralClick,
+    lounges, loungesOpen = false, onToggleLounges, loungesCompareHref,
+}: FlightCardProps) {
     const tAll = useTranslations();
     const formatFlightDuration = (minutes?: number) => formatDuration(minutes, {
         hoursMinutes: (hours, mins) => tAll('flights.durationParts.hoursMinutes', { hours, minutes: mins }),
         minutesOnly: (mins) => tAll('flights.durationParts.minutesOnly', { minutes: mins }),
     });
     const router = useRouter();
+    const locale = useLocale() as Locale;
     const [expanded, setExpanded] = useState(false);
 
     // Every price on the card in the currency the traveller picked. Until the rates are live
@@ -198,9 +134,16 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
         ?? (slices.length === 1 ? offer.totalDuration : undefined);
     const arrivalDays = dayOffset(primary.departure?.time, last.arrival?.time);
 
+    // The lounges in the terminal the outbound leaves from, as the airline names it.
+    const atTerminal = lounges && onToggleLounges ? terminalLounges(lounges, primary.origin, primary.departure?.terminal) : null;
+
     const priceTotal = offer.price?.total ?? 0;
     const currency = offer.price?.currency ?? 'USD';
     const pricePerPerson = offer.price?.pricePerAdult ?? (adults > 0 ? priceTotal / adults : priceTotal);
+
+    // A partner's fare: booked on its site, with a price it found recently rather than a live one.
+    const referral = isReferralOffer(offer) ? offer : null;
+    const partnerName = referral ? REFERRAL_PARTNERS[referral.referral.partner].name : '';
 
     const handleSelect = (selectedOffer: FlightOffer) => {
         if (onSelect) {
@@ -314,7 +257,8 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                     {/* The fare's facts: on a phone, the refund terms and the bags as two chips; on the
                         desktop, all of them in a line with their icons. */}
                     <div className={cn('col-span-full row-start-3 mt-3 flex flex-wrap items-center gap-1.5 text-[12px] md:mt-[18px] md:gap-x-[18px] md:gap-y-1.5 md:text-[14px]', MUTED)}>
-                        <span className={cn(fact, chip, isRefundable ? 'text-emerald-600 dark:text-emerald-400' : chipText)}>{refundLabel}</span>
+                        {/* A referral fare's terms are the partner's to state: none is claimed here. */}
+                        {!referral && <span className={cn(fact, chip, isRefundable ? 'text-emerald-600 dark:text-emerald-400' : chipText)}>{refundLabel}</span>}
                         <span className={cn(fact, 'capitalize max-md:hidden')}><Armchair size={15} className={factIcon} />{cabin}</span>
                         {primary.aircraft && <span className={cn(fact, 'max-md:hidden')}><Plane size={15} className={factIcon} />{primary.aircraft}</span>}
                         {offer.baggage?.cabinBag != null && (
@@ -380,6 +324,9 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                                 <span className={cn('text-[15px] max-md:hidden', MUTED)}> / person</span>
                             </p>
                             <p className={cn('mt-1 text-[13px] first-letter:uppercase max-md:hidden', MUTED)}>{tAll('flights.card.includesTaxes')}</p>
+                            {referral?.referral.recentlyFound && (
+                                <p className={cn('mt-0.5 text-[11px] md:mt-1 md:text-[12px]', MUTED)}>{tAll('flights.referrals.recentlyFound')}</p>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => setExpanded(!expanded)}
@@ -389,6 +336,24 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                                 {tAll('flights.card.flightDetails')}
                             </button>
                         </div>
+                        {referral ? (
+                            <a
+                                href={partnerRedirectHref(referral.referral.partner, referral.referral.deepLink, locale)}
+                                target="_blank"
+                                rel="sponsored noopener"
+                                onClick={() => onReferralClick?.(referral)}
+                                className={cn(
+                                    'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-[14px] font-semibold whitespace-nowrap transition-opacity hover:opacity-85',
+                                    'md:h-[42px] md:w-full md:rounded-full md:px-6 md:text-[15px] md:font-medium',
+                                    CHIP,
+                                )}
+                            >
+                                {tAll('flights.referrals.bookOn', { partner: partnerName })}
+                                <ExternalLink aria-hidden className="size-4 shrink-0" />
+                                {/* The space keeps a screen reader from running the two together. */}
+                                <span className="sr-only">{' '}{tAll('flights.referrals.opensNewTab')}</span>
+                            </a>
+                        ) : (
                         <button
                             type="button"
                             onClick={() => handleSelect(offer)}
@@ -406,6 +371,7 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                                 </>
                             )}
                         </button>
+                        )}
                     </div>
                 </div>
             </div>
@@ -490,6 +456,12 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {/* ─── Lounges ─── */}
+            {/* At the foot of the card, under the segments when they are open. */}
+            {atTerminal && onToggleLounges && (
+                <FlightCardLounges {...atTerminal} open={loungesOpen} onToggle={onToggleLounges} compareHref={loungesCompareHref} />
+            )}
         </motion.article>
     );
 }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, Suspense, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,8 +10,6 @@ import Image from 'next/image';
 import type { MappableProperty, ApiHotel } from '@/shared/components/map/types';
 import { toMappable, applyContentPatch, isWithinKm, type ContentPatch } from '@/shared/components/map/toMappable';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
-import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
-import { hotelSearchRequest } from '@/features/recommendations/lib/build-request';
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
 import { HotelFilters, type HotelFiltersState } from '@/features/hotels/components/hotel-filters';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
@@ -32,6 +30,9 @@ import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { SearchMapPreview } from '@/features/search/components/search-map-preview';
 import { SearchTopBar } from '@/features/search/components/search-top-bar';
+import { HotelReferrals } from '@/features/referrals/components/hotel-referrals';
+import { klookSearchFrom } from '@/features/referrals/lib/klook';
+import { klookVisible } from '@/shared/lib/features';
 import { readSearchCache, writeSearchCache, readSearchView, writeSearchView } from '@/features/search/lib/search-cache';
 import { StayEditor, type Stay } from '@/features/search/components/stay-editor';
 import { ACCENT, SORT_OPTIONS, sortPalette, type SortValue } from '@/features/search/components/search-chrome';
@@ -618,6 +619,14 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
     const canonicalCity = searchParams.get('canonicalCity') ?? '';
     const rung = searchParams.get('rung') || (searchParams.get('destinationType') === 'country' ? 'country' : '');
     const searchQs = searchParams.toString();
+
+    // Klook's offers for this search (features/referrals): the map bar's menu and the list's
+    // section. The stay is the one the page resolved, the same dates it is quoting. Null where
+    // this deployment does not show Klook (`klookVisible`).
+    const klookSearch = useMemo(
+        () => (klookVisible() ? klookSearchFrom({ destination, canonicalCity, countryCode, checkIn, checkOut, adults, rooms }) : null),
+        [destination, canonicalCity, countryCode, checkIn, checkOut, adults, rooms],
+    );
     const placeId = searchParams.get('placeId') ?? '';
     const childAges = searchParams.get('childrenAges') ?? '';
     const citySearch = !!destination && !hotelId && (!rung || rung === 'city') && !districtName &&
@@ -741,7 +750,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
         return parts as [number, number, number, number];
     }, [hotelId, bboxParam]);
 
-    const locale     = useLocale();
     /**
      * Only the card rail asks in JS — its width is a value, not a class. The
      * rest of the phone layout is plain `md:` breakpoints, which are already
@@ -1109,23 +1117,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
             currency,
         })),
     [sorted, currency]);
-
-    /**
-     * Grokbot's request, once the stream has finished: while it runs, the list (and so the
-     * request) changes with every batch. The builder sends the cheapest ten priced stays, not
-     * the order on screen, so re-sorting builds an equal body and asks nothing new.
-     */
-    const recsRequest = useMemo(() => (status !== 'done' ? null : hotelSearchRequest({
-        destination,
-        countryCode,
-        checkIn,
-        checkOut,
-        adults:   Number(adults),
-        children: Number(children),
-        currency,
-        locale,
-        hotels:   listHotels,
-    })), [status, destination, countryCode, checkIn, checkOut, adults, children, currency, locale, listHotels]);
 
     /**
      * Price bounds for the filter panel's slider, in the user's own currency —
@@ -1727,6 +1718,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                         priceRange={priceRange}
                                         currency={currency}
                                         tone={theme}
+                                        scrollable
                                     />
                                 </motion.div>
                             )}
@@ -1778,11 +1770,6 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                     edges at every width. */}
                 <div className={cn('py-6', SHELL_GUTTER)}>
                     <div className={cn('w-full', SHELL_CAP)}>
-                        <TripRecommendations
-                            request={recsRequest}
-                            hotelHref={(id) => `/property/${id}${searchQs ? `?${searchQs}` : ''}`}
-                            className="mb-6"
-                        />
                         <HotelResults
                             hotels={listHotels as unknown as HotelResult[]}
                             nearby={nearbyFilter}
@@ -1794,6 +1781,8 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                             onFiltersChange={(next) => setListFilters(f => ({ ...f, ...next }))}
                             onFiltersReset={() => setListFilters(EMPTY_FILTERS)}
                         />
+                        {/* Klook's offers for the city, apart from our own results, their sort and filters. */}
+                        {klookSearch && <HotelReferrals search={klookSearch} className="mt-10" />}
                         {countryCode === 'PH' && <small className="text-xs opacity-75">
                             <a href="https://data.humdata.org/dataset/cod-ab-phl">© NAMRIA / PSA via OCHA</a>
                             {' · '}<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>
@@ -1871,6 +1860,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                         onViewChange={chooseView}
                         filters={{ open: filtersOpen, activeCount: activeFilterCount, onToggle: () => setFiltersOpen(v => !v) }}
                         pois={{ on: showPois, onToggle: () => { setInteractiveMap(true); setShowPois(v => !v); } }}
+                        klook={klookSearch ?? undefined}
                         // The map covers the app header, so this bar is the only
                         // place on the screen these two can be reached from.
                         showRegionControls
@@ -2008,6 +1998,7 @@ function HotelSearchResults({ hotelId }: { hotelId: string | null }) {
                                     priceRange={priceRange}
                                     currency={currency}
                                     tone={uiTone}
+                                    scrollable
                                     sort={{
                                         value: sortBy,
                                         options: SORT_OPTIONS,

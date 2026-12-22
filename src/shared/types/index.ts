@@ -169,7 +169,35 @@ export interface FlightOffer {
     bestScore: number;
     physicalFlightId: string;
     _rawOffer?: unknown;
+    /**
+     * Where the offer comes from. Absent on the flight search's own offers, which are Duffel's and
+     * bookable here; `aviasales` on a referral offer (`ReferralFlightOffer`), which is booked on the
+     * partner's site.
+     */
+    source?: FlightOfferSource;
+    /** A referral offer's link and how fresh its price is. Only on a referral offer. */
+    referral?: FlightOfferReferral;
 }
+
+export type FlightOfferSource = 'duffel' | 'aviasales';
+
+export interface FlightOfferReferral {
+    partner: 'aviasales';
+    /** The fare on the partner's site, carrying our Travelpayouts marker. */
+    deepLink: string;
+    /** A cached price the partner saw recently rather than a live one: "Recently found price". */
+    recentlyFound: boolean;
+    foundAt: string | null;
+}
+
+/**
+ * A partner's fare in the flight search's offer shape, so the same card draws it
+ * (POST /api/v2/referrals/flights). Nothing it cannot know — refund terms, bags — is set.
+ */
+export type ReferralFlightOffer = FlightOffer & { source: 'aviasales'; referral: FlightOfferReferral };
+
+export const isReferralOffer = (offer: FlightOffer): offer is ReferralFlightOffer =>
+    offer.source === 'aviasales' && offer.referral !== undefined;
 
 /** @deprecated — kept for reference only. Use FlightOffer above. */
 export interface FlightPassenger {
