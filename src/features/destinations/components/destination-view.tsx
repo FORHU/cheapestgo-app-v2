@@ -8,7 +8,7 @@
  */
 
 import Image from 'next/image';
-import { POPULAR_DESTINATIONS } from '@/shared/lib/destinations';
+import { POPULAR_DESTINATIONS, destinationName } from '@/shared/lib/destinations';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, use } from 'react';
 import { Header } from '@/shared/components/header';
@@ -43,7 +43,10 @@ export function DestinationView({ params }: Props) {
     const currency = useUserCurrency();
     const { slug } = use(params);
 
+    // `destination` is what the hotel search is asked for, in English; `placeName` is what the
+    // reader sees, in the page's language.
     const destination = slugToDestination(slug);
+    const placeName = destinationName(tAll, slug, destination);
     const cover = POPULAR_DESTINATIONS.find((place) => place.id === slug)?.imagePath;
     const checkIn     = offsetDate(1);
     const checkOut    = offsetDate(4);
@@ -176,7 +179,7 @@ export function DestinationView({ params }: Props) {
                         <MapPin size={11} />
                         {tAll('destinations.singular')}
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-bold drop-shadow-lg">{destination}</h1>
+                    <h1 className="text-4xl md:text-5xl font-bold drop-shadow-lg">{placeName}</h1>
                     <p className="text-white/80 text-sm">
                         {tAll('destinations.hotelsAvailableFor', { from: checkIn, to: checkOut })}
                     </p>
@@ -191,7 +194,7 @@ export function DestinationView({ params }: Props) {
                     <span className="mx-1.5">›</span>
                     <span>{tAll('destinations.plural')}</span>
                     <span className="mx-1.5">›</span>
-                    <span className="text-slate-600 dark:text-slate-300">{destination}</span>
+                    <span className="text-slate-600 dark:text-slate-300">{placeName}</span>
                 </nav>
 
                 <HotelResults

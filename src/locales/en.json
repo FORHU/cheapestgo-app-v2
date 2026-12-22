@@ -3445,5 +3445,27 @@
       "destinationsTitle": "Cheap hotels in popular destinations",
       "destination": "Hotels in {place}"
     }
+  },
+  "destinationNames": {
+    "boracay": "Boracay",
+    "palawan": "Palawan",
+    "siargao": "Siargao",
+    "cebu": "Cebu",
+    "manila": "Manila",
+    "bali": "Bali",
+    "bangkok": "Bangkok",
+    "phuket": "Phuket",
+    "singapore": "Singapore",
+    "kuala-lumpur": "Kuala Lumpur",
+    "ho-chi-minh": "Ho Chi Minh City",
+    "da-nang": "Da Nang",
+    "tokyo": "Tokyo",
+    "osaka": "Osaka",
+    "seoul": "Seoul",
+    "hong-kong": "Hong Kong",
+    "taipei": "Taipei",
+    "maldives": "Maldives",
+    "sydney": "Sydney",
+    "melbourne": "Melbourne"
   }
 }

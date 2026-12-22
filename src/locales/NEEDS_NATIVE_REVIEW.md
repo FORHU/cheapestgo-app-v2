@@ -1068,3 +1068,15 @@ that each heading uses the phrase a local traveller would actually search for (�
 格安航空券, 特价机票 and the like), and that every claim is still true of the product — taxes and
 the service fee in the price shown, the bundle discount when a flight is added to a hotel booking.
 The full text is in each locale file under `seoGuide`.
+
+## `destinationNames.*`, and AirangGo's Korean search copy — 2026-12-22
+
+`destinationNames` holds each popular destination's name in each language (보라카이, ボラカイ,
+长滩岛). The destination pages' title, heading, breadcrumb and links used the English name in every
+language, and a traveller searches in their own. Check that each name is the spelling people
+search for, not only a correct one: 호치민 rather than 호찌민, 长滩岛 for Boracay.
+
+The Korean landing copy was reworded toward the searches Korean travellers type: the home title
+names 항공권 최저가 and 호텔 최저가, the section heading adds 해외여행, the bundle section uses 에어텔
+(the usual Korean word for a flight and hotel booked together), and the AI section names AI OTA and
+AI 여행 플래너. Check that 에어텔 fits a hotel booking with a flight added, as the bundle works today.
