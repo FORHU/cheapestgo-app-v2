@@ -6,12 +6,10 @@
 /**
  * SHOPRO's own site, where the SHOPRO mark in AirangGo's header links to (in the same tab).
  *
- * TODO(shopro): SHOPRO's real URL isn't available yet. Put it here as a full https:// address
- * once SHOPRO gives it. Until then the mark is shown without a link, so no visitor is sent to a
- * page that doesn't exist. Don't use `shopro.example` from SHOPRO's design draft: it is a
- * placeholder domain, not SHOPRO's.
+ * From SHOPRO's production integration guide for AirangGo (2026-12), which names it as SHOPRO's
+ * production site. Don't use `shopro.example` from SHOPRO's design draft: it is a placeholder.
  */
-export const SHOPRO_URL: string = '';
+export const SHOPRO_URL: string = 'https://shopro.co.kr';
 
 /**
  * The SHOPRO wordmark without its tagline, one file for each ground: `light` is drawn for a

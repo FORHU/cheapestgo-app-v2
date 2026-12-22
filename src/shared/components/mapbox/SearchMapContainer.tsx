@@ -150,6 +150,7 @@ interface SearchMapContainerProps {
     defaultCenter?: { lng: number; lat: number };
     /** A search is still running: no hotel pins are drawn until it finishes. */
     isSearching?: boolean;
+    attribution?: string;
     districtBbox?: [number, number, number, number];
     districtName?: string;
     cityName?: string;
@@ -183,6 +184,7 @@ export const SearchMapContainer = React.memo(({
     searchOverlayClassName,
     defaultCenter,
     isSearching,
+    attribution,
     districtBbox,
     districtName: _districtName,
     cityName: _cityName,
@@ -986,6 +988,7 @@ export const SearchMapContainer = React.memo(({
     return (
         <div className="relative h-full w-full">
             <MapContainer
+                attribution={attribution}
                 mapRef={mapRef}
                 mapStyle={themedMapStyle}
                 standardConfig={themedMapStyle === 'standard' ? searchStandardConfig : undefined}

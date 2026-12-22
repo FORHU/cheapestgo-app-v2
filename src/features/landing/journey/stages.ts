@@ -236,10 +236,10 @@ export function showcaseImages(s: Showcase): string[] {
  * others already falls back to.
  */
 export const SHOWCASE_DESTINATIONS = [
-    { city: 'Seoul', countryCode: 'KR', src: '/images/destinations/seoul.webp' },
-    { city: 'Tokyo', countryCode: 'JP', src: '/images/destinations/tokyo.webp' },
-    { city: 'Bali', countryCode: 'ID', src: '/images/destinations/bali.webp' },
-    { city: 'Oklahoma City', countryCode: 'US', src: '/images/destinations/downtown-dusk.webp' },
+    { city: 'Seoul', countryCode: 'KR', src: '/images/destinations/tiles/seoul.webp' },
+    { city: 'Tokyo', countryCode: 'JP', src: '/images/destinations/tiles/tokyo.webp' },
+    { city: 'Bali', countryCode: 'ID', src: '/images/destinations/tiles/bali.webp' },
+    { city: 'Oklahoma City', countryCode: 'US', src: '/images/destinations/tiles/downtown-dusk.webp' },
 ] as const;
 
 /**

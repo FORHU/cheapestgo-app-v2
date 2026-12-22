@@ -102,6 +102,48 @@
       "title": "직원 로그인",
       "subtitle": "CheapestGo 고객지원 및 관리",
       "pitch": "평소 사용하시는 계정과 동일합니다. 이 입구는 어디로 안내할지 알고 있을 뿐입니다."
+    },
+    "shopro": {
+      "continue": "SHOPRO로 계속하기",
+      "pitch": "SHOPRO로 한 번 로그인하면 비밀번호 없이 AirangGo를 이용할 수 있어요.",
+      "firstVisitTitle": "SHOPRO에서 오신 것을 환영해요",
+      "firstVisitSubtitle": "어떤 {brand} 계정을 사용할지 알려주세요. 처음 한 번만 하면 돼요.",
+      "haveAccountTitle": "이미 {brand} 계정이 있어요",
+      "haveAccountBody": "한 번 로그인하면 SHOPRO와 연결해 드려요. 예약 내역은 그대로 유지돼요.",
+      "signInToLink": "{brand} 로그인",
+      "linkSignedIn": "{email} 계정으로 로그인되어 있어요. 이 계정을 SHOPRO와 연결할까요?",
+      "linkButton": "SHOPRO와 연결하기",
+      "or": "또는",
+      "newTitle": "{brand}는 처음이에요",
+      "newBody": "SHOPRO는 이메일을 공유하지 않아요. 예약 확인 메일을 받을 이메일을 입력해 주세요.",
+      "emailLabel": "이메일",
+      "sendCode": "인증 코드 받기",
+      "codeSent": "{email}(으)로 6자리 코드를 보냈어요.",
+      "codeLabel": "인증 코드",
+      "verify": "인증하고 계속하기",
+      "useAnotherEmail": "다른 이메일 사용하기",
+      "nothingTitle": "진행 중인 로그인이 없어요",
+      "nothingSubtitle": "이 페이지는 SHOPRO 로그인 후에 열려요. 로그인 시간이 만료되었을 수 있어요.",
+      "startAgain": "SHOPRO로 다시 로그인하기",
+      "goHome": "홈으로 가기",
+      "reference": "참조 번호: {ref}",
+      "errorDenied": "SHOPRO 로그인이 취소되어 로그인되지 않았어요.",
+      "errorState": "이 브라우저에서 시작한 SHOPRO 로그인이 아니에요. 다시 시도해 주세요.",
+      "errorCallbackExpired": "SHOPRO 로그인 시간이 초과되었거나 이미 사용되었어요. 다시 시도해 주세요.",
+      "errorConfig": "지금은 SHOPRO 로그인을 사용할 수 없어요. 잠시 후 다시 시도해 주세요.",
+      "errorUnavailable": "SHOPRO에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.",
+      "errorBanned": "이 계정으로는 로그인할 수 없어요.",
+      "errorStaff": "직원 계정은 SHOPRO로 로그인할 수 없어요.",
+      "errorGeneral": "문제가 발생했어요. 다시 시도해 주세요.",
+      "errorEmailInvalid": "올바른 이메일 주소를 입력해 주세요.",
+      "errorCodeInvalid": "인증 코드가 올바르지 않아요.",
+      "errorCodeExpired": "인증 코드가 만료되었어요. 새 코드를 받아 주세요.",
+      "errorTooManyAttempts": "잘못된 코드를 너무 많이 입력했어요. 새 코드를 받아 주세요.",
+      "errorTooManyCodes": "코드를 너무 많이 요청했어요. SHOPRO에서 다시 시작해 주세요.",
+      "errorExpired": "로그인 시간이 만료되었어요. SHOPRO에서 다시 시작해 주세요.",
+      "errorAlreadyLinked": "이 계정은 이미 다른 SHOPRO 계정과 연결되어 있어요.",
+      "errorLinkedElsewhere": "이 SHOPRO 계정은 이미 다른 AirangGo 계정과 연결되어 있어요.",
+      "errorMailFailed": "코드를 보내지 못했어요. 잠시 후 다시 시도해 주세요."
     }
   },
   "checkout": {
@@ -1136,7 +1178,7 @@
     },
     "journey": {
       "hero": {
-        "kicker": "호텔 · 항공편 · 골프",
+        "kicker": "최저가 항공권과 호텔",
         "titleLine1": "한 번의 검색.",
         "titleLine2": "모든 여정으로.",
         "subtitle": "숨은 수수료는 빼고, 노을을 쫓아 떠나세요.",
@@ -2299,6 +2341,9 @@
       "hideCards": "카드 숨기기",
       "checkingCount": "{count}곳 확인 중…",
       "staysCount": "숙소 {count}곳",
+      "includeNearbyCities": "주변 도시 포함",
+      "nearbyIncluded": "인근 도시 포함",
+      "partialAvailability": "일부 호텔의 요금을 확인하지 못했습니다. 확인된 요금만 표시합니다.",
       "clusterChecking": "{count}곳 확인 중…",
       "clusterHotels": "호텔 {count}곳",
       "clusterFrom": "{price}부터",
@@ -2331,6 +2376,7 @@
     "nights": "{count}박",
     "listView": "목록 보기",
     "mapView": "지도 보기",
+    "openInteractiveMap": "대화형 지도 열기",
     "metaTitle": "호텔·숙소 검색",
     "golf": {
       "findCourse": "골프장, 도시, 국가 검색…",
@@ -2393,10 +2439,19 @@
       "q3": "CheapestGo는 무료로 사용할 수 있나요?",
       "a3": "네, 가격 검색과 비교는 완전히 무료입니다. 예약할 때만 비용이 발생합니다.",
       "q4": "CheapestGo는 어떤 통화를 지원하나요?",
-      "a4": "CheapestGo는 다양한 통화를 지원하며 설정에 따라 자동으로 가격을 변환해 현지 통화로 확인할 수 있습니다."
+      "a4": "CheapestGo는 다양한 통화를 지원하며 설정에 따라 자동으로 가격을 변환해 현지 통화로 확인할 수 있습니다.",
+      "q5": "AI OTA란 무엇인가요?",
+      "a5": "AI OTA는 대화로 이용하는 온라인 여행사입니다. CheapestGo에서는 원하는 여행을 직접 설명하면 AI 여행 어시스턴트가 조건에 맞는 항공권과 호텔을 찾아 가격을 알려주고, 일반 검색처럼 바로 예약할 수 있습니다."
     },
-    "homeTitle": "다음 여행지를 찾아 예약하세요",
-    "homeDescription": "전 세계 최고의 여행 특가를 만나보세요. 항공편과 호텔을 손쉽게 계획하고, 비용을 아끼고, 세계를 탐험해 보세요."
+    "homeTitle": "항공권 최저가·호텔 최저가 비교",
+    "homeDescription": "여행 날짜에 맞는 호텔 요금과 항공권 가격을 비교하고 원하는 여행을 예약하세요.",
+    "staysTitle": "호텔 최저가 비교",
+    "staysDescription": "목적지와 숙박 날짜를 입력하고 객실 유형과 1박 요금을 비교하세요.",
+    "flightsTitle": "저렴한 항공권 비교",
+    "flightsDescription": "출발지와 도착지, 여행 날짜를 선택하고 노선별 항공권 최저가를 확인하세요.",
+    "legalTitle": "이용약관 및 예약 정책",
+    "legalDescription": "예약 이용약관, 개인정보 처리방침, 쿠키 정책 및 취소·환불 규정을 확인하세요.",
+    "aiDescription": "원하는 여행을 설명하면 CheapestGo AI 여행 어시스턴트가 날짜와 예산에 맞는 항공권과 호텔을 찾아 가격을 알려드립니다."
   },
   "theme": {
     "switchToDark": "다크 모드로 전환",
@@ -2843,6 +2898,7 @@
     }
   },
   "support": {
+    "loading": "상담 내용을 불러오는 중",
     "title": "고객지원",
     "open": "고객지원 채팅 열기",
     "close": "고객지원 채팅 닫기",
@@ -2851,6 +2907,21 @@
     "placeholder": "메시지를 입력하세요",
     "send": "보내기",
     "sendFailed": "메시지를 보내지 못했습니다. 다시 시도해 주세요.",
+    "resolved": "이 상담은 종료되었습니다.",
+    "caseReceived": "문의가 접수되었습니다",
+    "caseSaved": "메시지가 저장되었습니다. 채팅을 닫아도 이곳에서 답변을 확인할 수 있습니다.",
+    "caseOwner": "고객지원팀의 {name}님이 문의를 담당하고 있습니다.",
+    "caseTeam": "고객지원팀 담당자가 문의를 처리하고 있습니다.",
+    "caseHotel": "호텔의 답변을 기다리고 있습니다. 별도로 하실 일은 없습니다.",
+    "casePayment": "결제사의 답변을 기다리고 있습니다. 별도로 하실 일은 없습니다.",
+    "caseTraveler": "답변이 필요합니다. 아래 고객지원팀의 메시지를 확인해 주세요.",
+    "caseNext": "다음 안내 예정: {when}",
+    "caseFollow": "이 문의에 추가 질문하기",
+    "caseHours": "오늘의 상담 시간: {hours}",
+    "caseTypical": "최근 첫 답변은 보통 {minutes}분 이내에 도착했습니다.",
+    "caseRefund": "이 문의와 관련된 환불이 처리되었습니다. 은행 반영에는 보통 영업일 기준 5~10일이 걸립니다.",
+    "caseMissing": "대화를 열 수 없습니다. 문의를 보낸 계정으로 로그인해 주세요.",
+    "startNew": "새 상담 시작하기",
     "translating": "번역 중…",
     "notTranslated": "번역할 수 없어 원문 그대로 표시합니다.",
     "showOriginal": "원문 보기",
@@ -2979,7 +3050,8 @@
     "singular": "여행지",
     "plural": "여행지",
     "hotelsAvailableFor": "{from} — {to} 이용 가능한 호텔",
-    "metaTitle": "{place} 호텔"
+    "metaDescription": "여행 날짜에 맞춰 {place}의 가장 저렴한 호텔을 비교하세요. 1박 요금에 모든 수수료가 포함되어 있어 몇 단계만에 최저가로 예약할 수 있습니다.",
+    "metaTitle": "{place} 호텔 최저가"
   },
   "documents": {
     "status": {
@@ -3307,5 +3379,146 @@
       "cancelFailed": "지금은 취소할 수 없으며 변경된 내용은 없습니다. 다시 시도해 주세요.",
       "refunded": "{amount}을(를) 환불했습니다. 명세서에 표시되기까지 영업일 기준 5~10일이 걸릴 수 있습니다."
     }
+  },
+  "oauth": {
+    "consentMetaTitle": "로그인 승인",
+    "consentTitle": "{partner}(으)로 계속하기",
+    "consentSubtitle": "{partner}에서 회원님의 {brand} 계정으로 로그인하려고 합니다.",
+    "consentPitch": "계정 하나로 충분합니다. 한 번 로그인하면 제휴 사이트에서도 그대로 사용할 수 있습니다.",
+    "signedInAs": "로그인 계정",
+    "willShare": "다음 정보가 공유됩니다:",
+    "scopeOpenid": "계정이 있다는 사실 (다음에도 회원님을 알아볼 수 있습니다)",
+    "scopeEmail": "이메일 주소",
+    "scopeProfile": "이름과 프로필 사진",
+    "noPassword": "{partner}은(는) 회원님의 비밀번호를 볼 수 없으며, 연결은 언제든지 해제할 수 있습니다.",
+    "allow": "{partner}(으)로 계속하기",
+    "continuing": "연결 중…",
+    "deny": "취소",
+    "onceOnly": "{partner}에 대해서는 이 확인을 한 번만 받습니다.",
+    "failed": "완료하지 못했습니다. 다시 시도해 주세요.",
+    "invalidTitle": "승인할 요청이 없습니다",
+    "invalidSubtitle": "이 페이지는 제휴 사이트에서 로그인할 때 열립니다. 지금은 대기 중인 요청이 없습니다.",
+    "goHome": "홈으로 가기"
+  },
+  "seoGuide": {
+    "faqTitle": "자주 묻는 질문",
+    "home": {
+      "heading": "해외여행 항공권과 호텔 최저가, 한 번의 검색으로 비교",
+      "intro": "CheapestGo는 여행 날짜에 맞춰 항공권과 호텔 요금을 비교하고, 세금과 서비스 수수료를 포함한 총액을 예약 전에 보여드립니다. 항공권, 호텔 또는 둘 다 검색하거나 AI 여행 어시스턴트에게 여행을 설명해 보세요.",
+      "sections": {
+        "flights": {
+          "title": "최저가 항공권",
+          "body": "여러 항공사의 편도와 왕복 요금을 실제 결제 금액 순으로 비교합니다. 세금과 수수료가 표시 요금에 포함되어 있어 목록의 가장 저렴한 항공편이 실제로 가장 저렴하게 예약할 수 있는 항공편입니다."
+        },
+        "hotels": {
+          "title": "최저가 호텔",
+          "body": "전 세계 공급사의 호텔, 아파트, 특별한 숙소의 1박 요금을 비교하세요. 모든 수수료를 예약 전에 보여드려 실제 가격으로 호텔을 비교할 수 있습니다."
+        },
+        "bundle": {
+          "title": "항공권과 호텔을 함께, 에어텔로 더 저렴하게",
+          "body": "호텔을 예약한 뒤 같은 여행에 항공권을 추가하세요. 항공권과 호텔을 함께 예약하는 에어텔은 결제 시 묶음 할인이 적용됩니다."
+        },
+        "ai": {
+          "title": "AI 여행 어시스턴트 기본 제공",
+          "body": "CheapestGo는 AI 기반 온라인 여행사(AI OTA)이고, AI 여행 어시스턴트가 AI 여행 플래너 역할을 합니다. 가고 싶은 곳, 날짜, 예산을 알려주면 조건에 맞는 항공권과 호텔을 찾아 가격을 알려드리고 바로 예약할 수 있습니다."
+        }
+      }
+    },
+    "flights": {
+      "heading": "최저가 항공권을 찾는 방법",
+      "intro": "위에서 공항과 날짜를 선택하면 CheapestGo가 노선의 항공사별 요금을 비교합니다. 몇 가지 습관으로 더 저렴하게 여행할 수 있습니다.",
+      "sections": {
+        "compare": {
+          "title": "총액으로 비교하기",
+          "body": "요금은 세금과 수수료가 포함된 금액으로 가격순 정렬되어 가장 저렴한 항공편이 맨 위에 표시됩니다. 시간이 더 중요하다면 최단 시간순으로 정렬하세요."
+        },
+        "flexible": {
+          "title": "날짜를 유연하게",
+          "body": "주중 출발이나 방학 기간을 피한 날짜가 더 저렴한 경우가 많습니다. 예약 전에 계획한 날짜 전후 며칠도 검색해 보세요."
+        },
+        "nearby": {
+          "title": "주변 공항도 확인하기",
+          "body": "도쿄, 오사카, 방콕처럼 공항이 여러 개인 도시는 같은 여행이라도 요금 차이가 클 수 있습니다. 공항별로 검색해 보세요."
+        },
+        "bundle": {
+          "title": "호텔도 함께",
+          "body": "같은 여행의 호텔도 예약하신다면 먼저 호텔을 예약한 뒤 항공권을 추가하세요. 결제 시 묶음 할인이 적용됩니다."
+        }
+      },
+      "faq": {
+        "q1": "항공권은 언제 예약하는 것이 가장 저렴한가요?",
+        "a1": "정해진 요일은 없습니다. 요금은 수요에 따라 변하며 인기 노선은 출발일이 가까워질수록 오르는 경향이 있으니, 여러 날짜를 비교하고 마음에 드는 요금이 보이면 예약하세요.",
+        "q2": "요금에 세금과 수수료가 포함되어 있나요?",
+        "a2": "네. 표시된 요금에는 세금과 CheapestGo 서비스 수수료가 이미 포함되어 있어 결제 시 숨은 수수료가 없습니다.",
+        "q3": "편도 항공권도 예약할 수 있나요?",
+        "a3": "네. 검색을 시작할 때 편도 또는 왕복을 선택하세요."
+      }
+    },
+    "stays": {
+      "heading": "최저가 호텔을 찾는 방법",
+      "intro": "위에서 목적지와 날짜를 선택하면 CheapestGo가 숙박 요금을 비교합니다. 최저가로 예약하는 방법을 알려드립니다.",
+      "sections": {
+        "compare": {
+          "title": "실제 가격으로 비교하기",
+          "body": "요금은 모든 수수료가 포함된 1박 기준으로 표시되어 호텔을 공정하게 비교하고 결제 전에 총액을 확인할 수 있습니다."
+        },
+        "area": {
+          "title": "지역으로 검색하기",
+          "body": "지도를 이용해 원하는 동네의 호텔을 비교하세요. 목적지에서 먼 저렴한 호텔은 이동 비용을 더하면 더 비쌀 수 있습니다."
+        },
+        "cancel": {
+          "title": "취소 규정 확인하기",
+          "body": "최저가 요금은 환불이 불가능한 경우가 있습니다. 객실마다 취소 규정이 표시되어 최저가와 유연성 중에서 선택할 수 있습니다."
+        },
+        "bundle": {
+          "title": "항공권도 함께",
+          "body": "호텔을 예약한 뒤 같은 여행에 항공권을 추가하면 결제 시 묶음 할인이 적용됩니다."
+        }
+      },
+      "faq": {
+        "q1": "호텔 요금은 1박 기준인가요, 전체 숙박 기준인가요?",
+        "a1": "검색 결과에는 1박 요금이 표시됩니다. 세금과 수수료를 포함한 전체 숙박 총액은 결제 전에 표시됩니다.",
+        "q2": "호텔 외에 아파트 등 다른 숙소도 예약할 수 있나요?",
+        "a2": "네. CheapestGo에서는 전 세계 공급사의 호텔, 아파트, 특별한 숙소를 예약할 수 있습니다.",
+        "q3": "호텔 예약을 취소할 수 있나요?",
+        "a3": "선택한 요금에 따라 다릅니다. 객실마다 환불 가능 여부와 기한이 표시되며, 예약은 '여행'에서 관리할 수 있습니다."
+      }
+    },
+    "destination": {
+      "heading": "{place} 최저가 호텔",
+      "body": "여행 날짜에 맞춰 {place}의 호텔 요금을 비교하세요. CheapestGo는 모든 수수료가 포함된 1박 요금을 보여드려 {place}에서 가장 저렴한 호텔을 찾아 몇 단계만에 예약할 수 있습니다.",
+      "flightsLink": "저렴한 항공권 검색"
+    },
+    "links": {
+      "title": "여행 계획하기",
+      "flights": "최저가 항공권",
+      "hotels": "최저가 호텔",
+      "deals": "여행 특가",
+      "ai": "AI 여행 어시스턴트",
+      "destinationsTitle": "인기 여행지 저렴한 호텔",
+      "destination": "{place} 호텔"
+    }
+  },
+  "destinationNames": {
+    "boracay": "보라카이",
+    "palawan": "팔라완",
+    "siargao": "시아르가오",
+    "cebu": "세부",
+    "manila": "마닐라",
+    "bali": "발리",
+    "bangkok": "방콕",
+    "phuket": "푸켓",
+    "singapore": "싱가포르",
+    "kuala-lumpur": "쿠알라룸푸르",
+    "ho-chi-minh": "호치민",
+    "da-nang": "다낭",
+    "tokyo": "도쿄",
+    "osaka": "오사카",
+    "seoul": "서울",
+    "hong-kong": "홍콩",
+    "taipei": "타이베이",
+    "maldives": "몰디브",
+    "sydney": "시드니",
+    "melbourne": "멜버른"
   }
 }

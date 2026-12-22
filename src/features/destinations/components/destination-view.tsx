@@ -7,9 +7,12 @@
  * cannot export `generateMetadata`, so the page declared no canonical and no hreflang.
  */
 
+import Image from 'next/image';
+import { POPULAR_DESTINATIONS, destinationName } from '@/shared/lib/destinations';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, use } from 'react';
 import { Header } from '@/shared/components/header';
+import { useUserCurrency } from '@/shared/stores/search.store';
 import { HotelResults } from '@/features/hotels/components/hotel-results';
 import { searchFrames, framedHotels } from '@/features/hotels/lib/search-stream';
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
@@ -37,9 +40,14 @@ interface Props {
 
 export function DestinationView({ params }: Props) {
     const tAll = useTranslations();
+    const currency = useUserCurrency();
     const { slug } = use(params);
 
+    // `destination` is what the hotel search is asked for, in English; `placeName` is what the
+    // reader sees, in the page's language.
     const destination = slugToDestination(slug);
+    const placeName = destinationName(tAll, slug, destination);
+    const cover = POPULAR_DESTINATIONS.find((place) => place.id === slug)?.imagePath;
     const checkIn     = offsetDate(1);
     const checkOut    = offsetDate(4);
 
@@ -77,10 +85,11 @@ export function DestinationView({ params }: Props) {
         void (async () => {
             // Kept by id, because a stay is sent more than once: unpriced first, then priced.
             const byId = new Map<string, HotelResult>();
-            const show = () => { if (!cancelled) setHotels([...byId.values()]); };
+            const show = () => { if (!cancelled) setHotels([...byId.values()].map(hotel => hotel.retail
+                ? { ...hotel, price: hotel.retail.nightly, currency: hotel.retail.currency } : hotel)); };
 
             try {
-                const query = { destination, checkIn, checkOut, adults: 2, children: 0, rooms: 1 };
+                const query = { destination, checkIn, checkOut, currency, adults: 2, children: 0, rooms: 1 };
                 for await (const frame of searchFrames(query, { signal: ctrl.signal })) {
                     if (cancelled) return;
 
@@ -163,13 +172,14 @@ export function DestinationView({ params }: Props) {
 
             {/* Hero */}
             <div className="relative bg-gradient-to-br from-blue-700 to-indigo-800 text-white py-16 px-4 text-center overflow-hidden">
-                <div className="absolute inset-0 bg-black/20" />
+                {cover && <Image src={cover} alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className="object-cover" />}
+                <div className={cover ? 'absolute inset-0 bg-slate-950/65' : 'absolute inset-0 bg-black/20'} />
                 <div className="relative max-w-2xl mx-auto space-y-3">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 rounded-full text-xs font-medium backdrop-blur-sm">
                         <MapPin size={11} />
                         {tAll('destinations.singular')}
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-bold drop-shadow-lg">{destination}</h1>
+                    <h1 className="text-4xl md:text-5xl font-bold drop-shadow-lg">{placeName}</h1>
                     <p className="text-white/80 text-sm">
                         {tAll('destinations.hotelsAvailableFor', { from: checkIn, to: checkOut })}
                     </p>
@@ -184,7 +194,7 @@ export function DestinationView({ params }: Props) {
                     <span className="mx-1.5">›</span>
                     <span>{tAll('destinations.plural')}</span>
                     <span className="mx-1.5">›</span>
-                    <span className="text-slate-600 dark:text-slate-300">{destination}</span>
+                    <span className="text-slate-600 dark:text-slate-300">{placeName}</span>
                 </nav>
 
                 <HotelResults

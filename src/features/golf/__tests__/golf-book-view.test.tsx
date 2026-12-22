@@ -19,7 +19,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('@/features/landing/components/landing-header', () => ({ LandingHeader: () => null }));
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: vi.fn() }) }));
-vi.mock('@stripe/stripe-js', () => ({ loadStripe: vi.fn(async () => ({})) }));
+vi.mock('@stripe/stripe-js/pure', () => ({ loadStripe: vi.fn(async () => ({})) }));
 vi.mock('@stripe/react-stripe-js', () => ({
     Elements: ({ children }: { children: React.ReactNode }) => <div data-testid="stripe-elements">{children}</div>,
     PaymentElement: () => <div data-testid="payment-element" />,

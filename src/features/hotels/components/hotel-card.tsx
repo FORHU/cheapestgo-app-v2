@@ -12,6 +12,7 @@ import { useLiveRates } from '@/shared/lib/use-live-rates';
 import { useUserCurrency } from '@/shared/stores/search.store';
 
 export interface HotelResult {
+    retail?: import('@/features/hotels/types/property.types').HotelRetailPrice;
     id: string;
     hotelId?: string;
     name: string;
@@ -25,6 +26,7 @@ export interface HotelResult {
     reviewCount?: number;
     /** Nightly rate in `currency` */
     price: number;
+    priceLoading?: boolean;
     currency: string;
     images?: string[];
     /** e.g. "RFN" = free cancellation */
@@ -117,7 +119,8 @@ export function HotelCard({ hotel, index = 0, searchQs = '' }: HotelCardProps) {
     // supplier's, so a card could say ₱ while the page around it said ₩. Per night already:
     // api-v2 divides the stay total before sending.
     const shownPrice = convertForDisplay(hotel.price, hotel.currency || 'USD', userCurrency);
-    const priceLabel = `${formatCurrency(shownPrice.amount, shownPrice.currency)}/ night`;
+    const priceLabel = hotel.priceLoading ? tAll('flights.card.checkingPrice')
+        : hotel.price > 0 ? `${formatCurrency(shownPrice.amount, shownPrice.currency)}/ night` : '';
     const rating = hotel.reviewScore ?? 0;
 
     const { saved, toggle } = useSavedHotel(hotel.id);
@@ -143,6 +146,7 @@ export function HotelCard({ hotel, index = 0, searchQs = '' }: HotelCardProps) {
                             fill
                             sizes="(max-width: 768px) 100vw, 305px"
                             className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            fetchPriority={index === 0 ? 'high' : undefined}
                             loading={index === 0 ? undefined : 'lazy'}
                             priority={index === 0}
                         />

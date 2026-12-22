@@ -102,6 +102,48 @@
       "title": "员工登录",
       "subtitle": "CheapestGo 客服与管理",
       "pitch": "与您平时使用的账户相同。这个入口只是知道该把您带到哪里。"
+    },
+    "shopro": {
+      "continue": "使用 SHOPRO 继续",
+      "pitch": "使用 SHOPRO 登录一次，无需另设密码即可使用 AirangGo。",
+      "firstVisitTitle": "欢迎从 SHOPRO 来到这里",
+      "firstVisitSubtitle": "请告诉我们哪个 {brand} 账户是您的。只需操作一次。",
+      "haveAccountTitle": "我已有 {brand} 账户",
+      "haveAccountBody": "登录一次，我们会将其与 SHOPRO 关联。您的行程保持不变。",
+      "signInToLink": "登录 {brand}",
+      "linkSignedIn": "您已以 {email} 登录。要将此账户与 SHOPRO 关联吗？",
+      "linkButton": "关联 SHOPRO",
+      "or": "或",
+      "newTitle": "我是 {brand} 新用户",
+      "newBody": "SHOPRO 不会与我们共享您的电子邮件。请输入用于接收预订确认的电子邮件。",
+      "emailLabel": "电子邮件",
+      "sendCode": "发送验证码",
+      "codeSent": "我们已向 {email} 发送了 6 位验证码。",
+      "codeLabel": "验证码",
+      "verify": "验证并继续",
+      "useAnotherEmail": "使用其他电子邮件",
+      "nothingTitle": "没有待处理的登录",
+      "nothingSubtitle": "此页面在使用 SHOPRO 登录后打开。登录可能已过期。",
+      "startAgain": "重新使用 SHOPRO 登录",
+      "goHome": "返回首页",
+      "reference": "参考编号：{ref}",
+      "errorDenied": "SHOPRO 登录已取消，您尚未登录。",
+      "errorState": "该 SHOPRO 登录不是在此浏览器中发起的。请重试。",
+      "errorCallbackExpired": "SHOPRO 登录已超时或已被使用。请重试。",
+      "errorConfig": "SHOPRO 登录暂时不可用。请稍后重试。",
+      "errorUnavailable": "无法连接到 SHOPRO。请稍后重试。",
+      "errorBanned": "此账户无法登录。",
+      "errorStaff": "员工账户不能使用 SHOPRO 登录。",
+      "errorGeneral": "出现问题。请重试。",
+      "errorEmailInvalid": "请输入有效的电子邮件地址。",
+      "errorCodeInvalid": "验证码不正确。",
+      "errorCodeExpired": "验证码已过期。请重新获取。",
+      "errorTooManyAttempts": "错误次数过多。请重新获取验证码。",
+      "errorTooManyCodes": "发送验证码次数过多。请从 SHOPRO 重新开始。",
+      "errorExpired": "登录已过期。请从 SHOPRO 重新开始。",
+      "errorAlreadyLinked": "此账户已关联其他 SHOPRO 账户。",
+      "errorLinkedElsewhere": "此 SHOPRO 账户已关联其他 AirangGo 账户。",
+      "errorMailFailed": "无法发送验证码。请稍后重试。"
     }
   },
   "checkout": {
@@ -1136,7 +1178,7 @@
     },
     "journey": {
       "hero": {
-        "kicker": "酒店 · 航班 · 高尔夫",
+        "kicker": "最便宜的机票和酒店",
         "titleLine1": "一次搜索。",
         "titleLine2": "所有出行方式。",
         "subtitle": "拒绝隐藏费用，追逐日落。",
@@ -2299,6 +2341,9 @@
       "hideCards": "隐藏卡片",
       "checkingCount": "正在确认 {count} 处…",
       "staysCount": "{count} 处住宿",
+      "includeNearbyCities": "包含附近城市",
+      "nearbyIncluded": "包含周边城市",
+      "partialAvailability": "部分酒店的价格暂时无法确认。当前显示已确认的价格。",
       "clusterChecking": "正在确认 {count} 处…",
       "clusterHotels": "{count} 家酒店",
       "clusterFrom": "{price} 起",
@@ -2331,6 +2376,7 @@
     "nights": "{count} 晚",
     "listView": "列表视图",
     "mapView": "地图视图",
+    "openInteractiveMap": "打开互动地图",
     "metaTitle": "搜索酒店和住宿",
     "golf": {
       "findCourse": "搜索球场、城市、国家…",
@@ -2393,10 +2439,19 @@
       "q3": "CheapestGo 免费使用吗？",
       "a3": "是的，在 CheapestGo 上搜索和比较价格完全免费，只有在预订时才需要付款。",
       "q4": "CheapestGo 支持哪些货币？",
-      "a4": "CheapestGo 支持多种货币，并根据您的偏好自动换算价格，让您随时以本地货币查看费用。"
+      "a4": "CheapestGo 支持多种货币，并根据您的偏好自动换算价格，让您随时以本地货币查看费用。",
+      "q5": "什么是 AI OTA？",
+      "a5": "AI OTA 是可以对话的在线旅行社。在 CheapestGo 上，您用自己的话描述行程，AI 旅行助手会找到合适的机票和酒店并报价，然后您可以像普通搜索一样预订。"
     },
-    "homeTitle": "发现并预订您的下一段旅程",
-    "homeDescription": "发现全球最优惠的旅行价格。轻松规划机票和酒店，省钱出发，探索世界。"
+    "homeTitle": "比较特价酒店和低价机票",
+    "homeDescription": "比较出行日期内的酒店房价与机票价格，找到合适的低价选择并预订行程。",
+    "staysTitle": "比较特价酒店",
+    "staysDescription": "选择目的地和入住日期，比较房型和每晚价格，查找适合行程的低价酒店。",
+    "flightsTitle": "比较低价机票",
+    "flightsDescription": "选择出发地、目的地和旅行日期，比较航线票价并查找低价机票。",
+    "legalTitle": "法律条款与预订政策",
+    "legalDescription": "查看预订条款、隐私政策、Cookie 政策以及取消和退款规定。",
+    "aiDescription": "只需描述您的行程，CheapestGo 的 AI 旅行助手就会找到符合日期和预算的机票和酒店，并给出价格。"
   },
   "theme": {
     "switchToDark": "切换深色模式",
@@ -2843,6 +2898,7 @@
     }
   },
   "support": {
+    "loading": "正在加载会话",
     "title": "客户支持",
     "open": "打开客服聊天",
     "close": "关闭客服聊天",
@@ -2851,6 +2907,21 @@
     "placeholder": "输入消息",
     "send": "发送",
     "sendFailed": "消息未能发送，请重试。",
+    "resolved": "此会话已结束。",
+    "caseReceived": "已收到您的咨询",
+    "caseSaved": "消息已保存。您可以关闭聊天，稍后在这里查看回复。",
+    "caseOwner": "客服{name}正在处理您的咨询。",
+    "caseTeam": "客服人员正在处理您的咨询。",
+    "caseHotel": "我们正在等待酒店回复，您无需操作。",
+    "casePayment": "我们正在等待支付服务商回复，您无需操作。",
+    "caseTraveler": "需要您回复，请查看下方客服消息。",
+    "caseNext": "下次更新时间：{when}",
+    "caseFollow": "继续跟进此咨询",
+    "caseHours": "今日客服时间：{hours}",
+    "caseTypical": "近期通常在{minutes}分钟内首次回复。",
+    "caseRefund": "此咨询关联的一笔退款已发出。银行通常会在5至10个工作日内入账。",
+    "caseMissing": "无法打开此对话，请使用提交咨询时的账号登录。",
+    "startNew": "开始新会话",
     "translating": "翻译中…",
     "notTranslated": "无法翻译，按原文显示。",
     "showOriginal": "查看原文",
@@ -2979,7 +3050,8 @@
     "singular": "目的地",
     "plural": "目的地",
     "hotelsAvailableFor": "{from} — {to} 可预订的酒店",
-    "metaTitle": "{place}的酒店"
+    "metaDescription": "按您的出行日期比较{place}最便宜的酒店。每晚价格已包含所有费用，几步即可以最优价格预订。",
+    "metaTitle": "{place}特价酒店"
   },
   "documents": {
     "status": {
@@ -3307,5 +3379,146 @@
       "cancelFailed": "暂时无法取消，预订没有任何变化。请重试。",
       "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。"
     }
+  },
+  "oauth": {
+    "consentMetaTitle": "批准登录",
+    "consentTitle": "继续前往 {partner}",
+    "consentSubtitle": "{partner} 希望使用您的 {brand} 帐户为您登录。",
+    "consentPitch": "一个帐户。登录一次，即可在合作网站上继续使用。",
+    "signedInAs": "当前登录帐户",
+    "willShare": "将共享以下信息：",
+    "scopeOpenid": "您拥有帐户这一事实（以便下次识别您）",
+    "scopeEmail": "您的电子邮箱地址",
+    "scopeProfile": "您的姓名和头像",
+    "noPassword": "{partner} 永远看不到您的密码，您可以随时解除连接。",
+    "allow": "继续前往 {partner}",
+    "continuing": "正在连接…",
+    "deny": "取消",
+    "onceOnly": "对于 {partner}，此确认只会出现一次。",
+    "failed": "无法完成，请重试。",
+    "invalidTitle": "没有需要批准的请求",
+    "invalidSubtitle": "此页面会在您从合作网站登录时打开。目前没有待处理的请求。",
+    "goHome": "返回首页"
+  },
+  "seoGuide": {
+    "faqTitle": "常见问题",
+    "home": {
+      "heading": "最便宜的机票和酒店，一次搜索全部比较",
+      "intro": "CheapestGo 按您的出行日期比较机票和酒店价格，并在预订前显示包含税费和服务费的总价。您可以搜索机票、酒店或两者，也可以直接向 AI 旅行助手描述您的行程。",
+      "sections": {
+        "flights": {
+          "title": "最便宜的机票",
+          "body": "比较各航空公司的单程和往返票价，按实际支付金额排序。显示的票价已含税费，列表中最便宜的航班就是实际预订最便宜的航班。"
+        },
+        "hotels": {
+          "title": "最便宜的酒店",
+          "body": "比较来自全球供应商的酒店、公寓和特色住宿的每晚价格。所有费用在预订前显示，让您按真实价格比较酒店。"
+        },
+        "bundle": {
+          "title": "机票加酒店，更省钱",
+          "body": "先预订酒店，再为同一行程添加机票。与酒店一起预订机票时，结账时会自动享受套餐优惠。"
+        },
+        "ai": {
+          "title": "内置 AI 旅行助手",
+          "body": "CheapestGo 是一家 AI 原生的在线旅行社。告诉 AI 旅行助手您想去哪里、什么时候去以及预算，它会找到合适的机票和酒店并报价，随时可以预订。"
+        }
+      }
+    },
+    "flights": {
+      "heading": "如何找到最便宜的机票",
+      "intro": "在上方选择机场和日期，CheapestGo 会比较您航线上各航空公司的票价。几个小习惯能帮您省更多。",
+      "sections": {
+        "compare": {
+          "title": "比较含税总价",
+          "body": "票价已包含税费并按价格排序，最便宜的航班排在最前。如果时间比价格更重要，可以按最快排序。"
+        },
+        "flexible": {
+          "title": "灵活安排日期",
+          "body": "工作日出发或避开学校假期的日期通常更便宜。预订前试试计划日期前后几天。"
+        },
+        "nearby": {
+          "title": "查看附近机场",
+          "body": "东京、大阪、曼谷等拥有多个机场的城市，同一行程的票价可能相差很大。每个机场都搜索一下。"
+        },
+        "bundle": {
+          "title": "加订酒店",
+          "body": "同一行程还要订酒店？先预订酒店，再添加机票，结账时即可享受套餐优惠。"
+        }
+      },
+      "faq": {
+        "q1": "什么时候订机票最便宜？",
+        "a1": "没有固定的最佳日子。票价随需求变化，热门航线越临近出发通常越贵，所以多比较几个日期，看到满意的票价就预订。",
+        "q2": "票价包含税费吗？",
+        "a2": "包含。您看到的票价已包含税费和 CheapestGo 服务费，结账时没有隐藏费用。",
+        "q3": "可以预订单程机票吗？",
+        "a3": "可以。开始搜索时选择单程或往返即可。"
+      }
+    },
+    "stays": {
+      "heading": "如何找到最便宜的酒店",
+      "intro": "在上方选择目的地和日期，CheapestGo 会比较您入住期间的酒店价格。以下方法帮您拿到最优价格。",
+      "sections": {
+        "compare": {
+          "title": "比较真实价格",
+          "body": "价格按每晚显示并包含所有费用，便于公平比较酒店，付款前即可看到总价。"
+        },
+        "area": {
+          "title": "按区域搜索",
+          "body": "使用地图比较您想住的区域内的酒店。离目的地很远的便宜酒店，算上交通费可能反而更贵。"
+        },
+        "cancel": {
+          "title": "查看取消政策",
+          "body": "最低价有时不可退款。每个房型都会显示取消政策，您可以在最低价和更灵活之间选择。"
+        },
+        "bundle": {
+          "title": "加订机票",
+          "body": "预订酒店后，为同一行程添加机票，结账时即可享受套餐优惠。"
+        }
+      },
+      "faq": {
+        "q1": "酒店价格是每晚还是整个住宿？",
+        "a1": "搜索结果显示每晚价格。包含税费的整个住宿总价会在付款前显示。",
+        "q2": "除了酒店，还能预订公寓等其他住宿吗？",
+        "a2": "可以。CheapestGo 提供来自全球供应商的酒店、公寓和特色住宿。",
+        "q3": "酒店预订可以取消吗？",
+        "a3": "取决于您选择的价格方案。每个房型都会显示是否可退款及截止时间，您可以在“行程”中管理预订。"
+      }
+    },
+    "destination": {
+      "heading": "{place}最便宜的酒店",
+      "body": "按您的出行日期比较{place}的酒店价格。CheapestGo 显示包含所有费用的每晚价格，帮您找到{place}最便宜的酒店，几步即可完成预订。",
+      "flightsLink": "搜索特价机票"
+    },
+    "links": {
+      "title": "规划您的行程",
+      "flights": "最便宜的机票",
+      "hotels": "最便宜的酒店",
+      "deals": "旅行优惠",
+      "ai": "AI 旅行助手",
+      "destinationsTitle": "热门目的地特价酒店",
+      "destination": "{place}酒店"
+    }
+  },
+  "destinationNames": {
+    "boracay": "长滩岛",
+    "palawan": "巴拉望",
+    "siargao": "锡亚高",
+    "cebu": "宿务",
+    "manila": "马尼拉",
+    "bali": "巴厘岛",
+    "bangkok": "曼谷",
+    "phuket": "普吉岛",
+    "singapore": "新加坡",
+    "kuala-lumpur": "吉隆坡",
+    "ho-chi-minh": "胡志明市",
+    "da-nang": "岘港",
+    "tokyo": "东京",
+    "osaka": "大阪",
+    "seoul": "首尔",
+    "hong-kong": "香港",
+    "taipei": "台北",
+    "maldives": "马尔代夫",
+    "sydney": "悉尼",
+    "melbourne": "墨尔本"
   }
 }

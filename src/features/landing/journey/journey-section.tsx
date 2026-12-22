@@ -24,7 +24,5 @@ import { fetchActStays } from '@/features/landing/api/featured.api';
 export async function JourneySection() {
     await connection();
 
-    const showcaseStays = await fetchActStays(SHOWCASE_DESTINATIONS);
-
-    return <Journey showcaseStays={showcaseStays} />;
+    return <Journey featured={fetchActStays(SHOWCASE_DESTINATIONS)} />;
 }

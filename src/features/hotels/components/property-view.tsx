@@ -12,6 +12,7 @@
 import React, { useEffect, useRef, useState, useMemo, Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
+import { getImageProps } from 'next/image';
 // The app's router, not next/navigation's: it keeps the visitor's language on the way to the
 // checkout, and shows the bar across the top while the checkout loads.
 import { useRouter } from '@/i18n/navigation';
@@ -19,7 +20,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Sun, Moon } from 'luc
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { http } from '@/shared/lib/http';
 import { CurrencySelector } from '@/shared/components/common/CurrencySelector';
-import { NearbyExplorer } from '@/features/hotels/components/nearby/NearbyExplorer';
+import { NearbyWhenVisible } from './nearby/NearbyWhenVisible';
 import { PropertyDescription } from '@/features/hotels/components/property-description';
 import { PropertyFaq } from '@/features/hotels/components/property-faq';
 import { GuestReviews } from '@/features/hotels/components/guest-reviews';
@@ -29,6 +30,7 @@ import { RoomSelection, ratesOf, roomPhotosOf, type SelectedOffer } from '@/feat
 import { StaysMaintenanceNotice } from '@/features/hotels/components/stays-maintenance-notice';
 import { StayEditor } from '@/features/search/components/stay-editor';
 import { useUserCurrency } from '@/stores/searchStore';
+import { withRetailPrice } from '@/features/hotels/types/property.types';
 import { checkoutMoney, checkoutExpectedTotal } from '@/features/hotels/lib/checkout-money';
 import { convertForDisplay } from '@/shared/lib/currency';
 import { useLiveRates } from '@/shared/lib/use-live-rates';
@@ -177,7 +179,9 @@ function Spinner({ size = 32, accent = 'rgba(255,255,255,.2)' }: { size?: number
 
 // ─── PropertyContent ──────────────────────────────────────────────────────────
 
-function PropertyContent() {
+type PropertyProps = { initialContent?: PropertyApiResponse['content'] | null };
+
+function PropertyContent({ initialContent }: PropertyProps) {
     const tAll = useTranslations();
     const t = useTranslations('property');
     const params       = useParams();
@@ -227,10 +231,12 @@ function PropertyContent() {
         if (!hotelId) return;
         let cancelled = false;
         setLoading(true);
+        setData(null);
         setError(null);
         setSelectedOffer(null);
 
         const qs = new URLSearchParams();
+        qs.set('currency', currency);
         qs.set('checkIn',  checkIn);
         qs.set('checkOut', checkOut);
         if (adults)    qs.set('adults',    String(adults));
@@ -242,10 +248,10 @@ function PropertyContent() {
             .finally(()=> { if (!cancelled) setLoading(false); });
 
         return () => { cancelled = true; };
-    }, [hotelId, checkIn, checkOut, adults, children, t, attempt]);
+    }, [hotelId, checkIn, checkOut, adults, children, currency, t, attempt]);
 
-    const content      = data?.content;
-    const rooms        = useMemo(() => data?.rooms ?? [], [data?.rooms]);
+    const content      = data ? data.content : initialContent;
+    const rooms        = useMemo(() => data?.rooms?.map(room => ({ ...withRetailPrice(room), rates: room.rates?.map(withRetailPrice) })) ?? [], [data?.rooms]);
     /** Stays are off sale — the rooms are absent for our reason, not the hotel's. */
     const maintenance  = data?.maintenance === true;
     const reviewItems  = data?.reviewItems ?? [];
@@ -281,6 +287,9 @@ function PropertyContent() {
     // the set grows under an index that has already been moved.
     const heroShown = heroImages[Math.min(heroIndex, Math.max(0, heroCount - 1))] ?? heroImage;
     const heroLoaded = !!heroShown && loadedHeroSrc === heroShown;
+    const heroPicture = heroShown ? getImageProps({
+        src: heroShown, alt: content?.name ?? '', width: 1024, height: 768, sizes: '100vw',
+    }).props : null;
     // Whole list, not the first five: the description panel draws the row the
     // design shows and keeps the rest behind its own "See all amenities".
     // `hotel_content.amenities` is a JSON column, so the row is not guaranteed to hold an
@@ -346,7 +355,10 @@ function PropertyContent() {
         // Only when the browser did no converting, so the server's quote is compared with a
         // figure from the same source rather than from a second set of exchange rates.
         const expected = checkoutExpectedTotal(selectedRate, currency, nights);
-        if (expected) p.set('expectedTotal', expected);
+        if (selectedRate.retail?.currency === currency) {
+            p.set('expectedChargedTotal', String(selectedRate.retail.total));
+            p.set('totalPrice', String(selectedRate.retail.total));
+        } else if (!selectedRate.retail && expected) p.set('expectedTotal', expected);
         if (content?.address) p.set('hotelAddress',  content.address);
         if (content?.city)    p.set('hotelCity',     content.city);
         if (content?.country) p.set('hotelCountry',  content.country);
@@ -372,7 +384,7 @@ function PropertyContent() {
         color: palette.text,
     };
 
-    if (loading) {
+    if (loading && !content) {
         return (
             <div style={{ ...rootStyle, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Spinner accent={palette.hairline} />
@@ -449,19 +461,22 @@ function PropertyContent() {
                     fades and drifts a touch opposite the paging direction. The
                     over-scale on both keeps the drift from baring the dark plate
                     at the edge. */}
-                {heroShown && (
+                {heroShown && heroPicture && (
                     <AnimatePresence initial={false}>
                         <motion.img
                             key={heroShown}
-                            src={heroShown}
+                            src={heroPicture.src}
+                            srcSet={heroPicture.srcSet}
+                            sizes={heroPicture.sizes}
                             alt={content.name ?? ''}
+                            fetchPriority="high"
                             onLoad={() => setLoadedHeroSrc(heroShown)}
                             // Fade and zoom only, never a sideways drift: the drift (18px)
                             // outran the zoom's overhang (~8–12px on a phone), baring a
                             // strip of the dark plate along the banner's edge mid-slide.
                             // A scale that never drops below 1 always covers the frame.
-                            initial={{ opacity: 0, scale: 1.06 }}
-                            animate={{ opacity: heroLoaded ? 1 : 0, scale: heroLoaded ? 1 : 1.06 }}
+                            initial={heroIndex === 0 ? false : { opacity: 0, scale: 1.06 }}
+                            animate={{ opacity: heroIndex === 0 || heroLoaded ? 1 : 0, scale: heroIndex === 0 || heroLoaded ? 1 : 1.06 }}
                             exit={{ opacity: 0, scale: 1.04 }}
                             transition={{
                                 opacity: { duration: 0.5, ease: 'easeInOut' },
@@ -577,9 +592,9 @@ function PropertyContent() {
                         {/* Twice the previous size on both — clamp bounds
                             doubled, not just the fluid step between them, so
                             the floor and ceiling grow with it too. */}
-                        <div style={{ fontWeight: 500, fontSize: 'clamp(26px,5.2vw,60px)', letterSpacing: '-0.02em', color: '#fff', textShadow: '0 4px 20px rgba(0,0,0,.4)' }}>
+                        <h1 style={{ fontWeight: 500, fontSize: 'clamp(26px,5.2vw,60px)', letterSpacing: '-0.02em', color: '#fff', textShadow: '0 4px 20px rgba(0,0,0,.4)' }}>
                             {content.name}
-                        </div>
+                        </h1>
                         {/* The street address, as the design has it, and only
                             falling back to city/country when the supplier sent
                             no address at all — the two together read as a
@@ -594,14 +609,14 @@ function PropertyContent() {
                         drawn and a 24px square is tapped (the `before:` box); on a phone
                         the gap opens to 16px so neighbouring targets meet, not overlap. */}
                     {heroCount > 1 && (
-                        <div className="gap-4 md:gap-2" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', zIndex: 2 }}>
+                        <div className="mx-auto flex max-w-full gap-4 overflow-x-auto px-3 py-2 md:gap-2" style={{ zIndex: 2 }}>
                             {heroImages.map((src, i) => (
                                 <button
                                     key={src}
                                     onClick={() => setHeroIndex(i)}
                                     aria-label={`Photo ${i + 1} of ${heroCount}`}
                                     aria-current={i === heroIndex || undefined}
-                                    className="relative before:absolute before:-inset-2 before:content-['']"
+                                    className="relative shrink-0 before:absolute before:-inset-2 before:content-['']"
                                     style={{
                                         width: 8, height: 8, borderRadius: '50%',
                                         border: 'none', padding: 0, cursor: 'pointer',
@@ -639,6 +654,7 @@ function PropertyContent() {
                         className="mb-8"
                         tone={theme}
                         price={lowestPrice}
+                        loadingPrice={loading}
                         currency={lowestPriceCurrency}
                         rating={reviewScore}
                         checkInTime={content.check_in_time ?? content.check_in}
@@ -675,7 +691,11 @@ function PropertyContent() {
                 {/* In place of the room cards, not above them: during maintenance there are
                     no rates to pick, and an empty rate list beneath a notice reads as a hotel
                     with nothing left rather than a supplier we have stopped calling. */}
-                {maintenance ? (
+                {loading ? (
+                    <section id="rooms-section" role="status" className="min-h-96 min-w-0">
+                        {tAll('hotels.results.loadingPrices')}
+                    </section>
+                ) : maintenance ? (
                     <section id="rooms-section" className="min-w-0">
                         <StaysMaintenanceNotice compact />
                     </section>
@@ -714,7 +734,7 @@ function PropertyContent() {
                 )}
 
                 {/* ── Nearby places ────────────────────────────────────────── */}
-                {coordinates && (
+                {coordinates && !loading && (
                     <section className="flex min-w-0 flex-col gap-4 lg:row-span-3 lg:grid lg:grid-cols-1 lg:grid-rows-subgrid">
                         {/* `grid-cols-1` is a `minmax(0, 1fr)` column: left `auto`,
                             the column would size itself to the place strip's whole
@@ -723,7 +743,7 @@ function PropertyContent() {
                         {/* The map fills the cards' row, but no taller than the
                             window: beside a long page of rooms it holds still
                             under the top edge while the rooms scroll past. */}
-                        <NearbyExplorer
+                        <NearbyWhenVisible
                             className="contents"
                             mapClassName="lg:sticky lg:top-6 lg:h-[min(100%,calc(100vh_-_3rem))] lg:min-h-80 lg:self-start"
                             coordinates={coordinates}
@@ -811,7 +831,7 @@ function PropertyContent() {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export function PropertyView() {
+export function PropertyView({ initialContent }: PropertyProps = {}) {
     const { theme } = useTheme();
     return (
         <Suspense
@@ -821,7 +841,7 @@ export function PropertyView() {
                 </div>
             }
         >
-            <PropertyContent />
+            <PropertyContent initialContent={initialContent} />
         </Suspense>
     );
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import { FlightDetailView } from '@/features/flights/components/flight-detail-view';
+import { redirect } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { hreflangAlternates } from '@/shared/lib/seo';
 
 /**
@@ -11,6 +13,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { alternates: await hreflangAlternates(`/flights/${slug}`) };
 }
 
-export default function FlightSlugPage() {
-    return <FlightDetailView />;
+export default async function FlightSlugPage({ params }: { params: Promise<{ slug: string; locale: Locale }> }) {
+    const { slug, locale } = await params;
+    const match = /^([A-Z]{3})-([A-Z]{3})$/i.exec(slug);
+    const query = match ? {
+        origin: match[1].toUpperCase(), destination: match[2].toUpperCase(),
+        depart: resolveDepartureDate(null).departure,
+    } : undefined;
+    redirect({ locale, href: { pathname: '/flights/search', query } });
 }

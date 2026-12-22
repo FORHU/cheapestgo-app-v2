@@ -32,15 +32,24 @@ const wrap = (ui: React.ReactNode) =>
     );
 
 describe('AuthLayout', () => {
-    it('wears the header’s wordmark, not an icon of its own', () => {
-        wrap(<AuthLayout title="Welcome back" subtitle="Sign in" pitch="Your trips."><div /></AuthLayout>);
+    /** The header's logo, linking home, one file per theme. */
+    for (const [brand, file] of [['CheapestGo', 'cheapestgo'], ['AirangGo', 'airanggo']] as const) {
+        it(`wears ${brand}’s logo, not an icon of its own`, () => {
+            vi.stubEnv('NEXT_PUBLIC_BRAND_NAME', brand);
+            try {
+                wrap(<AuthLayout title="Welcome back" subtitle="Sign in" pitch="Your trips."><div /></AuthLayout>);
 
-        // "Cheapest" and "Go" are separate nodes so the tail can carry the accent, exactly as the
-        // header splits them — so the assertion is on the accented tail, not the whole string.
-        const tail = screen.getAllByText('Go')[0];
-        expect(tail).toBeInTheDocument();
-        expect(tail.className).toContain('accent');
-    });
+                const logos = screen.getAllByRole('img', { name: brand });
+                expect(logos.map((img) => img.getAttribute('src'))).toEqual([
+                    expect.stringContaining(`${file}-wordmark-light.png`),
+                    expect.stringContaining(`${file}-wordmark-dark.png`),
+                ]);
+                expect(logos[0].closest('a')).toHaveAttribute('href', '/');
+            } finally {
+                vi.unstubAllEnvs();
+            }
+        });
+    }
 
     it('carries no plane glyph', () => {
         const { container } = wrap(
