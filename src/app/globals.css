@@ -134,6 +134,14 @@ html[data-support-launcher] {
   }
 }
 
+/* The landing header over a page that scrolls under it (the flights and hotels landing pages,
+   `SearchEntry`): the same bar, with a ground so the copy does not run through the wordmark. */
+[data-solid-header] .landing-header {
+  background: rgba(10, 19, 36, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 body.map-immersive {
   overflow: hidden;
 }
