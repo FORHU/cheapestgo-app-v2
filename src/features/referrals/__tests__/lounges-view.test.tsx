@@ -237,3 +237,31 @@ describe('the bar at the foot', () => {
         expect(document.documentElement).not.toHaveAttribute('data-foot-bar');
     });
 });
+
+describe('an airport with more than lounges', () => {
+    const SPA = loungeAt('MNL', 5, { name: 'Calm Spa', kind: 'spa', terminal: 'Terminal 2', price: { amount: 45, currency: 'USD' } });
+
+    it('says so in its title and count, and filters by type', async () => {
+        api.post.mockResolvedValue(answer({ ...MNL, lounges: [MNL.lounges[0], MNL.lounges[1], SPA] }));
+        await open();
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Lounges and more in Manila (MNL)');
+        expect(screen.getByText('3 found')).toBeInTheDocument();
+        fireEvent.click(within(sidebar()).getByRole('button', { name: /^Spas/ }));
+        expect(cards()).toEqual(['Calm Spa']);
+        expect(screen.getByText('1 found')).toBeInTheDocument();
+    });
+
+    it('has the types as chips on a phone, before the terminals', async () => {
+        api.post.mockResolvedValue(answer({ ...MNL, lounges: [MNL.lounges[0], SPA] }));
+        await open();
+        const chips = screen.getByRole('group', { name: 'Filters' });
+        expect(within(chips).getAllByRole('button').map(b => b.textContent)).toEqual(['Filters', 'Lounges', 'Spas']);
+        fireEvent.click(within(chips).getByRole('button', { name: 'Lounges' }));
+        expect(cards()).toEqual(['Garden Lounge']);
+    });
+
+    it('offers no type filter where there are only lounges', async () => {
+        await open();
+        expect(within(sidebar()).queryByRole('button', { name: /^Lounges/ })).toBeNull();
+    });
+});

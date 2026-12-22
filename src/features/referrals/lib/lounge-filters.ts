@@ -1,4 +1,5 @@
-import type { Lounge } from '../api/lounges.api';
+import type { Lounge, LoungeKind } from '../api/lounges.api';
+import { byKind } from './lounge-kinds';
 
 /**
  * The lounges page's sorting and filters. They work on the prices the cards print, in the currency
@@ -15,6 +16,8 @@ export type LoungeSort = 'price' | 'terminal';
 
 export interface LoungeFilters {
     sort: LoungeSort;
+    /** None picked, or not given: every kind. */
+    kinds?: LoungeKind[];
     /** None picked: all of them. */
     terminals: string[];
     /** The most a pass may cost; null: any price, or none. */
@@ -40,6 +43,11 @@ export function loungeTerminals(lounges: ShownLounge[]): { terminal: string; cou
     return [...counts].map(([terminal, n]) => ({ terminal, count: n })).sort((a, b) => byName(a.terminal, b.terminal));
 }
 
+/** The kinds the airport has, lounges first, and how many of each. */
+export function loungeKinds(lounges: ShownLounge[]): { kind: LoungeKind; count: number }[] {
+    return byKind(lounges, l => l.lounge.kind).map(row => ({ kind: row.kind, count: row.items.length }));
+}
+
 /**
  * The price slider's two ends and its step, in whole amounts: from the cheapest pass, so there is
  * always one to show, to a whole number of steps past the dearest, so the far end can be reached.
@@ -56,9 +64,10 @@ export function loungePriceScale(lounges: ShownLounge[]): { low: number; high: n
 }
 
 /** The lounges the filters leave, in the order asked for. `lounges` come cheapest first. */
-export function arrangeLounges(lounges: ShownLounge[], { sort, terminals, upTo }: LoungeFilters): ShownLounge[] {
+export function arrangeLounges(lounges: ShownLounge[], { sort, kinds = [], terminals, upTo }: LoungeFilters): ShownLounge[] {
     const kept = lounges.filter(({ lounge, amount }) =>
-        (terminals.length === 0 || (lounge.terminal !== null && terminals.includes(lounge.terminal)))
+        (kinds.length === 0 || kinds.includes(lounge.kind))
+        && (terminals.length === 0 || (lounge.terminal !== null && terminals.includes(lounge.terminal)))
         && (upTo === null || (amount !== null && amount <= upTo)));
     if (sort === 'price') return kept;
     // A stable sort, so each terminal's lounges stay cheapest first.

@@ -46,6 +46,7 @@ export function LeadLoungeCard({ label, ...props }: LoungeCardProps & { label: s
         <article className={cn(cardClass(picked), 'col-span-full flex-col md:flex-row')}>
             <LoungePhoto
                 src={lounge.image}
+                kind={lounge.kind}
                 sizes="(min-width: 768px) 420px, 100vw"
                 className="h-[190px] w-full md:h-auto md:min-h-[236px] md:w-2/5 md:max-w-[420px]"
             />
@@ -68,7 +69,7 @@ export function LoungeCard(props: LoungeCardProps) {
     const reach = access(lounge);
     return (
         <article className={cn(cardClass(picked), 'flex-col')}>
-            <LoungePhoto src={lounge.image} sizes="(min-width: 768px) 340px, 50vw" className="aspect-8/5 w-full" />
+            <LoungePhoto src={lounge.image} kind={lounge.kind} sizes="(min-width: 768px) 340px, 50vw" className="aspect-8/5 w-full" />
             <div className="flex flex-1 flex-col gap-0.5 px-3 pt-2.5 pb-3 md:p-4">
                 <h2 className={cn('text-sm leading-snug font-bold md:text-[17px]', TITLE)}>{lounge.name}</h2>
                 {lounge.terminal && <p className={cn('text-[13px]', BODY)}>{lounge.terminal}</p>}
@@ -162,7 +163,7 @@ export function PickedLoungeBar({ group, lounge, position, total, adults }: {
             )}
         >
             {/* The narrowest phones have room for it or for a total in pesos or won, not for both. */}
-            <LoungePhoto src={lounge.image} sizes="72px" className="row-span-3 h-[52px] w-[52px] rounded-xl max-[379px]:hidden md:row-span-2 md:w-full md:rounded-[10px]" />
+            <LoungePhoto src={lounge.image} kind={lounge.kind} sizes="72px" className="row-span-3 h-[52px] w-[52px] rounded-xl max-[379px]:hidden md:row-span-2 md:w-full md:rounded-[10px]" />
             {/* On a phone, the price over the name; from `md`, the name first and the price beside the button.
                 The names may be cut short, the price never is: it wraps. */}
             <p className={cn('col-start-2 row-start-2 truncate text-[13px] leading-snug md:row-start-1 md:text-[15px] md:font-bold md:text-slate-900 md:dark:text-slate-50', BODY)}>

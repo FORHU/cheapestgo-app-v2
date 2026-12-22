@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { loungeAt } from './lounge-fixtures';
-import { arrangeLounges, loungePriceScale, loungeTerminals, type ShownLounge } from '../lib/lounge-filters';
+import { arrangeLounges, loungeKinds, loungePriceScale, loungeTerminals, type ShownLounge } from '../lib/lounge-filters';
+import type { LoungeKind } from '../api/lounges.api';
 
 /** The lounges page's sorting and filters, on the prices the cards print. */
 
@@ -73,5 +74,26 @@ describe('arrangeLounges', () => {
 
     it('keeps passes up to a price, and leaves out those with none once there is one', () => {
         expect(ids(arrangeLounges(SIN, { sort: 'price', terminals: [], upTo: 37 }))).toEqual(['SIN-1', 'SIN-2', 'SIN-3']);
+    });
+});
+
+const offer = (n: number, kind: LoungeKind): ShownLounge => ({ lounge: loungeAt('DXB', n, { kind }), amount: 10 * n });
+
+describe('loungeKinds', () => {
+    it('lists the kinds the airport has, lounges first, with how many of each', () => {
+        expect(loungeKinds([offer(1, 'spa'), offer(2, 'lounge'), offer(3, 'spa')])).toEqual([
+            { kind: 'lounge', count: 1 },
+            { kind: 'spa', count: 2 },
+        ]);
+    });
+});
+
+describe('arrangeLounges, by kind', () => {
+    const all = [offer(1, 'spa'), offer(2, 'lounge'), offer(3, 'sleep')];
+
+    it('keeps the kinds picked, one or several, and every kind when none is', () => {
+        expect(ids(arrangeLounges(all, { sort: 'price', kinds: ['spa'], terminals: [], upTo: null }))).toEqual(['DXB-1']);
+        expect(ids(arrangeLounges(all, { sort: 'price', kinds: ['sleep', 'lounge'], terminals: [], upTo: null }))).toEqual(['DXB-2', 'DXB-3']);
+        expect(ids(arrangeLounges(all, { sort: 'price', kinds: [], terminals: [], upTo: null }))).toHaveLength(3);
     });
 });

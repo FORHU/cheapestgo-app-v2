@@ -10,9 +10,11 @@ import { FlatGround } from '@/shared/components/common/FlatGround';
 import { StateScreen, stateActionClass, stateSecondaryClass } from '@/shared/components/StateScreen';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/lib/cn';
+import type { LoungeKind } from '../api/lounges.api';
 import { useLoungePrices } from '../hooks/useLoungePrices';
 import { useLounges, type LoungeGroup } from '../hooks/useLounges';
-import { arrangeLounges, loungePriceScale, loungeTerminals, type LoungeSort, type ShownLounge } from '../lib/lounge-filters';
+import { arrangeLounges, loungeKinds, loungePriceScale, loungeTerminals, type LoungeSort, type ShownLounge } from '../lib/lounge-filters';
+import { hasOtherKinds } from '../lib/lounge-kinds';
 import type { LoungesTrip } from '../lib/lounges-page';
 import { REFERRAL_PARTNERS } from '../lib/partners';
 import { LeadLoungeCard, LoungeCard, PickedLoungeBar } from './lounge-page-cards';
@@ -22,8 +24,9 @@ import { LoungeFilterChips, LoungeFilterSidebar, type LoungePageFiltersProps } f
 const GRID = 'grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] md:gap-5';
 
 /**
- * `/flights/lounges`: one airport's lounges to sort, filter and pick from, opened from "Airport
- * lounges" under the flight results. Drawn from "A · Photo grid" on the lounge offers canvas.
+ * `/flights/lounges`: one airport's lounges, and its spas, sleep pods, dining and activities, to sort,
+ * filter and pick from, opened from "Airport lounges" under the flight results. Drawn from "A · Photo
+ * grid" on the lounge offers canvas.
  *
  * It says only what is known. LoungePair gives no amenities and no opening hours, so a card says how
  * to get to the lounge instead; and a search does not know which terminal the flight leaves from, so
@@ -40,6 +43,7 @@ export function LoungesView({ trip }: { trip: LoungesTrip }) {
     const queryClient = useQueryClient();
     const state = useLounges([trip.airport], trip.route);
     const group = state.status === 'ready' ? state.groups[0] : null;
+    const more = group !== null && hasOtherKinds(group.lounges);
 
     const airport = group?.city ? `${group.city} (${group.airport})` : trip.airport.code;
     const date = trip.date && new Intl.DateTimeFormat(locale, {
@@ -65,8 +69,8 @@ export function LoungesView({ trip }: { trip: LoungesTrip }) {
                     </Link>
                     <div className="min-w-0 flex-1">
                         <h1 className="text-xl leading-tight font-bold text-slate-900 md:text-2xl dark:text-slate-50">
-                            <span className="max-md:hidden">{t('titleIn', { airport })}</span>
-                            <span className="md:hidden">{t('titleInShort', { airport })}</span>
+                            <span className="max-md:hidden">{t(more ? 'titleInMore' : 'titleIn', { airport })}</span>
+                            <span className="md:hidden">{t(more ? 'titleInShortMore' : 'titleInShort', { airport })}</span>
                         </h1>
                         <p className="mt-0.5 text-[13px] text-slate-500 md:mt-1 md:text-sm dark:text-slate-400">{when}</p>
                     </div>
@@ -105,6 +109,7 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
     const tAll = useTranslations();
     const { shown, format } = useLoungePrices();
     const [sort, setSort] = useState<LoungeSort>('price');
+    const [kinds, setKinds] = useState<LoungeKind[]>([]);
     const [terminals, setTerminals] = useState<string[]>([]);
     // With its currency: a limit set in dollars means nothing once the page prints pesos.
     const [limit, setLimit] = useState<{ amount: number; currency: string } | null>(null);
@@ -116,7 +121,7 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
     const scale = loungePriceScale(lounges);
     const upTo = limit?.currency === currency ? limit.amount : null;
 
-    const found = arrangeLounges(lounges, { sort, terminals, upTo });
+    const found = arrangeLounges(lounges, { sort, kinds, terminals, upTo });
     // The cheapest of those left, whatever order they are shown in: `lounges` come cheapest first.
     const lead = lounges.find(l => l.amount !== null && found.includes(l)) ?? null;
     const rest = found.filter(l => l !== lead);
@@ -132,6 +137,9 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
     const filters: LoungePageFiltersProps = {
         sort,
         onSort: setSort,
+        kindOptions: loungeKinds(lounges),
+        kinds,
+        onKind: kind => setKinds(now => (now.includes(kind) ? now.filter(x => x !== kind) : [...now, kind])),
         options: loungeTerminals(lounges),
         terminals,
         onTerminal: terminal => setTerminals(now => (now.includes(terminal) ? now.filter(x => x !== terminal) : [...now, terminal])),
@@ -142,8 +150,9 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
             onChange: amount => setLimit(amount >= scale.high ? null : { amount, currency }),
         },
     };
-    const filterable = filters.options.length > 1 || filters.limit !== null;
+    const filterable = filters.kindOptions.length > 1 || filters.options.length > 1 || filters.limit !== null;
     const clearFilters = () => {
+        setKinds([]);
         setTerminals([]);
         setLimit(null);
     };
@@ -155,7 +164,7 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
 
             <section aria-label={tAll('flights.lounges.title')} className="flex min-w-0 flex-1 flex-col gap-4 md:gap-5">
                 <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 text-[13px] text-slate-500 md:text-sm dark:text-slate-400">
-                    <p role="status">{t('found', { count: found.length })}</p>
+                    <p role="status">{t(hasOtherKinds(group.lounges) ? 'foundMore' : 'found', { count: found.length })}</p>
                     <p>{tAll('flights.lounges.disclaimer', { partner: REFERRAL_PARTNERS.loungepair.name })}</p>
                     {/* On a phone the lead card has no room for it. */}
                     <p className="md:hidden">{t('terminalTip')}</p>

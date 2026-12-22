@@ -7,6 +7,7 @@ import { CHIP } from '@/features/flights/components/flight-card-parts';
 import { useTheme } from '@/shared/components/ThemeContext';
 import { FilterRow, filtersPalette } from '@/shared/components/ui/filter-panel';
 import { cn } from '@/shared/lib/cn';
+import type { LoungeKind } from '../api/lounges.api';
 import type { LoungeSort } from '../lib/lounge-filters';
 
 export interface PriceLimitProps {
@@ -21,6 +22,10 @@ export interface PriceLimitProps {
 export interface LoungePageFiltersProps {
     sort: LoungeSort;
     onSort: (sort: LoungeSort) => void;
+    /** The kinds at the airport. With fewer than two, none are offered. */
+    kindOptions: { kind: LoungeKind; count: number }[];
+    kinds: LoungeKind[];
+    onKind: (kind: LoungeKind) => void;
     /** Every terminal at the airport. With fewer than two, neither they nor the sorting are offered. */
     options: { terminal: string; count: number }[];
     terminals: string[];
@@ -35,7 +40,7 @@ const SORTS = [
 ] as const;
 
 /** From `lg`: the panel beside the cards, in the flight and hotel sidebars' materials. */
-export function LoungeFilterSidebar({ sort, onSort, options, terminals, onTerminal, limit }: LoungePageFiltersProps) {
+export function LoungeFilterSidebar({ sort, onSort, kindOptions, kinds, onKind, options, terminals, onTerminal, limit }: LoungePageFiltersProps) {
     const t = useTranslations('flights.lounges.page');
     const tAll = useTranslations();
     const { theme } = useTheme();
@@ -48,6 +53,19 @@ export function LoungeFilterSidebar({ sort, onSort, options, terminals, onTermin
             aria-label={tAll('flights.results.filters')}
             className={cn('sticky top-24 hidden w-[260px] shrink-0 flex-col gap-7 rounded-[20px] px-4 py-6 lg:flex', palette.panel)}
         >
+            {kindOptions.length > 1 && (
+                <div>
+                    <h2 className={heading}>{t('kind')}</h2>
+                    <div className="flex flex-col gap-2">
+                        {kindOptions.map(({ kind, count }) => (
+                            <FilterRow
+                                key={kind} palette={palette} className={row} label={tAll(`flights.lounges.kinds.${kind}`)} right={count}
+                                active={kinds.includes(kind)} pressed={kinds.includes(kind)} onClick={() => onKind(kind)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
             {options.length > 1 && (
                 <>
                     <div>
@@ -85,8 +103,8 @@ export function LoungeFilterSidebar({ sort, onSort, options, terminals, onTermin
     );
 }
 
-/** Below `lg`: the terminals as chips that scroll sideways, the sorting and the price behind "Filters". */
-export function LoungeFilterChips({ sort, onSort, options, terminals, onTerminal, limit }: LoungePageFiltersProps) {
+/** Below `lg`: the types and terminals as chips that scroll sideways, the sorting and the price behind "Filters". */
+export function LoungeFilterChips({ sort, onSort, kindOptions, kinds, onKind, options, terminals, onTerminal, limit }: LoungePageFiltersProps) {
     const t = useTranslations('flights.lounges.page');
     const tAll = useTranslations();
     const panelId = useId();
@@ -112,6 +130,14 @@ export function LoungeFilterChips({ sort, onSort, options, terminals, onTerminal
                     <SlidersHorizontal size={16} aria-hidden />
                     {tAll('flights.results.filters')}
                 </button>
+                {kindOptions.length > 1 && kindOptions.map(({ kind }) => (
+                    <button
+                        key={kind} type="button" onClick={() => onKind(kind)}
+                        aria-pressed={kinds.includes(kind)} className={chip(kinds.includes(kind))}
+                    >
+                        {tAll(`flights.lounges.kinds.${kind}`)}
+                    </button>
+                ))}
                 {options.length > 1 && options.map(({ terminal }) => (
                     <button
                         key={terminal} type="button" onClick={() => onTerminal(terminal)}
