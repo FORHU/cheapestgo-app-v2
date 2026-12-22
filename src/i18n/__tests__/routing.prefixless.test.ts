@@ -27,10 +27,16 @@ describe('prefixlessLocaleFor', () => {
 });
 
 describe('the locale middleware on each kind of build', () => {
-    const call = (config: Parameters<typeof createMiddleware>[0], path: string, language?: string) => {
+    // The middleware is made at each call site, so next-intl infers its generics from the real
+    // config rather than being handed the widest RoutingConfig type, which the configs don't fit.
+    const korean    = createMiddleware(linkRoutingFor('ko'));
+    const unlocked  = createMiddleware(linkRoutingFor(undefined));
+    const shared    = createMiddleware(routing);
+
+    const call = (middleware: (request: NextRequest) => Response | Promise<Response>, path: string, language?: string) => {
         const headers = new Headers({ host: 'airanggo.com' });
         if (language) headers.set('accept-language', language);
-        return createMiddleware(config)(new NextRequest(`https://airanggo.com${path}`, { headers }));
+        return middleware(new NextRequest(`https://airanggo.com${path}`, { headers })) as Response;
     };
     const target = (res: Response) => {
         const value = res.headers.get('location');
@@ -38,24 +44,24 @@ describe('the locale middleware on each kind of build', () => {
     };
 
     it('serves an unprefixed page on the Korean build, even to a Korean browser', () => {
-        const res = call(linkRoutingFor('ko'), '/flights', 'ko-KR,ko;q=0.9');
+        const res = call(korean, '/flights', 'ko-KR,ko;q=0.9');
         expect(res.headers.get('location')).toBeNull();
     });
 
     it('sends a prefixed page on the Korean build to the unprefixed one, query and all', () => {
-        expect(target(call(linkRoutingFor('ko'), '/ko/flights?from=ICN'))).toBe('/flights?from=ICN');
-        expect(target(call(linkRoutingFor('ko'), '/ko'))).toBe('/');
+        expect(target(call(korean, '/ko/flights?from=ICN'))).toBe('/flights?from=ICN');
+        expect(target(call(korean, '/ko'))).toBe('/');
     });
 
     it('sends no hreflang Link header on either build: the page prints the right set itself', () => {
-        expect(call(linkRoutingFor('ko'), '/flights').headers.get('link')).toBeNull();
-        expect(call(routing, '/flights').headers.get('link')).toBeNull();
-        expect(call(routing, '/ja/flights').headers.get('link')).toBeNull();
+        expect(call(korean, '/flights').headers.get('link')).toBeNull();
+        expect(call(shared, '/flights').headers.get('link')).toBeNull();
+        expect(call(shared, '/ja/flights').headers.get('link')).toBeNull();
     });
 
     it('leaves CheapestGo as it was: languages under a prefix, English at the root', () => {
         expect(linkRoutingFor(undefined).localePrefix).toBe('as-needed');
-        expect(call(linkRoutingFor(undefined), '/ja/flights').headers.get('location')).toBeNull();
-        expect(call(linkRoutingFor(undefined), '/flights').headers.get('location')).toBeNull();
+        expect(call(unlocked, '/ja/flights').headers.get('location')).toBeNull();
+        expect(call(unlocked, '/flights').headers.get('location')).toBeNull();
     });
 });
