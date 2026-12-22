@@ -74,16 +74,17 @@ interface DroppedOffer {
 |---|---|---|
 | `loungepair.ts`, reading an entry | `unreadable` | the fields that failed, e.g. `url, fromPrice.0.amount` |
 | `loungepair.ts`, `toLounge` | `unknown_kind` | LoungePair's `type`, e.g. `SHOWER` |
-| `normalize.ts`, `safeLounges` | `no_id` / `no_name` | none |
-| `normalize.ts`, `safeLounges` | `unknown_kind` | the kind the provider gave |
-| `normalize.ts`, `safeLounges` | `bad_link` | the link's host, or `not https` |
-| `normalize.ts`, `safeLounges` | `duplicate` | none |
+| `normalize.ts`, `sortOutLounges` | `no_id` / `no_name` | none |
+| `normalize.ts`, `sortOutLounges` | `unknown_kind` | the kind the provider gave |
+| `normalize.ts`, `sortOutLounges` | `bad_link` | `no link`, `not a URL`, `not https`, `a login in the address`, the host, or `another page: /path` |
+| `normalize.ts`, `sortOutLounges` | `duplicate` | none |
 
 The checks run in the order above. A raw entry's `name` and `slug` are taken for the record whenever they are
 strings, even when the entry is otherwise unreadable.
 
-`LoungeProvider.airportLounges` answers `{ lounges, dropped }` instead of a bare list, and `safeLounges` answers
-`{ lounges, dropped }` as well. The mock provider drops nothing itself.
+`LoungeProvider.airportLounges` answers `{ lounges, dropped }` instead of a bare list. The cleaning step becomes
+`sortOutLounges`, which answers `{ lounges, dropped }`; `safeLounges` stays, as its `lounges`. The mock provider drops
+nothing itself.
 
 ### The server log (winston)
 
@@ -156,7 +157,7 @@ already keeps it (`PAUSE_MS`); a getter exposes it.
 
 So the page can be seen locally without LoungePair, the mock gains two things:
 
-- Manila also offers "Transit Showers" with a link outside LoungePair; `safeLounges` drops it as `bad_link`. Manila
+- Manila also offers "Transit Showers" with a link outside LoungePair; the cleaning drops it as `bad_link`. Manila
   still shows its five lounges, spa and sleep pod.
 - Hong Kong (HKG) fails, with "Mock: HKG is made to fail, to show a failed fetch". Nothing else changes for HKG: it
   had no made-up offers before.
@@ -168,12 +169,13 @@ So the page can be seen locally without LoungePair, the mock gains two things:
 - **Sidebar:** under Integrations, after TravelgateX: "LoungePair", the `Sofa` icon.
 - **Words:** English only, like every admin page.
 - **Header:** the title "LoungePair", a line "Every fetch from LoungePair in the last 15 minutes. Entries are deleted
-  after 15 minutes, as LoungePair's terms require.", the provider's state (Live, Mock or Off; "Credentials set" or
-  "Credentials missing"; "Paused until 15:05" when it is), and a Refresh button.
+  after 15 minutes, as LoungePair's terms require.", the provider's state (Live, Mock or Off; for Live, "Credentials
+  set" or "Credentials missing"; "Paused until 15:05:00" when it is), and a Refresh button.
 - **Refreshing:** on opening, every 30 seconds while open, and on Refresh.
-- **Three numbers:** airports fetched, failed fetches, offers dropped. All over the last 15 minutes.
-- **The table, newest first:** time (HH:mm:ss), airport (code and city), result (an "Answered" or "Failed" badge),
-  kept, dropped, ms, error.
+- **Three numbers:** fetches, failed fetches, offers dropped. All over the last 15 minutes; an airport that failed and
+  was asked again counts each time.
+- **The table, newest first:** airport (code and city), time (HH:mm:ss), result (an "Answered" or "Failed" badge, and
+  "Mock" for made-up fetches), kept, dropped, ms, error. "Nothing matches these filters." when the filters leave none.
   - **Problems only:** a switch that keeps failed fetches and fetches that dropped anything.
   - **Airport:** a box that keeps rows whose code starts with what is typed, case ignored.
 - **A row opens** to list, under it, the lounges kept (name, kind, terminal, price) and the offers dropped (name or
