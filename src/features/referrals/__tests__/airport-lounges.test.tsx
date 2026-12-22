@@ -118,18 +118,23 @@ describe('the Airport lounges section', () => {
         expect(screen.getAllByRole('link')).toHaveLength(9);
     });
 
-    it('draws a lounge as a photo card: its price and terminal on the photo, its name for screen readers', async () => {
+    it('draws a lounge as a photo card: its name, its price and its terminal on the photo, in that order', async () => {
         api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 2)));
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
 
         const first = await screen.findByRole('link', { name: /Lounge 1/ });
-        expect(within(first).getByText('From $31')).toBeInTheDocument();
-        expect(within(first).getByText('Terminal 1')).toBeInTheDocument();
+        const [name, price, terminal] = [
+            within(first).getByText('Lounge 1'), within(first).getByText('From $31'), within(first).getByText('Terminal 1'),
+        ];
+        expect(name.compareDocumentPosition(price) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(price.compareDocumentPosition(terminal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(name).not.toHaveClass('sr-only');
         expect(first).toHaveAttribute('title', 'Lounge 1');
         expect(first.querySelector('img')).toHaveAttribute('src', 'https://images.loungepair.com/1.jpg');
 
         // No photo: the card keeps its shape, with a sofa where the photo would be.
         const second = screen.getByRole('link', { name: /Lounge 2/ });
+        expect(within(second).getByText('Lounge 2')).toBeInTheDocument();
         expect(within(second).getByText('Terminal 2')).toBeInTheDocument();
         expect(second.querySelector('img')).toBeNull();
     });
@@ -141,7 +146,7 @@ describe('the Airport lounges section', () => {
         expect(within(card).getByText('Airside, near gate 11')).toBeInTheDocument();
     });
 
-    it('shows the name in place of a price when LoungePair gives none', async () => {
+    it('shows the name and the place when LoungePair gives no price', async () => {
         api.post.mockResolvedValue(answer({ ...airport('MNL', 'Manila', 0), lounges: [loungeAt('MNL', 1, { price: null })] }));
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
         const card = await screen.findByRole('link', { name: /Lounge 1/ });

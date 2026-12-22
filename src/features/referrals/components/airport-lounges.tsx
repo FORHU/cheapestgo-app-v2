@@ -158,8 +158,7 @@ export function AirportGroup({ group, search, terminal, placement }: {
                         <ul className="grid grid-cols-2 gap-3 @md:grid-cols-3 @xl:grid-cols-4">
                             {row.items.map(({ lounge, position }) => {
                                 const price = fromPrice(lounge);
-                                // The design's two lines: the price over where it is. Without a price
-                                // the name takes the first line, so the card still says something.
+                                // Three lines: the name, the price, where it is. Without a price, two.
                                 const spot = lounge.terminal ?? lounge.location;
                                 const Icon = KIND_ICONS[lounge.kind];
                                 return (
@@ -189,12 +188,20 @@ export function AirportGroup({ group, search, terminal, placement }: {
                                             {/* Keeps the white words legible on any photo. */}
                                             <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/70 via-black/25 to-transparent" />
                                             <span className="absolute inset-x-0 bottom-0 p-3 text-white">
-                                                {price && <span className="sr-only">{lounge.name}, </span>}
-                                                {/* A name may be cut short, a price never is: it is set smaller in a narrow column, and wraps. */}
-                                                <span className={cn('block text-[13px] leading-tight font-bold @2xs:text-[15px] @xl:text-base', !price && 'truncate')}>
-                                                    {price ?? lounge.name}
-                                                </span>
-                                                {spot && <span className="mt-0.5 block truncate text-xs text-white/85">{spot}</span>}
+                                                {/* A name may be cut short (the card's title has it whole), a price never is: it is set smaller in a narrow column, and wraps. */}
+                                                <span className="block truncate text-[13px] leading-tight font-semibold text-white/90">{lounge.name}</span>
+                                                {price && (
+                                                    <span className="mt-0.5 block text-[13px] leading-tight font-bold @2xs:text-[15px] @xl:text-base">
+                                                        <span className="sr-only">, </span>
+                                                        {price}
+                                                    </span>
+                                                )}
+                                                {spot && (
+                                                    <span className="mt-0.5 block truncate text-xs text-white/85">
+                                                        <span className="sr-only">, </span>
+                                                        {spot}
+                                                    </span>
+                                                )}
                                             </span>
                                             {newTab}
                                         </a>
