@@ -24,22 +24,22 @@ describe('the Klook events', () => {
 describe('the lounge event', () => {
     it('pushes a click on a lounge, with its price as LoungePair gave it', () => {
         trackLoungeClicked({
-            partner: 'loungepair', placement: 'flight_results', airport: 'MNL', leg: 'outbound',
+            partner: 'loungepair', placement: 'flight_results', airport: 'MNL', leg: 'outbound', kind: 'spa',
             loungeId: 'MNL-2', position: 2, price: 35, currency: 'USD',
         });
         expect(window.dataLayer).toEqual([{
-            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'flight_results', airport: 'MNL', leg: 'outbound',
+            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'flight_results', airport: 'MNL', leg: 'outbound', kind: 'spa',
             lounge_id: 'MNL-2', position: 2, price: 35, currency: 'USD',
         }]);
     });
 
     it('leaves out the price of a lounge that has none', () => {
         trackLoungeClicked({
-            partner: 'loungepair', placement: 'lounges_page', airport: 'ICN', leg: 'return',
+            partner: 'loungepair', placement: 'lounges_page', airport: 'ICN', leg: 'return', kind: 'spa',
             loungeId: 'ICN-9', position: 9, price: null, currency: null,
         });
         expect(window.dataLayer).toEqual([{
-            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'lounges_page', airport: 'ICN', leg: 'return',
+            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'lounges_page', airport: 'ICN', leg: 'return', kind: 'spa',
             lounge_id: 'ICN-9', position: 9,
         }]);
     });

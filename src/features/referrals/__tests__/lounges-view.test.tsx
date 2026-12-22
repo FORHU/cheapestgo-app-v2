@@ -135,7 +135,7 @@ describe('the lounges page', () => {
         expect(window.dataLayer).toEqual([]);
         fireEvent.click(go());
         expect(window.dataLayer).toEqual([{
-            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'lounges_page', airport: 'MNL', leg: 'outbound',
+            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'lounges_page', airport: 'MNL', leg: 'outbound', kind: 'lounge',
             lounge_id: 'MNL-3', position: 3, price: 37, currency: 'USD',
         }]);
     });

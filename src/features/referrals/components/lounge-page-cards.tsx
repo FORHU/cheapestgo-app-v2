@@ -145,6 +145,7 @@ export function PickedLoungeBar({ group, lounge, position, total, adults }: {
         placement: 'lounges_page',
         airport: group.airport,
         leg: group.leg,
+        kind: lounge.kind,
         loungeId: lounge.id,
         position,
         price: lounge.price?.amount ?? null,

@@ -126,7 +126,7 @@ describe('the Airport lounges section', () => {
         renderWithIntl(<AirportLounges query={ONE_WAY} />);
         fireEvent.click(await screen.findByRole('link', { name: /Lounge 5/ }));
         expect(window.dataLayer).toEqual([{
-            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'flight_results', airport: 'MNL', leg: 'outbound',
+            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'flight_results', airport: 'MNL', leg: 'outbound', kind: 'lounge',
             lounge_id: 'MNL-5', position: 5, price: 35, currency: 'USD',
         }]);
     });

@@ -98,7 +98,7 @@ describe('the lounges on the flight confirmation', () => {
         fireEvent.click(first);
         // Second cheapest at the airport, though it is the first card here.
         expect(window.dataLayer).toEqual([{
-            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'booking_confirmed', airport: 'MNL', leg: 'outbound',
+            event: 'lounge_clicked', referral_partner: 'loungepair', placement: 'booking_confirmed', airport: 'MNL', leg: 'outbound', kind: 'lounge',
             lounge_id: 'MNL-2', position: 2, price: 32, currency: 'USD',
         }]);
     });

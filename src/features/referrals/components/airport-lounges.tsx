@@ -88,6 +88,7 @@ export function AirportGroup({ group, search, terminal, placement }: {
         placement,
         airport: group.airport,
         leg: group.leg,
+        kind: lounge.kind,
         loungeId: lounge.id,
         position,
         price: lounge.price?.amount ?? null,

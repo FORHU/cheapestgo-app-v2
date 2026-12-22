@@ -71,8 +71,10 @@ export interface LoungeClicked {
     placement: 'flight_results' | 'lounges_page' | 'booking_confirmed' | 'trip_page';
     /** The airport's IATA code. */
     airport: string;
-    /** `outbound` or `return`. */
+    /** `outbound`, `arrival` (landing at the destination) or `return`. */
     leg: string;
+    /** `lounge`, `spa`, `sleep`, `dining` or `activity`. */
+    kind: string;
     loungeId: string;
     /** Where the lounge stands at its airport, from 1, the cheapest. */
     position: number;
@@ -137,6 +139,7 @@ export function trackLoungeClicked(e: LoungeClicked): void {
         placement: e.placement,
         airport: e.airport,
         leg: e.leg,
+        kind: e.kind,
         lounge_id: e.loungeId,
         position: e.position,
         price: e.price ?? undefined,
