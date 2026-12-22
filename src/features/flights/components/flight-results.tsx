@@ -1,22 +1,25 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { useState, useRef, useEffect } from 'react';
-import {  AnimatePresence } from 'framer-motion';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Search, AlertTriangle } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { StateScreen, stateActionClass } from '@/shared/components/StateScreen';
 import type { FlightOffer } from '@/shared/types';
+import type { LoungeRoute } from '@/features/referrals/api/lounges.api';
+import { useLounges } from '@/features/referrals/hooks/useLounges';
+import { compareLoungesHref, departureAirports } from '@/features/referrals/lib/terminal-lounges';
+import { groupSegmentsBySlice } from '../lib/flight-utils';
 import type { OfferHighlight } from '../lib/filter-offers';
 import { FlightCard } from './flight-card';
-
-const PAGE_SIZE = 15;
+import { SHOW_MORE_STEP, ShowMoreButton, useShowMore } from './show-more';
 
 /**
  * The card's own shape, so nothing moves when results land: on a phone the airline's line, the
  * times, the chips and the price row; from `md` up the plate, itinerary and price column.
  */
-function FlightCardSkeleton({ index = 0 }: { index?: number }) {
+export function FlightCardSkeleton({ index = 0 }: { index?: number }) {
     const bar = 'rounded bg-slate-200 dark:bg-white/10';
     return (
         <>
@@ -93,7 +96,18 @@ interface FlightResultsProps {
     checkingOfferId?: string | null;
     /** The cheapest and the fastest of `offers`, marked on their cards — `offerHighlights`. */
     highlights?: Map<FlightOffer, OfferHighlight>;
+    /**
+     * The searched trip's two ends. Given, each card offers LoungePair's lounges in the terminal its
+     * flight leaves from; without it nothing is asked for.
+     */
+    loungeRoute?: LoungeRoute | null;
+    /** This search's query, as its address has it: the lounges link to the page that compares them with it. */
+    loungesSearch?: string;
 }
+
+/** Where an offer's outbound leaves from: the airport its card shows first. */
+const leavesFrom = (offer: FlightOffer): string | undefined =>
+    groupSegmentsBySlice(offer.segments ?? [])[0]?.segments[0]?.origin;
 
 export function FlightResults({
     offers,
@@ -106,37 +120,28 @@ export function FlightResults({
     className,
     checkingOfferId = null,
     highlights,
+    loungeRoute = null,
+    loungesSearch = '',
 }: FlightResultsProps) {
     const tAll = useTranslations();
-    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-    const [isAutoLoading, setIsAutoLoading] = useState(false);
-    const sentinelRef = useRef<HTMLDivElement>(null);
+    // Ten at first and ten more for each "Show More", back to ten for a new search, sort or filter.
+    // A button rather than loading more on scroll, so the list ends and what is under it (the
+    // "Recommended Referrals") can be reached.
+    const { shown, showMore, listRef } = useShowMore(offers.length, offers);
 
-    useEffect(() => { setVisibleCount(PAGE_SIZE); }, [offers]);
+    const visibleOffers = offers.slice(0, shown);
+    const hasMore = offers.length > shown;
 
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && offers.length > visibleCount && !isAutoLoading) {
-                    setIsAutoLoading(true);
-                    setTimeout(() => {
-                        setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, offers.length));
-                        setIsAutoLoading(false);
-                    }, 1200);
-                }
-            },
-            { threshold: 0.1, rootMargin: '100px' }
-        );
-
-        if (sentinelRef.current) {
-            observer.observe(sentinelRef.current);
-        }
-
-        return () => observer.disconnect();
-    }, [offers.length, visibleCount, isAutoLoading]);
-
-    const visibleOffers = offers.slice(0, visibleCount);
-    const hasMore = offers.length > visibleCount;
+    // One request for every card's lounges: the airports the results leave from, asked again only
+    // when those change, not for each sort or filter. Each card picks its own terminal's.
+    const departures = useMemo(() => departureAirports(offers.map(leavesFrom)), [offers]);
+    const lounges = useLounges(
+        loungeRoute ? departures.map(code => ({ code, leg: 'outbound' as const })) : [],
+        loungeRoute,
+    );
+    const loungeGroups = lounges.status === 'ready' ? lounges.groups : undefined;
+    // The one flight whose lounges are open: opening another's closes it.
+    const [loungesOpenFor, setLoungesOpenFor] = useState<string | null>(null);
 
     // Loading state
     if (loading) {
@@ -193,40 +198,29 @@ export function FlightResults({
 
     // Results
     return (
-        <div className={cn('space-y-4', className)}>
+        <div ref={listRef} className={cn('space-y-4', className)}>
             <AnimatePresence mode="popLayout">
                 {visibleOffers.map((offer, idx) => (
                     <FlightCard
                         key={`${offer.offerId}-${idx}`}
                         offer={offer}
-                        index={idx}
+                        // The card's entrance waits on its index: counted within its group of ten,
+                        // so the 51st card does not wait a second and a half to appear.
+                        index={idx % SHOW_MORE_STEP}
                         onSelect={onSelect}
                         checkingPrice={checkingOfferId === offer.offerId}
                         highlight={highlights?.get(offer)}
+                        lounges={loungeGroups}
+                        loungesOpen={loungesOpenFor === offer.offerId}
+                        onToggleLounges={() => setLoungesOpenFor(open => (open === offer.offerId ? null : offer.offerId))}
+                        loungesCompareHref={loungeRoute && loungeGroups && compareLoungesHref(loungesSearch, loungeRoute, loungeGroups, leavesFrom(offer))}
                     />
                 ))}
             </AnimatePresence>
 
-            <div ref={sentinelRef} className="h-1 w-full pointer-events-none" />
+            <ShowMoreButton shown={shown} total={offers.length} onClick={showMore} className="pt-4 pb-8" />
 
-
-            {(hasMore || isAutoLoading) && (
-                <div className="space-y-4 pb-8">
-                    <FlightCardSkeleton index={0} />
-                    <FlightCardSkeleton index={1} />
-                    <FlightCardSkeleton index={2} />
-                    <div className="flex flex-col items-center gap-2 py-4">
-                        <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 animate-pulse">
-                            <div className="w-1 h-1 rounded-full bg-indigo-500" />
-                            <p className="text-[10px] font-bold uppercase tracking-widest">
-                                Discovering more ({visibleOffers.length} / {offers.length})
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {!hasMore && !isAutoLoading && offers.length > 0 && (
+            {!hasMore && offers.length > 0 && (
                 <p className="pt-4 pb-12 text-center text-[12px] text-slate-400 dark:text-white/40">
                     All {offers.length} {offers.length === 1 ? 'flight' : 'flights'} shown
                 </p>

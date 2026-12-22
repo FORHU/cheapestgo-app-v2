@@ -682,6 +682,7 @@
       "price": "Price",
       "saveUpTo": "Save up to 8%",
       "searchError": "Search Error",
+      "showMore": "Show More ({count} remaining)",
       "slowBody": "Flight providers are responding slowly. Please try again.",
       "slowHint": "Providers are responding slowly. Hang tight.",
       "slowTitle": "Search is taking longer than usual",
@@ -811,6 +812,79 @@
       "swap": "Swap origin and destination",
       "changeTrip": "Change dates and travellers",
       "cabin": "Cabin"
+    },
+    "referrals": {
+      "title": "Recommended Referrals",
+      "disclaimer": "These deals are booked on {partner}. Prices may change and are confirmed on the partner's site.",
+      "bookOn": "Book on {partner}",
+      "recentlyFound": "Recently found price",
+      "opensNewTab": "(opens in a new tab)",
+      "loading": "Finding partner fares…",
+      "redirect": {
+        "title": "Taking you to {partner}…",
+        "body": "You'll book and pay on {partner}. The price is confirmed there.",
+        "continue": "Not moving? Continue to {partner}",
+        "invalid": "This link can't be opened.",
+        "home": "Back to the home page"
+      }
+    },
+    "lounges": {
+      "title": "Airport lounges",
+      "disclaimer": "Booked and paid on {partner}. Prices are confirmed there.",
+      "flyingOut": "Flying out of {airport}",
+      "flyingHome": "Flying home from {airport}",
+      "fromPrice": "From {price}",
+      "compare": "Compare lounges",
+      "compareAt": "Compare lounges at {airport}",
+      "leavesFrom": "Your flight leaves from {terminal}.",
+      "leavesFromFirst": "Your flight leaves from {terminal}, so lounges there come first.",
+      "landingIn": "Landing in {airport}",
+      "titleMore": "Airport lounges and more",
+      "kinds": {
+        "lounge": "Lounges",
+        "spa": "Spas",
+        "sleep": "Sleep pods",
+        "dining": "Dining",
+        "activity": "Activities"
+      },
+      "page": {
+        "titleIn": "Airport lounges in {airport}",
+        "titleInShort": "Lounges in {airport}",
+        "titleInMore": "Lounges and more in {airport}",
+        "titleInShortMore": "Lounges & more in {airport}",
+        "foundMore": "{count} found",
+        "kind": "Type",
+        "backToFlights": "Back to flights",
+        "outOn": "Flying out {date}",
+        "homeOn": "Flying home {date}",
+        "travellers": "{count, plural, one {# traveller} other {# travellers}}",
+        "found": "{count, plural, one {# lounge found} other {# lounges found}}",
+        "cheapest": "Cheapest",
+        "byTerminal": "By terminal",
+        "terminal": "Terminal",
+        "pricePerPerson": "Price per person",
+        "upTo": "Up to",
+        "upToEach": "Up to, per person",
+        "leadAirport": "Lowest price at this airport",
+        "leadTerminal": "Lowest price in {terminal}",
+        "terminalTip": "Check which terminal your flight leaves from before you buy a pass.",
+        "priceEach": "From <big>{price}</big><unit> / person</unit>",
+        "selected": "Selected",
+        "passes": "{count, plural, one {# adult pass} other {# adult passes}}",
+        "continue": "Continue",
+        "continueOn": "Continue on {partner}",
+        "noMatch": "Nothing matches these filters",
+        "noneTitle": "No lounges to show right now",
+        "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights."
+      },
+      "inCard": {
+        "count": "{count, plural, one {# lounge} other {# lounges}} in {terminal}",
+        "from": "from {price}",
+        "fromPrice": "From <big>{price}</big>",
+        "afterSecurity": "After security",
+        "beforeSecurity": "Before security",
+        "notInFare": "Not part of your fare. Booked and paid on {partner}. Prices are confirmed there."
+      }
     }
   },
   "footer": {
@@ -920,6 +994,17 @@
       "prevPage": "Previous page",
       "refundable": "Refundable",
       "roomDetails": "Room details"
+    },
+    "referrals": {
+      "menuLabel": "Offers on {partner}",
+      "menuTitle": "{city} on {partner}",
+      "menuTitleNoCity": "Explore on {partner}",
+      "sectionTitle": "Recommended Referrals",
+      "hotels": "Hotels",
+      "thingsToDo": "Tours & things to do",
+      "transport": "Transport & airport transfers",
+      "stay": "{dates} · {count, plural, one {# guest} other {# guests}}",
+      "disclaimer": "Booked and paid on {partner}. Prices are confirmed there."
     }
   },
   "invoice": {
@@ -3293,38 +3378,6 @@
       "cancelling": "Cancelling…",
       "cancelFailed": "We couldn’t cancel this just now, and nothing has changed. Please try again.",
       "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement."
-    }
-  },
-  "recommendations": {
-    "title": "Picked for your trip",
-    "disclosure": "Picks marked Sponsored are from our partners. We may earn a commission if you book with them, at no extra cost to you.",
-    "sponsored": "Sponsored",
-    "price": {
-      "nightly": "{price} / night",
-      "total": "{price} total",
-      "from": "from {price}"
-    },
-    "fromHint": "Indicative price from searches in the last 2 days. Current fares and availability may differ.",
-    "cta": {
-      "hotel": "View stay",
-      "flight": "Select flight",
-      "partner": "Open {brand}"
-    },
-    "partnerLine": {
-      "hotel": "Compare more stays on {brand}",
-      "flight": "Compare fares on {brand}",
-      "activity": "Tours and things to do on {brand}",
-      "esim": "Mobile data for your trip from {brand}",
-      "insurance": "Travel insurance from {brand}",
-      "transfer": "Airport transfers from {brand}",
-      "airport_service": "Fast track and lounges with {brand}"
-    },
-    "opensNewTab": "(opens in a new tab)",
-    "deal": {
-      "ends": "Ends {date}",
-      "code": "Code",
-      "copy": "Copy",
-      "copied": "Copied"
     }
   },
   "oauth": {

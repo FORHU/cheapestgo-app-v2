@@ -682,6 +682,7 @@
       "price": "料金",
       "saveUpTo": "最大8%お得",
       "searchError": "検索エラー",
+      "showMore": "さらに表示（残り{count}件）",
       "slowBody": "航空会社の応答が遅くなっています。もう一度お試しください。",
       "slowHint": "提供元の応答が遅くなっています。少々お待ちください。",
       "slowTitle": "検索に通常より時間がかかっています",
@@ -811,6 +812,79 @@
       "swap": "出発地と到着地を入れ替える",
       "changeTrip": "日程と人数を変更",
       "cabin": "座席クラス"
+    },
+    "referrals": {
+      "title": "おすすめの提携航空券",
+      "disclaimer": "これらの航空券は{partner}で予約します。料金は変動する場合があり、提携先のサイトで確定します。",
+      "bookOn": "{partner}で予約",
+      "recentlyFound": "最近見つかった料金",
+      "opensNewTab": "（新しいタブで開きます）",
+      "loading": "提携先の航空券を検索中…",
+      "redirect": {
+        "title": "{partner}に移動しています…",
+        "body": "ご予約とお支払いは{partner}で行います。料金はそちらで確定します。",
+        "continue": "移動しない場合は{partner}へ進む",
+        "invalid": "このリンクは開けません。",
+        "home": "ホームに戻る"
+      }
+    },
+    "lounges": {
+      "title": "空港ラウンジ",
+      "disclaimer": "ご予約とお支払いは{partner}で行います。料金はそちらで確定します。",
+      "flyingOut": "{airport}発",
+      "flyingHome": "復路 {airport}発",
+      "fromPrice": "{price}〜",
+      "compare": "ラウンジを比較",
+      "compareAt": "{airport}のラウンジを比較",
+      "leavesFrom": "ご利用のフライトは{terminal}から出発します。",
+      "leavesFromFirst": "ご利用のフライトは{terminal}から出発するため、そのターミナルのラウンジを先に表示しています。",
+      "landingIn": "{airport}着",
+      "titleMore": "空港ラウンジなど",
+      "kinds": {
+        "lounge": "ラウンジ",
+        "spa": "スパ",
+        "sleep": "仮眠カプセル",
+        "dining": "ダイニング",
+        "activity": "アクティビティ"
+      },
+      "page": {
+        "titleIn": "{airport}の空港ラウンジ",
+        "titleInShort": "{airport}のラウンジ",
+        "titleInMore": "{airport}の空港ラウンジなど",
+        "titleInShortMore": "{airport}のラウンジなど",
+        "foundMore": "{count}件",
+        "kind": "種類",
+        "backToFlights": "フライトに戻る",
+        "outOn": "{date}出発",
+        "homeOn": "復路 {date}出発",
+        "travellers": "{count}名",
+        "found": "ラウンジ{count}件",
+        "cheapest": "安い順",
+        "byTerminal": "ターミナル順",
+        "terminal": "ターミナル",
+        "pricePerPerson": "1名あたりの料金",
+        "upTo": "上限",
+        "upToEach": "1名あたりの上限",
+        "leadAirport": "この空港の最安値",
+        "leadTerminal": "{terminal}の最安値",
+        "terminalTip": "利用券を購入する前に、フライトの出発ターミナルをご確認ください。",
+        "priceEach": "<big>{price}</big>〜<unit> / 1名</unit>",
+        "selected": "選択中",
+        "passes": "大人利用券{count}枚",
+        "continue": "続ける",
+        "continueOn": "{partner}で続ける",
+        "noMatch": "条件に合う結果がありません",
+        "noneTitle": "現在表示できるラウンジがありません",
+        "noneBody": "この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。"
+      },
+      "inCard": {
+        "count": "{terminal}のラウンジ {count}件",
+        "from": "{price}〜",
+        "fromPrice": "<big>{price}</big>〜",
+        "afterSecurity": "保安検査後",
+        "beforeSecurity": "保安検査前",
+        "notInFare": "航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。"
+      }
     }
   },
   "footer": {
@@ -920,6 +994,17 @@
       "prevPage": "前のページ",
       "refundable": "返金可能",
       "roomDetails": "客室の詳細"
+    },
+    "referrals": {
+      "menuLabel": "{partner}のおすすめを見る",
+      "menuTitle": "{partner}で見る{city}",
+      "menuTitleNoCity": "{partner}で探す",
+      "sectionTitle": "おすすめの提携サービス",
+      "hotels": "ホテル",
+      "thingsToDo": "ツアー・アクティビティ",
+      "transport": "交通・空港送迎",
+      "stay": "{dates}・{count}名",
+      "disclaimer": "ご予約とお支払いは{partner}で行います。料金はそちらで確定します。"
     }
   },
   "invoice": {
@@ -3293,38 +3378,6 @@
       "cancelling": "キャンセルしています…",
       "cancelFailed": "今はキャンセルできませんでした。変更はありません。もう一度お試しください。",
       "refunded": "{amount} を返金しました。明細に反映されるまで 5〜10 営業日かかる場合があります。"
-    }
-  },
-  "recommendations": {
-    "title": "あなたの旅へのおすすめ",
-    "disclosure": "「スポンサー」と表示された項目は提携先の商品です。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。",
-    "sponsored": "スポンサー",
-    "price": {
-      "nightly": "1泊 {price}",
-      "total": "合計 {price}",
-      "from": "{price}〜"
-    },
-    "fromHint": "過去2日間の検索結果に基づく参考料金です。現在の料金や空席状況とは異なる場合があります。",
-    "cta": {
-      "hotel": "宿泊施設を見る",
-      "flight": "このフライトを選択",
-      "partner": "{brand}で見る"
-    },
-    "partnerLine": {
-      "hotel": "{brand}でほかの宿泊施設を比較",
-      "flight": "{brand}で航空券を比較",
-      "activity": "{brand}のツアー・アクティビティ",
-      "esim": "{brand}の旅行用モバイルデータ",
-      "insurance": "{brand}の旅行保険",
-      "transfer": "{brand}の空港送迎",
-      "airport_service": "{brand}のファストトラック・ラウンジ"
-    },
-    "opensNewTab": "（新しいタブで開きます）",
-    "deal": {
-      "ends": "{date}まで",
-      "code": "コード",
-      "copy": "コピー",
-      "copied": "コピーしました"
     }
   },
   "oauth": {

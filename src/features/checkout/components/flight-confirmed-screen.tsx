@@ -11,6 +11,7 @@ import { arrivalStay } from '@/features/checkout/lib/trip-next-steps';
 import { CheckoutToolbar } from './checkout-toolbar';
 import { DoneSteps, Fact, MONO, ReceiptActions, ReceiptPrintStyles, ReferenceBox, textBtn, useCopy } from './receipt-parts';
 import { SkeletonBar } from './skeleton-bar';
+import { TripLounges } from './trip-lounges';
 import { TripNextSteps } from './trip-next-steps';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { convertForDisplay } from '@/shared/lib/currency';
@@ -78,8 +79,9 @@ type CopyTarget = 'reference' | 'pnr';
 // The fare is one figure: the service fee is part of it, as the checkout's summary has it.
 //
 // Below: the trips button and, under it, the rest of the trip — a hotel where the flight lands and
-// a tee time there, which waits for the offer, the only thing that says which city that is. On a
-// phone the summary comes before that button, so the receipt reads through before the way out.
+// a tee time there, then the lounges at the airports it leaves from. They wait for the offer, the
+// only thing that says which city, airports and terminals those are. On a phone the summary comes
+// before that button, so the receipt reads through before the way out.
 export function FlightConfirmedScreen({
     palette, offer, loadingOffer, bookingId, pnr, origin, destination, departureDate, cabin,
     currency, total, adults, childPassengers, infants, passengers, contactEmail,
@@ -323,6 +325,7 @@ export function FlightConfirmedScreen({
                         </div>
 
                         {stay && <TripNextSteps palette={palette} stay={stay} adults={adults} childPassengers={childPassengers} />}
+                        {slices.length > 0 && <TripLounges palette={palette} slices={slices} />}
                     </div>
                 </div>
             </div>

@@ -36,6 +36,12 @@ interface FlightFiltersProps {
     priceCurrency?: string;
     /** Rendered as the handle on the panel's right edge when provided. */
     onCollapse?: () => void;
+    /**
+     * Cap the card to the window and scroll inside it, with a visible bar: the results sidebar,
+     * which pins below the search bar. Off, it is drawn at its full height, which is what the
+     * phone drawer wants: the drawer scrolls as one sheet.
+     */
+    scrollable?: boolean;
     className?: string;
 }
 
@@ -173,7 +179,7 @@ function CheckList({
  * live in `lib/filter-offers.ts`.
  */
 export function FlightFilters({
-    filters, onChange, onReset, allOffers = [], convert, priceCurrency, onCollapse, className,
+    filters, onChange, onReset, allOffers = [], convert, priceCurrency, onCollapse, scrollable = false, className,
 }: FlightFiltersProps) {
     const t = useTranslations('flights.filtersPanel');
     const tAll = useTranslations();
@@ -254,9 +260,14 @@ export function FlightFilters({
     return (
         <div className={cn('relative', className)}>
             <aside className={cn('w-full overflow-hidden rounded-[20px]', palette.panel)}>
-                {/* Scrolls once the sections outgrow the viewport, without a bar —
-                    on a panel this narrow it was mostly a seam. */}
-                <div className="no-scrollbar max-h-[calc(100dvh-7rem)] overflow-y-auto px-[18px] py-6">
+                {/* Full height unless `scrollable`. When it scrolls, the window
+                    less the sidebar's 96px pin and a 16px foot gap (7rem) is its
+                    height, and it sits 8px in from the card's top and bottom so the
+                    bar clears the rounded corners; its padding makes up the 24px. */}
+                <div className={cn(
+                    'px-[18px]',
+                    scrollable ? 'panel-scrollbar my-2 max-h-[calc(100dvh-7rem-16px)] overflow-y-auto py-4' : 'py-6',
+                )}>
                     <div className="flex items-center gap-2.5 px-1">
                         <SlidersHorizontal size={17} strokeWidth={1.75} className={cn('shrink-0', palette.icon)} />
                         <span className={cn('text-[17px]', palette.heading)}>{tAll('flights.results.filters')}</span>

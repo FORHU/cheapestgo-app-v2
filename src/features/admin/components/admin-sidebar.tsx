@@ -31,6 +31,7 @@ import {
     Flag,
     CalendarCheck,
     Scale,
+    Sofa,
 } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { BrandLogo } from '@/shared/components/BrandLogo';
@@ -88,6 +89,7 @@ const NAV_GROUPS = [
             { href: '/admin/stripe',       label: 'Stripe',       icon: CreditCard },
             { href: '/admin/duffel',       label: 'Duffel',       icon: Plane },
             { href: '/admin/travelgatex',  label: 'TravelgateX',  icon: Globe },
+            { href: '/admin/loungepair',   label: 'LoungePair',   icon: Sofa },
             { href: '/admin/mobile',       label: 'Mobile App',   icon: Smartphone },
             { href: '/admin/crons',        label: 'Crons',        icon: Clock },
         ],

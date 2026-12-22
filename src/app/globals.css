@@ -106,6 +106,15 @@ html[data-support-launcher] {
 }
 
 /*
+ * A bar of the page's own riding the foot of the screen: the lounge picked, on the lounges page
+ * (PickedLoungeBar), which marks <html> while it is there. The buttons that float over that corner,
+ * SupportWidget and BrandPreviewSwitcher, add this to their offset, or they would sit on its button.
+ */
+html[data-foot-bar] {
+  --foot-bar: 84px;
+}
+
+/*
  * The landing Journey before it knows its layout (Journey.tsx). Both are server-rendered; these
  * show the one this screen will get, so its first paint is the page it keeps. The queries are
  * `useStills`' (useJourneyProgress.ts): less motion asked for, or `SHORT_SCREEN_QUERY`.
@@ -144,6 +153,17 @@ body.map-immersive .app-shell {
 
 body.map-immersive .app-shell-main {
   padding-bottom: 0;
+}
+
+/*
+ * The footer the locale layout puts under every page. Under the map it was the one thing below a
+ * screen that does not scroll, so the page stood a footer taller than the window: a list scrolled
+ * down came back to a map scrolled by the footer's height, with the toolbar above the top of the
+ * window and `overflow: hidden` keeping it there. With it gone the page is the window, and there is
+ * no scroll left to carry over.
+ */
+body.map-immersive .app-footer {
+  display: none;
 }
 
 /*
@@ -187,6 +207,36 @@ html.dark body.flat-ground .flat-ground-strip {
 
   &::-webkit-scrollbar-thumb {
     background: rgba(156, 163, 175, 0.4);
+    border-radius: 999px;
+  }
+}
+
+/* A scroll bar meant to be seen: the filter card in the results sidebar, once its sections
+   outgrow the window. Thin and grey on a clear track, with room kept for it so the card's
+   contents do not shift when it appears. Chrome, Edge and Safari take the -webkit- rules: an
+   8px pill with a 2px clear border, no arrow buttons. `scrollbar-width` is kept to Firefox,
+   which has no -webkit- rules, because Chrome drops them once it sees it and draws its own
+   thin bar with arrows at both ends. */
+@utility panel-scrollbar {
+  scrollbar-gutter: stable;
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.6) transparent;
+  }
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.6);
+    background-clip: padding-box;
+    border: 2px solid transparent;
     border-radius: 999px;
   }
 }

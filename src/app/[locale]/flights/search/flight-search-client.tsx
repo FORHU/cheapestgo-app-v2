@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
@@ -17,8 +17,9 @@ import { BRAND, brandTheme } from '@/shared/lib/palette';
 import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
-import { TripRecommendations } from '@/features/recommendations/components/trip-recommendations';
-import { flightSearchRequest } from '@/features/recommendations/lib/build-request';
+import { RecommendedReferrals } from '@/features/referrals/components/recommended-referrals';
+import { flightReferralsVisible } from '@/shared/lib/features';
+import type { ReferralFlightsQuery } from '@/features/referrals/api/referral-flights.api';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
 import { FlightSearchTopBar } from '@/features/flights/components/flight-search-top-bar';
 import { PriceAlertButton } from '@/features/flights/components/PriceAlertButton';
@@ -31,57 +32,10 @@ import { convertForDisplay } from '@/shared/lib/currency';
 import { useLiveRates } from '@/shared/lib/use-live-rates';
 import type { FlightOffer } from '@/shared/types';
 import { FARE_GONE_PARAM, flightCheckoutQuery } from '@/features/flights/lib/flight-checkout-query';
+import { resolveIATA } from '@/features/flights/lib/resolve-iata';
 import { CURRENCIES } from '@/shared/components/common/CurrencySelector';
 import { useUserCurrency } from '@/shared/stores/search.store';
-
-// ─── City name → IATA code lookup ─────────────────────────────────────────────
-const CITY_TO_IATA: Record<string, string> = {
-    'manila': 'MNL', 'tokyo': 'NRT', 'osaka': 'KIX', 'seoul': 'ICN', 'busan': 'PUS',
-    'beijing': 'PEK', 'shanghai': 'PVG', 'hong kong': 'HKG', 'hongkong': 'HKG',
-    'taipei': 'TPE', 'singapore': 'SIN', 'bangkok': 'BKK', 'kuala lumpur': 'KUL',
-    'kl': 'KUL', 'bali': 'DPS', 'denpasar': 'DPS', 'jakarta': 'CGK',
-    'hanoi': 'HAN', 'ho chi minh': 'SGN', 'saigon': 'SGN', 'dubai': 'DXB',
-    'abu dhabi': 'AUH', 'doha': 'DOH', 'istanbul': 'IST', 'delhi': 'DEL',
-    'new delhi': 'DEL', 'mumbai': 'BOM', 'colombo': 'CMB', 'kathmandu': 'KTM',
-    'london': 'LHR', 'paris': 'CDG', 'amsterdam': 'AMS', 'frankfurt': 'FRA',
-    'munich': 'MUC', 'berlin': 'BER', 'rome': 'FCO', 'milan': 'MXP',
-    'madrid': 'MAD', 'barcelona': 'BCN', 'zurich': 'ZRH', 'vienna': 'VIE',
-    'athens': 'ATH', 'lisbon': 'LIS', 'brussels': 'BRU', 'copenhagen': 'CPH',
-    'stockholm': 'ARN', 'oslo': 'OSL', 'helsinki': 'HEL', 'prague': 'PRG',
-    'warsaw': 'WAW', 'budapest': 'BUD', 'new york': 'JFK', 'nyc': 'JFK',
-    'los angeles': 'LAX', 'la': 'LAX', 'san francisco': 'SFO', 'sf': 'SFO',
-    'chicago': 'ORD', 'miami': 'MIA', 'toronto': 'YYZ', 'vancouver': 'YVR',
-    'cancun': 'CUN', 'mexico city': 'MEX', 'sydney': 'SYD', 'melbourne': 'MEL',
-    'auckland': 'AKL', 'da nang': 'DAD', 'danang': 'DAD', 'phu quoc': 'PQC',
-};
-
-const IATA_RE = /^[A-Z]{3}$/;
-
-/**
- * An airport code, from whatever the URL happens to carry.
- *
- * Three shapes reach here, and only two were handled. The bare code comes from a deep
- * link; a bare city name comes from the landing page's curated links; and **"Clark (CRK)"**
- * comes from the search bar, which puts the airport picker's own display name in the URL
- * (`immersive-search-bar.tsx`, `origin: pickedOrigin?.name`).
- *
- * That third shape matched neither test, so every flight search started from the app's own
- * search bar refused with "tell us where you are flying from and to" — the one route into
- * the feature, closed. Deep links kept working, which is why it survived.
- *
- * The parenthesised code is read first: when a name carries one it is the authority, and
- * "London (LHR)" should not be able to resolve through the city table to anywhere else.
- */
-function resolveIATA(input: string): string | null {
-    const trimmed = input.trim();
-    const upper = trimmed.toUpperCase();
-    if (IATA_RE.test(upper)) return upper;
-
-    const tagged = /\(([A-Z]{3})\)/.exec(upper);
-    if (tagged) return tagged[1];
-
-    return CITY_TO_IATA[trimmed.toLowerCase()] ?? null;
-}
+import { useStickyTop } from '@/shared/hooks/useStickyTop';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -97,6 +51,10 @@ const PANEL_W = 280;
 const HANDLE_W = 42;
 const FILTER_SLIDE = { type: 'spring' as const, damping: 30, stiffness: 260, mass: 0.7 };
 const PANEL_FADE = { duration: 0.18 };
+/** Where the sidebar pins below the sticky search bar, and the gap it keeps above
+ *  the window's foot when it is too tall to pin there whole. */
+const SIDEBAR_TOP = 96;
+const SIDEBAR_FOOT_GAP = 16;
 
 /**
  * The page ground — slate-100, as the hotel list view has it, or the landing canvas in the dark — painted on the
@@ -233,6 +191,7 @@ export function FlightSearchClient() {
     // Filter state
     const [filters, setFilters] = useState<FlightFilterState>(DEFAULT_FLIGHT_FILTERS);
     const [filtersCollapsed, setFiltersCollapsed] = useState(false);
+    const sidebar = useStickyTop(SIDEBAR_TOP, SIDEBAR_FOOT_GAP);
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     // allOffers holds the unfiltered list (used to populate the filter panel)
     const [allOffers, setAllOffers] = useState<FlightOffer[]>([]);
@@ -513,37 +472,37 @@ export function FlightSearchClient() {
     // "Seoul (ICN)" from the search bar reads as "Seoul" in "Flights to …"; a bare code stays a code.
     const destinationCity = params.destination.replace(/\s*\([A-Z]{3}\)\s*$/, '') || params.destination;
 
-    const locale = useLocale();
     /**
-     * Grokbot's request, once the fares are in. Prices go in the currency the cards print
-     * (`shownCurrency`); a fare the page cannot show in it yet is left out.
+     * The same search for the "Recommended Referrals" section: the route this search resolved, its
+     * dates, travellers and cabin exactly as Duffel is asked, and the currency the cards print in.
+     * Asked as the page runs the search, beside Duffel and never waiting for it; none when the
+     * route cannot be resolved, which the search refuses too.
      */
-    const recsRequest = useMemo(() => (state.status !== 'success' ? null : flightSearchRequest({
-        destinationCity,
-        destinationIata: resolveIATA(params.destination),
-        originIata:      resolveIATA(params.origin),
-        departDate:      params.departure,
-        returnDate:      params.tripType === 'round-trip' ? params.returnDate : undefined,
-        adults:          params.adults,
-        children:        params.children,
-        currency:        shownCurrency,
-        locale,
-        offers:          allOffers,
-        priceOf: (offer) => {
-            const shown = convertForDisplay(offer.price.total, offer.price.currency, userCurrency);
-            return shown.currency === shownCurrency ? shown.amount : null;
-        },
-    })), [
-        state.status, destinationCity, params.destination, params.origin, params.departure,
-        params.tripType, params.returnDate, params.adults, params.children,
-        shownCurrency, userCurrency, locale, allOffers,
+    const referralQuery = useMemo<ReferralFlightsQuery | null>(() => {
+        const origin = resolveIATA(params.origin);
+        const destination = resolveIATA(params.destination);
+        if (!origin || !destination || origin === destination) return null;
+        return {
+            origin,
+            destination,
+            departureDate: params.departure,
+            returnDate:    params.returnDate || null,
+            adults:        params.adults,
+            children:      params.children,
+            infants:       params.infants,
+            cabinClass:    params.cabin,
+            currency:      userCurrency,
+        };
+    }, [
+        params.origin, params.destination, params.departure, params.returnDate,
+        params.adults, params.children, params.infants, params.cabin, userCurrency,
     ]);
 
-    /** An own flight picked from the strip goes through its card's select: the fare is re-checked first. */
-    const pickFlight = useCallback((offerId: string) => {
-        const offer = allOffers.find((o) => o.offerId === offerId);
-        if (offer) void handleSelect(offer);
-    }, [allOffers, handleSelect]);
+    /** The same trip's two ends, for the lounges each flight card offers. */
+    const loungeRoute = useMemo(
+        () => referralQuery && { origin: referralQuery.origin, destination: referralQuery.destination },
+        [referralQuery],
+    );
 
     const failed = state.status === 'timeout' || state.status === 'error';
 
@@ -619,6 +578,8 @@ export function FlightSearchClient() {
                     {state.status === 'error' && (
                         <div className="flex justify-center py-10"><ErrorBanner message={state.message} /></div>
                     )}
+                    {/* The partner's fares still stand when the airlines could not answer. */}
+                    {failed && flightReferralsVisible() && <RecommendedReferrals query={referralQuery} className="mt-2" />}
 
                     {!failed && (
                         <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
@@ -635,7 +596,11 @@ export function FlightSearchClient() {
                                 animate={{ width: filtersCollapsed ? HANDLE_W : PANEL_W }}
                                 transition={FILTER_SLIDE}
                             >
-                                <div className="sticky top-24">
+                                {/* The panel caps itself to the window and scrolls
+                                    inside (`scrollable`), so it always fits and pins at
+                                    SIDEBAR_TOP; `useStickyTop` only matters if it ever
+                                    grows past the window again. */}
+                                <div ref={sidebar.ref} className="sticky" style={{ top: sidebar.top }}>
                                     <AnimatePresence initial={false} mode="wait">
                                         {filtersCollapsed ? (
                                             <motion.button
@@ -661,7 +626,7 @@ export function FlightSearchClient() {
                                                 transition={PANEL_FADE}
                                                 style={{ width: PANEL_W }}
                                             >
-                                                <FlightFilters {...panelProps} onCollapse={() => setFiltersCollapsed(true)} />
+                                                <FlightFilters {...panelProps} scrollable onCollapse={() => setFiltersCollapsed(true)} />
                                             </motion.div>
                                         )}
                                     </AnimatePresence>
@@ -721,7 +686,6 @@ export function FlightSearchClient() {
                                     </div>
                                 )}
 
-                                <TripRecommendations request={recsRequest} onFlightPick={pickFlight} className="mb-4" />
                                 {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
                                         <h3 className="font-medium text-slate-900 dark:text-white">{tAll('flights.results.noMatch')}</h3>
@@ -742,8 +706,13 @@ export function FlightSearchClient() {
                                         checkingOfferId={revalidating}
                                         highlights={highlights}
                                         skeletonCount={8}
+                                        loungeRoute={loungeRoute}
+                                        loungesSearch={searchQuery}
                                     />
                                 )}
+                                {/* Under the flight offers, and apart from them: their sort and
+                                    filters never reach it, and its offers never join theirs. */}
+                                {flightReferralsVisible() && <RecommendedReferrals query={referralQuery} className="mt-8" />}
                             </div>
                         </div>
                     )}
