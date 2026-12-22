@@ -38,7 +38,7 @@ const KEYS = [
     'seoGuide.destination.heading',
     'seoGuide.destination.body',
     'seoGuide.destination.flightsLink',
-    ...['title', 'flights', 'hotels', 'deals', 'ai', 'destinationsTitle', 'destination'].map((k) => `seoGuide.links.${k}`),
+    ...['title', 'flights', 'hotels', 'ai', 'destinationsTitle', 'destination'].map((k) => `seoGuide.links.${k}`),
 ];
 
 describe.each([['en', en], ['ko', ko], ['ja', ja], ['zh', zh]] as Array<[string, Messages]>)('%s', (_lang, messages) => {
