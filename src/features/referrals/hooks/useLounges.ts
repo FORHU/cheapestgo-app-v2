@@ -15,7 +15,7 @@ export const CLIENT_TIMEOUT_MS = 10_000;
  */
 export const KEEP_MS = 4 * 60_000;
 
-/** An airport with lounges, and which way the traveller leaves it. */
+/** An airport with offers, and which part of the trip they are for. */
 export interface LoungeGroup extends AirportLounges {
     leg: LoungeLeg;
 }
@@ -27,22 +27,26 @@ export type LoungesState =
     | { status: 'hidden' };
 
 /**
- * The lounges at the airports a trip leaves from (`loungeAirports`), for the "Airport lounges"
- * section, on the trip `route` describes. Asked once per trip and again every KEEP_MS while the page
- * is looked at (on return, when it was not), so no price on it is older than LoungePair allows. A
- * failure is logged and hides the section, prices already shown too; it is not retried, and it is
- * never an error the traveller sees. Where lounges are not shown (`loungesVisible`) nothing is asked.
+ * The offers at the trip's airports, for the "Airport lounges" section, on the trip `route`
+ * describes: `airports` in the order the page shows them, an `arrival` leg asked about as where the
+ * trip lands, the others as where it leaves from. Asked once per trip and again every KEEP_MS while
+ * the page is looked at (on return, when it was not), so no price on it is older than LoungePair
+ * allows. A failure is logged and hides the section, prices already shown too; it is not retried,
+ * and it is never an error the traveller sees. Where lounges are not shown (`loungesVisible`)
+ * nothing is asked.
  */
 export function useLounges(airports: LoungeAirport[], route: LoungeRoute | null): LoungesState {
-    const codes = airports.map(a => a.code);
-    const enabled = codes.length > 0 && loungesVisible();
+    const departing = airports.filter(a => a.leg !== 'arrival').map(a => a.code);
+    const landing = airports.filter(a => a.leg === 'arrival').map(a => a.code);
+    // api-v2 answers where a trip lands only beside where it leaves from, which every page has.
+    const enabled = departing.length > 0 && loungesVisible();
     const answer = useQuery({
-        queryKey: ['lounges', codes, route?.origin, route?.destination],
+        queryKey: ['lounges', departing, landing, route?.origin, route?.destination],
         queryFn: async () => {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
             try {
-                return await fetchLounges(codes, route, controller.signal);
+                return await fetchLounges({ airports: departing, arrivals: landing, route }, controller.signal);
             } catch (err) {
                 console.warn('[lounges] airport lounges unavailable', err);
                 throw err;
@@ -62,7 +66,8 @@ export function useLounges(airports: LoungeAirport[], route: LoungeRoute | null)
     if (!enabled || answer.isError) return { status: 'hidden' };
     if (answer.isPending) return { status: 'loading' };
     const groups = airports.flatMap((a): LoungeGroup[] => {
-        const found = answer.data.airports?.find(g => g.airport === a.code);
+        const list = (a.leg === 'arrival' ? answer.data.arrivals : answer.data.airports) ?? [];
+        const found = list.find(g => g.airport === a.code);
         return found && found.lounges.length > 0 ? [{ ...found, leg: a.leg }] : [];
     });
     return groups.length > 0 ? { status: 'ready', groups } : { status: 'hidden' };

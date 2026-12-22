@@ -20,8 +20,11 @@ export function withLoungePairRef(link: string, brandName: string | null | undef
     return url.toString();
 }
 
-/** Which way the traveller leaves an airport: on the way out, or on the way home. */
-export type LoungeLeg = 'outbound' | 'return';
+/**
+ * Which part of the trip an airport's offers are for: flying out, landing, or flying home. Only the
+ * flight search page asks about landing (`searchLoungeAirports`).
+ */
+export type LoungeLeg = 'outbound' | 'arrival' | 'return';
 
 export interface LoungeAirport {
     code: string;
@@ -40,4 +43,18 @@ export function loungeAirports(
     const airports: LoungeAirport[] = [{ code: query.origin, leg: 'outbound' }];
     if (query.returnDate && query.destination !== query.origin) airports.push({ code: query.destination, leg: 'return' });
     return airports;
+}
+
+/**
+ * The airports the "Airport lounges" section under the flight results shows, in trip order: the
+ * origin, the destination as the trip lands there, and on a round trip the destination again, which
+ * the return leaves from. No search, no airports.
+ */
+export function searchLoungeAirports(
+    query: Pick<ReferralFlightsQuery, 'origin' | 'destination' | 'returnDate'> | null,
+): LoungeAirport[] {
+    if (!query) return [];
+    const [out, ...home] = loungeAirports(query);
+    if (query.destination === query.origin) return [out];
+    return [out, { code: query.destination, leg: 'arrival' }, ...home];
 }

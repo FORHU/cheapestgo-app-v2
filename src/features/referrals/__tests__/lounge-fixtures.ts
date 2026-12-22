@@ -4,6 +4,7 @@ import type { AirportLounges, Lounge, LoungesResponse } from '../api/lounges.api
 export const loungeAt = (code: string, n: number, over: Partial<Lounge> = {}): Lounge => ({
     id: `${code}-${n}`,
     name: `Lounge ${n}`,
+    kind: 'lounge',
     terminal: `Terminal ${n}`,
     location: n === 1 ? 'Airside, near gate 11' : null,
     image: n === 1 ? 'https://images.loungepair.com/1.jpg' : null,
@@ -20,4 +21,4 @@ export const airport = (code: string, city: string | null, count: number): Airpo
 });
 
 export const answer = (...airports: AirportLounges[]): LoungesResponse =>
-    ({ airports, partner: 'loungepair', mode: 'mock' });
+    ({ airports, arrivals: [], partner: 'loungepair', mode: 'mock' });

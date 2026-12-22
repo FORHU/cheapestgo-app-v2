@@ -58,6 +58,28 @@ describe('useLounges', () => {
         await waitFor(() => expect(result.current).toEqual({ status: 'hidden' }));
     });
 
+    it('asks for the airport the trip lands at apart, and answers it in its place in the trip', async () => {
+        api.post.mockResolvedValue({ ...answer(airport('MNL', 'Manila', 1), airport('ICN', 'Seoul', 2)), arrivals: [airport('ICN', 'Seoul', 1)] });
+        const { result } = renderLounges([
+            { code: 'MNL', leg: 'outbound' }, { code: 'ICN', leg: 'arrival' }, { code: 'ICN', leg: 'return' },
+        ]);
+        await waitFor(() => expect(result.current.status).toBe('ready'));
+        expect(api.post).toHaveBeenCalledWith(
+            '/referrals/lounges', { airports: ['MNL', 'ICN'], arrivals: ['ICN'], route: ROUTE }, expect.objectContaining({ signal: expect.any(AbortSignal) }),
+        );
+        const groups = result.current.status === 'ready' ? result.current.groups : [];
+        expect(groups.map(g => [g.airport, g.leg, g.lounges.length])).toEqual([
+            ['MNL', 'outbound', 1], ['ICN', 'arrival', 1], ['ICN', 'return', 2],
+        ]);
+    });
+
+    it('takes an answer without arrivals for none', async () => {
+        api.post.mockResolvedValue({ airports: [airport('MNL', 'Manila', 1)], partner: 'loungepair', mode: 'mock' });
+        const { result } = renderLounges([{ code: 'MNL', leg: 'outbound' }, { code: 'ICN', leg: 'arrival' }]);
+        await waitFor(() => expect(result.current.status).toBe('ready'));
+        expect(result.current).toEqual({ status: 'ready', groups: [{ ...airport('MNL', 'Manila', 1), leg: 'outbound' }] });
+    });
+
     it('is hidden, and says why in the console, when api-v2 fails', async () => {
         api.post.mockRejectedValue(new Error('offline'));
         const { result } = renderLounges(ROUND_TRIP);
