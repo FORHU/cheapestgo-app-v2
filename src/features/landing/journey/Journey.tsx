@@ -167,27 +167,29 @@ export function Journey({
                         direction, so the hero comes apart as the next section arrives
                         instead of dimming in place. `heroOut` follows the same scroll
                         position as the snap's glide, so it plays out during the jump. */}
-                    <p
-                        className="text-[11px] tracking-[0.4em] text-white/55 uppercase will-change-transform"
-                        style={{ transform: `translateY(${-heroOut * 36}px)` }}
-                    >
-                        {tAll('landing.journey.hero.kicker')}
-                    </p>
-                    {/* Edge-to-edge and uppercase rather than our usual italic-lead-word
-                        treatment — the hero is the one place that reads as a statement
-                        rather than a stage being introduced, so it earns its own voice. */}
-                    <h1 className="mt-6 w-full text-5xl leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl">
+                    {/* The kicker is part of the headline, so the page's one H1 names what is sold
+                        — "cheapest flights and hotels" — and not only the slogan under it. It looks
+                        and moves exactly as the separate line above the headline did. */}
+                    <h1 className="w-full font-bold tracking-tight text-white uppercase">
                         <span
-                            className="block will-change-transform"
-                            style={{ transform: `translate(${-heroOut * 64}px, ${-heroOut * 70}px)` }}
+                            className="block text-[11px] font-normal tracking-[0.4em] text-white/55 will-change-transform"
+                            style={{ transform: `translateY(${-heroOut * 36}px)` }}
                         >
-                            {tAll('landing.journey.hero.titleLine1')}
+                            {tAll('landing.journey.hero.kicker')}
                         </span>
-                        <span
-                            className="block will-change-transform"
-                            style={{ transform: `translate(${heroOut * 64}px, ${-heroOut * 110}px)` }}
-                        >
-                            {tAll('landing.journey.hero.titleLine2')}
+                        <span className="mt-6 block text-5xl leading-[0.9] sm:text-7xl lg:text-8xl">
+                            <span
+                                className="block will-change-transform"
+                                style={{ transform: `translate(${-heroOut * 64}px, ${-heroOut * 70}px)` }}
+                            >
+                                {tAll('landing.journey.hero.titleLine1')}
+                            </span>
+                            <span
+                                className="block will-change-transform"
+                                style={{ transform: `translate(${heroOut * 64}px, ${-heroOut * 110}px)` }}
+                            >
+                                {tAll('landing.journey.hero.titleLine2')}
+                            </span>
                         </span>
                     </h1>
                     <p

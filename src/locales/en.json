@@ -1093,7 +1093,7 @@
     },
     "journey": {
       "hero": {
-        "kicker": "Hotels · Flights · Golf",
+        "kicker": "Cheapest flights & hotels",
         "titleLine1": "One search.",
         "titleLine2": "Every way to go.",
         "subtitle": "Skip the surprise fees. Chase the sunsets.",
@@ -2354,16 +2354,19 @@
       "q3": "Is CheapestGo free to use?",
       "a3": "Yes, searching and comparing prices on CheapestGo is completely free. You only pay when you book.",
       "q4": "What currencies does CheapestGo support?",
-      "a4": "CheapestGo supports multiple currencies and automatically converts prices based on your preference so you can always see costs in your local currency."
+      "a4": "CheapestGo supports multiple currencies and automatically converts prices based on your preference so you can always see costs in your local currency.",
+      "q5": "What is an AI OTA?",
+      "a5": "An AI OTA is an online travel agency you can talk to. On CheapestGo you describe the trip in your own words, and the AI travel assistant finds and prices flights and hotels that fit, which you then book like any other search."
     },
-    "homeTitle": "Compare Cheap Hotels and Flights",
-    "homeDescription": "Compare hotel rates and airfares side by side. Find the cheapest hotels and flights available for your travel dates, then book your trip.",
-    "staysTitle": "Compare cheap hotels",
-    "staysDescription": "Search by destination and dates to find the cheapest hotels available for your stay. Compare room types and nightly rates before you book.",
-    "flightsTitle": "Compare cheap flights",
-    "flightsDescription": "Choose your airports and travel dates to compare airfares and find the cheapest flights for your route.",
+    "homeTitle": "Cheapest Flights & Hotels: Compare and Book",
+    "homeDescription": "Find the cheapest flights and hotels in one search. Compare airfares and hotel rates with every fee included, add a flight to your hotel for a bundle discount, or ask the AI travel assistant to plan the trip.",
+    "staysTitle": "Find the cheapest hotels",
+    "staysDescription": "Pick a destination and dates to compare hotel rates and book the cheapest hotel for your stay, with every fee shown before you book.",
+    "flightsTitle": "Find the cheapest flights",
+    "flightsDescription": "Pick your airports and dates to compare airfares across airlines and book the cheapest flight for your route, with taxes and fees included.",
     "legalTitle": "Legal and booking policies",
-    "legalDescription": "Read our booking terms, privacy policy, cookie policy, and refund and cancellation rules."
+    "legalDescription": "Read our booking terms, privacy policy, cookie policy, and refund and cancellation rules.",
+    "aiDescription": "Describe your trip and the CheapestGo AI travel assistant finds and prices the flights and hotels that fit your dates and budget."
   },
   "theme": {
     "switchToDark": "Switch to dark mode",
@@ -2962,8 +2965,8 @@
     "singular": "Destination",
     "plural": "Destinations",
     "hotelsAvailableFor": "Hotels available for {from} — {to}",
-    "metaDescription": "Compare hotel prices in {place} and find a stay that fits your dates and budget.",
-    "metaTitle": "Hotels in {place}"
+    "metaDescription": "Compare the cheapest hotels in {place} for your dates. Nightly rates include every fee, so you can book the best price in a few steps.",
+    "metaTitle": "Cheap hotels in {place}"
   },
   "documents": {
     "status": {
@@ -3343,5 +3346,104 @@
     "invalidTitle": "Nothing to approve",
     "invalidSubtitle": "This page opens during sign-in from a partner site. There is no request waiting right now.",
     "goHome": "Go to the homepage"
+  },
+  "seoGuide": {
+    "faqTitle": "Frequently asked questions",
+    "home": {
+      "heading": "Cheapest flights and hotels, compared in one search",
+      "intro": "CheapestGo compares airfares and hotel rates for your dates and shows the full price before you book, with taxes and our service fee already included. Search flights, hotels or both, or describe the trip to our AI travel assistant.",
+      "sections": {
+        "flights": {
+          "title": "Cheapest flights",
+          "body": "Compare one-way and round-trip fares across airlines, sorted by what you actually pay. Taxes and fees are in the fare you see, so the cheapest flight on the list is the cheapest one to book."
+        },
+        "hotels": {
+          "title": "Cheapest hotels",
+          "body": "Compare nightly rates for hotels, apartments and unique stays from global suppliers. Every fee is shown before you book, so you can compare hotels on the real price."
+        },
+        "bundle": {
+          "title": "Cheap flights and hotels together",
+          "body": "Book your hotel, then add a flight to the same trip. A bundle discount is applied at checkout when you book the flight with your hotel."
+        },
+        "ai": {
+          "title": "An AI travel assistant, built in",
+          "body": "CheapestGo is an AI-native online travel agency. Tell the AI travel assistant where you want to go, when and your budget, and it finds and prices flights and hotels that fit, ready to book."
+        }
+      }
+    },
+    "flights": {
+      "heading": "How to find the cheapest flights",
+      "intro": "Choose your airports and dates above, and CheapestGo compares fares across airlines for your route. A few habits help you pay less.",
+      "sections": {
+        "compare": {
+          "title": "Compare the full fare",
+          "body": "Fares include taxes and fees and are sorted by price, so the cheapest flight is at the top. Sort by fastest when time matters more than money."
+        },
+        "flexible": {
+          "title": "Be flexible with dates",
+          "body": "Midweek departures and dates outside school holidays are often cheaper. Try a few days either side of your plan before you book."
+        },
+        "nearby": {
+          "title": "Check nearby airports",
+          "body": "Cities with more than one airport, such as Tokyo, Osaka and Bangkok, can have very different fares for the same trip. Search each one."
+        },
+        "bundle": {
+          "title": "Add a hotel",
+          "body": "Booking a hotel for the same trip? Book the hotel first, then add your flight, and a bundle discount is applied at checkout."
+        }
+      },
+      "faq": {
+        "q1": "When is the cheapest time to book a flight?",
+        "a1": "There is no single best day. Fares change with demand, and on popular routes they tend to rise as the travel date gets close, so compare a few dates and book when you see a fare you are happy with.",
+        "q2": "Are taxes and fees included in the fare?",
+        "a2": "Yes. The fare you see already includes taxes and the CheapestGo service fee, so there are no hidden fees at checkout.",
+        "q3": "Can I book a one-way flight?",
+        "a3": "Yes. Choose one-way or round-trip when you start your search."
+      }
+    },
+    "stays": {
+      "heading": "How to find the cheapest hotels",
+      "intro": "Pick your destination and dates above, and CheapestGo compares hotel rates for your stay. Here is how to get the best price.",
+      "sections": {
+        "compare": {
+          "title": "Compare the real price",
+          "body": "Rates are shown per night with every fee included, so you can compare hotels fairly and see the total before you pay."
+        },
+        "area": {
+          "title": "Search by area",
+          "body": "Use the map to compare hotels in the neighborhood you want. A cheaper hotel far from where you need to be can cost more once you add travel."
+        },
+        "cancel": {
+          "title": "Check the cancellation terms",
+          "body": "The cheapest rate is sometimes non-refundable. Each room shows its cancellation terms, so you can choose between the lowest price and more flexibility."
+        },
+        "bundle": {
+          "title": "Add a flight",
+          "body": "Once your hotel is booked, add a flight to the same trip and a bundle discount is applied at checkout."
+        }
+      },
+      "faq": {
+        "q1": "Is the hotel price per night or for the whole stay?",
+        "a1": "Search results show the price per night. The total for your stay, with taxes and fees, is shown before you pay.",
+        "q2": "Can I book apartments and other stays, not only hotels?",
+        "a2": "Yes. CheapestGo lists hotels, apartments and unique stays from global suppliers.",
+        "q3": "Can I cancel my hotel booking?",
+        "a3": "It depends on the rate you choose. Each room shows whether it is refundable and until when, and you can manage the booking from Trips."
+      }
+    },
+    "destination": {
+      "heading": "Cheapest hotels in {place}",
+      "body": "Compare hotel rates in {place}, {country}, for your dates. CheapestGo shows the nightly rate with every fee included, so you can find the cheapest hotel in {place} and book it in a few steps.",
+      "flightsLink": "Search cheap flights"
+    },
+    "links": {
+      "title": "Plan your trip",
+      "flights": "Cheapest flights",
+      "hotels": "Cheapest hotels",
+      "deals": "Travel deals",
+      "ai": "AI travel assistant",
+      "destinationsTitle": "Cheap hotels in popular destinations",
+      "destination": "Hotels in {place}"
+    }
   }
 }

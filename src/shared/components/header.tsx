@@ -65,9 +65,11 @@ const HeaderContent = () => {
           <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
             {/* The brand's logo (`BrandProfile.wordmark`): 28px in the phone's 44px bar, 32px —
                 the landing header's — in the 56px one. */}
-            <h1>
+            {/* Not a heading. It was an <h1> on every page, so each page opened with a second H1
+                reading only the brand name ahead of the one that says what the page is about. */}
+            <span className="flex items-center">
               <BrandLogo art={art} alt={brandName} height={32} className="h-7 md:h-8" />
-            </h1>
+            </span>
           </Link>
 
           {/* Navigation Items*/}
