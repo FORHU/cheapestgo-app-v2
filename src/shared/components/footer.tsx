@@ -12,7 +12,7 @@ import { BRAND } from '@/shared/lib/palette';
  * page and a white strip everywhere else in the light theme — two footers, as far as a visitor
  * could tell. It is now the landing page's on every page, whatever the theme.
  *
- * `site-footer` (globals.css): below `lg` the app shell keeps a gutter under the page for the
+ * `reach-nav-gutter` (globals.css): below `lg` the app shell keeps a gutter under the page for the
  * bottom nav, and the footer reaches down over it, or the gutter shows the light app background
  * as a pale band under the dark footer.
  */
@@ -21,7 +21,7 @@ const FooterContent = () => {
     // The landing page draws this same footer itself, inside its own canvas.
     if (pathname === '/') return null;
     return (
-        <div className="site-footer" style={{ background: BRAND.canvas }}>
+        <div className="reach-nav-gutter" style={{ background: BRAND.canvas }}>
             <LandingFooter />
         </div>
     );

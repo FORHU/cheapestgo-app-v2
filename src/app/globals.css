@@ -134,11 +134,11 @@ html[data-support-launcher] {
   }
 }
 
-/* The shared footer (shared/components/footer.tsx) reaches down over the app shell's bottom-nav
+/* The shared footer (shared/components/footer.tsx) and the landing page reach down over the app shell's bottom-nav
    gutter, the same amount `.app-shell-main` pads by below `lg` (src/app/layout.tsx), so no pale
    band of the app background shows under it on a phone. */
 @media (max-width: 1023.98px) {
-  .site-footer {
+  .reach-nav-gutter {
     margin-bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 96px + var(--fab-clear, 0px)));
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px + var(--fab-clear, 0px));
   }
