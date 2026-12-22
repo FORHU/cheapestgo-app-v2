@@ -65,8 +65,8 @@ new fields on our `Lounge`:
 `safeLounges` (normalize.ts) keeps a known `kind` and `access`. An offer with an unknown `kind` is dropped,
 and a missing `access` becomes `departures`.
 
-The mock provider gets, per airport, one arrivals-only lounge, one lounge for both, one spa and one sleep
-pod, so every row can be seen locally.
+The mock provider gets a spa and a sleep pod at Manila, and an arrivals-only lounge and one for both at
+Seoul Incheon, so every row can be seen locally on a Manila–Seoul search.
 
 ### The request and the answer
 
@@ -85,7 +85,7 @@ The answer is `{ airports, arrivals, partner, mode }`:
 - Both lists are cheapest first, unpriced last, across kinds (the page splits them by kind). The
   domestic/international filter applies to both: an `International Arrivals` lounge is only for someone
   landing on an international flight.
-- `access` is not sent to the page. The list an offer is in says it.
+- `access` goes along too, but the page does not use it: the list an offer is in says it.
 
 ### Cache and load
 
@@ -117,8 +117,8 @@ No change. An airport that fails gets an empty list in both, and is logged. The 
 - `loungeAirports(query)` keeps its meaning (where the trip leaves from), because the compare page uses it to
   decide which airports it accepts.
 - `searchLoungeAirports(query)` (new): in trip order, the origin (`outbound`), the destination (`arrival`)
-  and, on a round trip, the destination again (`return`). None without a search, or when origin and
-  destination are the same.
+  and, on a round trip, the destination again (`return`). None without a search; the origin alone when
+  origin and destination are the same.
 - The flight confirmation and My Trips keep `bookedDepartures`. No landing row there (see Not included).
 
 ### The section under the flight results
