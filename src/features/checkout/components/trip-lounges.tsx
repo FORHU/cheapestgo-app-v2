@@ -3,7 +3,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import type { Palette } from '@/features/checkout/lib/palette';
-import { AirportGroup } from '@/features/referrals/components/airport-lounges';
+import { AirportGroup, loungesTitleKey } from '@/features/referrals/components/airport-lounges';
 import { useBookedLounges } from '@/features/referrals/hooks/useBookedLounges';
 import { bookedDepartures } from '@/features/referrals/lib/booked-lounges';
 import { REFERRAL_PARTNERS } from '@/features/referrals/lib/partners';
@@ -28,7 +28,7 @@ export function TripLounges({ palette, slices }: { palette: Palette; slices: Nor
         // Past a hairline, as "Complete your trip" above it is, with the same heading.
         <section className="no-print" aria-labelledby="trip-lounges-title" style={{ marginTop: 36, paddingTop: 24, borderTop: `1px solid ${palette.hairline}` }}>
             <h2 id="trip-lounges-title" style={{ fontSize: 15, fontWeight: 600, color: palette.title, margin: 0 }}>
-                {t('title')}
+                {t(loungesTitleKey(groups.map(g => g.group)))}
             </h2>
             <p style={{ fontSize: 13, color: palette.muted, margin: '2px 0 18px' }}>
                 {t('disclaimer', { partner: REFERRAL_PARTNERS.loungepair.name })}

@@ -132,4 +132,11 @@ describe('the lounges on the flight confirmation', () => {
         await screen.findByRole('region', { name: ko.flights.lounges.title });
         expect(screen.getByText(/터미널 3/)).toBeInTheDocument();
     });
+
+    it('is "Airport lounges and more" when an airport has more than lounges, a row each', async () => {
+        lounges({ ...airport('MNL', 'Manila', 0), lounges: [loungeAt('MNL', 1), loungeAt('MNL', 2, { kind: 'spa' })] });
+        renderWithIntl(<TripLounges palette={palette} slices={[[leg('MNL', 'SIN')]]} />);
+        await screen.findByRole('region', { name: 'Airport lounges and more' });
+        expect(screen.getAllByRole('heading', { level: 4 }).map(h => h.textContent)).toEqual(['Lounges', 'Spas']);
+    });
 });

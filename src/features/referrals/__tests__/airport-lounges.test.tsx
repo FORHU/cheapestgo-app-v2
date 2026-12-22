@@ -5,8 +5,8 @@ import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import { airport, answer, loungeAt } from './lounge-fixtures';
 
 /**
- * "Airport lounges" under the flight results: LoungePair's lounges at each airport the trip leaves
- * from, every one as a photo card, each opening LoungePair through our redirect page
+ * "Airport lounges" under the flight results: LoungePair's offers at each airport the trip leaves
+ * from and lands at, a row per kind, every one as a photo card, each opening LoungePair through our redirect page
  * (which adds the brand's tag). Not there at all while loading, without lounges, or when api-v2
  * fails.
  */
@@ -46,13 +46,57 @@ beforeEach(() => {
 afterEach(() => warn.mockRestore());
 
 describe('the Airport lounges section', () => {
-    it('asks api-v2 for the airports the trip leaves from, saying where it goes', async () => {
+    it('asks api-v2 for the airports the trip leaves from and lands at, saying where it goes', async () => {
         api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 2)));
         renderWithIntl(<AirportLounges query={ROUND_TRIP} />);
         await screen.findByRole('region', { name: 'Airport lounges' });
         expect(api.post).toHaveBeenCalledWith(
-            '/referrals/lounges', { airports: ['MNL', 'ICN'], route: { origin: 'MNL', destination: 'ICN' } }, expect.anything(),
+            '/referrals/lounges',
+            { airports: ['MNL', 'ICN'], arrivals: ['ICN'], route: { origin: 'MNL', destination: 'ICN' } },
+            expect.anything(),
         );
+    });
+
+    it('puts what serves arrivals between the way out and the way home, with nothing to compare there', async () => {
+        api.post.mockResolvedValue({ ...answer(airport('MNL', 'Manila', 2), airport('ICN', 'Seoul', 2)), arrivals: [airport('ICN', 'Seoul', 2)] });
+        renderWithIntl(<AirportLounges query={ROUND_TRIP} search="origin=MNL&destination=ICN" />);
+        await screen.findByRole('region', { name: 'Airport lounges' });
+        expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual([
+            'Flying out of Manila (MNL)', 'Landing in Seoul (ICN)', 'Flying home from Seoul (ICN)',
+        ]);
+        expect(screen.getAllByRole('link', { name: /^Compare lounges at/ }).map(l => l.getAttribute('aria-label'))).toEqual([
+            'Compare lounges at Manila (MNL)', 'Compare lounges at Seoul (ICN)',
+        ]);
+    });
+
+    it('shows where a one-way trip lands, and reports a click there as an arrival', async () => {
+        api.post.mockResolvedValue({ ...answer(airport('MNL', 'Manila', 1)), arrivals: [{ ...airport('ICN', 'Seoul', 0), lounges: [loungeAt('ICN', 7)] }] });
+        renderWithIntl(<AirportLounges query={ONE_WAY} />);
+        await screen.findByRole('region', { name: 'Airport lounges' });
+        expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual([
+            'Flying out of Manila (MNL)', 'Landing in Seoul (ICN)',
+        ]);
+        fireEvent.click(screen.getByRole('link', { name: /Lounge 7/ }));
+        expect(window.dataLayer).toEqual([expect.objectContaining({ airport: 'ICN', leg: 'arrival', kind: 'lounge', position: 1 })]);
+    });
+
+    it('splits an airport into a row per kind, lounges first, and calls the section "and more"', async () => {
+        api.post.mockResolvedValue(answer({
+            ...airport('MNL', 'Manila', 0),
+            lounges: [loungeAt('MNL', 1, { kind: 'spa' }), loungeAt('MNL', 2), loungeAt('MNL', 3, { kind: 'sleep' }), loungeAt('MNL', 4)],
+        }));
+        renderWithIntl(<AirportLounges query={ONE_WAY} />);
+        await screen.findByRole('region', { name: 'Airport lounges and more' });
+        expect(screen.getAllByRole('heading', { level: 4 }).map(h => h.textContent)).toEqual(['Lounges', 'Spas', 'Sleep pods']);
+        expect(screen.getAllByRole('link', { name: /Lounge \d/ }).map(a => a.getAttribute('title')))
+            .toEqual(['Lounge 2', 'Lounge 4', 'Lounge 1', 'Lounge 3']);
+    });
+
+    it('has no kind headings where there are only lounges', async () => {
+        api.post.mockResolvedValue(answer(airport('MNL', 'Manila', 2)));
+        renderWithIntl(<AirportLounges query={ONE_WAY} />);
+        await screen.findByRole('region', { name: 'Airport lounges' });
+        expect(screen.queryAllByRole('heading', { level: 4 })).toEqual([]);
     });
 
     it('groups the lounges by airport, in trip order, saying which way the traveller is flying', async () => {

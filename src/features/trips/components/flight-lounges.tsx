@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Sofa } from 'lucide-react';
 import { groupSegmentsIntoSlices } from '@/features/flights/lib/flight-utils';
-import { AirportGroup } from '@/features/referrals/components/airport-lounges';
+import { AirportGroup, loungesTitleKey } from '@/features/referrals/components/airport-lounges';
 import { useBookedLounges } from '@/features/referrals/hooks/useBookedLounges';
 import { bookedDepartures, isStillAhead } from '@/features/referrals/lib/booked-lounges';
 import { REFERRAL_PARTNERS } from '@/features/referrals/lib/partners';
@@ -27,7 +27,7 @@ export function FlightLounges({ booking }: { booking: FlightBooking }) {
     if (groups.length === 0) return null;
 
     return (
-        <DetailPanel title={t('title')} icon={Sofa}>
+        <DetailPanel title={t(loungesTitleKey(groups.map(g => g.group)))} icon={Sofa}>
             <p className={`mb-5 text-[14px] ${MUTED}`}>{t('disclaimer', { partner: REFERRAL_PARTNERS.loungepair.name })}</p>
             <div className="space-y-6">
                 {groups.map(({ group, terminal }) => (
