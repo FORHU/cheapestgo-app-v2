@@ -88,7 +88,7 @@ describe('Journey hero', () => {
     it('is unchanged in English', () => {
         renderWithIntl(<Journey showcaseStays={{}} />);
 
-        expect(screen.getByText('Hotels · Flights · Golf')).toBeInTheDocument();
+        expect(screen.getByText('Cheapest flights & hotels')).toBeInTheDocument();
         expect(screen.getByText('One search.')).toBeInTheDocument();
         expect(screen.getByText('Every way to go.')).toBeInTheDocument();
         expect(screen.getByText('Skip the surprise fees. Chase the sunsets.')).toBeInTheDocument();
