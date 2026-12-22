@@ -3445,5 +3445,27 @@
       "destinationsTitle": "热门目的地特价酒店",
       "destination": "{place}酒店"
     }
+  },
+  "destinationNames": {
+    "boracay": "长滩岛",
+    "palawan": "巴拉望",
+    "siargao": "锡亚高",
+    "cebu": "宿务",
+    "manila": "马尼拉",
+    "bali": "巴厘岛",
+    "bangkok": "曼谷",
+    "phuket": "普吉岛",
+    "singapore": "新加坡",
+    "kuala-lumpur": "吉隆坡",
+    "ho-chi-minh": "胡志明市",
+    "da-nang": "岘港",
+    "tokyo": "东京",
+    "osaka": "大阪",
+    "seoul": "首尔",
+    "hong-kong": "香港",
+    "taipei": "台北",
+    "maldives": "马尔代夫",
+    "sydney": "悉尼",
+    "melbourne": "墨尔本"
   }
 }
