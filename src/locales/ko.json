@@ -834,6 +834,14 @@
         "noMatch": "조건에 맞는 결과가 없습니다",
         "noneTitle": "지금 표시할 라운지가 없습니다",
         "noneBody": "이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 항공편으로 돌아가세요."
+      },
+      "inCard": {
+        "count": "{terminal} 라운지 {count}곳",
+        "from": "{price}부터",
+        "fromPrice": "<big>{price}</big>부터",
+        "afterSecurity": "보안 검색 후",
+        "beforeSecurity": "보안 검색 전",
+        "notInFare": "항공권 요금에 포함되지 않습니다. 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다."
       }
     }
   },

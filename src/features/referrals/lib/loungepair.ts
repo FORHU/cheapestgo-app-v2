@@ -21,8 +21,9 @@ export function withLoungePairRef(link: string, brandName: string | null | undef
 }
 
 /**
- * Which part of the trip an airport's offers are for: flying out, landing, or flying home. Only the
- * flight search page asks about landing (`searchLoungeAirports`).
+ * Which part of the trip an airport's offers are for: flying out, landing, or flying home. No page
+ * asks about landing since the section under the flight results was removed (2026-12-22), but
+ * api-v2 still answers for it.
  */
 export type LoungeLeg = 'outbound' | 'arrival' | 'return';
 
@@ -43,18 +44,4 @@ export function loungeAirports(
     const airports: LoungeAirport[] = [{ code: query.origin, leg: 'outbound' }];
     if (query.returnDate && query.destination !== query.origin) airports.push({ code: query.destination, leg: 'return' });
     return airports;
-}
-
-/**
- * The airports the "Airport lounges" section under the flight results shows, in trip order: the
- * origin, the destination as the trip lands there, and on a round trip the destination again, which
- * the return leaves from. No search, no airports.
- */
-export function searchLoungeAirports(
-    query: Pick<ReferralFlightsQuery, 'origin' | 'destination' | 'returnDate'> | null,
-): LoungeAirport[] {
-    if (!query) return [];
-    const [out, ...home] = loungeAirports(query);
-    if (query.destination === query.origin) return [out];
-    return [out, { code: query.destination, leg: 'arrival' }, ...home];
 }

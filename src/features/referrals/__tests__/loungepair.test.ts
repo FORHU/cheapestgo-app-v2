@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loungeAirports, loungePairRef, searchLoungeAirports, withLoungePairRef } from '../lib/loungepair';
+import { loungeAirports, loungePairRef, withLoungePairRef } from '../lib/loungepair';
 
 /**
  * LoungePair credits a pass to the brand whose tag the visit carried: `airango` for AirangGo,
@@ -48,29 +48,5 @@ describe('loungeAirports', () => {
 
     it('is none without a search', () => {
         expect(loungeAirports(null)).toEqual([]);
-    });
-});
-
-describe('searchLoungeAirports', () => {
-    const ONE_WAY = { origin: 'MNL', destination: 'ICN', returnDate: null };
-
-    it('is the origin, then the destination as the trip lands there, on a one-way trip', () => {
-        expect(searchLoungeAirports(ONE_WAY)).toEqual([
-            { code: 'MNL', leg: 'outbound' },
-            { code: 'ICN', leg: 'arrival' },
-        ]);
-    });
-
-    it('adds the destination again, which the return leaves from, on a round trip', () => {
-        expect(searchLoungeAirports({ ...ONE_WAY, returnDate: '2027-01-20' })).toEqual([
-            { code: 'MNL', leg: 'outbound' },
-            { code: 'ICN', leg: 'arrival' },
-            { code: 'ICN', leg: 'return' },
-        ]);
-    });
-
-    it('is the origin alone when the trip goes nowhere, and none without a search', () => {
-        expect(searchLoungeAirports({ ...ONE_WAY, destination: 'MNL' })).toEqual([{ code: 'MNL', leg: 'outbound' }]);
-        expect(searchLoungeAirports(null)).toEqual([]);
     });
 });

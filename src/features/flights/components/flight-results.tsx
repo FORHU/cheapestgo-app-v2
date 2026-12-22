@@ -1,12 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React from 'react';
-import {  AnimatePresence } from 'framer-motion';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Search, AlertTriangle } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { StateScreen, stateActionClass } from '@/shared/components/StateScreen';
 import type { FlightOffer } from '@/shared/types';
+import type { LoungeRoute } from '@/features/referrals/api/lounges.api';
+import { useLounges } from '@/features/referrals/hooks/useLounges';
+import { compareLoungesHref, departureAirports } from '@/features/referrals/lib/terminal-lounges';
+import { groupSegmentsBySlice } from '../lib/flight-utils';
 import type { OfferHighlight } from '../lib/filter-offers';
 import { FlightCard } from './flight-card';
 import { SHOW_MORE_STEP, ShowMoreButton, useShowMore } from './show-more';
@@ -92,7 +96,18 @@ interface FlightResultsProps {
     checkingOfferId?: string | null;
     /** The cheapest and the fastest of `offers`, marked on their cards — `offerHighlights`. */
     highlights?: Map<FlightOffer, OfferHighlight>;
+    /**
+     * The searched trip's two ends. Given, each card offers LoungePair's lounges in the terminal its
+     * flight leaves from; without it nothing is asked for.
+     */
+    loungeRoute?: LoungeRoute | null;
+    /** This search's query, as its address has it: the lounges link to the page that compares them with it. */
+    loungesSearch?: string;
 }
+
+/** Where an offer's outbound leaves from: the airport its card shows first. */
+const leavesFrom = (offer: FlightOffer): string | undefined =>
+    groupSegmentsBySlice(offer.segments ?? [])[0]?.segments[0]?.origin;
 
 export function FlightResults({
     offers,
@@ -105,6 +120,8 @@ export function FlightResults({
     className,
     checkingOfferId = null,
     highlights,
+    loungeRoute = null,
+    loungesSearch = '',
 }: FlightResultsProps) {
     const tAll = useTranslations();
     // Ten at first and ten more for each "Show More", back to ten for a new search, sort or filter.
@@ -114,6 +131,17 @@ export function FlightResults({
 
     const visibleOffers = offers.slice(0, shown);
     const hasMore = offers.length > shown;
+
+    // One request for every card's lounges: the airports the results leave from, asked again only
+    // when those change, not for each sort or filter. Each card picks its own terminal's.
+    const departures = useMemo(() => departureAirports(offers.map(leavesFrom)), [offers]);
+    const lounges = useLounges(
+        loungeRoute ? departures.map(code => ({ code, leg: 'outbound' as const })) : [],
+        loungeRoute,
+    );
+    const loungeGroups = lounges.status === 'ready' ? lounges.groups : undefined;
+    // The one flight whose lounges are open: opening another's closes it.
+    const [loungesOpenFor, setLoungesOpenFor] = useState<string | null>(null);
 
     // Loading state
     if (loading) {
@@ -182,6 +210,10 @@ export function FlightResults({
                         onSelect={onSelect}
                         checkingPrice={checkingOfferId === offer.offerId}
                         highlight={highlights?.get(offer)}
+                        lounges={loungeGroups}
+                        loungesOpen={loungesOpenFor === offer.offerId}
+                        onToggleLounges={() => setLoungesOpenFor(open => (open === offer.offerId ? null : offer.offerId))}
+                        loungesCompareHref={loungeRoute && loungeGroups && compareLoungesHref(loungesSearch, loungeRoute, loungeGroups, leavesFrom(offer))}
                     />
                 ))}
             </AnimatePresence>

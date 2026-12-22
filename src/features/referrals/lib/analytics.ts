@@ -65,10 +65,11 @@ export interface ReferralLinkClicked {
 export interface LoungeClicked {
     partner: string;
     /**
-     * The section under the flight results, the page it opens to compare one airport's, the flight
-     * confirmation, or the booking's own page under My Trips.
+     * Inside a flight result's card (the lounges in its departure terminal), the page that compares
+     * one airport's, the flight confirmation, or the booking's own page under My Trips. Clicks
+     * before 2026-12-22 also came from `flight_results`, a section under the results since removed.
      */
-    placement: 'flight_results' | 'lounges_page' | 'booking_confirmed' | 'trip_page';
+    placement: 'flight_card' | 'lounges_page' | 'booking_confirmed' | 'trip_page';
     /** The airport's IATA code. */
     airport: string;
     /** `outbound`, `arrival` (landing at the destination) or `return`. */

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight } from 'lucide-react';
@@ -8,15 +8,14 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { cn } from '@/shared/lib/cn';
 import type { Lounge } from '../api/lounges.api';
-import type { ReferralFlightsQuery } from '../api/referral-flights.api';
 import { useLoungePrices } from '../hooks/useLoungePrices';
-import { useLounges, type LoungeGroup } from '../hooks/useLounges';
+import type { LoungeGroup } from '../hooks/useLounges';
 import { trackLoungeClicked, type LoungeClicked } from '../lib/analytics';
 import { isInTerminal } from '../lib/booked-lounges';
 import { KIND_ICONS, byKind, hasOtherKinds } from '../lib/lounge-kinds';
-import { searchLoungeAirports, type LoungeLeg } from '../lib/loungepair';
+import type { LoungeLeg } from '../lib/loungepair';
 import { loungesPageHref } from '../lib/lounges-page';
-import { REFERRAL_PARTNERS, partnerRedirectHref } from '../lib/partners';
+import { partnerRedirectHref } from '../lib/partners';
 
 const PARTNER = 'loungepair' as const;
 
@@ -32,56 +31,17 @@ export const loungesTitleKey = (groups: LoungeGroup[]): 'title' | 'titleMore' =>
     (groups.some(g => hasOtherKinds(g.lounges)) ? 'titleMore' : 'title');
 
 /**
- * "Airport lounges" (or "… and more"): LoungePair's offers at the searched trip's airports, under
- * the flight results and the "Recommended Referrals", and outside both: their sorting, filters and
- * "Show more" never reach it. A row per part of the trip, in trip order: where it flies out of, where
- * it lands (what serves arrivals there), and on a round trip where it flies home from. Inside each,
- * a row per kind (lounges, spas, sleep pods, dining, activities), headed only when there is more
- * than one; every offer api-v2 answers with is there, cheapest first: square photo cards, the
- * "From" price and the terminal over the foot of the photo. The design leaves the name off the
- * card: screen readers hear it first, and a pointer that rests on the card shows it. An airport the
- * trip leaves from with more than one offer has a page to compare them on (lounges-view.tsx), which
- * `search`, the flight search's own query, opens and comes back from.
+ * One airport, for one part of the trip, on the flight confirmation and the booking's page under My
+ * Trips: its offers, a row per kind (lounges, spas, sleep pods, dining, activities), headed only when
+ * there is more than one, cheapest first in each. Square photo cards, the name, the "From" price and
+ * the terminal over the foot of the photo. On a booked trip `terminal` is where the flight leaves
+ * from: it is said, and the offers there come before the rest in each row. Given `search`, the
+ * flight search's own query, an airport the trip leaves from with more than one offer links to the
+ * page that compares them (lounges-view.tsx).
  *
- * Every link opens our "Taking you to LoungePair…" page in a new tab, which adds the brand's tag
- * LoungePair credits (partner-redirect.tsx). Nothing is drawn while api-v2 answers, when no
- * airport has anything, or when it fails: the section sits below the fold, so it has no skeleton
- * to jump around, and it is never something the traveller came for.
- */
-export function AirportLounges({ query, search, className }: {
-    query: ReferralFlightsQuery | null;
-    search?: string;
-    className?: string;
-}) {
-    const t = useTranslations('flights.lounges');
-    const headingId = useId();
-    const state = useLounges(searchLoungeAirports(query), query && { origin: query.origin, destination: query.destination });
-
-    if (state.status !== 'ready') return null;
-
-    return (
-        <section aria-labelledby={headingId} className={cn('w-full', className)}>
-            {/* The referrals section's heading, at the same sizes. */}
-            <div className="mb-4 md:mb-5">
-                <h2 id={headingId} className="text-base font-bold text-slate-900 md:text-2xl dark:text-slate-50">{t(loungesTitleKey(state.groups))}</h2>
-                <p className="mt-0.5 text-[11px] text-slate-500 md:text-sm dark:text-white/55">
-                    {t('disclaimer', { partner: REFERRAL_PARTNERS[PARTNER].name })}
-                </p>
-            </div>
-            <div className="space-y-6">
-                {/* The destination can be here twice: landing, and flying home. */}
-                {state.groups.map(group => (
-                    <AirportGroup key={`${group.airport}-${group.leg}`} group={group} search={search} placement="flight_results" />
-                ))}
-            </div>
-        </section>
-    );
-}
-
-/**
- * One airport, for one part of the trip: its offers, a row per kind, cheapest first in each. On a
- * booked trip `terminal` is where the flight leaves from: it is said, and the offers there come
- * before the rest in each row.
+ * Every card opens our "Taking you to LoungePair…" page in a new tab, which adds the brand's tag
+ * LoungePair credits (partner-redirect.tsx). The flight results show the lounges in each flight's
+ * own terminal instead (flight-card-lounges.tsx).
  */
 export function AirportGroup({ group, search, terminal, placement }: {
     group: LoungeGroup;

@@ -834,6 +834,14 @@
         "noMatch": "没有符合筛选条件的结果",
         "noneTitle": "暂时没有可显示的贵宾室",
         "noneBody": "未能找到该机场的贵宾室通行券。请重试，或返回航班。"
+      },
+      "inCard": {
+        "count": "{terminal}有 {count} 间贵宾室",
+        "from": "{price} 起",
+        "fromPrice": "<big>{price}</big> 起",
+        "afterSecurity": "安检后",
+        "beforeSecurity": "安检前",
+        "notInFare": "不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。"
       }
     }
   },

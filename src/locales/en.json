@@ -834,6 +834,14 @@
         "noMatch": "Nothing matches these filters",
         "noneTitle": "No lounges to show right now",
         "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights."
+      },
+      "inCard": {
+        "count": "{count, plural, one {# lounge} other {# lounges}} in {terminal}",
+        "from": "from {price}",
+        "fromPrice": "From <big>{price}</big>",
+        "afterSecurity": "After security",
+        "beforeSecurity": "Before security",
+        "notInFare": "Not part of your fare. Booked and paid on {partner}. Prices are confirmed there."
       }
     }
   },

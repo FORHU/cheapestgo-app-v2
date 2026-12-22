@@ -7,6 +7,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plane, Luggage, BaggageClaim, Armchair, ChevronDown, ChevronUp, BadgeDollarSign, ExternalLink } from 'lucide-react';
 import { isReferralOffer, type FlightOffer, type ReferralFlightOffer } from '@/shared/types';
 import { REFERRAL_PARTNERS, partnerRedirectHref } from '@/features/referrals/lib/partners';
+import type { AirportLounges } from '@/features/referrals/api/lounges.api';
+import { FlightCardLounges } from '@/features/referrals/components/flight-card-lounges';
+import { terminalLounges } from '@/features/referrals/lib/terminal-lounges';
 import type { Locale } from '@/i18n/routing';
 import { cn } from '@/shared/lib/cn';
 import { SaveButton } from './SaveButton';
@@ -69,6 +72,16 @@ export interface FlightCardProps {
      * goes on to the partner: the fare is booked there, not here.
      */
     onReferralClick?: (offer: ReferralFlightOffer) => void;
+    /**
+     * LoungePair's offers at the airports the results leave from (`useLounges`): the card shows
+     * the lounges in the terminal its flight leaves from, under a row that opens them. None, no row.
+     */
+    lounges?: AirportLounges[];
+    /** Whether that row is open: the results keep one open at a time. */
+    loungesOpen?: boolean;
+    onToggleLounges?: () => void;
+    /** The page that compares every offer at the airport, linked under the lounges (`compareLoungesHref`). */
+    loungesCompareHref?: string | null;
 }
 
 /** The badge's colours: the cheapest in the refund line's green, the fastest in the brand's blue. */
@@ -77,7 +90,10 @@ const HIGHLIGHT_TONE: Record<OfferHighlight, string> = {
     fastest:  'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300',
 };
 
-export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, isSelected = false, checkingPrice = false, highlight, onReferralClick }: FlightCardProps) {
+export function FlightCard({
+    offer, adults = 1, className, index = 0, onSelect, isSelected = false, checkingPrice = false, highlight, onReferralClick,
+    lounges, loungesOpen = false, onToggleLounges, loungesCompareHref,
+}: FlightCardProps) {
     const tAll = useTranslations();
     const formatFlightDuration = (minutes?: number) => formatDuration(minutes, {
         hoursMinutes: (hours, mins) => tAll('flights.durationParts.hoursMinutes', { hours, minutes: mins }),
@@ -117,6 +133,9 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
     const outboundMinutes = offer.sliceDurations?.[slices[0].index]
         ?? (slices.length === 1 ? offer.totalDuration : undefined);
     const arrivalDays = dayOffset(primary.departure?.time, last.arrival?.time);
+
+    // The lounges in the terminal the outbound leaves from, as the airline names it.
+    const atTerminal = lounges && onToggleLounges ? terminalLounges(lounges, primary.origin, primary.departure?.terminal) : null;
 
     const priceTotal = offer.price?.total ?? 0;
     const currency = offer.price?.currency ?? 'USD';
@@ -437,6 +456,12 @@ export function FlightCard({ offer, adults = 1, className, index = 0, onSelect, 
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {/* ─── Lounges ─── */}
+            {/* At the foot of the card, under the segments when they are open. */}
+            {atTerminal && onToggleLounges && (
+                <FlightCardLounges {...atTerminal} open={loungesOpen} onToggle={onToggleLounges} compareHref={loungesCompareHref} />
+            )}
         </motion.article>
     );
 }

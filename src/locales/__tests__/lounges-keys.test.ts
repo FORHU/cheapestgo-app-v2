@@ -68,6 +68,12 @@ const USED: Record<string, string[]> = {
     'flights.lounges.page.titleInShortMore': ['airport'],
     'flights.lounges.page.foundMore': ['count'],
     'flights.lounges.page.kind': [],
+    'flights.lounges.inCard.count': ['count', 'terminal'],
+    'flights.lounges.inCard.from': ['price'],
+    'flights.lounges.inCard.fromPrice': ['price'],
+    'flights.lounges.inCard.afterSecurity': [],
+    'flights.lounges.inCard.beforeSecurity': [],
+    'flights.lounges.inCard.notInFare': ['partner'],
 };
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)[,}]/g)].map(m => m[1]).sort();
@@ -89,6 +95,7 @@ describe.each(LANGS)('the airport lounge strings in %s', (_locale, messages) => 
         const text = read(messages, 'flights.lounges.page.priceEach') as string;
         expect(text).toMatch(/<big>\{price\}<\/big>/);
         expect(text).toMatch(/<unit>.+<\/unit>/);
+        expect(read(messages, 'flights.lounges.inCard.fromPrice')).toMatch(/<big>\{price\}<\/big>/);
     });
 });
 
@@ -100,5 +107,13 @@ describe('the airport lounge strings in English', () => {
         expect(t('flyingOut', { airport: 'Manila (MNL)' })).toBe('Flying out of Manila (MNL)');
         expect(t('flyingHome', { airport: 'Seoul (ICN)' })).toBe('Flying home from Seoul (ICN)');
         expect(t('fromPrice', { price: '$39' })).toBe('From $39');
+    });
+
+    it('read on a flight card as the design has them, never "T1"', () => {
+        const t = createTranslator({ locale: 'en', messages: en, namespace: 'flights.lounges.inCard' });
+        expect(t('count', { count: 3, terminal: 'Terminal 1' })).toBe('3 lounges in Terminal 1');
+        expect(t('count', { count: 1, terminal: 'Terminal 3' })).toBe('1 lounge in Terminal 3');
+        expect(t('from', { price: '$35' })).toBe('from $35');
+        expect(t('notInFare', { partner: 'LoungePair' })).toBe('Not part of your fare. Booked and paid on LoungePair. Prices are confirmed there.');
     });
 });

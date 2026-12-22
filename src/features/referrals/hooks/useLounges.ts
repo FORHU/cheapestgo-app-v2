@@ -5,7 +5,7 @@ import { loungesVisible } from '@/shared/lib/features';
 import { fetchLounges, type AirportLounges, type LoungeRoute } from '../api/lounges.api';
 import type { LoungeAirport, LoungeLeg } from '../lib/loungepair';
 
-/** Past this the section gives up: api-v2 gives LoungePair 5 seconds, and the rest is the trip. */
+/** Past this the lounges give up: api-v2 gives LoungePair 5 seconds, and the rest is the trip. */
 export const CLIENT_TIMEOUT_MS = 10_000;
 
 /**
@@ -27,11 +27,12 @@ export type LoungesState =
     | { status: 'hidden' };
 
 /**
- * The offers at the trip's airports, for the "Airport lounges" section, on the trip `route`
- * describes: `airports` in the order the page shows them, an `arrival` leg asked about as where the
- * trip lands, the others as where it leaves from. Asked once per trip and again every KEEP_MS while
+ * The offers at the trip's airports, for the lounges on the flight cards, the compare page and a
+ * booked trip, on the trip `route` describes: `airports` in the order the page shows them, an
+ * `arrival` leg asked about as where the trip lands, the others as where it leaves from. Asked
+ * once per trip and again every KEEP_MS while
  * the page is looked at (on return, when it was not), so no price on it is older than LoungePair
- * allows. A failure is logged and hides the section, prices already shown too; it is not retried,
+ * allows. A failure is logged and hides the lounges, prices already shown too; it is not retried,
  * and it is never an error the traveller sees. Where lounges are not shown (`loungesVisible`)
  * nothing is asked.
  */

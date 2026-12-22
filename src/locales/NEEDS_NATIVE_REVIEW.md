@@ -1101,3 +1101,17 @@ compare page. `noMatch` was reworded at the same time, so it is listed again.
 | `flights.lounges.page.foundMore` | {count} found | 결과 {count}개 | {count}件 | 找到 {count} 项 |
 | `flights.lounges.page.kind` | Type | 유형 | 種類 | 类型 |
 | `flights.lounges.page.noMatch` | Nothing matches these filters | 조건에 맞는 결과가 없습니다 | 条件に合う結果がありません | 没有符合筛选条件的结果 |
+
+The lounges in each flight result's card, by Claude (2026-12-22). `{terminal}` is
+`flights.itinerary.terminal`, "Terminal 1", already in the language of the page; `{price}` is a
+formatted amount, "$35"; `<big>` only sets the type. `count` and `from` are shown side by side,
+"3 lounges in Terminal 1 from $35". The security notes are set in capitals where the script has them.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.inCard.count` | {count, plural, one {# lounge} other {# lounges}} in {terminal} | {terminal} 라운지 {count}곳 | {terminal}のラウンジ {count}件 | {terminal}有 {count} 间贵宾室 |
+| `flights.lounges.inCard.from` | from {price} | {price}부터 | {price}〜 | {price} 起 |
+| `flights.lounges.inCard.fromPrice` | From <big>{price}</big> | <big>{price}</big>부터 | <big>{price}</big>〜 | <big>{price}</big> 起 |
+| `flights.lounges.inCard.afterSecurity` | After security | 보안 검색 후 | 保安検査後 | 安检后 |
+| `flights.lounges.inCard.beforeSecurity` | Before security | 보안 검색 전 | 保安検査前 | 安检前 |
+| `flights.lounges.inCard.notInFare` | Not part of your fare. Booked and paid on {partner}. Prices are confirmed there. | 항공권 요금에 포함되지 않습니다. 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | 航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。 |
