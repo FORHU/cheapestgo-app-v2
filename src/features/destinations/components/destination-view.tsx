@@ -8,7 +8,7 @@
  */
 
 import Image from 'next/image';
-import { POPULAR_DESTINATIONS, destinationName } from '@/shared/lib/destinations';
+import { POPULAR_DESTINATIONS, destinationName, destinationSearchBody, destinationSearchParams } from '@/shared/lib/destinations';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState, use } from 'react';
 import { Header } from '@/shared/components/header';
@@ -45,9 +45,14 @@ export function DestinationView({ params }: Props) {
 
     // `destination` is what the hotel search is asked for, in English; `placeName` is what the
     // reader sees, in the page's language.
-    const destination = slugToDestination(slug);
+    // A popular destination is searched by its own name and country (`destinationSearchBody`), not
+    // by a name rebuilt from the URL: "ho-chi-minh" read "Ho Chi Minh", which found no stays.
+    const place = POPULAR_DESTINATIONS.find((p) => p.id === slug);
+    const destination = place?.city ?? slugToDestination(slug);
     const placeName = destinationName(tAll, slug, destination);
-    const cover = POPULAR_DESTINATIONS.find((place) => place.id === slug)?.imagePath;
+    const cover = place?.imagePath;
+    const placeQuery = place ? destinationSearchBody(place) : { destination };
+    const placeParams = place ? destinationSearchParams(place) : { destination };
     const checkIn     = offsetDate(1);
     const checkOut    = offsetDate(4);
 
@@ -56,7 +61,7 @@ export function DestinationView({ params }: Props) {
     const [error, setError]     = useState<string | null>(null);
 
     const searchQs = new URLSearchParams({
-        destination,
+        ...placeParams,
         checkIn,
         checkOut,
         adults:   '2',
@@ -89,7 +94,7 @@ export function DestinationView({ params }: Props) {
                 ? { ...hotel, price: hotel.retail.nightly, currency: hotel.retail.currency } : hotel)); };
 
             try {
-                const query = { destination, checkIn, checkOut, currency, adults: 2, children: 0, rooms: 1 };
+                const query = { ...placeQuery, checkIn, checkOut, currency, adults: 2, children: 0, rooms: 1 };
                 for await (const frame of searchFrames(query, { signal: ctrl.signal })) {
                     if (cancelled) return;
 
