@@ -335,7 +335,7 @@ half has to read on its own. `landing.search.go` is the stamp on the search butt
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
-| `landing.journey.hero.kicker` | Hotels · Flights · Golf | 호텔 · 항공편 · 골프 | ホテル · フライト · ゴルフ | 酒店 · 航班 · 高尔夫 |
+| `landing.journey.hero.kicker` | Cheapest flights & hotels | 최저가 항공권과 호텔 | 最安値の航空券とホテル | 最便宜的机票和酒店 |
 | `landing.journey.hero.titleLine1` | One search. | 한 번의 검색. | ひとつの検索。 | 一次搜索。 |
 | `landing.journey.hero.titleLine2` | Every way to go. | 모든 여정으로. | あらゆる行き方。 | 所有出行方式。 |
 | `landing.journey.hero.subtitle` | Skip the surprise fees. Chase the sunsets. | 숨은 수수료는 빼고, 노을을 쫓아 떠나세요. | 思わぬ手数料はなし。夕日を追いかけよう。 | 拒绝隐藏费用，追逐日落。 |
@@ -1056,3 +1056,15 @@ are the population it was built for. All written by Claude (2026-12-17).
 Written for AirangGo's SHOPRO sign-in: the "Continue with SHOPRO" button, the first-visit page
 (`/auth/shopro`) and the sign-in errors. Korean is the audience that matters here and was written
 first; Japanese and Chinese are machine-quality and need a native reader before they are relied on.
+
+## `seoGuide.*`, `seo.faq.q5`/`a5`, `seo.aiDescription` — search copy, 2026-12-22
+
+The readable copy under the landing, flights, hotels and destination pages' search, written so
+those pages can rank for "cheapest flights", "cheapest hotels", "cheap flights and hotels" and
+"AI OTA" (and their equivalents). The hero kicker above now names the same thing, because it is
+part of the landing page's H1. English was written first; the Korean, Japanese and Chinese were
+written by Claude and need a native reader. For this copy, check two things beyond accuracy:
+that each heading uses the phrase a local traveller would actually search for (최저가 항공권,
+格安航空券, 特价机票 and the like), and that every claim is still true of the product — taxes and
+the service fee in the price shown, the bundle discount when a flight is added to a hotel booking.
+The full text is in each locale file under `seoGuide`.

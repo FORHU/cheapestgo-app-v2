@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { DestinationView } from '@/features/destinations/components/destination-view';
 import { hreflangAlternates } from '@/shared/lib/seo';
+import { SeoDestination } from '@/features/seo/components/seo-guide';
 
 /** `hong-kong` in the URL, "Hong Kong" in the tab title. */
 const titleCase = (slug: string) =>
@@ -21,6 +22,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
 }
 
-export default function DestinationPage({ params }: { params: Promise<{ slug: string }> }) {
-    return <DestinationView params={params} />;
+export default async function DestinationPage({ params }: { params: Promise<{ slug: string }> }) {
+    // The hotel list loads in the browser, so without this the server HTML for a destination
+    // held its name and nothing else. SeoDestination is the part a crawler reads.
+    const { slug } = await params;
+    return (
+        <>
+            <DestinationView params={params} />
+            <SeoDestination slug={slug} />
+        </>
+    );
 }
