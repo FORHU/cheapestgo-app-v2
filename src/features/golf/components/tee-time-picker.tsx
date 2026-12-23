@@ -8,8 +8,10 @@ import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/lib/cn';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { fetchTeeTimeQuote, fetchTeeTimes } from '@/features/golf/api/golf.api';
+import { BookOnPartner, PartnerOfferSummary } from '@/features/golf/components/partner-booking';
 import { eachDay } from '@/features/golf/lib/calendar';
 import { clockTime, money } from '@/features/golf/lib/format';
+import { fits, isOpenDay, minPlayers, mixedHoles } from '@/features/golf/lib/partner';
 import type { GolfCourse, TeeTimeDay, TeeTimeOffer, TeeTimeQuote } from '@/features/golf/types';
 
 export interface TeeTimeSelection {
@@ -82,12 +84,19 @@ function SideScroller({ children, focusKey, prevLabel, nextLabel }: {
  * from multiplying the per-player figure, which rounding would put a unit out. The picked day, party
  * and time live in the address, so a link can be shared and a visitor sent to sign in comes back to
  * the same choice.
+ *
+ * A partner's course (api-v2 CONTEXT.md, "Partner Course"; spec 2026-12-23-golf-deemples-partner
+ * §7.4) is booked and paid on the partner's site: its closed days are greyed, and so is a time the
+ * party is under the minimum for; nothing is quoted, since the price came with the tee time; and the
+ * band sums up what the partner charges and sends the golfer there to pick the time again.
  */
 export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; initial?: TeeTimeSelection }) {
     const t = useTranslations('golf');
     const locale = useLocale();
     const router = useRouter();
     const currency = useUserCurrency();
+    const partner = course.partner ?? null;
+    const isPartner = partner !== null;
 
     const [players, setPlayers] = useState(initial.players ?? 2);
     // Undefined until the visitor picks one: api-v2 then answers its first day with a tee time.
@@ -100,8 +109,9 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
     // The day last answered. Once api-v2 has chosen one, a change of party or currency asks about that
     // same day again rather than letting it choose afresh.
     const answeredDate = useRef<string | undefined>(initial.date);
-    // What the day strip spans. Kept across reloads of the times, so it does not blink away while they load.
-    const [range, setRange] = useState<{ first: string; last: string } | null>(null);
+    // What the day strip spans, and which of its days a partner has tee times on (null: any). Kept
+    // across reloads of the times, so it does not blink away while they load.
+    const [range, setRange] = useState<{ first: string; last: string; open: string[] | null } | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -111,12 +121,12 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                 if (cancelled) return;
                 answeredDate.current = day.date;
                 setState({ status: 'ready', day });
-                setRange({ first: day.firstDate, last: day.lastDate });
-                // A picked time that is no longer listed (taken, or another day), or too small for
-                // this party, is let go.
+                setRange({ first: day.firstDate, last: day.lastDate, open: day.openDates ?? null });
+                // A picked time that is no longer listed (taken, or another day), or that this party
+                // no longer fits (too few spots, or under a partner's minimum), is let go.
                 setPicked((id) => {
                     const offer = id ? day.teeTimes.find((tt) => tt.id === id) : undefined;
-                    return offer && offer.spotsLeft >= players ? id : undefined;
+                    return offer && fits(offer, players) ? id : undefined;
                 });
             })
             .catch(() => { if (!cancelled) setState({ status: 'error' }); });
@@ -139,16 +149,17 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
         router.replace(`/golf/${course.slug}?${qs.toString()}`, { scroll: false });
     }, [day, players, picked]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // The exact total for the time picked, from the figures checkout will charge.
+    // The exact total for the time picked, from the figures checkout will charge. A partner's tee
+    // time is not ours to quote: its price came with it.
     useEffect(() => {
-        if (!picked) { setQuote({ status: 'none' }); return; }
+        if (!picked || isPartner) { setQuote({ status: 'none' }); return; }
         let cancelled = false;
         setQuote({ status: 'loading' });
         fetchTeeTimeQuote(picked, { players, currency })
             .then((q) => { if (!cancelled) setQuote({ status: 'ready', quote: q }); })
             .catch(() => { if (!cancelled) setQuote({ status: 'gone' }); });
         return () => { cancelled = true; };
-    }, [picked, players, currency]);
+    }, [picked, players, currency, isPartner]);
 
     const dateLocale = locale === 'en' ? 'en-GB' : locale;
     const formats = useMemo(() => ({
@@ -166,6 +177,12 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
     const days = useMemo(() => (range ? eachDay(range.first, range.last) : []), [range]);
     const pickedOffer = day?.teeTimes.find((tt) => tt.id === picked);
     const hasTimes = !!day && day.teeTimes.length > 0;
+    // A partner's day with 9- and 18-hole tee times names each one's holes.
+    const showHoles = !!day && mixedHoles(day.teeTimes);
+    // A partner's price is in the offer's currency, the visitor's when it could be restated; what the
+    // partner will charge is in the course's.
+    const partnerDetails = pickedOffer?.partner ?? null;
+    const shownCurrency = pickedOffer?.currency ?? partnerDetails?.local.currency ?? null;
     // The lines above the times stay up while they reload, so the row under them does not jump.
     const showIntro = hasTimes || (range !== null && state.status === 'loading');
 
@@ -192,6 +209,8 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                     <SideScroller focusKey={shownDate} prevLabel={t('teeTimes.earlierDays')} nextLabel={t('teeTimes.laterDays')}>
                         {days.map((d) => {
                             const chosen = d === shownDate;
+                            // A day a partner has no tee times on stays in the row, so the dates run on, but cannot be picked.
+                            const closed = !isOpenDay(range?.open, d);
                             return (
                                 <button
                                     key={d}
@@ -199,9 +218,11 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                                     type="button"
                                     aria-pressed={chosen}
                                     aria-label={formats.full.format(utcDate(d))}
+                                    disabled={closed}
                                     onClick={() => { setDate(d); setPicked(undefined); }}
                                     className={cn(
                                         'flex w-16 shrink-0 cursor-pointer snap-start flex-col items-center rounded-xl border py-2 transition-colors',
+                                        'disabled:cursor-not-allowed disabled:opacity-40',
                                         chosen ? CHOSEN : IDLE,
                                     )}
                                 >
@@ -225,13 +246,22 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                                     time:  clockTime(pickedOffer.localTime, locale),
                                     count: players,
                                 })}
+                                {partnerDetails?.holes != null && ` · ${t('holes', { holes: partnerDetails.holes })}`}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.chargedAfter')}</p>
+                            {partnerDetails && shownCurrency ? (
+                                <PartnerOfferSummary details={partnerDetails} currency={shownCurrency} />
+                            ) : (
+                                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.chargedAfter')}</p>
+                            )}
                         </>
                     ) : !picked && (
                         <>
                             <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.pickHint')}</p>
-                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.priceNote', { count: players })}</p>
+                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                {partner
+                                    ? t('teeTimes.partner.priceNote', { partner: partner.name })
+                                    : t('teeTimes.priceNote', { count: players })}
+                            </p>
                         </>
                     )}
                 </div>
@@ -248,6 +278,8 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                     <div className="space-y-2 py-4 text-sm text-slate-600 dark:text-slate-300">
                         <p>{t('teeTimes.loadError')}</p>
                         <button type="button" onClick={() => setAttempt((a) => a + 1)} className="cursor-pointer font-semibold underline">{t('retry')}</button>
+                        {/* The partner's own site may answer when its tee times do not reach us. */}
+                        {partner && <div className="pt-2"><BookOnPartner partner={partner} city={course.city} date={shownDate} /></div>}
                     </div>
                 )}
 
@@ -259,8 +291,10 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                     <SideScroller focusKey={picked} prevLabel={t('teeTimes.earlierTimes')} nextLabel={t('teeTimes.laterTimes')}>
                         {day.teeTimes.map((offer) => {
                             const chosen = offer.id === picked;
-                            // Too few spots for this party, or no price to charge: shown, not bookable.
-                            const unavailable = offer.spotsLeft < players || offer.allInPerPlayer == null;
+                            const under = players < minPlayers(offer);
+                            // Too few spots for this party, under a partner's minimum, or no price to charge: shown, not bookable.
+                            const unavailable = !fits(offer, players) || offer.allInPerPlayer == null;
+                            const quiet = chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400';
                             return (
                                 <button
                                     key={offer.id}
@@ -276,8 +310,13 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                                     )}
                                 >
                                     <span className="text-sm font-semibold">{clockTime(offer.localTime, locale)}</span>
-                                    <span className={cn('text-[11px]', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>
-                                        {t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
+                                    {showHoles && offer.partner?.holes != null && (
+                                        <span className={cn('text-[11px]', quiet)}>{t('holes', { holes: offer.partner.holes })}</span>
+                                    )}
+                                    <span className={cn('text-[11px]', quiet)}>
+                                        {under
+                                            ? t('teeTimes.partner.minPlayers', { count: minPlayers(offer) })
+                                            : t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
                                     </span>
                                     <span className="mt-0.5 text-xs font-medium">{price(offer)}</span>
                                 </button>
@@ -287,7 +326,7 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                 )}
             </div>
 
-            {hasTimes && picked && (
+            {hasTimes && picked && !partner && (
                 <div className="mt-3 flex items-center justify-end gap-4 border-t border-slate-100 pt-4 dark:border-white/10">
                     {quote.status === 'loading' && <Skeleton className="h-7 w-28 rounded-lg" />}
                     {quote.status === 'ready' && (
@@ -310,6 +349,27 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                             {t('teeTimes.book')} <ArrowRight size={16} aria-hidden />
                         </Link>
                     )}
+                </div>
+            )}
+
+            {hasTimes && partner && partnerDetails && shownCurrency && (
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-slate-100 pt-4 dark:border-white/10">
+                    <p className="text-right">
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.partner.total', { count: players })}</span>
+                        <span className="text-xl font-bold text-slate-900 dark:text-slate-50">{money(partnerDetails.partyTotal, shownCurrency, locale)}</span>
+                        {shownCurrency !== partnerDetails.local.currency && (
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                                {t('teeTimes.partner.charges', {
+                                    partner: partner.name,
+                                    amount:  money(partnerDetails.local.partyTotal, partnerDetails.local.currency, locale),
+                                })}
+                            </span>
+                        )}
+                    </p>
+                    <BookOnPartner partner={partner} city={course.city} date={shownDate} className="w-full sm:w-auto" />
+                    <p className="w-full text-right text-[11px] text-slate-500 dark:text-slate-400">
+                        {t('teeTimes.partner.repick', { partner: partner.name, currency: partnerDetails.local.currency })}
+                    </p>
                 </div>
             )}
         </section>
