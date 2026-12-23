@@ -4,10 +4,8 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { BRAND } from '@/shared/lib/palette';
-import { useMoney } from '@/features/landing/lib/money';
 import { ImmersiveSearchBar } from '@/features/search/components/immersive-search-bar';
 import type { StayPick } from '@/features/search/components/step-search';
-import type { FeaturedStay } from '@/features/landing/api/featured.api';
 import { formatCurrency } from '@/shared/lib/format';
 import { isGolfFace } from '@/features/golf/lib/last-search';
 import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
@@ -55,24 +53,7 @@ const SEARCH_STOP = STAGES.findIndex(s => s.id === 'stays') + 1;
  * each other's destination and mode as the visitor scrolled between them. Mounting one at
  * a time makes that impossible rather than merely unlikely.
  */
-export function Journey({
-    showcaseStays = {}, featured,
-}: {
-    /**
-     * Promoted stay per showcase city, keyed by city name. Read from our own tables, never
-     * from a supplier — see ADR 0005. Empty is an ordinary state: the Stays search's picture
-     * tiles then name the destinations without quoting a price.
-     */
-    showcaseStays?: Record<string, FeaturedStay>;
-    featured?: Promise<Record<string, FeaturedStay>>;
-}) {
-    const [loadedStays, setLoadedStays] = useState<Record<string, FeaturedStay>>();
-    useEffect(() => {
-        let current = true;
-        featured?.then(stays => { if (current) setLoadedStays(stays); });
-        return () => { current = false; };
-    }, [featured]);
-    const stays = loadedStays ?? showcaseStays;
+export function Journey() {
     const trackRef = useRef<HTMLDivElement>(null);
     // The Journey's own box. Only the track is in flow, so its bottom edge is where the page's
     // footer begins — which is what the last stage reads to get out of the footer's way.
@@ -137,7 +118,7 @@ export function Journey({
     const stillsPage = (
         <>
             <div data-stacked="" className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-4 sm:pb-24">
-                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={stays} mode={mode} onModeSelect={setMode} />)}
+                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} mode={mode} onModeSelect={setMode} />)}
             </div>
         </>
     );
@@ -239,7 +220,6 @@ export function Journey({
                     stage={active}
                     mode={mode}
                     journey={journey}
-                    stays={stays}
                     onModeSelect={setMode}
                     journeyRef={rootRef}
                 />
@@ -407,9 +387,8 @@ const GOLF_HOME = STAGES.find(s => s.faces?.golf);
  * heading over the flight search, not "Find your stay." The tab is the Journey's (`mode`), so a
  * visitor back from a golf course can be shown the Golf one.
  */
-function StillsStage({ stage, stays, mode, onModeSelect }: {
+function StillsStage({ stage, mode, onModeSelect }: {
     stage: Stage;
-    stays: Record<string, FeaturedStay>;
     mode: SearchMode;
     onModeSelect: (mode: SearchMode) => void;
 }) {
@@ -420,14 +399,14 @@ function StillsStage({ stage, stays, mode, onModeSelect }: {
             <section id={`stage-${stage.id}`}>
                 <StageHeading stage={face} />
                 <div className="mt-8">
-                    <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={onModeSelect} />
+                    <StageSurface key={face.id} stage={face} onModeSelect={onModeSelect} />
                 </div>
             </section>
             {ownSections.map(f => (
                 <section key={f.id} id={`stage-${f.id}`}>
                     <StageHeading stage={f} />
                     <div className="mt-8">
-                        <StageSurface stage={f} stays={stays} />
+                        <StageSurface stage={f} />
                     </div>
                 </section>
             ))}
@@ -444,16 +423,14 @@ function StillsStage({ stage, stays, mode, onModeSelect }: {
  */
 const StageSurface = memo(function StageSurface({
     stage,
-    stays,
     onModeSelect,
 }: {
     stage: StageFace;
-    stays: Record<string, FeaturedStay>;
     /** Absent on a face's own section of the stacked page, where the tabs switch in place. */
     onModeSelect?: (mode: SearchMode) => void;
 }) {
     if (stage.id === 'stays') {
-        return <StaysSurface stays={stays} onModeSelect={onModeSelect} />;
+        return <StaysSurface onModeSelect={onModeSelect} />;
     }
     if (stage.id === 'flights') {
         return <ImmersiveSearchBar defaultMode="flights" onModeSelect={onModeSelect} />;
@@ -470,29 +447,22 @@ const StageSurface = memo(function StageSurface({
 
 /**
  * The stay search, whose first question offers the showcase cities as picture tiles — each with
- * its photo, its country and, where one of our promoted stays is there, what a night costs.
+ * its photo and its country.
  *
- * The tiles took over from the city pills that sat under the sentence; the price on them is
- * still in the currency picked in the header, as every other price on the landing page is.
+ * The tiles quoted a "from" price once, read from api-v2's `hotel_deals` rows. Nothing keeps
+ * those rows current, so the prices could be months old; they were taken off rather than shown
+ * stale.
  */
 function StaysSurface({
-    stays,
     onModeSelect,
 }: {
-    stays: Record<string, FeaturedStay>;
     onModeSelect?: (mode: SearchMode) => void;
 }) {
-    const tAll = useTranslations();
-    const money = useMoney();
-    const picks = useMemo<StayPick[]>(() => SHOWCASE_DESTINATIONS.map(d => {
-        const stay = stays[d.city];
-        return {
-            city: d.city,
-            countryCode: d.countryCode,
-            image: d.src,
-            price: stay ? tAll('landing.journey.strip.from', { price: money(stay.price, stay.currency) }) : undefined,
-        };
-    }), [stays, money, tAll]);
+    const picks = useMemo<StayPick[]>(() => SHOWCASE_DESTINATIONS.map(d => ({
+        city: d.city,
+        countryCode: d.countryCode,
+        image: d.src,
+    })), []);
     return <ImmersiveSearchBar defaultMode="stays" onModeSelect={onModeSelect} stayPicks={picks} />;
 }
 
@@ -526,12 +496,11 @@ const STRIP_COURSES = 4;
 const PHONE_COURSES = 2;
 
 /**
- * A few courses under the golf search, with what they cost to play — what the Stays search's picture
- * tiles do for stays.
+ * A few courses under the golf search, with what they cost to play.
  * Picking one fills the sentence's course, and the lit pill is always the course GO will open.
  *
- * The fee is api-v2's, already in the currency picked in the header and only a guide: unlike the
- * stays strip it is not converted here, because golf never converts in the browser. Nothing is
+ * The fee is api-v2's, already in the currency picked in the header and only a guide: it is not
+ * converted here, because golf never converts in the browser. Nothing is
  * drawn when there are no courses — the sentence's own dropdown says so, once.
  */
 function CourseStrip({
@@ -624,14 +593,12 @@ function StagePanel({
     stage,
     mode,
     journey,
-    stays,
     onModeSelect,
     journeyRef,
 }: {
     stage: Stage;
     mode: SearchMode;
     journey: number;
-    stays: Record<string, FeaturedStay>;
     onModeSelect: (mode: SearchMode) => void;
     /** The Journey's root, whose bottom edge is the top of the page's footer. */
     journeyRef: React.RefObject<HTMLDivElement | null>;
@@ -690,7 +657,7 @@ function StagePanel({
                 >
                     <StageHeading stage={face} t={t} shift={shift} docked />
                     <div className="mt-5 sm:mt-8" style={drift(shift, ...DRIFT.surface)}>
-                        <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={onModeSelect} />
+                        <StageSurface key={face.id} stage={face} onModeSelect={onModeSelect} />
                     </div>
                 </div>
             </div>

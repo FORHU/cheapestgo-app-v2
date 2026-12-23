@@ -244,12 +244,7 @@ export function showcaseImages(s: Showcase): string[] {
  *
  * Independent of the stage's showcase backdrop (which now holds on one photo rather than
  * cross-fading through these) — picking a tile sets the search destination regardless of
- * what is behind it.
- *
- * `fetchActStays` looks each of these up in our own tables by city name — the first three
- * have real promoted listings and come back priced; Oklahoma City does not, so its tile
- * names the destination without a price, the same graceful path an outage in any of the
- * others already falls back to.
+ * what is behind it. The tiles name the place and its country; they no longer quote a price.
  */
 export const SHOWCASE_DESTINATIONS = [
     { city: 'Seoul', countryCode: 'KR', src: '/images/destinations/tiles/seoul.webp' },

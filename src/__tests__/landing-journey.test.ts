@@ -21,7 +21,6 @@ import {
     type Stage,
 } from '@/features/landing/journey/stages';
 import { snapTargets } from '@/features/landing/journey/useSectionSnap';
-import { fetchActStays } from '@/features/landing/api/featured.api';
 
 /**
  * The Journey's timing spine. Every visible layer — showcase, docked search, altitude
@@ -192,68 +191,6 @@ describe('SHOWCASE_DESTINATIONS', () => {
         }
     });
 });
-
-/**
- * The promoted-stay fetch. Its job is to never be the reason a landing page fails: every
- * fault resolves to "no price for that destination", because the strip runs without one.
- */
-describe('fetchActStays', () => {
-    const STAY = { name: 'Myeongdong Stay', price: 4200, currency: 'PHP', images: [] };
-    const ORIGINAL = process.env.NEXT_PUBLIC_API_URL;
-
-    afterEach(() => {
-        vi.unstubAllGlobals();
-        process.env.NEXT_PUBLIC_API_URL = ORIGINAL;
-    });
-
-    it('returns nothing when no API base is configured, rather than throwing', async () => {
-        delete process.env.NEXT_PUBLIC_API_URL;
-        expect(await fetchActStays(SHOWCASE_DESTINATIONS)).toEqual({});
-    });
-
-    it('keys stays by city so the strip can look up what is on screen', async () => {
-        process.env.NEXT_PUBLIC_API_URL = 'http://api.test/api/v2';
-        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ stay: STAY }) })));
-
-        const out = await fetchActStays([SHOWCASE_DESTINATIONS[0]]);
-        expect(Object.keys(out)).toEqual(['Seoul']);
-        expect(out.Seoul.name).toBe('Myeongdong Stay');
-    });
-
-    it('drops a stay with no price — the strip may not quote nothing', async () => {
-        process.env.NEXT_PUBLIC_API_URL = 'http://api.test/api/v2';
-        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ stay: { ...STAY, price: 0 } }) })));
-        expect(await fetchActStays([SHOWCASE_DESTINATIONS[0]])).toEqual({});
-    });
-
-    it('survives a rejected request, a non-ok response and a null stay', async () => {
-        process.env.NEXT_PUBLIC_API_URL = 'http://api.test/api/v2';
-
-        vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('network'); }));
-        expect(await fetchActStays([SHOWCASE_DESTINATIONS[0]])).toEqual({});
-
-        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => ({}) })));
-        expect(await fetchActStays([SHOWCASE_DESTINATIONS[0]])).toEqual({});
-
-        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ stay: null }) })));
-        expect(await fetchActStays([SHOWCASE_DESTINATIONS[0]])).toEqual({});
-    });
-
-    it('one failing destination does not cost the others their price', async () => {
-        process.env.NEXT_PUBLIC_API_URL = 'http://api.test/api/v2';
-        vi.stubGlobal(
-            'fetch',
-            vi.fn(async (url: string) => {
-                if (String(url).includes('Tokyo')) throw new Error('down');
-                return { ok: true, json: async () => ({ stay: STAY }) };
-            }),
-        );
-
-        const out = await fetchActStays(SHOWCASE_DESTINATIONS);
-        expect(Object.keys(out).sort()).toEqual(['Bali', 'Oklahoma City', 'Seoul']);
-    });
-});
-
 describe('stage sides and grounds', () => {
     it('alternates sides — every stage on one side reads as a list, not a journey', () => {
         const sided = STAGES.filter(s => s.side !== 'center');
