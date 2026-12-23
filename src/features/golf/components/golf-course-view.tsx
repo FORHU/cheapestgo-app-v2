@@ -94,7 +94,7 @@ export function GolfCourseView({ slug, initial }: { slug: string; initial?: TeeT
                 <div className="space-y-12">
                     <Reveal>
                         <ul className="flex flex-wrap gap-2">
-                            <li className={CHIP}>{t('holes', { holes: c.holes })}</li>
+                            {c.holes != null && <li className={CHIP}>{t('holes', { holes: c.holes })}</li>}
                             {c.par != null && <li className={CHIP}>{t('par', { par: c.par })}</li>}
                         </ul>
                     </Reveal>

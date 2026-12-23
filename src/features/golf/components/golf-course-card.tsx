@@ -33,9 +33,11 @@ export function GolfCourseCard({ course }: { course: GolfCourse }) {
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">{course.name}</h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{course.city} · {course.country}</p>
                 <div className="flex items-center justify-between gap-3 pt-2 text-xs">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700 dark:bg-white/10 dark:text-slate-200">
-                        {t('holes', { holes: course.holes })}
-                    </span>
+                    {course.holes != null && (
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700 dark:bg-white/10 dark:text-slate-200">
+                            {t('holes', { holes: course.holes })}
+                        </span>
+                    )}
                     {course.greenFeeFrom != null && (
                         <span className="font-semibold text-slate-900 dark:text-slate-50">
                             {t('greenFeesFrom', { price: formatCurrency(course.greenFeeFrom, course.currency) })}
