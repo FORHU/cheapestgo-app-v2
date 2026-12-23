@@ -15,6 +15,9 @@ usable on staging, with no way in at all on production. A thing not on sale is h
 shown as unavailable: a disabled tab invites the question that hiding it exists to avoid.
 _Avoid_: "disabled", "coming soon" — neither is what this means; the surface is absent, not refused.
 _Avoid_: deciding it per brand. Both brands sell the same catalogue; this is about readiness, not audience.
+The one exception is a partner's golf courses (Deemples): api-v2 shows them on CheapestGo only (api-v2
+ADR-0007), so AirangGo's golf is our own courses alone. They go on sale with the rest of golf: the same
+switch hides ours and theirs.
 
 ## Design Independence
 V2 has its own design and keeps it. The **Feature Port** carries capabilities across — search, quote, prebook, book, cancel, refund, amend, policies — and leaves V1's layout, components, and styling behind. V1's landing sections, RoomCard, checkout components and legal pages are read as *specifications of behaviour*, never copied as markup.
