@@ -3147,6 +3147,9 @@
     "allCountries": "所有国家",
     "filterLabel": "按国家筛选",
     "holes": "{holes} 洞",
+    "indoor": "室内高尔夫",
+    "teeTimesFrom": "开球时间由 {partner} 提供",
+    "byPartner": "开球时间和预订由 {partner} 提供。",
     "par": "标准杆 {par}",
     "greenFeesFrom": "果岭费 {price} 起",
     "fromLabel": "果岭费",
@@ -3204,7 +3207,19 @@
       "chargedAfter": "球场确认后才会从您的银行卡扣款。",
       "total": "合计",
       "justGone": "该时间刚刚被订走，请选择其他时间。",
-      "book": "预订"
+      "book": "预订",
+      "partner": {
+        "minPlayers": "至少 {count} 人",
+        "priceNote": "按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些，已计入合计。",
+        "groups": "每人：{groups}",
+        "payAtCourse": "在球场现场支付：{items}",
+        "sharedBy": "{count} 人分摊",
+        "total": "{count} 人合计",
+        "charges": "{partner} 收费：{amount}",
+        "repick": "您需要在 {partner} 上再次选择这个时间，并以 {currency} 付款。",
+        "book": "在 {partner} 预订",
+        "newTab": "（在新标签页中打开）"
+      }
     },
     "count": "{count} 个球场",
     "countIn": "{country}的 {count} 个球场",

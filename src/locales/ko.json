@@ -3147,6 +3147,9 @@
     "allCountries": "전체 국가",
     "filterLabel": "국가별 보기",
     "holes": "{holes}홀",
+    "indoor": "실내 골프",
+    "teeTimesFrom": "{partner} 제공 티타임",
+    "byPartner": "티타임과 예약은 {partner}에서 제공합니다.",
     "par": "파 {par}",
     "greenFeesFrom": "그린피 {price}부터",
     "fromLabel": "그린피 최저",
@@ -3204,7 +3207,19 @@
       "chargedAfter": "골프장이 확정한 후에만 카드가 청구됩니다.",
       "total": "합계",
       "justGone": "방금 마감된 시간입니다. 다른 시간을 선택해 주세요.",
-      "book": "예약"
+      "book": "예약",
+      "partner": {
+        "minPlayers": "최소 {count}명",
+        "priceNote": "{partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있으며 합계에 반영됩니다.",
+        "groups": "1인당: {groups}",
+        "payAtCourse": "골프장 현장 결제: {items}",
+        "sharedBy": "{count}명 공동 부담",
+        "total": "{count}명 합계",
+        "charges": "{partner} 청구 금액: {amount}",
+        "repick": "{partner}에서 이 시간을 다시 선택한 뒤 {currency}(으)로 결제합니다.",
+        "book": "{partner}에서 예약",
+        "newTab": "(새 탭에서 열림)"
+      }
     },
     "count": "골프장 {count}곳",
     "countIn": "{country}의 골프장 {count}곳",

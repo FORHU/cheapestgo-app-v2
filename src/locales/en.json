@@ -3147,6 +3147,9 @@
     "allCountries": "All countries",
     "filterLabel": "Filter by country",
     "holes": "{holes} holes",
+    "indoor": "Indoor golf",
+    "teeTimesFrom": "Tee times from {partner}",
+    "byPartner": "Tee times and booking by {partner}.",
     "par": "Par {par}",
     "greenFeesFrom": "Green fees from {price}",
     "fromLabel": "Green fees from",
@@ -3204,7 +3207,19 @@
       "chargedAfter": "Your card is only charged once the course confirms.",
       "total": "Total",
       "justGone": "That time has just gone. Please pick another.",
-      "book": "Book"
+      "book": "Book",
+      "partner": {
+        "minPlayers": "{count, plural, one {# player minimum} other {# players minimum}}",
+        "priceNote": "Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more, shown in the total.",
+        "groups": "Per player: {groups}",
+        "payAtCourse": "Paid at the course: {items}",
+        "sharedBy": "shared by {count}",
+        "total": "Total for {count, plural, one {# player} other {# players}}",
+        "charges": "{partner} charges {amount}",
+        "repick": "You'll pick this time again on {partner} and pay there, in {currency}.",
+        "book": "Book on {partner}",
+        "newTab": "(opens in a new tab)"
+      }
     },
     "count": "{count, plural, one {# course} other {# courses}}",
     "countIn": "{count, plural, one {# course} other {# courses}} in {country}",

@@ -3147,6 +3147,9 @@
     "allCountries": "すべての国",
     "filterLabel": "国で絞り込む",
     "holes": "{holes}ホール",
+    "indoor": "インドアゴルフ",
+    "teeTimesFrom": "{partner}のティータイム",
+    "byPartner": "ティータイムと予約は{partner}が提供しています。",
     "par": "パー{par}",
     "greenFeesFrom": "グリーンフィー {price}〜",
     "fromLabel": "グリーンフィー",
@@ -3204,7 +3207,19 @@
       "chargedAfter": "カードへの請求はゴルフ場の確定後のみです。",
       "total": "合計",
       "justGone": "この時間は先ほど埋まりました。別の時間をお選びください。",
-      "book": "予約"
+      "book": "予約",
+      "partner": {
+        "minPlayers": "{count}名から",
+        "priceNote": "{partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があり、合計に含まれます。",
+        "groups": "1名あたり：{groups}",
+        "payAtCourse": "ゴルフ場で現地払い：{items}",
+        "sharedBy": "{count}名で分担",
+        "total": "{count}名の合計",
+        "charges": "{partner}での請求額：{amount}",
+        "repick": "{partner}でこの時間をもう一度選び、{currency}でお支払いいただきます。",
+        "book": "{partner}で予約",
+        "newTab": "（新しいタブで開きます）"
+      }
     },
     "count": "ゴルフ場 {count}件",
     "countIn": "{country}のゴルフ場 {count}件",

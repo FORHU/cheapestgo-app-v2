@@ -583,6 +583,30 @@ v1; these did not. Written by Claude (2026-11-04).
 | `golf.booking.extraNames.lessons` | Golf lesson | 골프 레슨 | ゴルフレッスン | 高尔夫课程 |
 | `golf.booking.extraNames.range_balls` | Bucket of range balls | 연습볼 바구니 | 練習ボール(カゴ) | 练习球(每筐) |
 
+## golf — partner courses (Deemples)
+
+Shown on a partner's golf course, whose tee times are Deemples': the golfer books and pays on
+deemples.com (spec 2026-12-23-golf-deemples-partner). `{partner}` is the partner's name
+(Deemples), `{amount}` a price with its currency, `{currency}` a currency code (MYR), `{items}` a
+list such as "Caddy MYR 90.00 (shared by 2)", `{groups}` one such as "Resident THB 3,700.00 ·
+Visitor THB 4,100.00". Written by Claude (2026-12-23).
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `golf.indoor` | Indoor golf | 실내 골프 | インドアゴルフ | 室内高尔夫 |
+| `golf.teeTimesFrom` | Tee times from {partner} | {partner} 제공 티타임 | {partner}のティータイム | 开球时间由 {partner} 提供 |
+| `golf.byPartner` | Tee times and booking by {partner}. | 티타임과 예약은 {partner}에서 제공합니다. | ティータイムと予約は{partner}が提供しています。 | 开球时间和预订由 {partner} 提供。 |
+| `golf.teeTimes.partner.minPlayers` | {count} players minimum | 최소 {count}명 | {count}名から | 至少 {count} 人 |
+| `golf.teeTimes.partner.priceNote` | Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more, shown in the total. | {partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있으며 합계에 반영됩니다. | {partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があり、合計に含まれます。 | 按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些，已计入合计。 |
+| `golf.teeTimes.partner.groups` | Per player: {groups} | 1인당: {groups} | 1名あたり：{groups} | 每人：{groups} |
+| `golf.teeTimes.partner.payAtCourse` | Paid at the course: {items} | 골프장 현장 결제: {items} | ゴルフ場で現地払い：{items} | 在球场现场支付：{items} |
+| `golf.teeTimes.partner.sharedBy` | shared by {count} | {count}명 공동 부담 | {count}名で分担 | {count} 人分摊 |
+| `golf.teeTimes.partner.total` | Total for {count} players | {count}명 합계 | {count}名の合計 | {count} 人合计 |
+| `golf.teeTimes.partner.charges` | {partner} charges {amount} | {partner} 청구 금액: {amount} | {partner}での請求額：{amount} | {partner} 收费：{amount} |
+| `golf.teeTimes.partner.repick` | You'll pick this time again on {partner} and pay there, in {currency}. | {partner}에서 이 시간을 다시 선택한 뒤 {currency}(으)로 결제합니다. | {partner}でこの時間をもう一度選び、{currency}でお支払いいただきます。 | 您需要在 {partner} 上再次选择这个时间，并以 {currency} 付款。 |
+| `golf.teeTimes.partner.book` | Book on {partner} | {partner}에서 예약 | {partner}で予約 | 在 {partner} 预订 |
+| `golf.teeTimes.partner.newTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
+
 ## Flight checkout — a flight already booked that day
 
 The dialog shown when a traveller already holds a flight leaving the same airport on the same day.
