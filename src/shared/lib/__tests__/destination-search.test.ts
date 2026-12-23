@@ -50,3 +50,12 @@ describe('destinationSearchParams', () => {
         expect(destinationSearchParams(place('tokyo'))).toEqual({ destination: 'Tokyo', countryCode: 'JP' });
     });
 });
+
+describe('LINKED_DESTINATIONS', () => {
+    it('names ten different destination pages that exist', async () => {
+        const { LINKED_DESTINATIONS, POPULAR_DESTINATIONS } = await import('../destinations');
+        const ids = LINKED_DESTINATIONS.map((p) => p.id);
+        expect(new Set(ids).size).toBe(10);
+        for (const id of ids) expect(POPULAR_DESTINATIONS.some((p) => p.id === id)).toBe(true);
+    });
+});

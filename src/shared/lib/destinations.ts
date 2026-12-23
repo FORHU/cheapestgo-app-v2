@@ -55,6 +55,29 @@ export const POPULAR_DESTINATIONS: PopularDestination[] = [
 ];
 
 /**
+ * The destination pages the site links to from its text: the ten with the most bookable stays.
+ *
+ * Every page in `POPULAR_DESTINATIONS` stays up and in the sitemap; these are the ones a crawler
+ * is pointed at from every page, so they should be the places a visitor can book the most in.
+ * Chosen from the stays the supplier priced for a Friday-to-Sunday stay (Dec 25–27), counted on
+ * the live search page on 2026-12-23: Bali and Bangkok 300 (the cap), Hong Kong 286, Melbourne
+ * 275, Sydney 266, Kuala Lumpur 257, Seoul 255, Da Nang 242, Osaka 209, Tokyo 179. Below them
+ * were the Maldives 166, Ho Chi Minh City 131, Cebu 82, Manila 63, Taipei 51, Palawan 40,
+ * Siargao 4, and none at all in Boracay or Phuket.
+ */
+export const LINKED_DESTINATION_IDS = [
+    'bali', 'bangkok', 'hong-kong', 'melbourne', 'sydney',
+    'kuala-lumpur', 'seoul', 'da-nang', 'osaka', 'tokyo',
+] as const;
+
+/** `LINKED_DESTINATION_IDS` as places, in that order. */
+export const LINKED_DESTINATIONS: PopularDestination[] = LINKED_DESTINATION_IDS.map((id) => {
+    const place = POPULAR_DESTINATIONS.find((p) => p.id === id);
+    if (!place) throw new Error(`No popular destination "${id}"`);
+    return place;
+});
+
+/**
  * The body the hotel search stream is sent for a destination page, built the way the search page
  * builds it for the same place picked from its box (`hotel-results-client.tsx`): a city goes as
  * `cityScope: 'city'`, which searches that city's own inventory, and every place carries its
