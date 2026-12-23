@@ -120,7 +120,7 @@ These follow the lounges layout.
 | `src/lib/golf/partner/deemples.ts` | The Deemples client: signs, calls, times out, checks every answer with zod, and drops bad items with a reason. It also pauses after refusals. |
 | `src/lib/golf/partner/normalize.ts` | Turns Deemples data into our shapes: course mapping, slugs, the Book address, prices. Pure functions. |
 | `src/lib/golf/partner/mock.ts` | Invented data: a few courses in two countries, one indoor venue, and one course whose tee times always fail. Its Book links use `DEEMPLES_SITE_URL`. |
-| `src/lib/golf/partner/provider.ts` | `golfPartner()`: picks off, mock or Deemples, checks the brand and warns once. Also `golfPartnerState()`. |
+| `src/lib/golf/partner/provider.ts` | `golfPartner()`: picks off, mock or Deemples, checks the brand and warns once. |
 | `src/lib/golf/partner/budget.ts` | The shared per-minute call counter (§6.9). |
 | `src/services/golfPartner.service.ts` | Caching and one-request-at-a-time, used by `GolfService` and `GolfTeeTimesService`. |
 
