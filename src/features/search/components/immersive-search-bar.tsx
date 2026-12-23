@@ -149,11 +149,11 @@ export function ImmersiveSearchBar({
 
                         {/* ── Mode tabs ── */}
                         <div style={{ display: 'inline-flex', alignSelf: 'flex-start', background: 'rgba(2,6,23,.35)', border: `1px solid ${BRAND.glassBorder}`, backdropFilter: 'var(--search-backdrop, blur(24px))', borderRadius: '100px', padding: '4px', gap: '2px' }}>
-                            {/* Golf only where it is on sale — and it must match the stage's
-                                faces in `stages.ts`, which drop the golf face under the same
-                                flag. A tab with no face behind it slides the panel to a place
-                                that does not exist. */}
-                            {MODES.map(m => (
+                            {/* Golf and Lounges only where they are on sale — and the tabs must
+                                match the stage's faces in `stages.ts`, which drop those faces
+                                under the same flags. A tab with no face behind it slides the
+                                panel to a place that does not exist. */}
+                            {tabs.map(m => (
                                 <button
                                     key={m}
                                     onClick={handleSetMode(m)}

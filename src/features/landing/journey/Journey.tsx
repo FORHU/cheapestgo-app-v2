@@ -391,11 +391,11 @@ function StageHeading({ stage, t, shift = 0, docked = false }: {
 
 /**
  * Faces the stacked page shows only inside their stage's section, never in one of their own.
- * Flights and Golf both: the stay search's tabs already offer them, so a section of their own,
- * its tabs on Flights or Golf, read on a phone as the same switch drawn again, and left the page
- * long and bare under it. A visitor back from a golf course gets the stay section's Golf tab.
+ * Flights, Golf and Lounges: the stay search's tabs already offer them, so a section of their own,
+ * its tabs on one of them, read on a phone as the same switch drawn again, and left the page long
+ * and bare under it. A visitor back from a golf course gets the stay section's Golf tab.
  */
-const FOLDED_FACES: readonly StageFace['id'][] = ['flights', 'golf'];
+const FOLDED_FACES: readonly StageFace['id'][] = ['flights', 'golf', 'lounges'];
 
 /** The stage whose search has the Golf tab, where golf is on sale. */
 const GOLF_HOME = STAGES.find(s => s.faces?.golf);
