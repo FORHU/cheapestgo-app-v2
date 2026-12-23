@@ -12,7 +12,6 @@ import {
     Users,
     Tag,
     MessageCircle,
-    PlaneTakeoff,
     ChevronRight,
     Shield,
     Building2,
@@ -35,6 +34,8 @@ import {
     Sofa,
 } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
+import { BrandLogo } from '@/shared/components/BrandLogo';
+import { useBrandName, useBrandProfile } from '@/shared/components/BrandProvider';
 import { adminGolfApi } from '@/features/golf/api/golf.api';
 
 /**
@@ -134,15 +135,21 @@ function useGolfRequestsWaiting(pathname: string): number {
     return waiting;
 }
 
+/**
+ * The brand's logo and "Admin", linking to the storefront.
+ *
+ * The logo drawn for a dark ground: the sidebar is slate-900 in either theme. The brand is the
+ * one being shown, as everywhere else — this read "CheapestGo" in type whatever the deployment,
+ * so AirangGo's back office named the other brand.
+ */
 function AdminWordmark() {
+    const brandName = useBrandName();
+    const { wordmark: art } = useBrandProfile();
     return (
-        <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <PlaneTakeoff size={16} className="text-blue-400" />
-            <span className="text-sm font-bold text-white tracking-tight">
-                Cheapest<span className="text-blue-400">Go</span>
-                <span className="ml-1.5 text-[9px] uppercase tracking-widest text-slate-500 font-semibold">
-                    Admin
-                </span>
+        <Link href="/" className="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
+            <BrandLogo art={art} alt={brandName} height={20} tone="onDark" />
+            <span className="text-[9px] uppercase tracking-widest text-slate-500 font-semibold">
+                Admin
             </span>
         </Link>
     );

@@ -1,5 +1,5 @@
 import { createNavigation } from 'next-intl/navigation';
-import { routing } from './routing';
+import { linkRouting } from './routing';
 
 /**
  * Locale-aware replacements for next/link and next/navigation.
@@ -14,8 +14,11 @@ import { routing } from './routing';
  * for the bar across the top of the screen while the next page loads - which is
  * why they come from a client file of their own (./navigationClient).
  *
+ * On a build locked to a language other than English (AirangGo), no link carries a prefix:
+ * that language is served at the root there. See `linkRouting`.
+ *
  * Import these everywhere under app/[locale]. Routes outside the locale segment
  * (/admin) keep next/navigation: they are staff-facing and English-only.
  */
-export const { redirect, permanentRedirect, usePathname, getPathname } = createNavigation(routing);
+export const { redirect, usePathname, getPathname } = createNavigation(linkRouting);
 export { Link, useRouter } from './navigationClient';

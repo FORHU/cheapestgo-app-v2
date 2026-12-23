@@ -32,22 +32,30 @@ const CHIP = 'rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-slate
  * Fetched in the viewer's Display Currency and again when that changes. An unknown or draft slug is
  * already a 404 from the server page; `missing` here covers a course unpublished while the page was open.
  */
-export function GolfCourseView({ slug, initial }: { slug: string; initial?: TeeTimeSelection }) {
+export function GolfCourseView({ slug, initial, initialCourse }: {
+    slug: string;
+    initial?: TeeTimeSelection;
+    initialCourse?: GolfCourse | null;
+}) {
     const t = useTranslations('golf');
     const currency = useUserCurrency();
-    const [state, setState] = useState<State>({ status: 'loading' });
+    const [state, setState] = useState<State>(initialCourse ? { status: 'ready', course: initialCourse } : { status: 'loading' });
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
+        if (initialCourse?.currency === currency && attempt === 0) {
+            setState({ status: 'ready', course: initialCourse });
+            return;
+        }
         let cancelled = false;
-        setState({ status: 'loading' });
+        if (!initialCourse) setState({ status: 'loading' });
         fetchGolfCourse(slug, currency)
             .then((course) => { if (!cancelled) setState({ status: 'ready', course }); })
             .catch((err: { status?: number }) => {
                 if (!cancelled) setState({ status: err?.status === 404 ? 'missing' : 'error' });
             });
         return () => { cancelled = true; };
-    }, [slug, currency, attempt]);
+    }, [slug, currency, initialCourse, attempt]);
 
     if (state.status !== 'ready') {
         return (

@@ -18,6 +18,7 @@ import { SHELL_CAP, SHELL_GUTTER } from '@/shared/lib/layout';
 import { resolveDepartureDate } from '@/features/landing/lib/links';
 import { FlightResults } from '@/features/flights/components/flight-results';
 import { RecommendedReferrals } from '@/features/referrals/components/recommended-referrals';
+import { flightReferralsVisible } from '@/shared/lib/features';
 import type { ReferralFlightsQuery } from '@/features/referrals/api/referral-flights.api';
 import { FlightFilters } from '@/features/flights/components/flight-filters';
 import { FlightSearchTopBar } from '@/features/flights/components/flight-search-top-bar';
@@ -578,7 +579,7 @@ export function FlightSearchClient() {
                         <div className="flex justify-center py-10"><ErrorBanner message={state.message} /></div>
                     )}
                     {/* The partner's fares still stand when the airlines could not answer. */}
-                    {failed && <RecommendedReferrals query={referralQuery} className="mt-2" />}
+                    {failed && flightReferralsVisible() && <RecommendedReferrals query={referralQuery} className="mt-2" />}
 
                     {!failed && (
                         <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
@@ -711,7 +712,7 @@ export function FlightSearchClient() {
                                 )}
                                 {/* Under the flight offers, and apart from them: their sort and
                                     filters never reach it, and its offers never join theirs. */}
-                                <RecommendedReferrals query={referralQuery} className="mt-8" />
+                                {flightReferralsVisible() && <RecommendedReferrals query={referralQuery} className="mt-8" />}
                             </div>
                         </div>
                     )}

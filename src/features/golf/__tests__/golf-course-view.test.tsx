@@ -37,6 +37,20 @@ beforeEach(() => {
 });
 
 describe('GolfCourseView', () => {
+    it('renders the server course immediately and reuses its guide in the selected currency', () => {
+        renderWithIntl(<GolfCourseView slug="wack-wack" initialCourse={course()} />);
+        expect(screen.getByRole('heading', { name: 'Wack Wack' })).toBeInTheDocument();
+        expect(api.fetchGolfCourse).not.toHaveBeenCalled();
+    });
+
+    it('refreshes the guide for a different display currency while keeping the course visible', async () => {
+        api.fetchGolfCourse.mockResolvedValue(course());
+        renderWithIntl(<GolfCourseView slug="wack-wack" initialCourse={course({ currency: 'USD', greenFeeFrom: 85 })} />);
+        expect(screen.getByRole('heading', { name: 'Wack Wack' })).toBeInTheDocument();
+        expect(await screen.findByText('₩120,000')).toBeInTheDocument();
+        expect(api.fetchGolfCourse).toHaveBeenCalledWith('wack-wack', 'KRW');
+    });
+
     it('lays out the course: facts, fee, amenities, paragraphs, address', async () => {
         api.fetchGolfCourse.mockResolvedValue(course());
         renderWithIntl(<GolfCourseView slug="wack-wack" />);

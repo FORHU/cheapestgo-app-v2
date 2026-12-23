@@ -1,11 +1,9 @@
 /**
- * How a brand's name is written on screen.
+ * Which brand is shown, what it is called, and what it looks like.
  *
- * Four surfaces rendered the wordmark by splitting the name inline so the trailing "Go"
- * could be accented — the header, the footer, the landing wordmark and the landing
- * copyright. Written out by hand in each, none of them could follow a rename, and v1
- * learned what that costs: its admin sidebar shipped "GeomeGo", one `e` short of the
- * brand it was naming, and nothing caught it.
+ * Every surface that names the brand reads it from here. Written out by hand in each, none
+ * of them could follow a rename, and v1 learned what that costs: its admin sidebar shipped
+ * "GeomeGo", one `e` short of the brand it was naming, and nothing caught it.
  *
  * Centralised so a rename is one edit, and so the legacy-name mapping below exists in
  * exactly one place.
@@ -130,6 +128,25 @@ export function resolveBrandName(input: {
 }
 
 /**
+ * A wordmark drawn as artwork rather than set in type: one file for each ground, `light` drawn
+ * for a light background (dark ink) and `dark` for a dark one (light ink), as `SHOPRO_WORDMARK`
+ * is.
+ *
+ * The two are cut to one canvas, so each letter falls in the same place in both files: switching
+ * the theme swaps the colours without moving or resizing the logo. The source drawings did not
+ * agree — the light-ink one sat 4px right and 8px lower, with a glow reaching further down — so
+ * the canvas is the union of the two, and the dark-ink file carries a little empty space under
+ * its swoosh where the other has glow.
+ */
+export interface BrandArt {
+    light:  string;
+    dark:   string;
+    /** The files' own size, for the aspect ratio. */
+    width:  number;
+    height: number;
+}
+
+/**
  * What a brand looks like outside the page's own markup: its origin, tab icon and share logo.
  *
  * The share logo is the wordmark on a light ground — Open Graph cards and link previews are
@@ -167,39 +184,56 @@ export interface BrandProfile {
      * (`shared/config/shopro.ts` has the logo and the link).
      */
     shoproService: boolean;
+    /**
+     * The wordmark, as artwork. Every place the page's chrome names the brand — the landing and
+     * app headers, the footer, the sign-in screens, the travel documents, the back office — shows
+     * it (`BrandLogo`).
+     *
+     * It replaced a name set in type, with its trailing "Go" picked out in the accent colour.
+     * Both brands' logos are drawn to the same scale and cut to the same 312px-high canvas, so
+     * one rule sizes either (`LogoWordmark`'s `ART_FILL_CLASS`): a new brand's art should be
+     * cut the same way.
+     */
+    wordmark: BrandArt;
 }
+
+/** CheapestGo's logo: the paper-plane lockup, navy "Cheapest" and blue "Go" on a light ground. */
+const CHEAPESTGO_WORDMARK: BrandArt = {
+    light:  '/images/brand/cheapestgo-wordmark-light.png',
+    dark:   '/images/brand/cheapestgo-wordmark-dark.png',
+    width:  1722,
+    height: 312,
+};
+
+/** AirangGo's logo: the paper-plane lockup, navy "Airang" and blue "Go" on a light ground. */
+const AIRANGGO_WORDMARK: BrandArt = {
+    light:  '/images/brand/airanggo-wordmark-light.png',
+    dark:   '/images/brand/airanggo-wordmark-dark.png',
+    width:  1402,
+    height: 312,
+};
 
 const CHEAPESTGO_PROFILE: BrandProfile = {
     origin:  'https://cheapestgo.com',
     favicon: '/Fav_Icon_Light.png',
-    logo:    '/Web_Logo_Light.png',
+    logo:    CHEAPESTGO_WORDMARK.light,
     icon:    '/icon-192.png',
     offersLocaleAndCurrency: true,
     shoproService: false,
+    wordmark: CHEAPESTGO_WORDMARK,
 };
 
 const AIRANGGO_PROFILE: BrandProfile = {
     origin:  'https://airanggo.com',
     favicon: '/Airang_Fav.png',
-    logo:    '/Airanggo_transparent.png',
+    logo:    AIRANGGO_WORDMARK.light,
     icon:    '/Airang_Fav.png',
     offersLocaleAndCurrency: false,
     shoproService: true,
+    wordmark: AIRANGGO_WORDMARK,
 };
 
 /** A brand with no art of its own gets CheapestGo's, as every brand did before this existed. */
 export function brandProfile(brandName?: string | null): BrandProfile {
     return canonicalBrandName(brandName) === 'AirangGo' ? AIRANGGO_PROFILE : CHEAPESTGO_PROFILE;
-}
-
-/**
- * The wordmark split into the part rendered plainly and the part rendered in the accent
- * colour — "Cheapest" + "Go", "Airang" + "Go". A brand whose name does not end in "Go"
- * gets the whole name as `head` and an empty `tail`, so the caller's markup still works.
- */
-export function brandWordmark(brandName?: string | null): { head: string; tail: string } {
-    const name = canonicalBrandName(brandName);
-    return name.endsWith('Go') && name.length > 2
-        ? { head: name.slice(0, -2), tail: 'Go' }
-        : { head: name, tail: '' };
 }

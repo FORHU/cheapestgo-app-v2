@@ -44,7 +44,9 @@ on:
         # and neither can be changed by editing the other's values.
         description: "Target environment"
         type: choice
-        options: [dev, production, production-airanggo]
+        # staging-airanggo is AirangGo on the dev host (dev.airanggo.com), beside CheapestGo's dev
+        # container, so AirangGo-only features — SHOPRO sign-in — can be tried before production.
+        options: [dev, staging-airanggo, production, production-airanggo]
         default: dev
       ref:
         # No default: this project deploys from `staging`, not the default branch,
@@ -135,6 +137,7 @@ jobs:
           V_HOST_PORT:       ${{ vars.HOST_PORT }}
           V_ENV_PARAM:       ${{ vars.ENV_PARAM }}
           V_MERGED_ENV:      ${{ vars.MERGED_ENV }}
+          V_STAGING_AIRANGGO_SHOPRO_SIGN_IN: ${{ vars.STAGING_AIRANGGO_SHOPRO_SIGN_IN }}
         run: |
           set -euo pipefail
 
@@ -163,6 +166,31 @@ jobs:
           fi
 
           out() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
+
+          # AirangGo on the dev host. It reads the same `staging` GitHub environment as dev, whose
+          # variables describe CheapestGo's dev container — so none is read here. Every name is
+          # fixed and none can equal dev's: reusing dev's container name would replace
+          # CheapestGo's dev site. The brand is baked in at build time, so it gets its own tag
+          # prefix as the production brands do, and its own build args (below).
+          if [ "$TARGET" = staging-airanggo ]; then
+            TAG_PREFIX=dev-airanggo
+            V_CONTAINER=airanggo-v2-app-dev
+            # 4044 beside api-v2's staging-airanggo on 4042; CheapestGo's dev site is 4040.
+            V_HOST_PORT=4044
+            V_ENV_PARAM=/forhu-dev/airanggo-v2-app/env
+            V_MERGED_ENV=/opt/forhu-dev/airanggo-v2-app.env
+            out api_url        https://dev.airanggo.com/api/v2
+            out site_url       https://dev.airanggo.com
+            out brand_name     AirangGo
+            # Korean only, as production-airanggo is. `staging` holds CheapestGo dev's lock (`en`),
+            # and with that baked in every AirangGo page, /ko included, rendered English.
+            out locale         ko
+            out currency       KRW
+            out country        KR
+            # On here by default: this is where SHOPRO sign-in is tried before SHOPRO's own
+            # testers arrive. STAGING_AIRANGGO_SHOPRO_SIGN_IN=false hides it.
+            out shopro_sign_in "${V_STAGING_AIRANGGO_SHOPRO_SIGN_IN:-true}"
+          fi
 
           # The tag prefix keeps a dev image from ever being mistaken for, or overwriting,
           # a production one in the same ECR repository — and, since the brand is baked in,
@@ -219,22 +247,23 @@ jobs:
           # of http://localhost:4000/api/v2 and every call fails from the
           # tester's machine with nothing in any server log.
           build-args: |
-            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || vars.DEV_NEXT_PUBLIC_API_URL }}
-            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || vars.DEV_NEXT_PUBLIC_SITE_URL }}
-            NEXT_PUBLIC_BRAND_NAME=${{ vars.NEXT_PUBLIC_BRAND_NAME }}
-            NEXT_PUBLIC_LOCALE=${{ vars.NEXT_PUBLIC_LOCALE }}
+            NEXT_PUBLIC_API_URL=${{ steps.cfg.outputs.api_url || vars.NEXT_PUBLIC_API_URL || vars.DEV_NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ steps.cfg.outputs.site_url || vars.NEXT_PUBLIC_SITE_URL || vars.DEV_NEXT_PUBLIC_SITE_URL }}
+            NEXT_PUBLIC_BRAND_NAME=${{ steps.cfg.outputs.brand_name || vars.NEXT_PUBLIC_BRAND_NAME }}
+            NEXT_PUBLIC_LOCALE=${{ steps.cfg.outputs.locale || vars.NEXT_PUBLIC_LOCALE }}
             # The money and market a visitor starts on, per brand: AirangGo KRW/KR,
             # CheapestGo USD/US. Build args, not runtime env — the store reads them at
             # module scope, so a value supplied at `docker run` arrives after the bundle
             # has already been built with the fallback baked in.
-            NEXT_PUBLIC_DEFAULT_CURRENCY=${{ vars.NEXT_PUBLIC_DEFAULT_CURRENCY }}
-            NEXT_PUBLIC_DEFAULT_COUNTRY=${{ vars.NEXT_PUBLIC_DEFAULT_COUNTRY }}
+            NEXT_PUBLIC_DEFAULT_CURRENCY=${{ steps.cfg.outputs.currency || vars.NEXT_PUBLIC_DEFAULT_CURRENCY }}
+            NEXT_PUBLIC_DEFAULT_COUNTRY=${{ steps.cfg.outputs.country || vars.NEXT_PUBLIC_DEFAULT_COUNTRY }}
             NEXT_PUBLIC_MAPBOX_TOKEN=${{ secrets.NEXT_PUBLIC_MAPBOX_TOKEN }}
             NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
             NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
             NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
             NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC=${{ vars.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_SRC }}
-            NEXT_PUBLIC_STAFF_HOST=${{ vars.NEXT_PUBLIC_STAFF_HOST || vars.DEV_NEXT_PUBLIC_STAFF_HOST }}
+            # Not on staging-airanggo: dev's staff host is CheapestGo's, and the desk is its own app.
+            NEXT_PUBLIC_STAFF_HOST=${{ inputs.environment != 'staging-airanggo' && (vars.NEXT_PUBLIC_STAFF_HOST || vars.DEV_NEXT_PUBLIC_STAFF_HOST) || '' }}
             # Golf is built and not on sale in production. Set this to `true` on staging to
             # see it; leave it unset on production, where unset means hidden. A build arg for
             # the same reason as the rest — `golfVisible()` is read at module scope to decide
@@ -244,6 +273,13 @@ jobs:
             # LoungePair's airport lounges under the flight results. `true` shows them; unset hides
             # them. api-v2 for the same environment needs LOUNGE_PROVIDER=loungepair, or there are none.
             NEXT_PUBLIC_SHOW_LOUNGES=${{ vars.NEXT_PUBLIC_SHOW_LOUNGES }}
+            # Klook's offers on the hotel search and Aviasales' fares on the flight search. `true`
+            # shows each; unset hides it. Both need api-v2's Travelpayouts values to credit a click.
+            NEXT_PUBLIC_SHOW_KLOOK=${{ vars.NEXT_PUBLIC_SHOW_KLOOK }}
+            NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS=${{ vars.NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS }}
+            # "Continue with SHOPRO" (AirangGo). `true` only where the API holds SHOPRO's
+            # credentials; unset hides it. See shoproSignInVisible in src/shared/lib/features.ts.
+            NEXT_PUBLIC_SHOPRO_SIGN_IN=${{ steps.cfg.outputs.shopro_sign_in || vars.NEXT_PUBLIC_SHOPRO_SIGN_IN }}
           tags: ${{ steps.tag.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.tag.outputs.tag }}
 
       # This project's own secrets only. Anything unset is omitted rather than

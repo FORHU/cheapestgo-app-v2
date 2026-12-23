@@ -390,11 +390,17 @@ describe('RoomSelection — categorised modal', () => {
 describe('RoomSelection — room photography', () => {
     const HOTEL_SHOT = '/hotel-exterior.jpg';
 
+    function photoSource(img: HTMLImageElement | null) {
+        if (!img) return null;
+        const url = new URL(img.src);
+        return url.searchParams.get('url') ?? url.pathname;
+    }
+
     it('prefers the room’s own photo over the hotel’s on the card', () => {
         const room = makeRoom({ roomPhotos: ['/room-a.jpg', '/room-b.jpg'] });
         render(<RoomSelection {...baseProps} rooms={[room]} image={HOTEL_SHOT} />);
 
-        const sources = Array.from(document.querySelectorAll('img')).map(img => img.getAttribute('src'));
+        const sources = Array.from(document.querySelectorAll('img'), photoSource);
         expect(sources).toContain('/room-a.jpg');
         expect(sources).not.toContain(HOTEL_SHOT);
     });
@@ -419,7 +425,7 @@ describe('RoomSelection — room photography', () => {
         const room = makeRoom({ content: { gallery: ['/gallery-a.jpg', '/gallery-b.jpg'], keyFacts: [], sections: [] } });
         render(<RoomSelection {...baseProps} rooms={[room]} image={HOTEL_SHOT} />);
 
-        const sources = Array.from(document.querySelectorAll('img')).map(img => img.getAttribute('src'));
+        const sources = Array.from(document.querySelectorAll('img'), photoSource);
         expect(sources).toContain('/gallery-a.jpg');
         expect(sources).not.toContain(HOTEL_SHOT);
     });
@@ -435,7 +441,7 @@ describe('RoomSelection — room photography', () => {
         ];
         render(<RoomSelection {...baseProps} rooms={rooms} image={HOTEL_SHOT} />);
 
-        const leads = screen.getAllByRole('article').map(card => card.querySelector('img')?.getAttribute('src'));
+        const leads = screen.getAllByRole('article').map(card => photoSource(card.querySelector('img')));
         expect(leads).toEqual(['/twin-room.jpg', '/twin-room.jpg']);
     });
 
@@ -453,7 +459,7 @@ describe('RoomSelection — room photography', () => {
         ];
         render(<RoomSelection {...baseProps} rooms={rooms} image={HOTEL_SHOT} images={['/p1.jpg', '/p2.jpg', '/p3.jpg']} />);
 
-        const leads = screen.getAllByRole('article').map(card => card.querySelector('img')?.getAttribute('src'));
+        const leads = screen.getAllByRole('article').map(card => photoSource(card.querySelector('img')));
         expect(leads).toEqual(['/p1.jpg', '/p2.jpg', '/p3.jpg']);
     });
 
@@ -465,7 +471,7 @@ describe('RoomSelection — room photography', () => {
         ];
         render(<RoomSelection {...baseProps} rooms={rooms} image={HOTEL_SHOT} images={['/p1.jpg', '/p2.jpg']} />);
 
-        const leads = screen.getAllByRole('article').map(card => card.querySelector('img')?.getAttribute('src'));
+        const leads = screen.getAllByRole('article').map(card => photoSource(card.querySelector('img')));
         expect(leads).toEqual(['/p1.jpg', '/p2.jpg', '/p1.jpg']);
     });
 
@@ -474,7 +480,7 @@ describe('RoomSelection — room photography', () => {
             makeRoom({ id: 'a', name: 'Standard room', roomPhotos: ['/actual-room.jpg'], rates: [{ ...makeRoom().rates![0], offerId: 'a', price: 100 }] }),
         ];
         render(<RoomSelection {...baseProps} rooms={rooms} image={HOTEL_SHOT} images={['/p1.jpg', '/p2.jpg']} />);
-        expect(screen.getByRole('article').querySelector('img')?.getAttribute('src')).toBe('/actual-room.jpg');
+        expect(photoSource(screen.getByRole('article').querySelector('img'))).toBe('/actual-room.jpg');
     });
 
     it('shows every room photo in the detail panel, with no ETG content alongside', () => {

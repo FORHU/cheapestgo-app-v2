@@ -38,6 +38,26 @@ export function golfVisible(): boolean {
 }
 
 /**
+ * "Continue with SHOPRO": built, and offered only where SHOPRO sign-in is set up.
+ *
+ * The button is AirangGo's alone (`shoproService`), and it is a link to api-v2's
+ * `/auth/shopro/start` — which answers 404 until that deployment's SHOPRO_* settings are in.
+ * Shown before then, every press would land on a "not found" page. So a deployment turns it on
+ * once its API holds SHOPRO's credentials: dev.airanggo.com against SHOPRO's QA client, and
+ * airanggo.com once SHOPRO's production client is live.
+ *
+ * Read from `NEXT_PUBLIC_SHOPRO_SIGN_IN`, hidden unless a deployment says otherwise, and shown
+ * without configuration in local development and the test run — the same reading, and the same
+ * reasons, as `golfVisible` above. A build arg in the Dockerfile for the same reason too.
+ */
+export function shoproSignInVisible(): boolean {
+    const shown = process.env.NEXT_PUBLIC_SHOPRO_SIGN_IN;
+    if (shown === 'true')  return true;
+    if (shown === 'false') return false;
+    return process.env.NODE_ENV !== 'production';
+}
+
+/**
  * Airport lounges (LoungePair): under the flight search results, on the page that compares one
  * airport's, on the flight confirmation and on the booking's page under My Trips. LoungePair confirmed
  * the first on 2026-12-18; the rest came after. A deployment says when it shows them, since it also needs an api-v2 with
@@ -48,6 +68,36 @@ export function golfVisible(): boolean {
  */
 export function loungesVisible(): boolean {
     const shown = process.env.NEXT_PUBLIC_SHOW_LOUNGES;
+    if (shown === 'true')  return true;
+    if (shown === 'false') return false;
+    return process.env.NODE_ENV !== 'production';
+}
+
+/**
+ * Klook's offers on the hotel search (Travelpayouts): the map bar's Klook menu and the "Recommended
+ * Referrals" section under the list. Each sends the traveller to Klook, so a deployment turns them on
+ * once it means to, and once its api-v2 holds the Travelpayouts values that credit the click.
+ *
+ * Read from `NEXT_PUBLIC_SHOW_KLOOK`, by golf's rules above: `true` shows, `false` hides, and unset
+ * hides on a production build (staging included) and shows in local development and tests.
+ */
+export function klookVisible(): boolean {
+    const shown = process.env.NEXT_PUBLIC_SHOW_KLOOK;
+    if (shown === 'true')  return true;
+    if (shown === 'false') return false;
+    return process.env.NODE_ENV !== 'production';
+}
+
+/**
+ * Aviasales' fares on the flight search (the "Recommended Referrals" under the flight offers). The
+ * section already hides when api-v2 has no Travelpayouts values; this is the deployment's own say,
+ * so the fares appear only where someone chose to show them.
+ *
+ * Read from `NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS`, by golf's rules above: `true` shows, `false` hides,
+ * and unset hides on a production build (staging included) and shows in local development and tests.
+ */
+export function flightReferralsVisible(): boolean {
+    const shown = process.env.NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS;
     if (shown === 'true')  return true;
     if (shown === 'false') return false;
     return process.env.NODE_ENV !== 'production';

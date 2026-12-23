@@ -48,6 +48,13 @@ ARG NEXT_PUBLIC_SHOW_GOLF
 # Airport lounges under the flight results: `true` shows them, anything else, including unset, hides
 # them. A build arg because the section runs in the browser (`loungesVisible()`), where Next inlines it.
 ARG NEXT_PUBLIC_SHOW_LOUNGES
+# Klook's offers on the hotel search, and Aviasales' fares on the flight search: `true` shows each,
+# anything else, including unset, hides it (klookVisible, flightReferralsVisible).
+ARG NEXT_PUBLIC_SHOW_KLOOK
+ARG NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS
+# "Continue with SHOPRO" on AirangGo: `true` shows it, anything else hides it. Turned on only
+# where the API holds SHOPRO's credentials (shoproSignInVisible in shared/lib/features.ts).
+ARG NEXT_PUBLIC_SHOPRO_SIGN_IN
 
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build

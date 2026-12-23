@@ -335,7 +335,7 @@ half has to read on its own. `landing.search.go` is the stamp on the search butt
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
-| `landing.journey.hero.kicker` | Hotels · Flights · Golf | 호텔 · 항공편 · 골프 | ホテル · フライト · ゴルフ | 酒店 · 航班 · 高尔夫 |
+| `landing.journey.hero.kicker` | Cheapest flights & hotels | 최저가 항공권과 호텔 | 最安値の航空券とホテル | 最便宜的机票和酒店 |
 | `landing.journey.hero.titleLine1` | One search. | 한 번의 검색. | ひとつの検索。 | 一次搜索。 |
 | `landing.journey.hero.titleLine2` | Every way to go. | 모든 여정으로. | あらゆる行き方。 | 所有出行方式。 |
 | `landing.journey.hero.subtitle` | Skip the surprise fees. Chase the sunsets. | 숨은 수수료는 빼고, 노을을 쫓아 떠나세요. | 思わぬ手数料はなし。夕日を追いかけよう。 | 拒绝隐藏费用，追逐日落。 |
@@ -1116,45 +1116,63 @@ formatted amount, "$35"; `<big>` only sets the type. `count` and `from` are show
 | `flights.lounges.inCard.beforeSecurity` | Before security | 보안 검색 전 | 保安検査前 | 安检前 |
 | `flights.lounges.inCard.notInFare` | Not part of your fare. Booked and paid on {partner}. Prices are confirmed there. | 항공권 요금에 포함되지 않습니다. 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | 航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。 |
 
-## Airport lounges — a service of their own (LoungePair)
+## Partner sign-in — the consent screen
 
-The Lounges tab on the home page, its sentence and its face, and the `/lounges` page's search bar
-and states, by Claude (2026-12-23). The sentence is read with the joining words around the choices,
-"Lounges [before flying out of] [Manila (MNL)] for [1 person].", so check each language's line read
-together: in Korean "라운지 [출국 전], 공항 [Manila (MNL)], 인원 [1명]." The joining words
-(`atAirport`, `forPeople`) are shown in quotes because their spaces count; English needs only a
-space before the airport. A leading comma rides with the choice before it, so it never starts a
-line. "Pass" is one person's entry to a lounge; `people` counts passes at the adult price.
+The screen shown the first time someone signs in to a partner site with their account, and
+never again for that partner. `{partner}` is the partner (Shopro, say) and `{brand}` is ours.
+
+This one wants a speaker more than most of the others do. It is the only screen in the flow
+where a person is asked to agree to something, and consent read in a language that is merely
+understandable is not consent read in one that is clear. The Korean matters most: Shopro users
+are the population it was built for. All written by Claude (2026-12-17).
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
-| `landing.search.searchMode.lounges` | Lounges | 라운지 | ラウンジ | 贵宾室 |
-| `landing.journey.stages.lounges.titleLead` | Or | 또는 | または、 | 或者 |
-| `landing.journey.stages.lounges.titleRest` | wait in comfort. | 편안하게 기다리세요. | ゆったり待つ。 | 舒适候机。 |
-| `landing.journey.stages.lounges.caption` | Lounge, spa and sleep-pod passes at the airport, priced per person and booked on LoungePair. | 공항 라운지, 스파, 수면 캡슐 이용권을 1인 기준 요금으로 보여드립니다. 예약은 LoungePair에서 진행됩니다. | 空港のラウンジ、スパ、仮眠カプセルの利用券を1名あたりの料金で。ご予約はLoungePairで。 | 机场贵宾室、水疗和睡眠舱通行券，按每人计价，在 LoungePair 预订。 |
-| `search.lounges.lead` | Lounges | 라운지 | ラウンジ | 贵宾室 |
-| `search.lounges.wayOut` | before flying out of | 출국 전 | 出発前 | 出发前 |
-| `search.lounges.wayIn` | after landing at | 도착 후 | 到着後 | 抵达后 |
-| `search.lounges.atAirport` | " " | ", 공항 " | "、空港 " | "，机场 " |
-| `search.lounges.forPeople` | " for " | ", 인원 " | "、人数 " | "，人数 " |
-| `search.lounges.people` | {count, plural, one {# person} other {# people}} | {count}명 | {count}人 | {count} 人 |
-| `search.lounges.wayQuestion` | Flying out or just landed? | 출국 전인가요, 도착 후인가요? | 出発前ですか、到着後ですか？ | 出发前还是抵达后？ |
-| `search.lounges.flyingOut` | Flying out | 출국 전 | 出発前 | 出发前 |
-| `search.lounges.justLanded` | Just landed | 도착 후 | 到着後 | 抵达后 |
-| `search.lounges.flyingOutNote` | Lounges you can use before your flight | 항공편 출발 전에 이용할 수 있는 라운지 | フライト出発前に利用できるラウンジ | 航班起飞前可使用的贵宾室 |
-| `search.lounges.justLandedNote` | Lounges you can use after you land | 도착 후에 이용할 수 있는 라운지 | 到着後に利用できるラウンジ | 抵达后可使用的贵宾室 |
-| `search.lounges.airport` | Airport | 공항 | 空港 | 机场 |
-| `search.lounges.howMany` | How many people? | 몇 명인가요? | 何名様ですか？ | 几位？ |
-| `search.lounges.peopleLabel` | People | 인원 | 人数 | 人数 |
-| `search.lounges.peopleNote` | Each at the adult price | 1인당 성인 요금 기준 | 1名あたり大人料金 | 均按成人价格计算 |
-| `search.lounges.fewer` | Fewer people | 인원 줄이기 | 人数を減らす | 减少人数 |
-| `search.lounges.more` | More people | 인원 늘리기 | 人数を増やす | 增加人数 |
-| `search.lounges.searching` | Finding lounges… | 라운지를 찾는 중… | ラウンジを検索中… | 正在查找贵宾室… |
-| `flights.lounges.page.searchBar` | Lounge search | 라운지 검색 | ラウンジ検索 | 贵宾室搜索 |
-| `flights.lounges.page.pickBody` | Pick an airport to see its lounges. | 공항을 선택하면 라운지를 보여드립니다. | 空港を選ぶとラウンジが表示されます。 | 选择机场即可查看其贵宾室。 |
-| `flights.lounges.page.pickAirport` | Pick an airport | 공항 선택 | 空港を選ぶ | 选择机场 |
-| `flights.lounges.page.changeAirport` | Change airport | 공항 변경 | 空港を変更 | 更换机场 |
-| `flights.lounges.page.noneBodySearch` | We couldn't find lounge passes at this airport. Try again, or pick another airport. | 이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 다른 공항을 선택하세요. | この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、別の空港をお選びください。 | 未能找到该机场的贵宾室通行券。请重试，或选择其他机场。 |
-| `flights.lounges.page.terminalTipLanded` | Check which terminal you land at before you buy a pass. | 이용권을 구매하기 전에 도착 터미널을 확인하세요. | 利用券を購入する前に、到着ターミナルをご確認ください。 | 购买通行券前，请先确认您抵达的航站楼。 |
-| `flights.lounges.serves.international` | International flights only | 국제선 전용 | 国際線専用 | 仅限国际航班 |
-| `flights.lounges.serves.domestic` | Domestic flights only | 국내선 전용 | 国内線専用 | 仅限国内航班 |
+| `oauth.consentMetaTitle` | Approve sign-in | 로그인 승인 | ログインの承認 | 批准登录 |
+| `oauth.consentTitle` | Continue to {partner} | {partner}(으)로 계속하기 | {partner} に進む | 继续前往 {partner} |
+| `oauth.consentSubtitle` | {partner} wants to use your {brand} account to sign you in. | {partner}에서 회원님의 {brand} 계정으로 로그인하려고 합니다. | {partner} がお客様の {brand} アカウントでのログインを求めています。 | {partner} 希望使用您的 {brand} 帐户为您登录。 |
+| `oauth.consentPitch` | One account. Sign in once, and use it on the sites we work with. | 계정 하나로 충분합니다. 한 번 로그인하면 제휴 사이트에서도 그대로 사용할 수 있습니다. | アカウントは一つ。一度ログインすれば、提携サイトでもそのまま使えます。 | 一个帐户。登录一次，即可在合作网站上继续使用。 |
+| `oauth.signedInAs` | Signed in as | 로그인 계정 | ログイン中のアカウント | 当前登录帐户 |
+| `oauth.willShare` | This will share: | 다음 정보가 공유됩니다: | 次の情報が共有されます: | 将共享以下信息： |
+| `oauth.scopeOpenid` | That you have an account, so they can recognise you next time | 계정이 있다는 사실 (다음에도 회원님을 알아볼 수 있습니다) | アカウントをお持ちであること（次回もお客様を識別できます） | 您拥有帐户这一事实（以便下次识别您） |
+| `oauth.scopeEmail` | Your email address | 이메일 주소 | メールアドレス | 您的电子邮箱地址 |
+| `oauth.scopeProfile` | Your name and profile photo | 이름과 프로필 사진 | お名前とプロフィール写真 | 您的姓名和头像 |
+| `oauth.noPassword` | {partner} never sees your password, and you can disconnect them at any time. | {partner}은(는) 회원님의 비밀번호를 볼 수 없으며, 연결은 언제든지 해제할 수 있습니다. | {partner} がパスワードを見ることはありません。連携はいつでも解除できます。 | {partner} 永远看不到您的密码，您可以随时解除连接。 |
+| `oauth.allow` | Continue to {partner} | {partner}(으)로 계속하기 | {partner} に進む | 继续前往 {partner} |
+| `oauth.continuing` | Connecting… | 연결 중… | 接続しています… | 正在连接… |
+| `oauth.deny` | Cancel | 취소 | キャンセル | 取消 |
+| `oauth.onceOnly` | You will only be asked this once for {partner}. | {partner}에 대해서는 이 확인을 한 번만 받습니다. | {partner} については、この確認は最初の一回だけです。 | 对于 {partner}，此确认只会出现一次。 |
+| `oauth.failed` | That could not be completed. Please try again. | 완료하지 못했습니다. 다시 시도해 주세요. | 完了できませんでした。もう一度お試しください。 | 无法完成，请重试。 |
+| `oauth.invalidTitle` | Nothing to approve | 승인할 요청이 없습니다 | 承認する要求がありません | 没有需要批准的请求 |
+| `oauth.invalidSubtitle` | This page opens during sign-in from a partner site. There is no request waiting right now. | 이 페이지는 제휴 사이트에서 로그인할 때 열립니다. 지금은 대기 중인 요청이 없습니다. | このページは提携サイトからのログイン時に開きます。現在、待機中の要求はありません。 | 此页面会在您从合作网站登录时打开。目前没有待处理的请求。 |
+| `oauth.goHome` | Go to the homepage | 홈으로 가기 | ホームへ | 返回首页 |
+
+## `auth.shopro.*` — SHOPRO sign-in (AirangGo), 2026-12-21
+
+Written for AirangGo's SHOPRO sign-in: the "Continue with SHOPRO" button, the first-visit page
+(`/auth/shopro`) and the sign-in errors. Korean is the audience that matters here and was written
+first; Japanese and Chinese are machine-quality and need a native reader before they are relied on.
+
+## `seoGuide.*`, `seo.faq.q5`/`a5`, `seo.aiDescription` — search copy, 2026-12-22
+
+The readable copy under the landing, flights, hotels and destination pages' search, written so
+those pages can rank for "cheapest flights", "cheapest hotels", "cheap flights and hotels" and
+"AI OTA" (and their equivalents). The hero kicker above now names the same thing, because it is
+part of the landing page's H1. English was written first; the Korean, Japanese and Chinese were
+written by Claude and need a native reader. For this copy, check two things beyond accuracy:
+that each heading uses the phrase a local traveller would actually search for (최저가 항공권,
+格安航空券, 特价机票 and the like), and that every claim is still true of the product — taxes and
+the service fee in the price shown, the bundle discount when a flight is added to a hotel booking.
+The full text is in each locale file under `seoGuide`.
+
+## `destinationNames.*`, and AirangGo's Korean search copy — 2026-12-22
+
+`destinationNames` holds each popular destination's name in each language (보라카이, ボラカイ,
+长滩岛). The destination pages' title, heading, breadcrumb and links used the English name in every
+language, and a traveller searches in their own. Check that each name is the spelling people
+search for, not only a correct one: 호치민 rather than 호찌민, 长滩岛 for Boracay.
+
+The Korean landing copy was reworded toward the searches Korean travellers type: the home title
+names 항공권 최저가 and 호텔 최저가, the section heading adds 해외여행, the bundle section uses 에어텔
+(the usual Korean word for a flight and hotel booked together), and the AI section names AI OTA and
+AI 여행 플래너. Check that 에어텔 fits a hotel booking with a flight added, as the bundle works today.

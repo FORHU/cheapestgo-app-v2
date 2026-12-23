@@ -56,6 +56,7 @@ export interface UseHotelCheckoutOptions {
      * false alarm at the moment someone is about to pay.
      */
     initialExpectedTotal?: number;
+    initialExpectedChargedTotal?: number;
     client?:   CheckoutHttp;
     /** How often a settling booking is asked about, and how many times before giving up. */
     pollMs?:   number;
@@ -85,7 +86,7 @@ const SETTLING_MESSAGE =
     'We are still confirming your booking with the hotel. You will not be charged twice — check your trips shortly, and we will email you.';
 
 export function useHotelCheckout(options: UseHotelCheckoutOptions): UseHotelCheckout {
-    const { enabled, rateKey, stay, placeholderTotal, initialExpectedTotal } = options;
+    const { enabled, rateKey, stay, placeholderTotal, initialExpectedChargedTotal, initialExpectedTotal } = options;
     const client   = options.client ?? (http as unknown as CheckoutHttp);
     const pollMs   = options.pollMs ?? 2500;
     const maxPolls = options.maxPolls ?? 24;
@@ -93,8 +94,8 @@ export function useHotelCheckout(options: UseHotelCheckoutOptions): UseHotelChec
     const [state, dispatch] = useReducer(hotelCheckoutReducer, INITIAL_HOTEL_CHECKOUT);
 
     // The latest of everything the async handlers close over, so they can be stable.
-    const latest = useRef({ state, stay, rateKey, placeholderTotal, initialExpectedTotal, client });
-    latest.current = { state, stay, rateKey, placeholderTotal, initialExpectedTotal, client };
+    const latest = useRef({ state, stay, rateKey, placeholderTotal, initialExpectedChargedTotal, initialExpectedTotal, client });
+    latest.current = { state, stay, rateKey, placeholderTotal, initialExpectedChargedTotal, initialExpectedTotal, client };
 
     /** The room total the *server* last showed, with the currency it was in. */
     const shown = useRef<{ total: number; currency: string } | null>(null);
@@ -115,24 +116,25 @@ export function useHotelCheckout(options: UseHotelCheckoutOptions): UseHotelChec
     // ── Quote ────────────────────────────────────────────────────────────────
 
     const refreshQuote = useCallback(async () => {
-        const { stay, rateKey, state, initialExpectedTotal, client } = latest.current;
+        const { stay, rateKey, initialExpectedChargedTotal, initialExpectedTotal, client } = latest.current;
         const gen = ++generation.current;
         dispatch({ type: 'QUOTE_REQUESTED' });
 
         // What to compare the answer with: the figure the server last showed in this same
         // currency, or the page's own un-converted one for the very first request.
         const previous = shown.current && shown.current.currency === stay.currency
-            ? (state.acceptedTotal ?? shown.current.total)
+            ? shown.current.total
             : undefined;
-        const expectedTotal = previous ?? (shown.current ? undefined : initialExpectedTotal);
+        const expectedChargedTotal = previous ?? (shown.current ? undefined : initialExpectedChargedTotal);
+        const expectedTotal = shown.current || expectedChargedTotal ? undefined : initialExpectedTotal;
 
         try {
             const quote = await requestQuote(client, {
                 rateKey, roomName: stay.roomName, adults: stay.adults, children: stay.children,
-                currency: stay.currency, locale: stay.locale, expectedTotal,
+                currency: stay.currency, locale: stay.locale, expectedTotal, expectedChargedTotal,
             });
             if (gen !== generation.current) return;
-            if (quote.display) shown.current = { total: quote.display.total, currency: quote.display.currency };
+            if (quote.display) shown.current = { total: quote.display.chargedTotal, currency: quote.display.currency };
             requotedOnPriceChange.current = false;
             dispatch({ type: 'QUOTE_RECEIVED', quote });
         } catch (err) {

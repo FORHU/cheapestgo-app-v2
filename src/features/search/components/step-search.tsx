@@ -533,6 +533,11 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                   .ss-foot { max-width:640px; align-content:flex-start; min-height:calc(4px + var(--ss-btn-h,52px) + 12px + var(--ss-sub-h)) }
                   .ss-next { order:-1; flex:1 0 100% }
                   .ss-hint { flex:1 1 0; min-width:0; min-height:var(--ss-sub-h); line-height:var(--ss-sub-h); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+                  /* On a stacked page (the landing's, data-stacked) nothing is centred on the search, so
+                     the row is not kept: it opens when Back or the line has something in it, rather
+                     than standing empty between the button and the footer. */
+                  [data-stacked] .ss-foot { min-height:0 }
+                  [data-stacked] .ss-hint:empty { min-height:0 }
                 }
             `}</style>
 
@@ -580,7 +585,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                 </ol>
             </nav>
 
-            <div key={step} className="ss-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ss-gap,18px)' }}>
+            <div key={step} className={stepIndex > 0 ? 'ss-body' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ss-gap,18px)' }}>
                 {/* ── What is already answered, where it helps ── */}
                 {mode === 'flights' && (step === 'to' || step === 'when' || step === 'who') && (
                     <div className={step === 'to' ? undefined : 'ss-context-later'} style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '15px', color: 'rgba(255,255,255,.78)' }}>
@@ -618,7 +623,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                             className={shake ? 'ss-shake' : undefined}
                             style={{
                                 width: '100%', maxWidth: '640px', borderRadius: '18px', overflow: 'hidden',
-                                background: 'rgba(2,6,23,.45)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
+                                background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))',
                                 border: `1px solid ${query || shake ? 'rgba(96,165,250,.55)' : BRAND.glassBorder}`,
                                 boxShadow: '0 24px 48px -12px rgba(0,0,0,.45)',
                             }}
@@ -769,7 +774,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                     {t('orPickOne')}
                                 </div>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'var(--ss-tiles,repeat(4,minmax(0,1fr)))', gap: '12px', maxWidth: '880px' }}>
-                                    {picks.map((p) => {
+                                    {picks.map((p, i) => {
                                         const chosen = stay?.type === 'city' && stay.title === p.city;
                                         return (
                                             <button
@@ -784,7 +789,9 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                                     boxShadow: chosen ? `0 0 0 3px ${BRAND.accent}` : `inset 0 0 0 1px ${BRAND.glassBorder}`,
                                                 }}
                                             >
-                                                <Image src={p.image} alt="" fill sizes="(max-width: 640px) 45vw, 220px" style={{ objectFit: 'cover' }} />
+                                                <Image src={p.image} alt="" width={240} height={136} unoptimized={p.image.startsWith('/images/destinations/tiles/')}
+                                                    loading={i < 2 ? 'eager' : 'lazy'}
+                                                    fetchPriority={i === 0 ? 'high' : 'auto'} className="absolute inset-0 h-full w-full object-cover" />
                                                 <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,0,0,.78),transparent 62%)' }} />
                                                 <span style={{ position: 'absolute', left: '12px', right: '12px', bottom: '10px', display: 'flex', flexDirection: 'column' }}>
                                                     <span style={{ fontWeight: 700, fontSize: '16px' }}>{p.city}</span>
@@ -824,7 +831,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                         padding: 'var(--ss-trip-pad,18px)', borderRadius: '18px', textAlign: 'left', cursor: 'pointer',
                                         color: '#fff', fontFamily: 'var(--font-sans)',
                                         background: chosen ? BRAND.primaryWash : 'rgba(2,6,23,.45)',
-                                        backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
+                                        backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))',
                                         border: `1px solid ${chosen ? BRAND.accent : BRAND.glassBorder}`,
                                         boxShadow: chosen ? `0 0 0 2px ${BRAND.accent}` : '0 24px 48px -12px rgba(0,0,0,.45)',
                                     }}
@@ -847,7 +854,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
                 {step === 'when' && (
                     <div style={{ width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        <div style={{ borderRadius: '18px', padding: 'var(--ss-cal-pad,16px)', background: 'rgba(2,6,23,.45)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', border: `1px solid ${BRAND.glassBorder}` }}>
+                        <div style={{ borderRadius: '18px', padding: 'var(--ss-cal-pad,16px)', background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))', border: `1px solid ${BRAND.glassBorder}` }}>
                             <CalendarGrid checkIn={checkIn} checkOut={oneWay ? null : checkOut} onSelect={selectDay} accent={FILL} />
                         </div>
                     </div>
@@ -855,7 +862,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
                 {/* ── Who ── */}
                 {step === 'who' && (
-                    <div style={{ width: '100%', maxWidth: '400px', borderRadius: '18px', padding: '8px 18px', background: 'rgba(2,6,23,.45)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', border: `1px solid ${BRAND.glassBorder}` }}>
+                    <div style={{ width: '100%', maxWidth: '400px', borderRadius: '18px', padding: '8px 18px', background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))', border: `1px solid ${BRAND.glassBorder}` }}>
                         {[
                             { label: tAll('landing.search.adults'),   sub: '18+',  val: adults,   set: setAdults,   min: 1, max: 16, fewer: t('fewerAdults'),   more: t('moreAdults') },
                             { label: tAll('landing.search.children'), sub: '0–17', val: children, set: setChildren, min: 0, max: 8,  fewer: t('fewerChildren'), more: t('moreChildren') },
@@ -885,7 +892,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                         onClick={() => goTo(stepIndex - 1)}
                         style={{
                             flexShrink: 0, height: 'var(--ss-back-h,var(--ss-btn-h,52px))', padding: 'var(--ss-back-pad,0 20px)', borderRadius: '9999px', display: 'flex', alignItems: 'center', gap: '8px',
-                            border: `1px solid ${BRAND.glassBorder}`, background: 'rgba(2,6,23,.35)', backdropFilter: 'blur(24px)',
+                            border: `1px solid ${BRAND.glassBorder}`, background: 'rgba(2,6,23,.35)', backdropFilter: 'var(--search-backdrop, blur(24px))',
                             color: 'rgba(255,255,255,.88)', fontWeight: 600, fontSize: '15px', cursor: 'pointer', fontFamily: 'var(--font-sans)',
                         }}
                     >

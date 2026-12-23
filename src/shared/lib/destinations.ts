@@ -31,3 +31,20 @@ export const POPULAR_DESTINATIONS: PopularDestination[] = [
     { id: 'sydney',       city: 'Sydney',           country: 'Australia',   imagePath: '/images/destinations/sydney.webp' },
     { id: 'melbourne',    city: 'Melbourne',        country: 'Australia',   imagePath: '/images/destinations/melbourne.webp' },
 ];
+
+/**
+ * What a destination is called in the language being shown — 보라카이, ボラカイ, 长滩岛 — from
+ * `destinationNames` in the locale files, or `fallback` for a page that is not one of
+ * `POPULAR_DESTINATIONS` and so has no entry there.
+ *
+ * The pages printed the English name in every language, so AirangGo's Boracay page was titled
+ * "Boracay 호텔 최저가" while Korean travellers search for 보라카이 호텔. The English name stays
+ * what the hotel search is asked for: this is for what a reader and a crawler see.
+ *
+ * Takes the translator rather than calling one, so a server page (`getTranslations`) and a client
+ * component (`useTranslations`) read the names the same way. Every locale names every popular
+ * destination (`src/locales/__tests__/destination-names-keys.test.ts`).
+ */
+export function destinationName(t: (key: string) => string, id: string, fallback: string): string {
+    return POPULAR_DESTINATIONS.some((place) => place.id === id) ? t(`destinationNames.${id}`) : fallback;
+}

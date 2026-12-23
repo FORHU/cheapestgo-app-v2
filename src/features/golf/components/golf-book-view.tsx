@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { loadStripe, type Appearance } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
+import type { Appearance } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { AlertCircle, ArrowLeft, Clock, Flag, ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

@@ -1,7 +1,6 @@
 export const revalidate = 300;
 
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import type { CSSProperties } from 'react';
 import { brandProfile } from '@/shared/lib/brand';
 import { getBrandName } from '@/shared/lib/brand.server';
@@ -25,13 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
         alternates:  await hreflangAlternates('/'),
     };
 }
-import Script from 'next/script';
 import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { LandingFooter } from '@/features/landing/components/landing-footer';
 import { TravelpayoutsDrive } from '@/features/partners/components/travelpayouts-drive';
-import { Journey } from '@/features/landing/journey/Journey';
 import { JourneySection } from '@/features/landing/journey/journey-section';
+import { SeoGuide, jsonLd } from '@/features/seo/components/seo-guide';
 
 /**
  * The landing page runs on its own dark canvas and its own type stack, so it
@@ -67,6 +65,14 @@ export default async function HomePage() {
         sameAs: [],
         description: t('orgDescription'),
     };
+    // Names the site itself, so a search engine can show the brand rather than the bare domain.
+    const websiteJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: brand,
+        url: profile.origin,
+        description: t('homeDescription'),
+    };
 
     return (
         // `-mb-24 pb-24` swaps the layout's mobile bottom-nav gutter for one this
@@ -76,11 +82,11 @@ export default async function HomePage() {
             className="relative -mb-24 flex min-h-screen w-full flex-col pb-24 font-sans text-[#f8fafc] lg:mb-0 lg:pb-0"
             style={CANVAS}
         >
-            <Script
-                id="organization-jsonld"
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-            />
+            {/* Plain <script> tags, as Next's own JSON-LD guide uses: an inline next/script is
+                placed by the client runtime, so the data was not reliably in the HTML a crawler
+                reads first. */}
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationJsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteJsonLd) }} />
             {/* Site verification for Travelpayouts. Here only: see travelpayouts-drive.tsx. */}
             <TravelpayoutsDrive />
 
@@ -89,11 +95,15 @@ export default async function HomePage() {
             {/* The Journey stands where the looping backdrop video used to: it paints the
                 fixed world behind the page and reserves the scroll distance the journey
                 needs. */}
-            <Suspense fallback={<Journey showcaseStays={{}} />}>
-                <JourneySection />
-            </Suspense>
+            <JourneySection />
 
-            <div className="relative z-[1] mt-auto">
+            <div className="relative z-[1] mt-auto max-sm:[content-visibility:auto] max-sm:[contain-intrinsic-size:auto_420px]">
+                {/* What the site is, in text a crawler reads: the Journey above is almost all
+                    motion and search controls. It rises with the footer under the last stage,
+                    which useFooterClearance already makes room for. */}
+                <div style={{ background: BRAND.canvas }}>
+                    <SeoGuide topic="home" />
+                </div>
                 <LandingFooter />
             </div>
         </main>
