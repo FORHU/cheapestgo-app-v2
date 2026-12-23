@@ -14,6 +14,7 @@ import { fetchGolfCourse } from '@/features/golf/api/golf.api';
 import { AskTeeTimesButton } from '@/features/golf/components/ask-tee-times-button';
 import { CourseColumn, CourseHero, Reveal } from '@/features/golf/components/course-hero';
 import { TeeTimePicker, type TeeTimeSelection } from '@/features/golf/components/tee-time-picker';
+import { coursePlace } from '@/features/golf/lib/place';
 import type { GolfCourse } from '@/features/golf/types';
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'error' } | { status: 'ready'; course: GolfCourse };
@@ -84,20 +85,27 @@ export function GolfCourseView({ slug, initial }: { slug: string; initial?: TeeT
 
     const c = state.course;
     const text = paragraphs(c.description);
+    // A partner may give neither holes nor par; an indoor venue says so instead.
+    const facts = [
+        c.holes != null ? t('holes', { holes: c.holes }) : null,
+        c.par != null ? t('par', { par: c.par }) : null,
+        c.venue === 'indoor' ? t('indoor') : null,
+    ].filter((fact): fact is string => fact !== null);
 
     return (
         <div className="min-h-screen">
             <FlatGround />
-            <CourseHero course={{ name: c.name, place: `${c.city} · ${c.country}`, images: c.imageUrls }} />
+            <CourseHero course={{ name: c.name, place: coursePlace(c), images: c.imageUrls }} />
 
             <CourseColumn className="pt-[clamp(20px,4vw,40px)] pb-24">
                 <div className="space-y-12">
-                    <Reveal>
-                        <ul className="flex flex-wrap gap-2">
-                            {c.holes != null && <li className={CHIP}>{t('holes', { holes: c.holes })}</li>}
-                            {c.par != null && <li className={CHIP}>{t('par', { par: c.par })}</li>}
-                        </ul>
-                    </Reveal>
+                    {facts.length > 0 && (
+                        <Reveal>
+                            <ul className="flex flex-wrap gap-2">
+                                {facts.map((fact) => <li key={fact} className={CHIP}>{fact}</li>)}
+                            </ul>
+                        </Reveal>
+                    )}
 
                     {c.amenities.length > 0 && (
                         <Reveal>
@@ -129,6 +137,9 @@ export function GolfCourseView({ slug, initial }: { slug: string; initial?: TeeT
 
                 {/* With tee times the band shows real prices, so the "from" guide would only repeat it. */}
                 <div className="mt-12">
+                    {c.partner && (
+                        <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">{t('byPartner', { partner: c.partner.name })}</p>
+                    )}
                     {c.bookable ? (
                         <TeeTimePicker course={c} initial={initial} />
                     ) : (

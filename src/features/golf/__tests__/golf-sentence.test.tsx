@@ -1,5 +1,5 @@
 import React from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl, withIntl } from '@/shared/testing/renderWithIntl';
@@ -144,6 +144,15 @@ describe('GolfSentence', () => {
         await user.clear(screen.getByRole('textbox', { name: G.findCourse }));
         await user.type(screen.getByRole('textbox', { name: G.findCourse }), 'zzz');
         expect(screen.getByText('No course matches “zzz”.')).toBeInTheDocument();
+    });
+
+    it('names a course with no city by its country alone', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(<GolfSentence courses={[course({ id: '3', slug: 'palm-ridge', name: 'Palm Ridge', city: '', country: 'Malaysia' })]} />);
+        await user.click(screen.getByText('the course'));
+        const row = screen.getByRole('button', { name: /Palm Ridge/ });
+        expect(within(row).getByText('Malaysia')).toBeInTheDocument();
+        expect(row).not.toHaveTextContent('·');
     });
 
     it('says when the courses are still coming, and when there are none, and always offers the catalogue', async () => {

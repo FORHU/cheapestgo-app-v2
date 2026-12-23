@@ -118,6 +118,23 @@ describe('GolfCourseView', () => {
         await userEvent.setup().click(await screen.findByRole('button', { name: en.golf.retry }));
         expect(await screen.findByRole('heading', { level: 1, name: 'Wack Wack' })).toBeInTheDocument();
     });
+
+    it("shows a partner's course: its country alone, no holes, Indoor golf, no About, and whose tee times they are", async () => {
+        api.fetchGolfCourse.mockResolvedValue(course({
+            slug: 'swing-lab', name: 'Swing Lab', city: '', country: 'Malaysia', holes: null, par: null, description: '',
+            venue: 'indoor', partner: { id: 'deemples', name: 'Deemples', bookUrl: 'https://site.example/my/course/swing-lab' },
+            timezone: 'Etc/GMT-8', bookable: true,
+        }));
+        // The band's tee times never arrive: this test is about the page around it.
+        api.fetchTeeTimes.mockReturnValue(new Promise(() => {}));
+        renderWithIntl(<GolfCourseView slug="swing-lab" />);
+        await screen.findByRole('heading', { level: 1, name: 'Swing Lab' });
+        expect(screen.getByText('Malaysia')).toBeInTheDocument();
+        expect(screen.getByText('Indoor golf')).toBeInTheDocument();
+        expect(screen.queryByText(/ holes$/)).toBeNull();
+        expect(screen.queryByText(en.golf.aboutTitle)).toBeNull();
+        expect(screen.getByText('Tee times and booking by Deemples.')).toBeInTheDocument();
+    });
 });
 
 describe('GolfCourseView with tee times', () => {

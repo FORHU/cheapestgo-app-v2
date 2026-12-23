@@ -9,6 +9,7 @@ import {
     CalendarGrid, FILL, GRADIENT_TEXT, GoPill, NotePanel, PROSE, SearchMiniIcon, Slot, Token, fmtDate, leadingMark, startOfDay, useProseWidth,
 } from '@/features/search/components/prose-parts';
 import { GOLF_FACE, rememberGolfSearch } from '@/features/golf/lib/last-search';
+import { coursePlace } from '@/features/golf/lib/place';
 import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
 import type { GolfCourse } from '@/features/golf/types';
 
@@ -315,7 +316,7 @@ function CoursePanel({
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                     <div style={{ fontWeight: 600, fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</div>
                                     <div style={{ fontSize: '12px', color: 'rgba(241,245,249,0.6)', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        {c.city} · {c.country}
+                                        {coursePlace(c)}
                                     </div>
                                 </div>
                                 {c.greenFeeFrom != null && (
