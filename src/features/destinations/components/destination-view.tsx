@@ -18,7 +18,9 @@ import { searchFrames, framedHotels } from '@/features/hotels/lib/search-stream'
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
 import { Link } from '@/i18n/navigation';
 import { MapPin } from 'lucide-react';
-import { defaultStay } from '@/shared/lib/stay';
+import { defaultStay, resolveStayDates } from '@/shared/lib/stay';
+import { StayEditor, type Stay } from '@/features/search/components/stay-editor';
+import { useTheme } from '@/shared/components/ThemeContext';
 
 /** Convert "bali-indonesia" -> "Bali, Indonesia" */
 function slugToDestination(slug: string): string {
@@ -62,7 +64,10 @@ export function DestinationView({ params }: Props) {
     // The Default Stay, next Friday to Sunday, as every other hotel link quotes. This page asked
     // for tomorrow, where the supplier has next to nothing (see `earliestBookableDay`): most stays
     // came back unpriced, and the ones opened from here said "No rooms available".
-    const [{ checkIn, checkOut }] = useState(defaultStay);
+    // The visitor can change it (`StayEditor`, below); each change searches again, live.
+    const [stay, setStay] = useState<Stay>(() => ({ ...defaultStay(), adults: 2, children: 0, rooms: 1 }));
+    const { checkIn, checkOut, adults, children, rooms } = stay;
+    const { theme } = useTheme();
 
     const [hotels, setHotels]   = useState<HotelResult[]>([]);
     const [loading, setLoading] = useState(true);
@@ -72,9 +77,9 @@ export function DestinationView({ params }: Props) {
         ...placeParams,
         checkIn,
         checkOut,
-        adults:   '2',
-        children: '0',
-        rooms:    '1',
+        adults:   String(adults),
+        children: String(children),
+        rooms:    String(rooms),
     }).toString();
 
     /**
@@ -112,7 +117,7 @@ export function DestinationView({ params }: Props) {
             let pricesFailed = false;
 
             try {
-                const query = { ...placeQuery, checkIn, checkOut, currency, adults: 2, children: 0, rooms: 1 };
+                const query = { ...placeQuery, checkIn, checkOut, currency, adults, children, rooms };
                 for await (const frame of searchFrames(query, { signal: ctrl.signal })) {
                     if (cancelled) return;
 
@@ -190,7 +195,7 @@ export function DestinationView({ params }: Props) {
 
         return () => { cancelled = true; ctrl.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [slug]);
+    }, [slug, checkIn, checkOut, adults, children, rooms]);
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
@@ -222,6 +227,16 @@ export function DestinationView({ params }: Props) {
                     <span className="mx-1.5">›</span>
                     <span className="text-slate-600 dark:text-slate-300">{placeName}</span>
                 </nav>
+
+                {/* The stay being searched, changeable. Same control as the search page's bar; a
+                    date the supplier cannot sell (today, tomorrow) falls back to the Default Stay,
+                    as it does there. The hotels opened from here carry the stay with them. */}
+                <div className="mb-6">
+                    <StayEditor tone={theme} value={stay} labelAlways onApply={next => {
+                        const dates = resolveStayDates(next.checkIn, next.checkOut);
+                        setStay({ ...next, checkIn: dates.checkIn, checkOut: dates.checkOut });
+                    }} />
+                </div>
 
                 <HotelResults
                     hotels={hotels}

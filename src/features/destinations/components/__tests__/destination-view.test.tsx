@@ -1,5 +1,5 @@
 import React from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import { earliestBookableDay } from '@/shared/lib/stay';
@@ -7,11 +7,13 @@ import type { SearchFrame } from '@/features/hotels/lib/search-stream';
 
 const frames: { current: SearchFrame[] } = { current: [] };
 const asked: { current: Record<string, unknown> | null } = { current: null };
+const searches: Record<string, unknown>[] = [];
 
 vi.mock('@/features/hotels/lib/search-stream', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/features/hotels/lib/search-stream')>()),
     searchFrames: async function* (body: Record<string, unknown>) {
         asked.current = body;
+        searches.push(body);
         for (const frame of frames.current) yield frame;
     },
 }));
@@ -20,6 +22,15 @@ vi.mock('react', async (importOriginal) => {
     const react = await importOriginal<typeof import('react')>();
     return { ...react, default: react, use: (value: { slug: string }) => value };
 });
+vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light' }) }));
+// The date control itself is the search page's, tested there; here it only hands back a stay.
+vi.mock('@/features/search/components/stay-editor', () => ({
+    StayEditor: ({ value, onApply }: { value: { checkIn: string }; onApply: (s: object) => void }) => (
+        <button onClick={() => onApply({ checkIn: '2099-03-06', checkOut: '2099-03-09', adults: 3, children: 1, rooms: 2 })}>
+            {`dates ${value.checkIn}`}
+        </button>
+    ),
+}));
 vi.mock('@/shared/components/header', () => ({ Header: () => null }));
 vi.mock('@/features/hotels/components/hotel-results', () => ({
     HotelResults: ({ hotels, loading, error }: { hotels: { name: string }[]; loading: boolean; error: string | null }) => (
@@ -38,7 +49,7 @@ function render() {
     );
 }
 
-afterEach(() => { frames.current = []; asked.current = null; });
+afterEach(() => { frames.current = []; asked.current = null; searches.length = 0; });
 
 it('lists only the stays the supplier priced, never the catalogue it sent first', async () => {
     frames.current = [
@@ -67,4 +78,14 @@ it('asks for a stay the supplier sells, not tomorrow', async () => {
     render();
     await waitFor(() => expect(asked.current).not.toBeNull());
     expect(String(asked.current?.checkIn) >= earliestBookableDay()).toBe(true);
+});
+
+it('searches again, live, for the stay the visitor picks', async () => {
+    frames.current = [{ type: 'done', collecting: false }];
+    render();
+    await waitFor(() => expect(searches).toHaveLength(1));
+    fireEvent.click(screen.getByRole('button', { name: /^dates / }));
+    await waitFor(() => expect(searches).toHaveLength(2));
+    expect(searches[1]).toMatchObject({ checkIn: '2099-03-06', checkOut: '2099-03-09', adults: 3, children: 1, rooms: 2 });
+    expect(screen.getByRole('button', { name: 'dates 2099-03-06' })).toBeTruthy();
 });
