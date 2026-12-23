@@ -128,3 +128,36 @@ describe('LoungePair links', () => {
         expect(REFERRAL_PARTNERS.klook.tracking).toBe('travelpayouts');
     });
 });
+
+describe('Deemples links', () => {
+    it.each([
+        'https://deemples.com/my/course/palm-ridge-golf-club',
+        'https://www.deemples.com/th-en/course/river-hills',
+        'https://deemples.com/vn-en',
+        'https://deemples.com/my/',
+        // The sandbox site, allowed until Deemples' live keys arrive (spec §12).
+        'https://stunning-sunrise-8159mdcnvhkf.vapor-farm-a1.com/my/course/palm-ridge-golf-club',
+    ])('takes %s', (link) => {
+        expect(partnerLink('deemples', link)).toBe(link);
+    });
+
+    it.each([
+        ['plain http', 'http://deemples.com/my/course/palm-ridge-golf-club'],
+        ['another host', 'https://evil.example/my/course/palm-ridge-golf-club'],
+        ['a host that only ends like it', 'https://notdeemples.com/my/course/palm-ridge-golf-club'],
+        ['its sign-in page', 'https://deemples.com/login'],
+        ['a country path it does not use', 'https://deemples.com/th/course/river-hills'],
+        ['a page under a course', 'https://deemples.com/my/course/palm-ridge-golf-club/checkout'],
+    ])('refuses %s', (_, link) => {
+        expect(partnerLink('deemples', link)).toBeNull();
+    });
+
+    it('is a partner the redirect page knows, credited by our utm tags', () => {
+        expect(isReferralPartner('deemples')).toBe(true);
+        expect(REFERRAL_PARTNERS.deemples.tracking).toBe('utm');
+    });
+
+    it('knows the course page as a placement', () => {
+        expect(isReferralPlacement('course_page')).toBe(true);
+    });
+});

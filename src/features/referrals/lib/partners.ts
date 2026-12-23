@@ -1,4 +1,4 @@
-import { Plane, Sofa, Ticket } from 'lucide-react';
+import { Flag, Plane, Sofa, Ticket } from 'lucide-react';
 import { getPathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 
@@ -15,6 +15,10 @@ import type { Locale } from '@/i18n/routing';
  * - `ref` (LoungePair): the redirect page adds our brand's tag to the link itself
  *   (loungepair.ts). api-v2's lounge links keep to the same hosts and pages
  *   (src/lib/lounges/normalize.ts).
+ * - `utm` (Deemples): the redirect page adds our utm tags to the link itself (deemples.ts). The
+ *   link is a golf course's page there, as api-v2 builds it (src/lib/golf/partner/normalize.ts,
+ *   `bookUrl`): `/my/course/<slug>` for Malaysia, `/<code>-en/course/<slug>` elsewhere, or the
+ *   country's home page when the course's slug is not known.
  *
  * Klook's pages are the ones the hotel search's Klook menu and section open (klook.ts): its hotel
  * search, its site search, a city's own pages, its airport transfers, and its home page for a
@@ -43,6 +47,14 @@ export const REFERRAL_PARTNERS = {
         paths: /^\/(?:$|at\/)/,
         tracking: 'ref',
     },
+    deemples: {
+        name: 'Deemples',
+        icon: Flag,
+        // The sandbox site's host is allowed only until Deemples' live keys arrive (spec §12): remove it then.
+        hosts: ['deemples.com', 'www.deemples.com', 'stunning-sunrise-8159mdcnvhkf.vapor-farm-a1.com'],
+        paths: /^\/(?:my|[a-z]{2,3}-en)(?:\/course\/[a-z0-9-]+)?\/?$/,
+        tracking: 'utm',
+    },
 } as const;
 
 export type ReferralPartnerId = keyof typeof REFERRAL_PARTNERS;
@@ -51,7 +63,7 @@ export const isReferralPartner = (value: string): value is ReferralPartnerId =>
     Object.prototype.hasOwnProperty.call(REFERRAL_PARTNERS, value);
 
 /** Where on our pages a referral link was clicked: api-v2 files the click under a sub id for it. */
-export const REFERRAL_PLACEMENTS = ['map_menu', 'list_section'] as const;
+export const REFERRAL_PLACEMENTS = ['map_menu', 'list_section', 'course_page'] as const;
 export type ReferralPlacement = (typeof REFERRAL_PLACEMENTS)[number];
 
 export const isReferralPlacement = (value: unknown): value is ReferralPlacement =>

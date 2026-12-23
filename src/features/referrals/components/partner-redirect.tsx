@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { LogoWordmark } from '@/features/landing/components/logo-wordmark';
 import { DEPLOYMENT_BRAND_NAME } from '@/shared/lib/brand';
+import { withDeemplesTags } from '../lib/deemples';
 import { withLoungePairRef } from '../lib/loungepair';
 import { fetchReferralLink } from '../api/referral-flights.api';
 import { REFERRAL_PARTNERS, partnerLink, type ReferralPartnerId, type ReferralPlacement } from '../lib/partners';
@@ -35,8 +36,9 @@ const httpsOnly = (raw: unknown): string | null => {
  * TRACKED_LINK_TIMEOUT_MS, or cannot be had, it goes to the fare's own link, which carries our
  * Partner ID — the fare still opens, the click just is not counted.
  *
- * LoungePair counts a visit by our brand's tag on its own link (`tracking: 'ref'`), so for it
- * nothing is asked: the page adds the tag and goes after REDIRECT_DELAY_MS.
+ * LoungePair counts a visit by our brand's tag on its own link (`tracking: 'ref'`), and Deemples
+ * by our utm tags on it (`tracking: 'utm'`), so for them nothing is asked: the page adds the tags
+ * and goes after REDIRECT_DELAY_MS.
  *
  * A full-screen layer over the shell the locale layout draws (footer, support button, phone nav),
  * which has nothing to offer on a page that is gone in a second.
@@ -50,17 +52,21 @@ export function PartnerRedirect({ partner, to, placement }: {
     const t = useTranslations('flights.referrals.redirect');
     const link = partnerLink(partner, to);
     const { name, icon: PartnerIcon, tracking } = REFERRAL_PARTNERS[partner];
-    // The link as the partner should get it: LoungePair's with our brand's tag, which is what
-    // credits the visit; the others' as they are, until api-v2's tracked link replaces them.
-    const ownLink = link && tracking === 'ref' ? withLoungePairRef(link, DEPLOYMENT_BRAND_NAME) : link;
+    // The link as the partner should get it: LoungePair's with our brand's tag and Deemples' with
+    // our utm tags, which are what credit the visit; the others' as they are, until api-v2's
+    // tracked link replaces them.
+    const ownLink = !link ? link
+        : tracking === 'ref' ? withLoungePairRef(link, DEPLOYMENT_BRAND_NAME)
+        : tracking === 'utm' ? withDeemplesTags(link, placement)
+        : link;
 
     // Where to go: Travelpayouts' link once api-v2 has made it, else the fare's own.
     const [destination, setDestination] = useState<string | null>(null);
 
     useEffect(() => {
         if (!link || !ownLink) return;
-        if (tracking === 'ref') {
-            // Nothing to ask api-v2 for: the tag on the link is what LoungePair counts.
+        if (tracking === 'ref' || tracking === 'utm') {
+            // Nothing to ask api-v2 for: the tags on the link are what the partner counts.
             const timer = setTimeout(() => window.location.replace(ownLink), REDIRECT_DELAY_MS);
             return () => clearTimeout(timer);
         }

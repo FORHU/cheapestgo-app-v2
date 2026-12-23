@@ -202,3 +202,32 @@ describe('the redirect to LoungePair', () => {
         expect(replace).not.toHaveBeenCalled();
     });
 });
+
+describe('the redirect to Deemples', () => {
+    const COURSE = 'https://deemples.com/my/course/palm-ridge-golf-club';
+    const TAGGED = `${COURSE}?utm_source=cheapestgo&utm_medium=referral&utm_content=course_page`;
+
+    it('asks api-v2 nothing, and goes on the link with our tags once the page has been read', async () => {
+        renderWithIntl(<PartnerRedirect partner="deemples" to={COURSE} placement="course_page" />);
+        expect(screen.getByRole('heading', { name: 'Taking you to Deemples…' })).toBeInTheDocument();
+
+        await advance(REDIRECT_DELAY_MS - 1);
+        expect(replace).not.toHaveBeenCalled();
+        await advance(1);
+        expect(replace).toHaveBeenCalledWith(TAGGED);
+        expect(replace).toHaveBeenCalledTimes(1);
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it('points "Continue" at the tagged link from the start', () => {
+        renderWithIntl(<PartnerRedirect partner="deemples" to={COURSE} placement="course_page" />);
+        expect(screen.getByRole('link', { name: 'Not moving? Continue to Deemples' })).toHaveAttribute('href', TAGGED);
+    });
+
+    it('opens no Deemples page it does not sell on', async () => {
+        renderWithIntl(<PartnerRedirect partner="deemples" to="https://deemples.com/login" placement="course_page" />);
+        expect(screen.getByRole('heading', { name: "This link can't be opened." })).toBeInTheDocument();
+        await advance(REDIRECT_DELAY_MS);
+        expect(replace).not.toHaveBeenCalled();
+    });
+});
