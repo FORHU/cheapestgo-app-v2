@@ -18,6 +18,7 @@ import { searchFrames, framedHotels } from '@/features/hotels/lib/search-stream'
 import type { HotelResult } from '@/features/hotels/components/hotel-card';
 import { Link } from '@/i18n/navigation';
 import { MapPin } from 'lucide-react';
+import { defaultStay } from '@/shared/lib/stay';
 
 /** Convert "bali-indonesia" -> "Bali, Indonesia" */
 function slugToDestination(slug: string): string {
@@ -27,11 +28,16 @@ function slugToDestination(slug: string): string {
         .join(' ');
 }
 
-/** Return today + N days as YYYY-MM-DD */
-function offsetDate(days: number): string {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    return d.toISOString().split('T')[0];
+/**
+ * Whether the supplier has priced this stay in this search.
+ *
+ * The stream sends the stays api-v2 already holds first, marked `priceLoading`, carrying
+ * whatever price they last had. Those are the catalogue, not an answer: a stay the supplier
+ * then has nothing for opens on "No rooms available". A stay counts once the supplier has
+ * priced it — on an availability card (`priceLoading: false`) or in a `prices` frame.
+ */
+function isPriced(hotel: Partial<HotelResult> & { priceLoading?: boolean }): boolean {
+    return hotel.priceLoading !== true && Number(hotel.price) > 0;
 }
 
 interface Props {
@@ -53,8 +59,10 @@ export function DestinationView({ params }: Props) {
     const cover = place?.imagePath;
     const placeQuery = place ? destinationSearchBody(place) : { destination };
     const placeParams = place ? destinationSearchParams(place) : { destination };
-    const checkIn     = offsetDate(1);
-    const checkOut    = offsetDate(4);
+    // The Default Stay, next Friday to Sunday, as every other hotel link quotes. This page asked
+    // for tomorrow, where the supplier has next to nothing (see `earliestBookableDay`): most stays
+    // came back unpriced, and the ones opened from here said "No rooms available".
+    const [{ checkIn, checkOut }] = useState(defaultStay);
 
     const [hotels, setHotels]   = useState<HotelResult[]>([]);
     const [loading, setLoading] = useState(true);
@@ -90,8 +98,18 @@ export function DestinationView({ params }: Props) {
         void (async () => {
             // Kept by id, because a stay is sent more than once: unpriced first, then priced.
             const byId = new Map<string, HotelResult>();
-            const show = () => { if (!cancelled) setHotels([...byId.values()].map(hotel => hotel.retail
-                ? { ...hotel, price: hotel.retail.nightly, currency: hotel.retail.currency } : hotel)); };
+            // Only the stays the supplier priced are shown. The rest stay out of the list, so
+            // nothing on this page links to a hotel with no rooms to book for these dates.
+            const show = () => {
+                if (cancelled) return;
+                const priced = [...byId.values()].filter(isPriced);
+                setHotels(priced.map(hotel => hotel.retail
+                    ? { ...hotel, price: hotel.retail.nightly, currency: hotel.retail.currency } : hotel));
+                // The first priced stay is an answer, so the page stops saying it is busy even
+                // though more is still coming.
+                if (priced.length > 0) setLoading(false);
+            };
+            let pricesFailed = false;
 
             try {
                 const query = { ...placeQuery, checkIn, checkOut, currency, adults: 2, children: 0, rooms: 1 };
@@ -108,21 +126,19 @@ export function DestinationView({ params }: Props) {
 
                         case 'instant':
                         case 'hotels': {
-                            for (const h of framedHotels<HotelResult>(frame)) {
+                            for (const h of framedHotels<HotelResult & { priceLoading?: boolean }>(frame)) {
                                 const id = h.id ?? h.hotelId;
                                 if (id) byId.set(id, { ...byId.get(id), ...h, id });
                             }
                             show();
-                            // The first batch is an answer, so the page stops saying it is busy
-                            // even though more is still coming.
-                            if (!cancelled) setLoading(false);
                             break;
                         }
 
+                        // The supplier's answer for stays first sent unpriced.
                         case 'prices': {
                             for (const p of framedHotels<HotelResult & { hotelId: string }>(frame)) {
                                 const prev = byId.get(p.hotelId);
-                                if (prev) byId.set(p.hotelId, { ...prev, ...p, id: prev.id });
+                                if (prev) byId.set(p.hotelId, { ...prev, ...p, id: prev.id, priceLoading: false });
                             }
                             show();
                             break;
@@ -153,6 +169,7 @@ export function DestinationView({ params }: Props) {
                         // Emitted before the collecting pass, not after it. `collecting` means
                         // the stream stays open; returning here would drop the rest.
                         case 'done':
+                            pricesFailed = Boolean(frame.tgxFailed || frame.tgxUnanswered);
                             if (!frame.collecting) return;
                             break;
                     }
@@ -161,8 +178,12 @@ export function DestinationView({ params }: Props) {
                 // An abort is this effect being cleaned up, not a search that failed.
                 if (cancelled || ctrl.signal.aborted) return;
                 // Stays already on screen are real; only an empty failure is worth reporting.
-                if (byId.size === 0) setError((err as Error).message ?? 'Search failed');
+                if (![...byId.values()].some(isPriced)) setError((err as Error).message ?? 'Search failed');
             } finally {
+                // Nothing priced because the supplier did not answer is not "no hotels here".
+                if (!cancelled && pricesFailed && ![...byId.values()].some(isPriced)) {
+                    setError(tAll('property.rooms.ratesFailed'));
+                }
                 if (!cancelled) setLoading(false);
             }
         })();
