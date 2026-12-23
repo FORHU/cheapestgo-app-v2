@@ -5,25 +5,36 @@ import React, { useState, useCallback } from 'react';
 import { BRAND } from '@/shared/lib/palette';
 import { GolfSentence } from '@/features/golf/components/golf-sentence';
 import type { GolfCourse } from '@/features/golf/types';
+import { LoungeSentence } from '@/features/referrals/components/lounge-sentence';
 import { StepSearch, type StayPick } from './step-search';
-import { golfVisible } from '@/shared/lib/features';
+import { golfVisible, loungesVisible } from '@/shared/lib/features';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Mode = 'stays' | 'flights' | 'golf';
+type Mode = 'stays' | 'flights' | 'golf' | 'lounges';
 
-/** The tabs this deployment offers, in the order they dock. */
-const MODES: Mode[] = golfVisible() ? ['stays', 'flights', 'golf'] : ['stays', 'flights'];
+/**
+ * The tabs this deployment offers, in the order they dock. Golf and Lounges only where they are
+ * on sale, by the flags that drop their faces in `stages.ts`.
+ */
+function modes(): Mode[] {
+    return [
+        'stays',
+        'flights',
+        ...(golfVisible() ? ['golf' as const] : []),
+        ...(loungesVisible() ? ['lounges' as const] : []),
+    ];
+}
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
 /**
- * The landing search: three tabs, and under them the search for the tab that is on.
+ * The landing search: a row of tabs, and under them the search for the tab that is on.
  *
  * Stays and Flights ask one question at a time (`step-search.tsx`), where they used to be a
- * fill-in-the-blank sentence. Golf keeps its sentence (`golf-sentence.tsx`), built from the pieces
- * in `prose-parts.tsx`; the keyframes and rules those pieces use are still declared here, once,
- * for whichever sentence is on show.
+ * fill-in-the-blank sentence. Golf and Lounges are sentences (`golf-sentence.tsx`,
+ * `lounge-sentence.tsx`), built from the pieces in `prose-parts.tsx`; the keyframes and rules those
+ * pieces use are declared here, once, for whichever sentence is on show.
  */
 export function ImmersiveSearchBar({
     defaultMode = 'stays',
@@ -52,12 +63,13 @@ export function ImmersiveSearchBar({
     onModeSelect?: (mode: Mode) => void;
     /**
      * Which tab the bar opens on. The landing Journey mounts one bar per face — stays,
-     * flights, golf — and each pins the mode it is about. The tabs still work.
+     * flights, golf, lounges — and each pins the mode it is about. The tabs still work.
      */
     defaultMode?: Mode;
 }) {
     const tAll = useTranslations();
     const [mode, setMode] = useState<Mode>(defaultMode);
+    const tabs = modes();
 
     const handleSetMode = useCallback((m: Mode) => (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -105,6 +117,12 @@ export function ImmersiveSearchBar({
                     --imm-caret:1.2rem; --imm-go-h:50px;
                   }
                 }
+                /* A narrow phone (360px, an iPhone mini). With four tabs (Golf as well as Lounges,
+                   on staging) the row at the padding above is wider than the column under it, so
+                   the tabs close up rather than run into the gutter, wrap or scroll. */
+                @media (max-width:389.98px) {
+                  .imm-bar { --imm-tab-pad:9px 13px; }
+                }
                 /* Below the desktop layout, and on any touch screen, golf's GO is the column's full
                    width, capped where the Stays and Flights field and button are, so the main button
                    is one size on every tab (step-search.tsx, same queries). */
@@ -131,11 +149,11 @@ export function ImmersiveSearchBar({
 
                         {/* ── Mode tabs ── */}
                         <div style={{ display: 'inline-flex', alignSelf: 'flex-start', background: 'rgba(2,6,23,.35)', border: `1px solid ${BRAND.glassBorder}`, backdropFilter: 'blur(24px)', borderRadius: '100px', padding: '4px', gap: '2px' }}>
-                            {/* Golf only where it is on sale — and it must match the stage's
-                                faces in `stages.ts`, which drop the golf face under the same
-                                flag. A tab with no face behind it slides the panel to a place
-                                that does not exist. */}
-                            {MODES.map(m => (
+                            {/* Golf and Lounges only where they are on sale — and the tabs must
+                                match the stage's faces in `stages.ts`, which drop those faces
+                                under the same flags. A tab with no face behind it slides the
+                                panel to a place that does not exist. */}
+                            {tabs.map(m => (
                                 <button
                                     key={m}
                                     onClick={handleSetMode(m)}
@@ -155,6 +173,8 @@ export function ImmersiveSearchBar({
 
                         {mode === 'golf' ? (
                             <GolfSentence courses={golfCourses} coursePick={coursePick} onCourseChange={onCourseChange} />
+                        ) : mode === 'lounges' ? (
+                            <LoungeSentence />
                         ) : (
                             // Keyed by mode: a tab switched in place starts its own search afresh.
                             <StepSearch key={mode} mode={mode} picks={mode === 'stays' ? stayPicks : undefined} />

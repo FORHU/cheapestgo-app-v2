@@ -20,9 +20,9 @@ import type { LoungeAirport } from '../lib/loungepair';
 const ROUND_TRIP: LoungeAirport[] = [{ code: 'MNL', leg: 'outbound' }, { code: 'ICN', leg: 'return' }];
 const ROUTE = { origin: 'MNL', destination: 'ICN' };
 
-function renderLounges(airports: LoungeAirport[]) {
+function renderLounges(airports: LoungeAirport[], route: typeof ROUTE | null = ROUTE) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-    return renderHook(() => useLounges(airports, ROUTE), {
+    return renderHook(() => useLounges(airports, route), {
         wrapper: ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
     });
 }
@@ -103,6 +103,18 @@ describe('useLounges', () => {
         api.post.mockRejectedValue(new Error('offline'));
         await act(() => vi.advanceTimersByTimeAsync(KEEP_MS));
         await waitFor(() => expect(result.current).toEqual({ status: 'hidden' }));
+    });
+
+    // The Lounges tab's "after landing at": no trip, and no airport it leaves from. api-v2 answers for
+    // where a trip lands only beside one it leaves from, so the airport is asked about as both.
+    it('asks about an airport for landing alone beside itself, and keeps only the landing answer', async () => {
+        api.post.mockResolvedValue({ ...answer(airport('ICN', 'Seoul', 3)), arrivals: [airport('ICN', 'Seoul', 1)] });
+        const { result } = renderLounges([{ code: 'ICN', leg: 'arrival' }], null);
+        await waitFor(() => expect(result.current.status).toBe('ready'));
+        expect(api.post).toHaveBeenCalledWith(
+            '/referrals/lounges', { airports: ['ICN'], arrivals: ['ICN'] }, expect.objectContaining({ signal: expect.any(AbortSignal) }),
+        );
+        expect(result.current).toEqual({ status: 'ready', groups: [{ ...airport('ICN', 'Seoul', 1), leg: 'arrival' }] });
     });
 
     it('asks nothing without airports', () => {

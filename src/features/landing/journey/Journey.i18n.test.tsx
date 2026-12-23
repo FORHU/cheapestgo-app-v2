@@ -195,6 +195,54 @@ describe('Journey without motion', () => {
         expect(headings()[0]).toBe(title(J_KO.stages.stays));
         expect(screen.getByText(J_KO.stages.stays.caption)).toBeInTheDocument();
     });
+
+    // Folded in like Flights: the stay search's tabs offer it, so a section of its own would draw
+    // the same switch twice.
+    it('gives Lounges no section of its own', () => {
+        progress.reduced = true;
+        const { container } = renderWithIntl(<Journey showcaseStays={{}} />, KO);
+
+        expect(headings()).not.toContain(title(J_KO.stages.lounges));
+        expect(container.querySelector('#stage-lounges')).toBeNull();
+        expect(bar.byMode.lounges).toBeUndefined();
+    });
+
+    it("turns the stay section's heading to Lounges' when its Lounges tab is picked", () => {
+        progress.reduced = true;
+        renderWithIntl(<Journey showcaseStays={{}} />, KO);
+
+        act(() => { (bar.byMode.stays.onModeSelect as (m: string) => void)('lounges'); });
+        expect(headings()[0]).toBe(title(J_KO.stages.lounges));
+        expect(screen.getByText(J_KO.stages.lounges.caption)).toBeInTheDocument();
+        expect(bar.byMode.lounges.defaultMode).toBe('lounges');
+    });
+});
+
+describe('Journey lounges face', () => {
+    it("slides in place to lounges, whose bar opens on lounges and hands the tabs back", async () => {
+        progress.journey = STAYS_DOCKED;
+        renderWithIntl(<Journey showcaseStays={{}} />);
+
+        act(() => { (bar.props.onModeSelect as (m: string) => void)('lounges'); });
+        // The old face fades out before the new one is put in its place.
+        await screen.findByText(J_EN.stages.lounges.caption);
+
+        const s = J_EN.stages.lounges;
+        expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(`${s.titleLead} ${s.titleRest}`);
+        expect(bar.props.defaultMode).toBe('lounges');
+        expect(bar.props.onModeSelect).toEqual(expect.any(Function));
+    });
+
+    it('is worded in Korean at /ko', async () => {
+        progress.journey = STAYS_DOCKED;
+        renderWithIntl(<Journey showcaseStays={{}} />, KO);
+
+        act(() => { (bar.props.onModeSelect as (m: string) => void)('lounges'); });
+        await screen.findByText(J_KO.stages.lounges.caption);
+
+        expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(`${J_KO.stages.lounges.titleLead} ${J_KO.stages.lounges.titleRest}`);
+        expect(screen.queryByText(J_EN.stages.lounges.caption)).not.toBeInTheDocument();
+    });
 });
 
 describe('Journey golf face', () => {

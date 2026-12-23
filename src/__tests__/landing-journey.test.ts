@@ -332,7 +332,7 @@ describe('stage showcases', () => {
     // Photographs a face is wired to but that have not been delivered yet. Each face listed here
     // shows its own ground until its file lands (`StageShowcase`), so nothing looks broken — but
     // this list is the reminder: delete the entry when the file is added.
-    const AWAITING_PHOTO = new Set(['/images/destinations/golf-dusk.webp']);
+    const AWAITING_PHOTO = new Set(['/images/destinations/golf-dusk.webp', '/images/destinations/airport-lounge.webp']);
 
     it('points only at files that exist in public/', async () => {
         const { existsSync } = await import('node:fs');
@@ -422,24 +422,26 @@ describe('snapTargets', () => {
 });
 
 /**
- * Hotels, Flights and Golf are three faces of one stage, not three stages. Choosing another tab
- * used to glide the visitor to a separate section further down the track (or, for Golf, off the
- * page); now the panel slides across in place and the backdrop changes under it.
+ * Hotels, Flights, Golf and Lounges are four faces of one stage, not four stages. Choosing another
+ * tab used to glide the visitor to a separate section further down the track (or, for Golf, off
+ * the page); now the panel slides across in place and the backdrop changes under it.
  */
 describe('the search stage and its faces', () => {
     const search = STAGES[0];
 
-    it('is one stage with Flights and Golf as faces of it, not stages of their own', () => {
-        expect(STAGES.some(s => s.id === 'flights' || s.id === 'golf')).toBe(false);
+    it('is one stage with Flights, Golf and Lounges as faces of it, not stages of their own', () => {
+        expect(STAGES.some(s => s.id === 'flights' || s.id === 'golf' || s.id === 'lounges')).toBe(false);
         expect(search.id).toBe('stays');
         expect(search.faces?.flights?.id).toBe('flights');
         expect(search.faces?.golf?.id).toBe('golf');
+        expect(search.faces?.lounges?.id).toBe('lounges');
     });
 
     it('shows the hotels face by default and the others when asked', () => {
         expect(faceOf(search, 'stays').id).toBe('stays');
         expect(faceOf(search, 'flights').id).toBe('flights');
         expect(faceOf(search, 'golf').id).toBe('golf');
+        expect(faceOf(search, 'lounges').id).toBe('lounges');
     });
 
     it('has nothing to switch on a stage with a single face', () => {
@@ -450,26 +452,59 @@ describe('the search stage and its faces', () => {
     });
 
     it('lists the faces in the order the tabs are', () => {
-        expect(stageFaces(search).map(f => f.id)).toEqual(['stays', 'flights', 'golf']);
+        expect(stageFaces(search).map(f => f.id)).toEqual(['stays', 'flights', 'golf', 'lounges']);
     });
 
-    it('docks each on a side of its own, so every change of tab moves the panel', () => {
+    it('docks Stays, Flights and Golf each on a side of its own, so a change between them moves the panel', () => {
         expect(faceOf(search, 'stays').side).toBe('left');
         expect(faceOf(search, 'flights').side).toBe('right');
         expect(faceOf(search, 'golf').side).toBe('center');
     });
 
+    // Three places to dock and four tabs: Lounges shares the middle with Golf, so between those
+    // two only the photograph changes. Where golf is hidden (production) the middle is its own.
+    it('docks Lounges in the middle, beside Golf', () => {
+        expect(faceOf(search, 'lounges').side).toBe('center');
+    });
+
     it('gives each its own wording and its own backdrop, so the change is seen', () => {
         const faces = stageFaces(search);
         // The wording is in the message files, keyed by face id: a set of words per face.
-        const words = (id: 'stays' | 'flights' | 'golf') => JSON.stringify(en.landing.journey.stages[id]);
+        type Worded = 'stays' | 'flights' | 'golf' | 'lounges';
+        const words = (id: Worded) => JSON.stringify(en.landing.journey.stages[id]);
         expect(new Set(faces.map(f => f.id)).size).toBe(faces.length);
-        expect(new Set(faces.map(f => words(f.id as 'stays' | 'flights' | 'golf'))).size).toBe(faces.length);
+        expect(new Set(faces.map(f => words(f.id as Worded))).size).toBe(faces.length);
         expect(new Set(faces.map(f => JSON.stringify(f.showcase))).size).toBe(faces.length);
     });
 
     it('gives golf a ground of its own, for when its photograph will not load', () => {
         expect(faceOf(search, 'golf').ground).not.toBe(search.ground);
+    });
+
+    it('gives lounges a ground of its own, which is what shows until its photograph is added', () => {
+        const grounds = stageFaces(search).map(f => f.ground);
+        expect(new Set(grounds).size).toBe(grounds.length);
+        expect(faceOf(search, 'lounges').ground).toMatch(/gradient\(/);
+    });
+});
+
+/**
+ * The faces are read once, when `stages.ts` loads, from the same flags as the search bar's tabs.
+ * A tab with no face behind it would slide the panel to a place that is not there.
+ */
+describe('the search stage where lounges are hidden', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.resetModules();
+    });
+
+    it('has no Lounges face, as the bar has no Lounges tab', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SHOW_LOUNGES', 'false');
+        vi.resetModules();
+        const hidden = await import('@/features/landing/journey/stages');
+
+        expect(hidden.stageFaces(hidden.STAGES[0]).map(f => f.id)).toEqual(['stays', 'flights', 'golf']);
+        expect(hidden.faceOf(hidden.STAGES[0], 'lounges').id).toBe('stays');
     });
 });
 

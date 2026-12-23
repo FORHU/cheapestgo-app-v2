@@ -833,7 +833,13 @@
         "continueOn": "{partner}で続ける",
         "noMatch": "条件に合う結果がありません",
         "noneTitle": "現在表示できるラウンジがありません",
-        "noneBody": "この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。"
+        "noneBody": "この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。",
+        "searchBar": "ラウンジ検索",
+        "pickBody": "空港を選ぶとラウンジが表示されます。",
+        "pickAirport": "空港を選ぶ",
+        "changeAirport": "空港を変更",
+        "noneBodySearch": "この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、別の空港をお選びください。",
+        "terminalTipLanded": "利用券を購入する前に、到着ターミナルをご確認ください。"
       },
       "inCard": {
         "count": "{terminal}のラウンジ {count}件",
@@ -842,6 +848,10 @@
         "afterSecurity": "保安検査後",
         "beforeSecurity": "保安検査前",
         "notInFare": "航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。"
+      },
+      "serves": {
+        "international": "国際線専用",
+        "domestic": "国内線専用"
       }
     }
   },
@@ -1126,7 +1136,8 @@
         "stays": "宿泊",
         "flights": "フライト",
         "aiSearch": "AI 検索",
-        "golf": "ゴルフ"
+        "golf": "ゴルフ",
+        "lounges": "ラウンジ"
       },
       "go": "出発",
       "searchingStays": "ホテルを検索中…",
@@ -1162,6 +1173,11 @@
           "titleLead": "または、",
           "titleRest": "ティーオフ。",
           "caption": "提携ゴルフ場のリアルなティータイムを、1人あたりの料金で。"
+        },
+        "lounges": {
+          "titleLead": "または、",
+          "titleRest": "ゆったり待つ。",
+          "caption": "空港のラウンジ、スパ、仮眠カプセルの利用券を1名あたりの料金で。ご予約はLoungePairで。"
         }
       },
       "strip": {
@@ -2381,6 +2397,26 @@
       "moreChildren": "子どもを増やす",
       "oneWayNote": "行きの便のみ",
       "roundTripNote": "往復、帰りの日付も選択"
+    },
+    "lounges": {
+      "lead": "ラウンジ",
+      "wayOut": "出発前",
+      "wayIn": "到着後",
+      "atAirport": "、空港 ",
+      "forPeople": "、人数 ",
+      "people": "{count}人",
+      "wayQuestion": "出発前ですか、到着後ですか？",
+      "flyingOut": "出発前",
+      "justLanded": "到着後",
+      "flyingOutNote": "フライト出発前に利用できるラウンジ",
+      "justLandedNote": "到着後に利用できるラウンジ",
+      "airport": "空港",
+      "howMany": "何名様ですか？",
+      "peopleLabel": "人数",
+      "peopleNote": "1名あたり大人料金",
+      "fewer": "人数を減らす",
+      "more": "人数を増やす",
+      "searching": "ラウンジを検索中…"
     }
   },
   "seo": {

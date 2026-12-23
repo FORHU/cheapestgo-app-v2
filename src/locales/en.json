@@ -833,7 +833,13 @@
         "continueOn": "Continue on {partner}",
         "noMatch": "Nothing matches these filters",
         "noneTitle": "No lounges to show right now",
-        "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights."
+        "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights.",
+        "searchBar": "Lounge search",
+        "pickBody": "Pick an airport to see its lounges.",
+        "pickAirport": "Pick an airport",
+        "changeAirport": "Change airport",
+        "noneBodySearch": "We couldn't find lounge passes at this airport. Try again, or pick another airport.",
+        "terminalTipLanded": "Check which terminal you land at before you buy a pass."
       },
       "inCard": {
         "count": "{count, plural, one {# lounge} other {# lounges}} in {terminal}",
@@ -842,6 +848,10 @@
         "afterSecurity": "After security",
         "beforeSecurity": "Before security",
         "notInFare": "Not part of your fare. Booked and paid on {partner}. Prices are confirmed there."
+      },
+      "serves": {
+        "international": "International flights only",
+        "domestic": "Domestic flights only"
       }
     }
   },
@@ -1126,7 +1136,8 @@
         "stays": "Stays",
         "flights": "Flights",
         "aiSearch": "AI Search",
-        "golf": "Golf"
+        "golf": "Golf",
+        "lounges": "Lounges"
       },
       "go": "GO",
       "searchingStays": "Searching hotels…",
@@ -1162,6 +1173,11 @@
           "titleLead": "Or",
           "titleRest": "tee off.",
           "caption": "Real tee times at courses we work with, priced per player."
+        },
+        "lounges": {
+          "titleLead": "Or",
+          "titleRest": "wait in comfort.",
+          "caption": "Lounge, spa and sleep-pod passes at the airport, priced per person and booked on LoungePair."
         }
       },
       "strip": {
@@ -2381,6 +2397,26 @@
       "moreChildren": "More children",
       "oneWayNote": "Just the flight there",
       "roundTripNote": "There and back, with a return date"
+    },
+    "lounges": {
+      "lead": "Lounges",
+      "wayOut": "before flying out of",
+      "wayIn": "after landing at",
+      "atAirport": " ",
+      "forPeople": " for ",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "wayQuestion": "Flying out or just landed?",
+      "flyingOut": "Flying out",
+      "justLanded": "Just landed",
+      "flyingOutNote": "Lounges you can use before your flight",
+      "justLandedNote": "Lounges you can use after you land",
+      "airport": "Airport",
+      "howMany": "How many people?",
+      "peopleLabel": "People",
+      "peopleNote": "Each at the adult price",
+      "fewer": "Fewer people",
+      "more": "More people",
+      "searching": "Finding lounges…"
     }
   },
   "seo": {

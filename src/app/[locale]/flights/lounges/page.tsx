@@ -1,34 +1,21 @@
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
-import { LoungesView } from '@/features/referrals/components/lounges-view';
-import { loungesTrip } from '@/features/referrals/lib/lounges-page';
-import { loungesVisible } from '@/shared/lib/features';
-
-export const dynamic = 'force-dynamic';
-
-export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations('flights.lounges');
-    return {
-        title: t('title'),
-        // One traveller's search, as the flight results it comes from are.
-        robots: { index: false, follow: false },
-        alternates: { canonical: '/flights/lounges' },
-    };
-}
+import { permanentRedirect } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { LOUNGES_PATH } from '@/features/referrals/lib/lounges-page';
 
 /**
- * One airport's lounges, for the flight search the address carries. Not there where lounges are not
- * shown, nor for an airport the trip does not leave from.
+ * Where the lounges page was until lounges became a service of their own (2026-12-23). Its links
+ * are already out there, shared and in browsers' histories, so it forwards them for good to
+ * `/lounges`, in the same language and with the same query: a flight search and an airport, which
+ * the new page still reads as a flight's.
  */
-export default async function LoungesPage({ searchParams }: {
+export default async function OldLoungesPage({ params, searchParams }: {
+    params: Promise<{ locale: string }>;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-    const search = new URLSearchParams();
+    const { locale } = await params;
+    const query: Record<string, string | string[]> = {};
     for (const [key, value] of Object.entries(await searchParams)) {
-        if (typeof value === 'string') search.set(key, value);
+        if (value !== undefined) query[key] = value;
     }
-    const trip = loungesVisible() ? loungesTrip(search.toString()) : null;
-    if (!trip) notFound();
-    return <LoungesView trip={trip} />;
+    permanentRedirect({ href: { pathname: LOUNGES_PATH, query }, locale: locale as Locale });
 }

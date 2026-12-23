@@ -157,7 +157,7 @@ describe('the lounges in a flight card', () => {
         fireEvent.click(await screen.findByRole('button', { name: /in Terminal 1/ }));
         const compare = screen.getByRole('link', { name: 'Compare lounges at Singapore (SIN)' });
         expect(compare).toHaveTextContent('Compare lounges');
-        expect(compare).toHaveAttribute('href', `/flights/lounges?${SEARCH}&airport=SIN`);
+        expect(compare).toHaveAttribute('href', `/lounges?${SEARCH}&airport=SIN`);
         expect(compare).not.toHaveAttribute('target');
     });
 

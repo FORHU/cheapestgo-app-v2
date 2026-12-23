@@ -1115,3 +1115,46 @@ formatted amount, "$35"; `<big>` only sets the type. `count` and `from` are show
 | `flights.lounges.inCard.afterSecurity` | After security | 보안 검색 후 | 保安検査後 | 安检后 |
 | `flights.lounges.inCard.beforeSecurity` | Before security | 보안 검색 전 | 保安検査前 | 安检前 |
 | `flights.lounges.inCard.notInFare` | Not part of your fare. Booked and paid on {partner}. Prices are confirmed there. | 항공권 요금에 포함되지 않습니다. 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | 航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。 |
+
+## Airport lounges — a service of their own (LoungePair)
+
+The Lounges tab on the home page, its sentence and its face, and the `/lounges` page's search bar
+and states, by Claude (2026-12-23). The sentence is read with the joining words around the choices,
+"Lounges [before flying out of] [Manila (MNL)] for [1 person].", so check each language's line read
+together: in Korean "라운지 [출국 전], 공항 [Manila (MNL)], 인원 [1명]." The joining words
+(`atAirport`, `forPeople`) are shown in quotes because their spaces count; English needs only a
+space before the airport. A leading comma rides with the choice before it, so it never starts a
+line. "Pass" is one person's entry to a lounge; `people` counts passes at the adult price.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `landing.search.searchMode.lounges` | Lounges | 라운지 | ラウンジ | 贵宾室 |
+| `landing.journey.stages.lounges.titleLead` | Or | 또는 | または、 | 或者 |
+| `landing.journey.stages.lounges.titleRest` | wait in comfort. | 편안하게 기다리세요. | ゆったり待つ。 | 舒适候机。 |
+| `landing.journey.stages.lounges.caption` | Lounge, spa and sleep-pod passes at the airport, priced per person and booked on LoungePair. | 공항 라운지, 스파, 수면 캡슐 이용권을 1인 기준 요금으로 보여드립니다. 예약은 LoungePair에서 진행됩니다. | 空港のラウンジ、スパ、仮眠カプセルの利用券を1名あたりの料金で。ご予約はLoungePairで。 | 机场贵宾室、水疗和睡眠舱通行券，按每人计价，在 LoungePair 预订。 |
+| `search.lounges.lead` | Lounges | 라운지 | ラウンジ | 贵宾室 |
+| `search.lounges.wayOut` | before flying out of | 출국 전 | 出発前 | 出发前 |
+| `search.lounges.wayIn` | after landing at | 도착 후 | 到着後 | 抵达后 |
+| `search.lounges.atAirport` | " " | ", 공항 " | "、空港 " | "，机场 " |
+| `search.lounges.forPeople` | " for " | ", 인원 " | "、人数 " | "，人数 " |
+| `search.lounges.people` | {count, plural, one {# person} other {# people}} | {count}명 | {count}人 | {count} 人 |
+| `search.lounges.wayQuestion` | Flying out or just landed? | 출국 전인가요, 도착 후인가요? | 出発前ですか、到着後ですか？ | 出发前还是抵达后？ |
+| `search.lounges.flyingOut` | Flying out | 출국 전 | 出発前 | 出发前 |
+| `search.lounges.justLanded` | Just landed | 도착 후 | 到着後 | 抵达后 |
+| `search.lounges.flyingOutNote` | Lounges you can use before your flight | 항공편 출발 전에 이용할 수 있는 라운지 | フライト出発前に利用できるラウンジ | 航班起飞前可使用的贵宾室 |
+| `search.lounges.justLandedNote` | Lounges you can use after you land | 도착 후에 이용할 수 있는 라운지 | 到着後に利用できるラウンジ | 抵达后可使用的贵宾室 |
+| `search.lounges.airport` | Airport | 공항 | 空港 | 机场 |
+| `search.lounges.howMany` | How many people? | 몇 명인가요? | 何名様ですか？ | 几位？ |
+| `search.lounges.peopleLabel` | People | 인원 | 人数 | 人数 |
+| `search.lounges.peopleNote` | Each at the adult price | 1인당 성인 요금 기준 | 1名あたり大人料金 | 均按成人价格计算 |
+| `search.lounges.fewer` | Fewer people | 인원 줄이기 | 人数を減らす | 减少人数 |
+| `search.lounges.more` | More people | 인원 늘리기 | 人数を増やす | 增加人数 |
+| `search.lounges.searching` | Finding lounges… | 라운지를 찾는 중… | ラウンジを検索中… | 正在查找贵宾室… |
+| `flights.lounges.page.searchBar` | Lounge search | 라운지 검색 | ラウンジ検索 | 贵宾室搜索 |
+| `flights.lounges.page.pickBody` | Pick an airport to see its lounges. | 공항을 선택하면 라운지를 보여드립니다. | 空港を選ぶとラウンジが表示されます。 | 选择机场即可查看其贵宾室。 |
+| `flights.lounges.page.pickAirport` | Pick an airport | 공항 선택 | 空港を選ぶ | 选择机场 |
+| `flights.lounges.page.changeAirport` | Change airport | 공항 변경 | 空港を変更 | 更换机场 |
+| `flights.lounges.page.noneBodySearch` | We couldn't find lounge passes at this airport. Try again, or pick another airport. | 이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 다른 공항을 선택하세요. | この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、別の空港をお選びください。 | 未能找到该机场的贵宾室通行券。请重试，或选择其他机场。 |
+| `flights.lounges.page.terminalTipLanded` | Check which terminal you land at before you buy a pass. | 이용권을 구매하기 전에 도착 터미널을 확인하세요. | 利用券を購入する前に、到着ターミナルをご確認ください。 | 购买通行券前，请先确认您抵达的航站楼。 |
+| `flights.lounges.serves.international` | International flights only | 국제선 전용 | 国際線専用 | 仅限国际航班 |
+| `flights.lounges.serves.domestic` | Domestic flights only | 국내선 전용 | 国内線専用 | 仅限国内航班 |

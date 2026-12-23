@@ -17,5 +17,5 @@ import { routing } from './routing';
  * Import these everywhere under app/[locale]. Routes outside the locale segment
  * (/admin) keep next/navigation: they are staff-facing and English-only.
  */
-export const { redirect, usePathname, getPathname } = createNavigation(routing);
+export const { redirect, permanentRedirect, usePathname, getPathname } = createNavigation(routing);
 export { Link, useRouter } from './navigationClient';
