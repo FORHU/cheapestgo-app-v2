@@ -59,7 +59,6 @@ export async function SeoGuide({ topic }: { topic: SeoGuideTopic }) {
     const pageLinks = [
         { href: '/flights', label: tLinks('flights') },
         { href: '/search',  label: tLinks('hotels') },
-        { href: '/deals',   label: tLinks('deals') },
         { href: '/ai-chat', label: tLinks('ai') },
     ];
 
