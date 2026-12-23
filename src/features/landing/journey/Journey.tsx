@@ -64,7 +64,7 @@ export function Journey() {
 
     // What the search stage is searching for. Held here, above the stage, so it survives the
     // visitor scrolling away and back; changing it slides the panel across and changes the
-    // backdrop in place — the Stays / Flights / Golf tabs never carry anyone to another section.
+    // backdrop in place — the search tabs never carry anyone to another section.
     const [mode, setMode] = useState<SearchMode>('stays');
 
     // Back from a golf course found here: the search itself, Golf face up, not the hero. Read from
@@ -371,11 +371,11 @@ function StageHeading({ stage, t, shift = 0, docked = false }: {
 
 /**
  * Faces the stacked page shows only inside their stage's section, never in one of their own.
- * Flights and Golf both: the stay search's tabs already offer them, so a section of their own,
- * its tabs on Flights or Golf, read on a phone as the same switch drawn again, and left the page
- * long and bare under it. A visitor back from a golf course gets the stay section's Golf tab.
+ * Flights, Golf and Lounges: the stay search's tabs already offer them, so a section of their own,
+ * its tabs on one of them, read on a phone as the same switch drawn again, and left the page long
+ * and bare under it. A visitor back from a golf course gets the stay section's Golf tab.
  */
-const FOLDED_FACES: readonly StageFace['id'][] = ['flights', 'golf'];
+const FOLDED_FACES: readonly StageFace['id'][] = ['flights', 'golf', 'lounges'];
 
 /** The stage whose search has the Golf tab, where golf is on sale. */
 const GOLF_HOME = STAGES.find(s => s.faces?.golf);
@@ -437,6 +437,9 @@ const StageSurface = memo(function StageSurface({
     }
     if (stage.id === 'golf') {
         return <GolfSurface onModeSelect={onModeSelect} />;
+    }
+    if (stage.id === 'lounges') {
+        return <ImmersiveSearchBar defaultMode="lounges" onModeSelect={onModeSelect} />;
     }
     // The AI planner, parked off the page for now (`HIDDEN_STAGES`).
     return <AskPanel />;
@@ -581,7 +584,7 @@ const FACE_SWAP_MS = 240;
  * Keyed on stage id by the caller, so moving between stages unmounts the previous
  * surface — which is what keeps two search bars from fighting over the search store.
  *
- * A stage with several faces (Hotels, Flights, Golf) changes between them here, in place. The panel
+ * A stage with several faces (Hotels, Flights, Golf, Lounges) changes between them here, in place. The panel
  * slides to the side the new face docks on, and the wording and the search are swapped while
  * it is on the way: the old fade out, the new fade in, so there is never a frame of one face's
  * heading above the other's search. `shown` lags `mode` by the time that fade takes.

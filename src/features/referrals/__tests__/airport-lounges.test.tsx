@@ -138,7 +138,7 @@ describe("an airport's lounges", () => {
             <AirportGroup group={at('ICN', 'Seoul', 2, 'arrival')} search="origin=MNL&destination=ICN&depart=2027-01-12" placement="trip_page" />
         </>);
         const link = screen.getByRole('link', { name: 'Compare lounges at Manila (MNL)' });
-        expect(link).toHaveAttribute('href', '/flights/lounges?origin=MNL&destination=ICN&depart=2027-01-12&airport=MNL');
+        expect(link).toHaveAttribute('href', '/lounges?origin=MNL&destination=ICN&depart=2027-01-12&airport=MNL');
         expect(link).not.toHaveAttribute('target');
         // Seoul has the one on the way home, and the compare page is not for where the trip lands.
         expect(screen.queryByRole('link', { name: /Compare lounges at Seoul/ })).toBeNull();

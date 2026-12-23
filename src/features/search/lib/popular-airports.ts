@@ -21,3 +21,17 @@ export const POPULAR_AIRPORTS: DestinationSuggestion[] = [
     airport('HKG', 'Hong Kong', 'Hong Kong International Airport',    'Hong Kong'),
     airport('DPS', 'Bali',      'Ngurah Rai International Airport',   'Indonesia'),
 ];
+
+/** Where a search leaves from before anyone says otherwise: the airport for the page's language. */
+const HOME_AIRPORT: Record<string, string> = { ko: 'ICN', ja: 'NRT' };
+const DEFAULT_AIRPORT = 'MNL';
+
+/**
+ * The popular airport for the page's language: Seoul (ICN) on /ko, Tokyo (NRT) on /ja, Manila (MNL)
+ * otherwise. Where the landing's flight search and its lounge search start, until the visitor's last
+ * flight search says otherwise.
+ */
+export function homeAirport(locale: string): DestinationSuggestion {
+    const code = HOME_AIRPORT[locale] ?? DEFAULT_AIRPORT;
+    return POPULAR_AIRPORTS.find(a => a.code === code) ?? POPULAR_AIRPORTS[0];
+}

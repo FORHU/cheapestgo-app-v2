@@ -16,6 +16,11 @@ export interface Lounge {
     image: string | null;
     /** The headline ("from") price, in LoungePair's currency. */
     price: { amount: number; currency: string } | null;
+    /**
+     * The only kind of flight whose travellers can reach it; null for either, or not known. Asked
+     * with a trip, api-v2 has already left out the other kind's, so only a lounge search shows it.
+     */
+    serves?: 'international' | 'domestic' | null;
     /** The offer's LoungePair page. */
     url: string;
 }

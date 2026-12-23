@@ -875,7 +875,13 @@
         "continueOn": "继续前往 {partner}",
         "noMatch": "没有符合筛选条件的结果",
         "noneTitle": "暂时没有可显示的贵宾室",
-        "noneBody": "未能找到该机场的贵宾室通行券。请重试，或返回航班。"
+        "noneBody": "未能找到该机场的贵宾室通行券。请重试，或返回航班。",
+        "searchBar": "贵宾室搜索",
+        "pickBody": "选择机场即可查看其贵宾室。",
+        "pickAirport": "选择机场",
+        "changeAirport": "更换机场",
+        "noneBodySearch": "未能找到该机场的贵宾室通行券。请重试，或选择其他机场。",
+        "terminalTipLanded": "购买通行券前，请先确认您抵达的航站楼。"
       },
       "inCard": {
         "count": "{terminal}有 {count} 间贵宾室",
@@ -884,6 +890,10 @@
         "afterSecurity": "安检后",
         "beforeSecurity": "安检前",
         "notInFare": "不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。"
+      },
+      "serves": {
+        "international": "仅限国际航班",
+        "domestic": "仅限国内航班"
       }
     }
   },
@@ -1168,7 +1178,8 @@
         "stays": "住宿",
         "flights": "航班",
         "aiSearch": "AI 搜索",
-        "golf": "高尔夫"
+        "golf": "高尔夫",
+        "lounges": "贵宾室"
       },
       "go": "出发",
       "searchingStays": "正在搜索酒店…",
@@ -1204,6 +1215,11 @@
           "titleLead": "或者",
           "titleRest": "去开球。",
           "caption": "合作球场的真实开球时间，按每位球员计价。"
+        },
+        "lounges": {
+          "titleLead": "或者",
+          "titleRest": "舒适候机。",
+          "caption": "机场贵宾室、水疗和睡眠舱通行券，按每人计价，在 LoungePair 预订。"
         }
       },
       "strip": {
@@ -2427,6 +2443,26 @@
       "moreChildren": "增加儿童",
       "oneWayNote": "仅去程航班",
       "roundTripNote": "往返，含返程日期"
+    },
+    "lounges": {
+      "lead": "贵宾室",
+      "wayOut": "出发前",
+      "wayIn": "抵达后",
+      "atAirport": "，机场 ",
+      "forPeople": "，人数 ",
+      "people": "{count} 人",
+      "wayQuestion": "出发前还是抵达后？",
+      "flyingOut": "出发前",
+      "justLanded": "抵达后",
+      "flyingOutNote": "航班起飞前可使用的贵宾室",
+      "justLandedNote": "抵达后可使用的贵宾室",
+      "airport": "机场",
+      "howMany": "几位？",
+      "peopleLabel": "人数",
+      "peopleNote": "均按成人价格计算",
+      "fewer": "减少人数",
+      "more": "增加人数",
+      "searching": "正在查找贵宾室…"
     }
   },
   "seo": {
