@@ -75,11 +75,12 @@ export default async function HomePage() {
     };
 
     return (
-        // `-mb-24 pb-24` swaps the layout's mobile bottom-nav gutter for one this
-        // page paints itself; otherwise that strip shows the app background as a
-        // pale band under the dark footer.
+        // `reach-nav-gutter` (globals.css) swaps the layout's mobile bottom-nav gutter for one
+        // this page paints itself; otherwise that strip shows the app background as a pale band
+        // under the dark footer. It was `-mb-24 pb-24`, 96px, which left the support button's
+        // share of the gutter (`--fab-clear`) uncovered.
         <main
-            className="relative -mb-24 flex min-h-screen w-full flex-col pb-24 font-sans text-[#f8fafc] lg:mb-0 lg:pb-0"
+            className="reach-nav-gutter relative flex min-h-screen w-full flex-col font-sans text-[#f8fafc]"
             style={CANVAS}
         >
             {/* Plain <script> tags, as Next's own JSON-LD guide uses: an inline next/script is

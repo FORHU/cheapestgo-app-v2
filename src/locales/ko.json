@@ -3493,7 +3493,6 @@
       "title": "여행 계획하기",
       "flights": "최저가 항공권",
       "hotels": "최저가 호텔",
-      "deals": "여행 특가",
       "ai": "AI 여행 어시스턴트",
       "destinationsTitle": "인기 여행지 저렴한 호텔",
       "destination": "{place} 호텔"

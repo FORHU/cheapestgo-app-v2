@@ -39,7 +39,6 @@ function localeVariants(
 export default function sitemap(): MetadataRoute.Sitemap {
     return [
         ...localeVariants('/',        { changeFrequency: 'daily',   priority: 1 }),
-        ...localeVariants('/deals',   { changeFrequency: 'daily',   priority: 0.9 }),
 
         ...['/search', '/flights', '/about', '/help', '/legal'].flatMap(path => localeVariants(path)),
 
