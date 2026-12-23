@@ -143,6 +143,24 @@ html[data-foot-bar] {
   }
 }
 
+/* The shared footer (shared/components/footer.tsx) and the landing page reach down over the app shell's bottom-nav
+   gutter, the same amount `.app-shell-main` pads by below `lg` (src/app/layout.tsx), so no pale
+   band of the app background shows under it on a phone. */
+@media (max-width: 1023.98px) {
+  .reach-nav-gutter {
+    margin-bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 96px + var(--fab-clear, 0px)));
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px + var(--fab-clear, 0px));
+  }
+}
+
+/* The landing header over a page that scrolls under it (the flights and hotels landing pages,
+   `SearchEntry`): the same bar, with a ground so the copy does not run through the wordmark. */
+[data-solid-header] .landing-header {
+  background: rgba(10, 19, 36, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 body.map-immersive {
   overflow: hidden;
 }
