@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { User, Mail, KeyRound, CheckCircle, Loader2 } from 'lucide-react';
 import { http } from '@/shared/lib/http';
 import { useAuthStore } from '@/shared/auth/store';
+import { DeleteAccountSection } from '@/features/account/components/delete-account-section';
 
 export function ProfileSection() {
     const tAll = useTranslations();
@@ -112,6 +113,8 @@ export function ProfileSection() {
                     </>
                 )}
             </div>
+
+            <DeleteAccountSection />
         </div>
     );
 }

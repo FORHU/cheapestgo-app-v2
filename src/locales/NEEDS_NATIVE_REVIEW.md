@@ -1176,3 +1176,9 @@ The Korean landing copy was reworded toward the searches Korean travellers type:
 names 항공권 최저가 and 호텔 최저가, the section heading adds 해외여행, the bundle section uses 에어텔
 (the usual Korean word for a flight and hotel booked together), and the AI section names AI OTA and
 AI 여행 플래너. Check that 에어텔 fits a hotel booking with a flight added, as the bundle works today.
+
+## `account.deleteAccount.*` — 2026-12-23
+
+The "Delete account" part of the account page. Korean uses 회원 탈퇴, the usual term on Korean
+sites for closing an account. Check that the copy says plainly that booking and payment records
+are kept as the law requires and that bookings still go ahead, and that each error reads naturally.
