@@ -1,3 +1,4 @@
+import { getTravelerBooking } from '@/features/trips/lib/traveler-booking.server';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LandingHeader } from '@/features/landing/components/landing-header';
@@ -28,7 +29,7 @@ export default async function TripDetailPage({ params }: PageProps) {
         <div className="min-h-screen flex flex-col">
             <FlatGround />
             <LandingHeader tone="default" />
-            <BookingDetail id={id} />
+            <BookingDetail key={id} id={id} initialBooking={await getTravelerBooking(id)} />
         </div>
     );
 }

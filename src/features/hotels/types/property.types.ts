@@ -1,4 +1,15 @@
+export interface HotelRetailPrice {
+    total: number;
+    nightly: number;
+    currency: string;
+}
+
+export function withRetailPrice<T extends { price: number; currency: string; retail?: HotelRetailPrice }>(rate: T): T {
+    return rate.retail ? { ...rate, price: rate.retail.nightly, currency: rate.retail.currency } : rate;
+}
+
 export interface RateRow {
+    retail?: HotelRetailPrice;
     offerId: string;
     /** Per night. */
     price: number;
@@ -53,6 +64,7 @@ export interface RoomContent {
 }
 
 export interface RoomOption {
+    retail?: HotelRetailPrice;
     id: string;
     offerId?: string;
     name: string;

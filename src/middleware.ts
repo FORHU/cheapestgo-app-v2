@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { routing } from '@/i18n/routing';
+import { linkRouting, prefixlessLocaleFor, routing } from '@/i18n/routing';
 import {
     BRAND_PREVIEW_COOKIE,
     BRAND_PREVIEW_PARAM,
@@ -12,7 +12,9 @@ import {
 } from '@/shared/lib/brand';
 import { newNonce, staffSecurityHeaders } from '@/shared/lib/staffSecurityHeaders';
 
-const intlMiddleware = createMiddleware(routing);
+// `linkRouting`, not `routing`: on a build locked to Korean it serves every page unprefixed and sends
+// a prefixed address on to the unprefixed one, as the links and canonical tags there expect.
+const intlMiddleware = createMiddleware(linkRouting);
 
 // api-v2 issues a JWT in this cookie (ADR-0017). v1 guarded on Lucia's
 // `cg-session`, which v2 no longer has.
@@ -96,6 +98,29 @@ function brandPreviewResponse(request: NextRequest): NextResponse | null {
         });
     }
     return response;
+}
+
+/**
+ * On a build locked to a language other than English (production AirangGo), a prefixed page —
+ * `/ko/flights`, and `/ja/flights`, which renders the same Korean — is sent permanently to the
+ * unprefixed one, the address its canonical tag and the sitemap name.
+ *
+ * Every AirangGo link used to carry `/ko`, so that is the address Google and visitors have been
+ * given. Permanent (308) so a search engine moves what it learned about the old address onto the
+ * page's own, rather than keeping both; next-intl's own redirect for this is temporary. Reads only:
+ * a form posting to a prefixed address is left to next-intl's, which keeps the method and body.
+ */
+function prefixlessResponse(request: NextRequest): NextResponse | null {
+    if (prefixlessLocaleFor(process.env.NEXT_PUBLIC_LOCALE) === null) return null;
+    if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+
+    const { pathname } = request.nextUrl;
+    const bare = withoutLocalePrefix(pathname);
+    if (bare === pathname) return null;
+
+    const target = request.nextUrl.clone();
+    target.pathname = bare;
+    return NextResponse.redirect(target, 308);
 }
 
 /** The language AirangGo opens in. */
@@ -212,6 +237,9 @@ export default function middleware(request: NextRequest) {
 
     // Not on the staff host: the door into the back office stays in the back office's English.
     if (!onStaffHost) {
+        const unprefixed = prefixlessResponse(request);
+        if (unprefixed) return unprefixed;
+
         const korean = koreanByDefaultResponse(request);
         if (korean) return korean;
     }

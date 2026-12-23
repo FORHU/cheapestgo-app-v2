@@ -6,8 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { usePathname } from '@/i18n/navigation';
 import { Home, List, Settings2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { routeInvertsChrome, useChromeTone } from '@/shared/components/ChromeToneContext';
-import { useTheme } from '@/shared/components/ThemeContext';
+import { useChromeTone } from '@/shared/components/ChromeToneContext';
 import { SettingsPanel } from '@/shared/components/common/SettingsPanel';
 import { getNavigationPhase, subscribeNavigation } from '@/i18n/navigationProgress';
 import { TRIPS_PATH, useBookingsHref } from '@/features/trips/lib/bookings-href';
@@ -29,13 +28,9 @@ import { TRIPS_PATH, useBookingsHref } from '@/features/trips/lib/bookings-href'
  * as one set. It floats, so it takes `shadow`; the docked bar only casts upward
  * (`dockShadow`).
  *
- * The docked bar itself is glass, the language and currency menus' own
- * (`SELECTOR_TONES`): a white tint over an 18px blur, 18% on dark ground and 60%
- * on light. That is `glass`. `bar` is the solid: the support button keeps it,
- * and so does the bar over the search map, where the chrome inverts to stand
- * off the basemap and a tint would let the basemap straight back through.
+ * The fixed dock uses the solid surface so scrolling photographs underneath it
+ * doesn't require the browser to blur and repaint the full width of the phone.
  */
-const GLASS_BLUR = 'blur(18px) saturate(150%)';
 
 export const NAV_SKIN = {
     dark: {
@@ -80,9 +75,6 @@ export const MobileBottomNav = () => {
     const pathname = usePathname();
     const tone = useChromeTone();
     const skin = NAV_SKIN[tone];
-    const { theme } = useTheme();
-    // Inverted against the page: only the search map does that.
-    const solid = routeInvertsChrome(pathname) && tone !== theme;
     const [isSheetOpen, setIsSheetOpen] = React.useState(false);
     // The trips tab goes to sign in first for a visitor known to be signed out.
     const bookingsHref = useBookingsHref();
@@ -111,17 +103,15 @@ export const MobileBottomNav = () => {
 
     return (
         <>
-            {/* Docked to the foot of the screen, square and edge to edge, in the
-                menus' glass. The glass runs down under the home indicator, and
+            {/* Docked to the foot of the screen, square and edge to edge.
+                The surface runs down under the home indicator, and
                 the 68px row above it stays clear of the 92px offset the support
                 launcher and the other floating buttons keep. */}
             <nav
                 aria-label={tAll('common.primary')}
                 className="lg:hidden fixed bottom-0 inset-x-0 z-[100] pb-[env(safe-area-inset-bottom,0px)]"
                 style={{
-                    background: solid ? skin.bar : skin.glass,
-                    backdropFilter: solid ? undefined : GLASS_BLUR,
-                    WebkitBackdropFilter: solid ? undefined : GLASS_BLUR,
+                    background: skin.bar,
                     borderTop: skin.border,
                     boxShadow: skin.dockShadow,
                 }}

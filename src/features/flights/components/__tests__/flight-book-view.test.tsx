@@ -7,32 +7,27 @@ import { screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 
-let query = '';
-const replace = vi.fn();
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(query) }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ replace }) }));
+const redirect = vi.hoisted(() => vi.fn());
+vi.mock('@/i18n/navigation', () => ({ redirect }));
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: vi.fn() }) }));
 
-import { FlightBookView } from '../flight-book-view';
+import FlightBookPage from '@/app/[locale]/flights/book/page';
 import CheckoutLoading from '@/app/[locale]/checkout/loading';
 
 beforeEach(() => {
-    replace.mockReset();
+    redirect.mockReset();
 });
 
 describe('handing a flight over to checkout', () => {
-    it('shows the checkout loading, not an empty page, while it goes', () => {
-        query = 'offerId=off_1&origin=MNL&destination=NRT';
-        renderWithIntl(<FlightBookView />);
-
-        expect(screen.getByRole('status', { name: 'Loading checkout…' })).toBeInTheDocument();
-        expect(replace).toHaveBeenCalledWith('/checkout?offerId=off_1&origin=MNL&destination=NRT');
+    it('redirects before hydration with the locale and all passenger parameters', async () => {
+        const query = { offerId: 'off_1', origin: 'MNL', destination: 'NRT', childAge: ['4', '7'] };
+        await FlightBookPage({ params: Promise.resolve({ locale: 'ko' }), searchParams: Promise.resolve(query) });
+        expect(redirect).toHaveBeenCalledWith({ locale: 'ko', href: { pathname: '/checkout', query } });
     });
 
-    it('goes home when there is no flight to book', () => {
-        query = '';
-        renderWithIntl(<FlightBookView />);
-        expect(replace).toHaveBeenCalledWith('/');
+    it('goes home when there is no flight to book', async () => {
+        await FlightBookPage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve({}) });
+        expect(redirect).toHaveBeenCalledWith({ locale: 'en', href: '/' });
     });
 });
 

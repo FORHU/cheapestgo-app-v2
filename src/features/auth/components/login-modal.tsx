@@ -3,9 +3,11 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { LoginForm } from '@/features/auth/components/login-form';
+import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
+
+const LoginForm = dynamic(() => import('@/features/auth/components/login-form').then(mod => mod.LoginForm));
 
 export function LoginModal() {
     const isOpen = useAuthStore((state) => state.isAuthModalOpen);

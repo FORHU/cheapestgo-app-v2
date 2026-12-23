@@ -117,7 +117,11 @@ export function readSearchView(key: string): SearchView | null {
 
 /** Keeps `hotels` as the answer to `key`. Silent on failure: a cache is never worth an error. */
 export function writeSearchCache(key: string, hotels: MappableProperty[]): void {
-    if (typeof window === 'undefined' || hotels.length === 0) return;
+    if (typeof window === 'undefined') return;
+    if (!hotels.length) {
+        try { sessionStorage.removeItem(PREFIX + key); } catch { /* storage unavailable */ }
+        return;
+    }
     const raw = JSON.stringify({ at: Date.now(), hotels: hotels.slice(0, MAX_HOTELS) } satisfies Entry);
     try {
         sessionStorage.setItem(PREFIX + key, raw);

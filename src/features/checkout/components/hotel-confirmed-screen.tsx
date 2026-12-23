@@ -45,7 +45,6 @@ interface HotelConfirmedScreenProps {
     currency:     string;
     nightlyPrice: number;
     nights:       number | null;
-    fee:          number;
     total:        number;
     /** The toolbar's back button — to wherever the traveller came from. */
     backLabel:    string;
@@ -82,7 +81,7 @@ function dialable(phone: string): string {
 export function HotelConfirmedScreen({
     palette, bookingId, desk, hotelName, hotelAddress, hotelCity, hotelCountry, hotelImage,
     checkIn, checkOut, guestName, guestEmail, adults, roomName,
-    currency, nightlyPrice, nights, fee, total,
+    currency, nightlyPrice, nights, total,
     backLabel, onBack, onHome, onTrips,
 }: HotelConfirmedScreenProps) {
     const tAll = useTranslations();
@@ -249,12 +248,6 @@ export function HotelConfirmedScreen({
                                                 <span style={{ fontFamily: MONO }}>{formatMoney(nightlyPrice * nights, currency)}</span>
                                             </div>
                                         ) : null}
-                                        {fee > 0 && (
-                                            <div style={row}>
-                                                <span>{t('serviceFee')}</span>
-                                                <span style={{ fontFamily: MONO }}>{formatMoney(fee, currency)}</span>
-                                            </div>
-                                        )}
                                     </div>
 
                                     {rule('12px 0')}

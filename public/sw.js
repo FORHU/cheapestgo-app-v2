@@ -8,9 +8,10 @@ const isDev =
 const PRECACHE_URLS = [
   '/',
   // addAll is atomic: one 404 rejects the whole list and nothing is cached. This was
-  // '/cheapestgo.png', which does not exist in public/ — the precache never ran.
+  // '/cheapestgo.png', which does not exist in public/ — the precache never ran. '/og-image.png'
+  // went on 2026-12-16 with the old logo it showed: the share card is drawn per request now
+  // (`app/opengraph-image.tsx`), and nothing offline ever asked for it.
   '/icon-192.png',
-  '/og-image.png',
 ];
 
 self.addEventListener('install', (event) => {

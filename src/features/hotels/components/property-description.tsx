@@ -57,6 +57,7 @@ interface PropertyDescriptionProps {
     /** The cheapest nightly rate, in `currency`. Omitted, the price is dropped
      *  and the rating slides into its place. */
     price?: number | null;
+    loadingPrice?: boolean;
     currency?: string;
     /** Guest score out of 10. */
     rating?: number | null;
@@ -401,7 +402,7 @@ function ChipGroup({
 // ─── Section ──────────────────────────────────────────────────────────────────
 
 export function PropertyDescription({
-    price, currency = 'USD', rating, checkInTime, checkOutTime,
+    price, loadingPrice = false, currency = 'USD', rating, checkInTime, checkOutTime,
     amenities = [], amenityGroups, description, tone, className,
 }: PropertyDescriptionProps) {
     const tAll = useTranslations();
@@ -487,7 +488,7 @@ export function PropertyDescription({
     const hasChips = facilities.length > 0 || policies.length > 0;
 
     // Nothing to say — no section, rather than an empty one.
-    if (!hasPrice && !hasRating && !hasTimes && !hasChips && !body) return null;
+    if (!loadingPrice && !hasPrice && !hasRating && !hasTimes && !hasChips && !body) return null;
 
     // An unknown code has no symbol, so it prints as the code itself.
     const symbol = currencySymbol(currency) || currency;
@@ -499,10 +500,11 @@ export function PropertyDescription({
                 the same line, and the amenities/rules pair sharing one row
                 beneath both — the wireframe's layout exactly: hours share the
                 rate's own line rather than sitting above or beside the chips. */}
-            {(hasPrice || hasRating || hasTimes) && (
+            {(loadingPrice || hasPrice || hasRating || hasTimes) && (
                 <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-                    {(hasPrice || hasRating) && (
+                    {(loadingPrice || hasPrice || hasRating) && (
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            {loadingPrice && <span role="status" className="inline-flex min-h-11 items-center text-sm">{tAll('hotels.results.loadingPrices')}</span>}
                             {hasPrice && (
                                 <>
                                     {/* Symbol and digits are separate type, as

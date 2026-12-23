@@ -2,10 +2,17 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { AiChatClient } from '@/features/chat/components/AiChatClient';
+import { hreflangAlternates } from '@/shared/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations();
-    return { title: t('ai.metaTitle') };
+    // A description and a canonical of its own. Without them the page inherited the landing
+    // page's description, so a result for the AI assistant described the homepage instead.
+    return {
+        title:       t('ai.metaTitle'),
+        description: t('seo.aiDescription'),
+        alternates:  await hreflangAlternates('/ai-chat'),
+    };
 }
 
 export default function AiChatPage() {

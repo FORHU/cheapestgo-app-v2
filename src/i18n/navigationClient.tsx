@@ -3,7 +3,7 @@
 import React from 'react';
 import { useLocale } from 'next-intl';
 import { createNavigation } from 'next-intl/navigation';
-import { routing } from './routing';
+import { linkRouting } from './routing';
 import { leavesPage, startNavigation } from './navigationProgress';
 
 /**
@@ -17,7 +17,7 @@ import { leavesPage, startNavigation } from './navigationProgress';
  * ./navigation re-exports both, so no call site changes its import.
  */
 
-const { Link: BaseLink, useRouter: useBaseRouter, getPathname } = createNavigation(routing);
+const { Link: BaseLink, useRouter: useBaseRouter, getPathname } = createNavigation(linkRouting);
 
 type LinkProps = React.ComponentProps<typeof BaseLink>;
 

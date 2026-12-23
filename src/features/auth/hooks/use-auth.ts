@@ -7,6 +7,7 @@ import { authApi } from '../api/auth.api';
 import { useAuthStore } from '@/shared/auth/store';
 import { useAuthStore as useSessionStore, toSessionUser } from '@/shared/stores/auth.store';
 import { routing } from '@/i18n/routing';
+import { sameOriginTarget, isApiTarget } from '@/shared/lib/return-target';
 
 // app-v2 carries two auth stores, and the headers read the second one. Each sign-in and
 // sign-out here sets both, or the header still says "Sign in" until a reload.
@@ -14,23 +15,25 @@ import { routing } from '@/i18n/routing';
 const LOCALE_PREFIX = new RegExp(`^/(?:${routing.locales.join('|')})(?=/|$)`);
 
 /**
- * Where signing in goes next: the `redirect` it was asked with (checkout sends one, so the
- * room someone picked is still there), else home.
+ * Where signing in goes next: the destination it was asked with, else home.
  *
- * Only a path on this site is followed. Anything that resolves elsewhere — another site,
- * `//host`, `/\host` — goes home instead, so the link cannot send someone off-site. A
- * leading locale is dropped because the locale-aware router puts the current one back.
+ * Two parameters, because two callers name it differently and neither is ours to rename:
+ * checkout sends `redirect`, so the room someone picked is still there, and api-v2's OIDC
+ * `/oauth/authorize` sends `returnTo` when a partner's sign-in bounced through this page.
+ * The off-site guard lives in `sameOriginTarget`, shared with the consent screen.
  */
-function returnPath(): string {
-    const raw = new URLSearchParams(window.location.search).get('redirect');
-    if (!raw?.startsWith('/')) return '/';
-    try {
-        const url = new URL(raw, window.location.origin);
-        if (url.origin !== window.location.origin) return '/';
-        return (url.pathname.replace(LOCALE_PREFIX, '') || '/') + url.search + url.hash;
-    } catch {
-        return '/';
-    }
+function returnTarget(): string {
+    const query = new URLSearchParams(window.location.search);
+    return sameOriginTarget(query.get('returnTo') ?? query.get('redirect'), window.location.origin);
+}
+
+/**
+ * A route api-v2 owns needs a real navigation; everything else stays in the SPA, with the
+ * leading locale dropped because the locale-aware router puts the current one back.
+ */
+function goTo(target: string, router: ReturnType<typeof useRouter>): void {
+    if (isApiTarget(target)) window.location.assign(target);
+    else router.push(target.replace(LOCALE_PREFIX, '') || '/');
 }
 
 export function useLogin({
@@ -52,7 +55,7 @@ export function useLogin({
             setUser(user);
             setSessionUser(toSessionUser(user));
             toast.success('Welcome back!');
-            if (redirectAfterLogin) router.push(returnPath());
+            if (redirectAfterLogin) goTo(returnTarget(), router);
             onSuccess?.();
         },
         onError: (err: Error) => {
@@ -77,7 +80,10 @@ export function useRegister() {
             setUser(user);
             setSessionUser(toSessionUser(user));
             toast.success('Account created successfully!');
-            router.push('/');
+            // Same destination rule as signing in. Someone sent here by a partner's sign-in
+            // may not have an account yet, and dropping them on the home page after they make
+            // one abandons the flow they were halfway through.
+            goTo(returnTarget(), router);
         },
         onError: (err: Error) => {
             toast.error(err.message || 'Registration failed. Please try again.');

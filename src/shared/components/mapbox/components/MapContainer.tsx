@@ -24,6 +24,7 @@ interface MapContainerProps {
     children?: React.ReactNode;
     hideLayersButton?: boolean;
     mapStyle?: string;
+    attribution?: string;
     standardConfig?: StandardStyleConfig;
     enable3DTerrain?: boolean;
     antialias?: boolean;
@@ -45,6 +46,7 @@ export const MapContainer = ({
     children,
     hideLayersButton = false,
     mapStyle: propMapStyle,
+    attribution,
     standardConfig: propStandardConfig,
     enable3DTerrain: propEnable3DTerrain,
     antialias: propAntialias,
@@ -87,7 +89,7 @@ export const MapContainer = ({
         >
             {/* No NavigationControl — the search map has no zoom buttons; wheel,
                 pinch and double-tap still zoom. */}
-            <AttributionControl position="top-right" compact />
+            <AttributionControl position="top-right" compact customAttribution={attribution} />
             {children}
 
             {!hideLayersButton && (

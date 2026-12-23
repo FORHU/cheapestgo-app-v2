@@ -4,10 +4,8 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { BRAND } from '@/shared/lib/palette';
-import { useMoney } from '@/features/landing/lib/money';
 import { ImmersiveSearchBar } from '@/features/search/components/immersive-search-bar';
 import type { StayPick } from '@/features/search/components/step-search';
-import type { FeaturedStay } from '@/features/landing/api/featured.api';
 import { formatCurrency } from '@/shared/lib/format';
 import { isGolfFace } from '@/features/golf/lib/last-search';
 import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
@@ -55,16 +53,7 @@ const SEARCH_STOP = STAGES.findIndex(s => s.id === 'stays') + 1;
  * each other's destination and mode as the visitor scrolled between them. Mounting one at
  * a time makes that impossible rather than merely unlikely.
  */
-export function Journey({
-    showcaseStays,
-}: {
-    /**
-     * Promoted stay per showcase city, keyed by city name. Read from our own tables, never
-     * from a supplier — see ADR 0005. Empty is an ordinary state: the Stays search's picture
-     * tiles then name the destinations without quoting a price.
-     */
-    showcaseStays: Record<string, FeaturedStay>;
-}) {
+export function Journey() {
     const trackRef = useRef<HTMLDivElement>(null);
     // The Journey's own box. Only the track is in flow, so its bottom edge is where the page's
     // footer begins — which is what the last stage reads to get out of the footer's way.
@@ -86,7 +75,8 @@ export function Journey({
         if (stills === null || cameBack.current || !isGolfFace(window.location.search)) return;
         if (stills) {
             cameBack.current = true;
-            document.getElementById('stage-golf')?.scrollIntoView();
+            setMode('golf');
+            if (GOLF_HOME) document.getElementById(`stage-${GOLF_HOME.id}`)?.scrollIntoView();
         } else if (trackPx > 0) {
             cameBack.current = true;
             setMode('golf');
@@ -120,16 +110,19 @@ export function Journey({
     // Stills: no track, no fixed layers, no choreography. The same stages, stated in order as
     // an ordinary page — for someone who asked for less motion, and for a screen too short to
     // hold a docked stage (`SHORT_SCREEN_QUERY`), where an ordinary page also scrolls a field
-    // and its suggestions clear of the keyboard as any page does.
+    // and its suggestions clear of the keyboard as any page does. Little room under the last
+    // search on a phone, where the footer's own top padding is enough: the full 96px, with the
+    // row the search kept empty under its button, added up to 180px of bare ground.
+    // `data-stacked` tells the search it is on an ordinary page (see step-search.tsx), where
+    // that row need not be kept.
     const stillsPage = (
         <>
-            <StageShowcase journey={0} mode="stays" reducedMotion />
-            <div className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-24">
-                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} stays={showcaseStays} />)}
+            <div data-stacked="" className="relative z-[1] mx-auto w-full max-w-5xl space-y-20 px-6 pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-4 sm:pb-24">
+                {STAGES.map(stage => <StillsStage key={stage.id} stage={stage} mode={mode} onModeSelect={setMode} />)}
             </div>
         </>
     );
-    if (stills) return stillsPage;
+    if (stills) return <div key="stacked">{stillsPage}</div>;
 
     const heroOpacity = 1 - ramp(journey, 0.02, HERO_FADE_END);
     const heroOut = ramp(journey, 0, HERO_FADE_END);
@@ -140,7 +133,7 @@ export function Journey({
     // last stage rides up ahead of it once the two would meet — see `useFooterClearance`.
     const docked = (
         <div ref={rootRef}>
-            <StageShowcase journey={journey} mode={mode} reducedMotion={false} />
+            {stills === false && <StageShowcase journey={journey} mode={mode} reducedMotion={false} />}
 
             {/* Hero. Fades rather than scrolls away, so the page's first movement is the
                 product arriving, not the headline leaving. */}
@@ -155,27 +148,34 @@ export function Journey({
                         direction, so the hero comes apart as the next section arrives
                         instead of dimming in place. `heroOut` follows the same scroll
                         position as the snap's glide, so it plays out during the jump. */}
-                    <p
-                        className="text-[11px] tracking-[0.4em] text-white/55 uppercase will-change-transform"
-                        style={{ transform: `translateY(${-heroOut * 36}px)` }}
-                    >
-                        {tAll('landing.journey.hero.kicker')}
-                    </p>
-                    {/* Edge-to-edge and uppercase rather than our usual italic-lead-word
-                        treatment — the hero is the one place that reads as a statement
-                        rather than a stage being introduced, so it earns its own voice. */}
-                    <h1 className="mt-6 w-full text-5xl leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl">
+                    {/* The kicker is part of the headline, so the page's one H1 names what is sold
+                        — "cheapest flights and hotels" — and not only the slogan under it. It looks
+                        and moves exactly as the separate line above the headline did. */}
+                    <h1 className="w-full font-bold tracking-tight text-white uppercase">
                         <span
-                            className="block will-change-transform"
-                            style={{ transform: `translate(${-heroOut * 64}px, ${-heroOut * 70}px)` }}
+                            className="block text-[11px] font-normal tracking-[0.4em] text-white/55 will-change-transform"
+                            style={{ transform: `translateY(${-heroOut * 36}px)` }}
                         >
-                            {tAll('landing.journey.hero.titleLine1')}
+                            {tAll('landing.journey.hero.kicker')}
                         </span>
-                        <span
-                            className="block will-change-transform"
-                            style={{ transform: `translate(${heroOut * 64}px, ${-heroOut * 110}px)` }}
-                        >
-                            {tAll('landing.journey.hero.titleLine2')}
+                        {/* The spaces between the lines are for whoever reads the heading as text — a
+                            search engine, a screen reader. Each line is a block, so on screen they
+                            change nothing; without them the H1 read "최저가 항공권과 호텔한 번의 검색.". */}
+                        {' '}
+                        <span className="mt-6 block text-5xl leading-[0.9] sm:text-7xl lg:text-8xl">
+                            <span
+                                className="block will-change-transform"
+                                style={{ transform: `translate(${-heroOut * 64}px, ${-heroOut * 70}px)` }}
+                            >
+                                {tAll('landing.journey.hero.titleLine1')}
+                            </span>
+                            {' '}
+                            <span
+                                className="block will-change-transform"
+                                style={{ transform: `translate(${heroOut * 64}px, ${-heroOut * 110}px)` }}
+                            >
+                                {tAll('landing.journey.hero.titleLine2')}
+                            </span>
                         </span>
                     </h1>
                     <p
@@ -210,7 +210,7 @@ export function Journey({
                 </div>
             )}
 
-            <AltitudeReadout journey={journey} />
+            {stills === false && <AltitudeReadout journey={journey} />}
 
             {/* The docked stage: heading and the product surface it is about. Left-weighted,
                 leaving the right clear for the altitude readout, as the reference lays it out. */}
@@ -220,7 +220,6 @@ export function Journey({
                     stage={active}
                     mode={mode}
                     journey={journey}
-                    stays={showcaseStays}
                     onModeSelect={setMode}
                     journeyRef={rootRef}
                 />
@@ -236,7 +235,7 @@ export function Journey({
             {trackPx > 0 && <JourneyTrack ref={trackRef} trackPx={trackPx} />}
         </div>
     );
-    if (stills === false) return docked;
+    if (stills === false) return <div key="docked">{docked}</div>;
 
     // Not known yet — the server's render and the browser's first. Both layouts are drawn and
     // globals.css shows the one this screen will get (`.journey-pending-*`, the same queries as
@@ -245,8 +244,8 @@ export function Journey({
     // so the stills' searches are the only ones mounted, as they are once the stills are chosen.
     return (
         <>
-            <div className="journey-pending-docked">{docked}</div>
-            <div className="journey-pending-stills">{stillsPage}</div>
+            <div key="docked" className="journey-pending-docked">{docked}</div>
+            <div key="stacked" className="journey-pending-stills">{stillsPage}</div>
         </>
     );
 }
@@ -289,6 +288,7 @@ function RevealChars({
     startIndex?: number;
     totalChars?: number;
 }) {
+    if (t >= 1) return <>{text}</>;
     const words = text.split(' ');
     const total = Math.max(1, (totalChars ?? text.replace(/ /g, '').length) - 1);
     let index = startIndex;
@@ -371,20 +371,27 @@ function StageHeading({ stage, t, shift = 0, docked = false }: {
 
 /**
  * Faces the stacked page shows only inside their stage's section, never in one of their own.
- * Flights is one: the stay search's tabs already offer it, so a section of its own, its tabs on
- * Flights, read on a phone as the same Stays / Flights switch drawn twice. Golf, where it is on
- * sale, keeps its section, which is where a visitor back from a golf course is brought.
+ * Flights and Golf both: the stay search's tabs already offer them, so a section of their own,
+ * its tabs on Flights or Golf, read on a phone as the same switch drawn again, and left the page
+ * long and bare under it. A visitor back from a golf course gets the stay section's Golf tab.
  */
-const FOLDED_FACES: readonly StageFace['id'][] = ['flights'];
+const FOLDED_FACES: readonly StageFace['id'][] = ['flights', 'golf'];
+
+/** The stage whose search has the Golf tab, where golf is on sale. */
+const GOLF_HOME = STAGES.find(s => s.faces?.golf);
 
 /**
  * One stage on the stacked page: its heading and search, and under them a section for each of
  * its other faces that is not folded in (`FOLDED_FACES`). As on the docked stage, the search's
  * tabs change the face in place, so the heading above it is always the tab's own — Flights'
- * heading over the flight search, not "Find your stay."
+ * heading over the flight search, not "Find your stay." The tab is the Journey's (`mode`), so a
+ * visitor back from a golf course can be shown the Golf one.
  */
-function StillsStage({ stage, stays }: { stage: Stage; stays: Record<string, FeaturedStay> }) {
-    const [mode, setMode] = useState<SearchMode>('stays');
+function StillsStage({ stage, mode, onModeSelect }: {
+    stage: Stage;
+    mode: SearchMode;
+    onModeSelect: (mode: SearchMode) => void;
+}) {
     const face = faceOf(stage, mode);
     const ownSections = stageFaces(stage).filter(f => f !== stage && !FOLDED_FACES.includes(f.id));
     return (
@@ -392,14 +399,14 @@ function StillsStage({ stage, stays }: { stage: Stage; stays: Record<string, Fea
             <section id={`stage-${stage.id}`}>
                 <StageHeading stage={face} />
                 <div className="mt-8">
-                    <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={setMode} />
+                    <StageSurface key={face.id} stage={face} onModeSelect={onModeSelect} />
                 </div>
             </section>
             {ownSections.map(f => (
                 <section key={f.id} id={`stage-${f.id}`}>
                     <StageHeading stage={f} />
                     <div className="mt-8">
-                        <StageSurface stage={f} stays={stays} />
+                        <StageSurface stage={f} />
                     </div>
                 </section>
             ))}
@@ -416,16 +423,14 @@ function StillsStage({ stage, stays }: { stage: Stage; stays: Record<string, Fea
  */
 const StageSurface = memo(function StageSurface({
     stage,
-    stays,
     onModeSelect,
 }: {
     stage: StageFace;
-    stays: Record<string, FeaturedStay>;
     /** Absent on a face's own section of the stacked page, where the tabs switch in place. */
     onModeSelect?: (mode: SearchMode) => void;
 }) {
     if (stage.id === 'stays') {
-        return <StaysSurface stays={stays} onModeSelect={onModeSelect} />;
+        return <StaysSurface onModeSelect={onModeSelect} />;
     }
     if (stage.id === 'flights') {
         return <ImmersiveSearchBar defaultMode="flights" onModeSelect={onModeSelect} />;
@@ -439,29 +444,22 @@ const StageSurface = memo(function StageSurface({
 
 /**
  * The stay search, whose first question offers the showcase cities as picture tiles — each with
- * its photo, its country and, where one of our promoted stays is there, what a night costs.
+ * its photo and its country.
  *
- * The tiles took over from the city pills that sat under the sentence; the price on them is
- * still in the currency picked in the header, as every other price on the landing page is.
+ * The tiles quoted a "from" price once, read from api-v2's `hotel_deals` rows. Nothing keeps
+ * those rows current, so the prices could be months old; they were taken off rather than shown
+ * stale.
  */
 function StaysSurface({
-    stays,
     onModeSelect,
 }: {
-    stays: Record<string, FeaturedStay>;
     onModeSelect?: (mode: SearchMode) => void;
 }) {
-    const tAll = useTranslations();
-    const money = useMoney();
-    const picks = useMemo<StayPick[]>(() => SHOWCASE_DESTINATIONS.map(d => {
-        const stay = stays[d.city];
-        return {
-            city: d.city,
-            countryCode: d.countryCode,
-            image: d.src,
-            price: stay ? tAll('landing.journey.strip.from', { price: money(stay.price, stay.currency) }) : undefined,
-        };
-    }), [stays, money, tAll]);
+    const picks = useMemo<StayPick[]>(() => SHOWCASE_DESTINATIONS.map(d => ({
+        city: d.city,
+        countryCode: d.countryCode,
+        image: d.src,
+    })), []);
     return <ImmersiveSearchBar defaultMode="stays" onModeSelect={onModeSelect} stayPicks={picks} />;
 }
 
@@ -495,12 +493,11 @@ const STRIP_COURSES = 4;
 const PHONE_COURSES = 2;
 
 /**
- * A few courses under the golf search, with what they cost to play — what the Stays search's picture
- * tiles do for stays.
+ * A few courses under the golf search, with what they cost to play.
  * Picking one fills the sentence's course, and the lit pill is always the course GO will open.
  *
- * The fee is api-v2's, already in the currency picked in the header and only a guide: unlike the
- * stays strip it is not converted here, because golf never converts in the browser. Nothing is
+ * The fee is api-v2's, already in the currency picked in the header and only a guide: it is not
+ * converted here, because golf never converts in the browser. Nothing is
  * drawn when there are no courses — the sentence's own dropdown says so, once.
  */
 function CourseStrip({
@@ -593,14 +590,12 @@ function StagePanel({
     stage,
     mode,
     journey,
-    stays,
     onModeSelect,
     journeyRef,
 }: {
     stage: Stage;
     mode: SearchMode;
     journey: number;
-    stays: Record<string, FeaturedStay>;
     onModeSelect: (mode: SearchMode) => void;
     /** The Journey's root, whose bottom edge is the top of the page's footer. */
     journeyRef: React.RefObject<HTMLDivElement | null>;
@@ -659,7 +654,7 @@ function StagePanel({
                 >
                     <StageHeading stage={face} t={t} shift={shift} docked />
                     <div className="mt-5 sm:mt-8" style={drift(shift, ...DRIFT.surface)}>
-                        <StageSurface key={face.id} stage={face} stays={stays} onModeSelect={onModeSelect} />
+                        <StageSurface key={face.id} stage={face} onModeSelect={onModeSelect} />
                     </div>
                 </div>
             </div>

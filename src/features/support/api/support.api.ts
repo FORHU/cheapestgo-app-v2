@@ -69,21 +69,23 @@ export async function openConversation(locale: string): Promise<SupportConversat
  * Null is not an error: a customer who has never written in has no chat, and the widget
  * offers to start one rather than showing an empty transcript.
  */
-export async function fetchConversation(): Promise<{
+export async function fetchConversation(id?: string): Promise<{
     conversation: SupportConversationView;
     messages: SupportMessageView[];
 } | null> {
     const res = await http.get<{
         data: { conversation: SupportConversationView; messages: ApiMessage[] } | null;
-    }>('/support/conversation');
+    }>(id ? '/support/conversation?case=' + encodeURIComponent(id) : '/support/conversation');
     if (!res.data) return null;
     return { conversation: res.data.conversation, messages: res.data.messages.map(toView) };
 }
 
-export async function sendMessage(conversationId: string, body: string, attachmentIds: string[] = []): Promise<SupportMessageView> {
+export const markReplyRead = (id: string, messageId: string) => http.post(`/support/conversation/${id}/read`, { messageId });
+
+export async function sendMessage(conversationId: string, body: string, attachmentIds: string[] = [], followUp = false): Promise<SupportMessageView> {
     const res = await http.post<{ data: ApiMessage }>(
         `/support/conversation/${conversationId}/messages`,
-        attachmentIds.length > 0 ? { body, attachmentIds } : { body });
+        { body, ...(attachmentIds.length && { attachmentIds }), ...(followUp && { followUp }) });
     return toView(res.data);
 }
 
@@ -93,11 +95,11 @@ export async function sendMessage(conversationId: string, body: string, attachme
  * Multipart, so no `Content-Type` header is set by hand — the browser has to add the boundary.
  * The response names the attachment by id; the send that follows lists those ids.
  */
-export async function uploadAttachment(conversationId: string, file: File): Promise<SupportAttachmentView> {
+export async function uploadAttachment(conversationId: string, file: File, followUp = false): Promise<SupportAttachmentView> {
     const form = new FormData();
     form.append('file', file);
 
-    const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/support/conversation/${conversationId}/attachments`, {
+    const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/support/conversation/${conversationId}/attachments${followUp ? '?followUp=1' : ''}`, {
         method: 'POST', body: form, credentials: 'include',
     });
     if (!res.ok) {
@@ -144,6 +146,6 @@ export function reportSuggestion(articleId: string, outcome: string, locale: str
  * refetches, which is also how a translation landing later reaches the screen — the row
  * changes without anything new being written to the conversation.
  */
-export function openStream(): EventSource {
-    return new EventSource(`${env.NEXT_PUBLIC_API_URL}/support/stream`, { withCredentials: true });
+export function openStream(id?: string): EventSource {
+    return new EventSource(`${env.NEXT_PUBLIC_API_URL}/support/stream${id ? '?case=' + encodeURIComponent(id) : ''}`, { withCredentials: true });
 }

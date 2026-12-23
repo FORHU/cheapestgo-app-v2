@@ -17,7 +17,7 @@ import { TRIPS_PATH, useBookingsHref } from '@/features/trips/lib/bookings-href'
  *
  * `tone` is the wordmark's. The landing page is dark whatever the theme, so `onDark` is the default;
  * every other page follows the theme and passes `default` (`shared/components/footer.tsx`), or the
- * near-white head of the wordmark disappears into the light ground.
+ * logo drawn for a dark ground, white-lettered, disappears into the light one.
  */
 export function LandingFooter({ tone = 'onDark' }: { tone?: 'default' | 'onDark' }) {
     const t = useTranslations();

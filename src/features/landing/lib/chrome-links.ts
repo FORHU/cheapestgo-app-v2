@@ -15,7 +15,7 @@ export interface ChromeLink {
 
 /** The header carries no links — only the locale, currency and sign-in controls. */
 export const FOOTER_LINKS: ChromeLink[] = [
-    { key: 'footer.flights',       href: '/flights/search' },
+    { key: 'footer.flights',       href: '/flights' },
     { key: 'footer.hotels',        href: '/search' },
     // The Help Centre is the questions people ask most, so the footer names it for that.
     { key: 'footer.faq',           href: '/help' },
@@ -23,6 +23,7 @@ export const FOOTER_LINKS: ChromeLink[] = [
     { key: 'footer.manageBooking', href: TRIPS_PATH },
     { key: 'footer.terms',         href: '/terms' },
     { key: 'footer.privacy',       href: '/privacy' },
+    { key: 'seo.legalTitle',       href: '/legal' },
 ];
 
 /** Muted slate that lifts to near-white on hover, per the design's `a` rule. */

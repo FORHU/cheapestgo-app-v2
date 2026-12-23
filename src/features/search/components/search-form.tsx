@@ -68,6 +68,8 @@ export function SearchForm() {
                 params.set('lat', String(destination.lat));
                 params.set('lng', String(destination.lng));
             }
+            const ages = travelers.occupancies?.flatMap(room => room.childrenAges);
+            if (ages?.length === children && children > 0) params.set('childrenAges', ages.join(','));
             if (destination.countryCode) params.set('countryCode', destination.countryCode);
             if (destination.code)        params.set('destinationCode', destination.code);
             if (destination.rung)        params.set('rung', destination.rung);

@@ -51,8 +51,11 @@ describe('the e-ticket', () => {
     it('sends the traveller to the airline for a boarding pass, and draws none itself', () => {
         const { container } = wrap(<FlightETicket booking={flight()} />);
         expect(screen.getByText(/check in with the airline/i)).toBeInTheDocument();
-        // An invented barcode scans as nothing at a gate, so there must not be one.
-        expect(container.querySelector('svg[class*="barcode"], canvas, img')).toBeNull();
+        // An invented barcode scans as nothing at a gate, so there must not be one. The only
+        // pictures are the masthead's logo (one file per theme).
+        expect(container.querySelector('svg[class*="barcode"], canvas')).toBeNull();
+        const pictures = [...container.querySelectorAll('img')].map((img) => img.getAttribute('alt'));
+        expect(pictures).toEqual(['CheapestGo', 'CheapestGo']);
         expect(container.textContent).not.toMatch(/boarding pass[^.]*\b(gate|zone|group)\b/i);
     });
 
@@ -86,6 +89,18 @@ describe('the hotel voucher', () => {
 });
 
 describe('the payment receipt', () => {
+    it('uses the booked hotel photo and the issuing brand', () => {
+        const booking = hotel({ source_brand: 'AirangGo', property_image: 'https://cdn.worldota.net/t/{size}/booked.jpg' });
+        wrap(<PaymentReceipt booking={booking} />);
+        expect(screen.getByRole('img', { name: booking.property_name })).toHaveAttribute('src', 'https://cdn.worldota.net/t/640x400/booked.jpg');
+        expect(screen.getAllByAltText('AirangGo')[0].getAttribute('src')).toContain('airanggo-wordmark-light');
+    });
+
+    it('shows the booked carrier beside the flight number', () => {
+        const { container } = wrap(<PaymentReceipt booking={flight()} />);
+        expect(container.querySelector('img[src="https://pics.avs.io/200/200/7C.png"]')).toBeInTheDocument();
+        expect(screen.getByText('7C 2104')).toBeInTheDocument();
+    });
     it('says outright that it is not a travel document', () => {
         wrap(<PaymentReceipt booking={flight()} />);
         expect(screen.getByText(/not a travel document/i)).toBeInTheDocument();

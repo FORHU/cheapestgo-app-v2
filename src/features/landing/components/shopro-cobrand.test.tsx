@@ -15,10 +15,9 @@ const brand = vi.hoisted(() => ({ name: 'AirangGo' }));
 const shopro = vi.hoisted(() => ({ url: '' }));
 
 vi.mock('@/shared/components/BrandProvider', async () => {
-    const { brandWordmark, brandProfile: profile } = await import('@/shared/lib/brand');
+    const { brandProfile: profile } = await import('@/shared/lib/brand');
     return {
         useBrandName:     () => brand.name,
-        useBrandWordmark: () => brandWordmark(brand.name),
         useBrandProfile:  () => profile(brand.name),
     };
 });

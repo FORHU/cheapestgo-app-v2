@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { brandProfile, brandWordmark, canonicalBrandName } from '@/shared/lib/brand';
+import { brandProfile, canonicalBrandName } from '@/shared/lib/brand';
 
 /**
  * The brand being shown, for client components.
@@ -26,12 +26,6 @@ export function BrandProvider({ name, children }: { name: string; children: Reac
 export function useBrandName(): string {
     const provided = useContext(BrandContext);
     return provided ?? canonicalBrandName(process.env.NEXT_PUBLIC_BRAND_NAME);
-}
-
-/** The wordmark split into the plain part and the accented "Go". */
-export function useBrandWordmark(): { head: string; tail: string } {
-    const name = useBrandName();
-    return useMemo(() => brandWordmark(name), [name]);
 }
 
 /** The brand's tab icon and logos, for an `<img>` rather than metadata. */

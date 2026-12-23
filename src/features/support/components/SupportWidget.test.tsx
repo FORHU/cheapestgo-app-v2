@@ -28,6 +28,7 @@ const api = vi.hoisted(() => ({
     fetchAvailability: vi.fn(),
     fetchConversation: vi.fn(),
     openConversation:  vi.fn(),
+    markReplyRead: vi.fn().mockResolvedValue(undefined),
     sendMessage:       vi.fn(),
     openStream:        vi.fn(),
 }));
@@ -112,6 +113,64 @@ describe('SupportWidget', () => {
             await waitFor(() => expect(screen.getByRole('button', { name: /open support chat/i })).toBeInTheDocument());
             expect(screen.queryByRole('textbox')).toBeNull();
         });
+    });
+
+    it.each(['support', 'open'])('makes a resolved chat read-only on a %s stream event', async (event) => {
+        const stream = Object.assign(new EventTarget(), { close: vi.fn() });
+        api.openStream.mockReturnValue(stream);
+        const reply = { id: 'old-message', senderType: 'agent', body: 'Your booking is confirmed.',
+            translationStatus: null, createdAt: conversation.createdAt };
+        api.fetchConversation.mockResolvedValue({ conversation, messages: [reply] });
+        api.fetchAvailability.mockResolvedValue({ humanAvailable: true, attachments: true });
+        renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        await screen.findByText(reply.body);
+        expect(screen.getByRole('textbox')).toBeInTheDocument();
+
+        api.fetchConversation.mockResolvedValue({ conversation: { ...conversation, status: 'resolved' }, messages: [reply] });
+        await act(async () => { stream.dispatchEvent(new MessageEvent(event)); });
+
+        expect(screen.queryByRole('textbox')).toBeNull();
+        expect(screen.queryByLabelText(/attach a file/i)).toBeNull();
+        expect(screen.getByText('This conversation is resolved.')).toBeInTheDocument();
+        expect(screen.getByText(reply.body)).toBeInTheDocument();
+        expect(screen.getByText(/CG-4821/)).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Start a new conversation' }));
+        expect(screen.queryByText(reply.body)).toBeNull();
+        expect(screen.queryByText(/CG-4821/)).toBeNull();
+        expect(api.openConversation).not.toHaveBeenCalled();
+
+        api.openConversation.mockResolvedValue({ ...conversation, id: 'c2', reference: 'CS-NEW' });
+        api.sendMessage.mockResolvedValue({ ...reply, id: 'new-message', senderType: 'guest', body: 'Another question' });
+        await userEvent.type(screen.getByRole('textbox'), 'Another question{Enter}');
+        expect(api.sendMessage).toHaveBeenCalledWith('c2', 'Another question', []);
+        expect(await screen.findByText(/CS-NEW/)).toBeInTheDocument();
+    });
+
+    it('keeps an unsent draft if staff resolve the chat just before Send', async () => {
+        api.fetchConversation.mockResolvedValue({ conversation, messages: [] });
+        api.sendMessage.mockRejectedValueOnce(Object.assign(new Error('Resolved'), { status: 409 }));
+        renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        const box = await screen.findByRole('textbox');
+        await userEvent.type(box, 'Still need help');
+        api.fetchConversation.mockResolvedValue({ conversation: { ...conversation, status: 'resolved' }, messages: [] });
+        await userEvent.click(screen.getByRole('button', { name: /^send$/i }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Start a new conversation' }));
+        expect(screen.getByRole('textbox')).toHaveValue('Still need help');
+        expect(api.sendMessage).toHaveBeenCalledTimes(1);
+        expect(api.openConversation).not.toHaveBeenCalled();
+    });
+
+    it('shows the closed state when the first transcript loaded is already resolved', async () => {
+        api.fetchConversation.mockResolvedValue({ conversation: { ...conversation, status: 'resolved' }, messages: [] });
+        renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        await screen.findByText(/CG-4821/);
+        expect(screen.queryByRole('textbox')).toBeNull();
+        expect(screen.queryByRole('button', { name: /where's my confirmation/i })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Start a new conversation' })).toBeInTheDocument();
+        expect(api.openConversation).not.toHaveBeenCalled();
     });
 
     it('offers itself to someone signed in', () => {
@@ -422,3 +481,76 @@ describe('attachments (ADR-0040)', () => {
 });
 
 
+
+/**
+ * Where the transcript sits when the box around it changes size.
+ *
+ * Reported from airanggo.com on a phone: "when you put text in, the previous message sits too
+ * far up and is barely visible — put it right above what the customer is writing". The pin ran
+ * on the message count alone, so anything that shrank the transcript without adding a message
+ * — the keyboard opening, the send-failed line appearing under it, a file being staged —
+ * carried the last message up and left it there.
+ *
+ * jsdom does no layout, so the element's metrics are stubbed: without them every element is
+ * 0×0, the box always reads as scrolled to the foot, and the test proves nothing.
+ */
+describe('keeping the newest message against the composer', () => {
+    const SCROLL_HEIGHT = 500;
+    const CLIENT_HEIGHT = 200;
+    let resize: () => void;
+
+    beforeEach(() => {
+        vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(SCROLL_HEIGHT);
+        vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(CLIENT_HEIGHT);
+        resize = () => {};
+        vi.stubGlobal('ResizeObserver', class {
+            constructor(cb: () => void) { resize = cb; }
+            observe() {}
+            disconnect() {}
+        });
+        signedIn(true);
+        api.fetchConversation.mockResolvedValue({
+            conversation,
+            messages: [{
+                id: 'm3', senderType: 'agent', body: 'Looking into it now.', noticeCode: null,
+                translatedBody: null, translatedLang: null, translationStatus: 'untranslated',
+                createdAt: '2026-09-25T10:01:00.000Z',
+            }],
+        });
+    });
+
+    /** The scrolling element: the only thing in the panel that scrolls. */
+    const transcript = (container: HTMLElement) =>
+        container.querySelector('.overflow-y-auto') as HTMLElement;
+
+    async function openPanel() {
+        const { container } = renderWidget();
+        await userEvent.click(screen.getByRole('button', { name: /open support chat/i }));
+        await screen.findByText('Looking into it now.');
+        return transcript(container);
+    }
+
+    it('scrolls to the foot when the transcript loads', async () => {
+        expect((await openPanel()).scrollTop).toBe(SCROLL_HEIGHT);
+    });
+
+    it('puts it back when the box shrinks under it — the keyboard, the failed line, a staged file', async () => {
+        const box = await openPanel();
+
+        // What a shrinking box does: the content stays put and the foot goes out of view.
+        box.scrollTop = 0;
+        act(() => { resize(); });
+
+        expect(box.scrollTop).toBe(SCROLL_HEIGHT);
+    });
+
+    it('leaves someone who scrolled up to re-read where they are', async () => {
+        const box = await openPanel();
+
+        box.scrollTop = 0;
+        act(() => { box.dispatchEvent(new Event('scroll', { bubbles: true })); });
+        act(() => { resize(); });
+
+        expect(box.scrollTop).toBe(0);
+    });
+});

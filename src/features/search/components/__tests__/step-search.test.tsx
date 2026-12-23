@@ -75,7 +75,7 @@ describe('stays — where, then when, then who', () => {
         expect(push).not.toHaveBeenCalled();
         await user.click(screen.getByRole('button', { name: 'Search stays' }));
         expect(searched()).toEqual({ path: '/search', params: {
-            hotelId: 'tokyo/1',
+            hotelId: 'tokyo/1', countryCode: 'JP',
             destination: 'Hilton Tokyo', checkIn: '2026-12-12', checkOut: '2026-12-15',
             adults: '2', children: '1', rooms: '1',
         } });
@@ -181,7 +181,7 @@ describe('stays — where, then when, then who', () => {
 
         expect(searched()).toEqual({
             path: '/search',
-            params: { destination: 'Seoul', checkIn: '2026-12-12', checkOut: '2026-12-15', adults: '3', children: '0', rooms: '1' },
+            params: { destination: 'Seoul', countryCode: 'KR', checkIn: '2026-12-12', checkOut: '2026-12-15', adults: '3', children: '0', rooms: '1' },
         });
     });
 
@@ -195,7 +195,7 @@ describe('stays — where, then when, then who', () => {
         await user.click(screen.getByRole('button', { name: 'Next: guests' }));
         await user.click(screen.getByRole('button', { name: 'Search stays' }));
 
-        expect(searched().params).toEqual({ destination: 'Seoul', adults: '2', children: '0', rooms: '1' });
+        expect(searched().params).toEqual({ destination: 'Seoul', countryCode: 'KR', adults: '2', children: '0', rooms: '1' });
     });
 
     it('carries a typed place\'s position, so the results map opens on it', async () => {

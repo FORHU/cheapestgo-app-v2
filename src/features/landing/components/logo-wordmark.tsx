@@ -1,25 +1,33 @@
 'use client';
 
-import { useBrandWordmark } from '@/shared/components/BrandProvider';
-import { BRAND } from '@/shared/lib/palette';
-
-// The viewBox was cut for "cheapestGo" — 131 units for 10 glyphs at this size. A
-// shorter brand keeps the same per-glyph width rather than leaving dead space to
-// the right of the name, which is inside the header's link target.
-const GLYPH_WIDTH = 13.1;
+import type { CSSProperties } from 'react';
+import { BrandLogo } from '@/shared/components/BrandLogo';
+import { useBrandName, useBrandProfile } from '@/shared/components/BrandProvider';
+import { cn } from '@/shared/lib/cn';
 
 /**
- * The wordmark, drawn as live text rather than a static asset.
+ * How much of the box the logo fills.
  *
- * Inline SVG (not `<img src>`) on purpose: the glyphs are `<text>`, so they only
- * resolve against Open Sans while they live in the document's font scope. An
- * external SVG renders in an isolated context and would fall back to the
- * system sans.
+ * Every caller sized its box for the name as it used to be set in type, whose letters ran from
+ * the top of the capitals to the foot of the "g" over 52% of the box's height (23px at 44). Both
+ * brands' logos run over 72% of theirs (224 of 312px), so drawn at the box's full height they
+ * would come out about 40% larger than the space each caller left for them. At 72% the letters
+ * stand as tall as the typeset name's did.
  *
- * `tone` is the landing header's: `onDark` draws the head near-white for the landing
- * page, which is dark whatever the theme; `default` follows the theme, for a page
- * that is light in light mode. The head's fill is then a class rather than the
- * attribute, so a `dark:` variant can reach it.
+ * A class written out in full, because Tailwind only builds the classes it finds spelled out in
+ * the source.
+ */
+const ART_FILL_CLASS = 'h-[72%]';
+
+/**
+ * The brand's logo (`BrandProfile.wordmark`), centred in a box `height` pixels high.
+ *
+ * `className` sizes the box, so a caller can change its height per breakpoint
+ * (`h-8 sm:h-10`); `height` is the box's height where no class says otherwise.
+ *
+ * `tone` is the ground's: `onDark` for the landing page, which is dark whatever the theme, and
+ * takes the logo drawn for a dark ground; `default` follows the theme, for a page that is light
+ * in light mode.
  */
 export function LogoWordmark({ height = 24, className, tone = 'onDark' }: {
     height?: number;
@@ -27,35 +35,27 @@ export function LogoWordmark({ height = 24, className, tone = 'onDark' }: {
     tone?: 'default' | 'onDark';
 }) {
     // The brand being shown, not the one the build was made for — the two differ on a
-    // deployment with the brand preview on, and the width has to follow the name drawn.
-    const { head, tail } = useBrandWordmark();
-    const VIEW_WIDTH = Math.round((head.length + tail.length) * GLYPH_WIDTH);
+    // deployment with the brand preview on.
+    const name = useBrandName();
+    const { wordmark: art } = useBrandProfile();
     return (
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox={`0 0 ${VIEW_WIDTH} 44`}
-            width={(height * VIEW_WIDTH) / 44}
-            height={height}
-            fill="none"
-            role="img"
-            aria-label={head + tail}
-            className={className}
+        // The height through a variable rather than an inline `height`: an inline style beats
+        // every class, and `className` has to be able to size the box per breakpoint.
+        <span
+            className={cn('inline-flex shrink-0 items-center h-[var(--logo-box)]', className)}
+            style={{ '--logo-box': `${height}px` } as CSSProperties}
         >
-            <text x="0" y="30" fontFamily="var(--font-open-sans), 'Open Sans', sans-serif" fontSize="22">
-                {tone === 'onDark' ? (
-                    <>
-                        <tspan fontWeight="400" fill="#f1f5f9" letterSpacing="-0.3">{head.toLowerCase()}</tspan>
-                        {/* The tail in v1's blue, as on v1's dark logo (`public/logo-dark.svg`). */}
-                        <tspan fontWeight="700" fill={BRAND.accent} letterSpacing="-0.5">{tail}</tspan>
-                    </>
-                ) : (
-                    <>
-                        <tspan fontWeight="400" className="fill-slate-900 dark:fill-[#f1f5f9]" letterSpacing="-0.3">{head.toLowerCase()}</tspan>
-                        {/* On a light ground, the light theme's accent — blue-400 is drawn for a dark one. */}
-                        <tspan fontWeight="700" className="fill-alabaster-accent dark:fill-[#60a5fa]" letterSpacing="-0.5">{tail}</tspan>
-                    </>
-                )}
-            </text>
-        </svg>
+            <BrandLogo
+                art={art}
+                alt={name}
+                tone={tone}
+                // The box's height, not the art's: a little more file than is drawn, and the
+                // declared size then differs from the drawn one on both sides. Declared at the
+                // drawn height, the height would round back to it and the width would not,
+                // which next/image reports as an image squashed on one side.
+                height={height}
+                className={ART_FILL_CLASS}
+            />
+        </span>
     );
 }

@@ -10,7 +10,9 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import en from '@/locales/en.json';
+import { answer, loungeAt } from '@/features/referrals/__tests__/lounge-fixtures';
 
 // ── the world around the page ────────────────────────────────────────────────
 
@@ -27,6 +29,8 @@ vi.mock('@/i18n/navigation', () => ({
         <a href={href} {...rest}>{children}</a>
     ),
     useRouter: () => ({ push, replace, back: vi.fn() }),
+    // The lounge tickets' links to our LoungePair redirect page.
+    getPathname: ({ href }: { href: string }) => href,
 }));
 vi.mock('@/shared/lib/http', () => ({
     http: { post: (...a: unknown[]) => post(...a), get: vi.fn(async () => ({})) },
@@ -43,10 +47,9 @@ vi.mock('@/features/referrals/components/recommended-referrals', () => ({
         <div data-testid="recommended-referrals" data-query={JSON.stringify(query)} />
     ),
 }));
-vi.mock('@/features/referrals/components/airport-lounges', () => ({
-    AirportLounges: ({ query, search }: { query: unknown; search?: string }) => (
-        <div data-testid="airport-lounges" data-query={JSON.stringify(query)} data-search={search} />
-    ),
+vi.mock('next/image', () => ({
+    // eslint-disable-next-line @next/next/no-img-element
+    default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 
 import { FlightSearchClient } from '@/app/[locale]/flights/search/flight-search-client';
@@ -103,8 +106,18 @@ let revalidation: Record<string, unknown> = { success: true, priceChanged: false
 
 const searchCalls = () => post.mock.calls.filter((c) => c[0] === '/api/flights/search');
 
+// The flight results ask for their lounges through React Query (useLounges), as the app's own
+// provider has it; a fresh client per render, so no answer carries over between tests.
 const renderPage = () =>
-    render(<NextIntlClientProvider locale="en" messages={en as never}><FlightSearchClient /></NextIntlClientProvider>);
+    render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <NextIntlClientProvider locale="en" messages={en as never}><FlightSearchClient /></NextIntlClientProvider>
+        </QueryClientProvider>,
+    );
+
+/** LoungePair's answer for the airports asked: none, unless a test gives some. */
+let lounges: unknown = answer();
+const loungeCalls = () => post.mock.calls.filter((c) => c[0] === '/referrals/lounges');
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -112,12 +125,14 @@ beforeEach(() => {
     query = SEARCH;
     searches = [[offer('off_old', 'Yesterday Air', 250)], [offer('off_new', 'Today Air', 310)]];
     revalidation = { success: true, priceChanged: false };
+    lounges = answer();
     post.mockImplementation(async (path: string) => {
         if (path === '/api/flights/search') {
             const n = searchCalls().length - 1;
             return { offers: searches[Math.min(n, searches.length - 1)] };
         }
         if (path === '/api/flights/revalidate') return revalidation;
+        if (path === '/referrals/lounges') return lounges;
         throw new Error(`unexpected POST ${path}`);
     });
 });
@@ -220,37 +235,44 @@ describe('the Recommended Referrals section', () => {
     });
 });
 
-describe('the Airport lounges section', () => {
-    const loungeQuery = () => JSON.parse(screen.getByTestId('airport-lounges').dataset.query ?? 'null');
+describe('the lounges on the flight cards', () => {
+    /** Two lounges in Terminal 3 at Manila, which the fixture's flights leave from. */
+    const withLounges = () => {
+        searches = [[{ ...offer('off_old', 'Yesterday Air', 250), segments: offer('off_old', 'Yesterday Air', 250).segments.map(seg => ({
+            ...seg, departure: { ...seg.departure, terminal: '3' },
+        })) }]];
+        lounges = answer({
+            airport: 'MNL',
+            city: 'Manila',
+            lounges: [loungeAt('MNL', 1, { terminal: 'Terminal 3' }), loungeAt('MNL', 2, { terminal: 'Terminal 3' })],
+        });
+    };
 
-    it('comes after the Recommended Referrals', async () => {
+    it('are asked for once, for the airport the offers leave from, on the searched route', async () => {
         renderPage();
         await screen.findAllByText('Yesterday Air', undefined, SHOWN);
-        const referrals = screen.getByTestId('recommended-referrals');
-        const lounges = screen.getByTestId('airport-lounges');
-        expect(referrals.compareDocumentPosition(lounges) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        await waitFor(() => expect(loungeCalls()).toHaveLength(1));
+        expect(loungeCalls()[0][1]).toEqual({ airports: ['MNL'], route: { origin: 'MNL', destination: 'NRT' } });
     });
 
-    it('is given the search the referrals are given', async () => {
-        renderPage();
-        await screen.findAllByText('Yesterday Air', undefined, SHOWN);
-        expect(loungeQuery()).toEqual(JSON.parse(screen.getByTestId('recommended-referrals').dataset.query ?? 'null'));
-    });
-
-    it("is given the page's own address to come back to, without the note that a fare had gone", async () => {
+    it("show in the card, and link to the airport's page with the search, without the note that a fare had gone", async () => {
+        withLounges();
         query = `${SEARCH}&fareGone=1`;
         renderPage();
-        await screen.findAllByText('Yesterday Air', undefined, SHOWN);
-        expect(screen.getByTestId('airport-lounges').dataset.search).toBe(SEARCH);
+        const row = await screen.findByRole('button', { name: /2 lounges in Terminal 3/ }, SHOWN);
+        fireEvent.click(row);
+        const compare = await screen.findByRole('link', { name: /compare lounges at manila \(mnl\)/i });
+        const href = new URL(compare.getAttribute('href') ?? '', 'https://example.test');
+        expect(href.pathname).toBe('/flights/lounges');
+        expect(href.searchParams.get('airport')).toBe('MNL');
+        expect(href.searchParams.get('fareGone')).toBeNull();
+        expect(href.searchParams.get('origin')).toBe('MNL');
     });
 
-    it('stays when the airlines could not answer, under the referrals', async () => {
-        post.mockImplementation(async (path: string) => {
-            if (path === '/api/flights/search') return { offers: [], providersFailed: true };
-            throw new Error(`unexpected POST ${path}`);
-        });
+    it('leave the page as it is when LoungePair has nothing', async () => {
         renderPage();
-        expect(await screen.findByText(/could not reach the airlines/i, undefined, SHOWN)).toBeInTheDocument();
-        expect(loungeQuery()).toMatchObject({ origin: 'MNL', destination: 'NRT' });
+        await screen.findAllByText('Yesterday Air', undefined, SHOWN);
+        await waitFor(() => expect(loungeCalls()).toHaveLength(1));
+        expect(screen.queryByRole('button', { name: /lounges? in Terminal/ })).toBeNull();
     });
 });

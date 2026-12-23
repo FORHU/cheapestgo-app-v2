@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { golfVisible, loungesVisible } from '../features';
+import { flightReferralsVisible, golfVisible, klookVisible, loungesVisible } from '../features';
 
 /**
  * Which deployments sell golf.
@@ -89,5 +89,46 @@ describe('whether this deployment shows airport lounges', () => {
         expect(loungesVisible()).toBe(true);
         lounges('test', undefined);
         expect(loungesVisible()).toBe(true);
+    });
+});
+
+/**
+ * Whether this deployment shows the partner referrals: Klook on the hotel search, Aviasales on the
+ * flight search. Each sends the traveller to another site, so a production build that says nothing
+ * shows neither.
+ */
+describe.each([
+    ['Klook', 'NEXT_PUBLIC_SHOW_KLOOK', klookVisible],
+    ['flight referrals', 'NEXT_PUBLIC_SHOW_FLIGHT_REFERRALS', flightReferralsVisible],
+] as const)('whether this deployment shows %s', (_name, variable, visible) => {
+    const env = process.env as Record<string, string | undefined>;
+    const BEFORE = { nodeEnv: env.NODE_ENV, shown: env[variable] };
+    const set = (nodeEnv: string, shown?: string) => {
+        env.NODE_ENV = nodeEnv;
+        env[variable] = shown;
+    };
+    afterEach(() => {
+        env.NODE_ENV = BEFORE.nodeEnv;
+        env[variable] = BEFORE.shown;
+    });
+
+    it('is hidden on a deployed build that says nothing', () => {
+        set('production', undefined);
+        expect(visible()).toBe(false);
+    });
+
+    it('is shown on a deployed build that says so', () => {
+        set('production', 'true');
+        expect(visible()).toBe(true);
+    });
+
+    it('is hidden anywhere that says so', () => {
+        set('development', 'false');
+        expect(visible()).toBe(false);
+    });
+
+    it('is shown in development and in tests without a word', () => {
+        set('test', undefined);
+        expect(visible()).toBe(true);
     });
 });

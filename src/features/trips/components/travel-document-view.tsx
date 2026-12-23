@@ -16,8 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/shared/lib/cn';
 import { ACTION, CHIP, MUTED, SOFT, TEXT } from './booking-card-parts';
 import { http } from '@/shared/lib/http';
-import { fetchBooking } from '../lib/bookings-api';
-import { useAuthStore } from '@/shared/auth/store';
+import { useDocumentBooking } from '../lib/use-document-booking';
 import type { AnyBooking, FlightBooking, HotelBooking } from '@/shared/types';
 import { availableDocuments, pendingReason, type TravelDocument } from '@/features/trips/lib/documents';
 import { FlightETicket, HotelVoucher, PaymentReceipt } from './travel-documents';
@@ -79,20 +78,16 @@ function Pending({ reason }: { reason: 'awaiting_ticket' | 'awaiting_confirmatio
     );
 }
 
-function Inner() {
+function Inner({ initialBooking }: { initialBooking: AnyBooking | null }) {
     const t = useTranslations();
     const params = useParams<{ id: string }>();
     const searchParams = useSearchParams();
     const id = params.id;
-    const type = searchParams.get('type') ?? 'hotel';
     const asked = searchParams.get('kind');
     const kind: TravelDocument = KINDS.includes(asked as TravelDocument) ? (asked as TravelDocument) : 'receipt';
 
-    const isLoading = useAuthStore((s) => s.isLoading);
     const documentRef = useRef<HTMLDivElement>(null);
-    const [booking, setBooking] = useState<AnyBooking | null>(null);
-    const [fetchError, setFetchError] = useState('');
-    const [isFetching, setIsFetching] = useState(true);
+    const { booking, fetchError, isFetching } = useDocumentBooking(id, initialBooking);
     /**
      * The property's address and phone, read when the voucher is opened rather than
      * stored with the booking. A guest arriving today wants the number that works today,
@@ -100,15 +95,6 @@ function Inner() {
      * are snapshotted — see `provider_metadata.board`.
      */
     const [property, setProperty] = useState<{ address?: string; phone?: string; checkInTime?: string; checkOutTime?: string } | null>(null);
-
-    useEffect(() => {
-        if (isLoading) return;
-        setIsFetching(true);
-        fetchBooking(http, id)
-            .then((b) => { setBooking(b); setFetchError(''); })
-            .catch((err: Error) => setFetchError(err.message || 'Failed to load booking.'))
-            .finally(() => setIsFetching(false));
-    }, [id, type, isLoading]);
 
     // Best-effort: a voucher without a phone number is still a valid voucher, so a
     // property lookup that fails must not take the document down with it.
@@ -138,7 +124,7 @@ function Inner() {
         return () => { cancelled = true; };
     }, [kind, hotelCode]);
 
-    if (isLoading || isFetching) {
+    if (isFetching) {
         return <div className="h-96 animate-pulse rounded-[20px] bg-white shadow-sm dark:bg-slate-900" />;
     }
 
@@ -192,7 +178,7 @@ function BackToBooking() {
     );
 }
 
-export function TravelDocumentView() {
+export function TravelDocumentView({ initialBooking }: { initialBooking: AnyBooking | null }) {
     return (
         // The booking page's measure (`booking-detail.tsx`), so the column starts where it did.
         <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 pt-2 pb-24 md:pt-4 md:pb-28 print:p-0">
@@ -201,7 +187,7 @@ export function TravelDocumentView() {
                     <BackToBooking />
                 </Suspense>
                 <Suspense fallback={<div className="h-96 animate-pulse rounded-[20px] bg-white shadow-sm dark:bg-slate-900" />}>
-                    <Inner />
+                    <Inner initialBooking={initialBooking} />
                 </Suspense>
             </div>
         </main>

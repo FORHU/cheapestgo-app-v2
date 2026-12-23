@@ -40,7 +40,7 @@ vi.mock('@/shared/components/common/CurrencySelector', () => ({ CurrencySelector
 
 // Stripe: a card form that is a single button, which "authorises" the card when pressed.
 const stripeMock = vi.hoisted(() => ({ confirmPayment: vi.fn() }));
-vi.mock('@stripe/stripe-js', () => ({ loadStripe: vi.fn(async () => ({})) }));
+vi.mock('@stripe/stripe-js/pure', () => ({ loadStripe: vi.fn(async () => ({})) }));
 vi.mock('@stripe/react-stripe-js', () => ({
     Elements: ({ children }: { children: React.ReactNode }) => <div data-testid="stripe-elements">{children}</div>,
     PaymentElement: () => <div data-testid="payment-element" />,

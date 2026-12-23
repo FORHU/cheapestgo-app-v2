@@ -38,6 +38,8 @@ export interface SearchFrame {
      * discards every stay that pass missed, which on a truncated city is most of them.
      */
     collecting?: boolean;
+    /** The availability count is final. Only card content can follow. */
+    contentPending?: boolean;
     tgxFailed?: boolean;
     tgxUnanswered?: boolean;
     message?: string;

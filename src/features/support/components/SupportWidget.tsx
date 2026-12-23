@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { MessageCircle, X, Send, Loader2, Paperclip, FileText } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, Paperclip, FileText, CircleCheck } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/components/ui/button';
 import { NAV_SKIN } from '@/shared/components/common/MobileBottomNav';
 import { useChromeTone } from '@/shared/components/ChromeToneContext';
+import { useAuthStore as useTraveler } from '@/shared/auth/store';
 import { useSupportChat } from '@/features/support/lib/useSupportChat';
 import {
-    useSupportWidget, openSupportAfterSignIn, takeSupportAfterSignIn,
+    useSupportWidget, openSupportAfterSignIn, takeSupportAfterSignIn, takeSupportCaseAfterSignIn,
 } from '@/features/support/lib/supportWidget.store';
 import { Link } from '@/i18n/navigation';
 import { useAuthStore as useSessionStore } from '@/shared/stores/auth.store';
@@ -36,10 +37,15 @@ const SUPPORT_EMAIL = 'support@cheapestgo.com';
  * answered by people, so a new chat is already waiting for one.
  */
 export function SupportWidget() {
+    const account = useTraveler(s => s.user?.id);
+    return <TravelerSupportWidget key={account ?? 'signed-out'} />;
+}
+
+function TravelerSupportWidget() {
     const t = useTranslations('support');
     const {
         available, conversation, messages, translating, unread, panelOpen,
-        availability, sending, failed, open, close, send,
+        availability, sending, failed, open, close, send, resolved, checkingOnOpen, startNew, followUp, linkError, target, openCase,
         staged, attaching, canAttach, attach, unstage,
     } = useSupportChat();
     // The bottom nav's skin rather than the brand blue: both float over the page, so both
@@ -66,8 +72,15 @@ export function SupportWidget() {
     useEffect(() => {
         if (!available) return;
         setPromptOpen(false);
-        if (takeSupportAfterSignIn()) void open();
-    }, [available, open]);
+        const id = takeSupportCaseAfterSignIn();
+        if (takeSupportAfterSignIn()) {
+            if (id) openCase(id); else void open();
+        }
+    }, [available, open, openCase]);
+
+    useEffect(() => {
+        if (target && !available) setPromptOpen(true);
+    }, [target, available]);
 
     // Tells the page the launcher is floating over its foot, so scrolling pages keep their last
     // lines clear of it (`--fab-clear`, globals.css). Always now: the launcher is there signed out too.
@@ -93,6 +106,12 @@ export function SupportWidget() {
             {available && panelOpen && (
                 <SupportPanel
                     reference={conversation?.reference ?? null}
+                    resolved={resolved}
+                    checkingOnOpen={checkingOnOpen}
+                    onStartNew={startNew}
+                    onFollowUp={followUp}
+                    conversation={conversation}
+                    linkError={linkError}
                     messages={messages}
                     translating={translating}
                     availability={availability}
@@ -209,10 +228,16 @@ function SignInPrompt({ onClose }: { onClose: () => void }) {
 }
 
 function SupportPanel({
-    reference, messages, translating, availability, sending, failed,
+    reference, resolved, checkingOnOpen, onStartNew, onFollowUp, conversation, linkError, messages, translating, availability, sending, failed,
     staged, attaching, canAttach, onAttach, onUnstage, onClose, onSend,
 }: {
+    onFollowUp: () => void;
+    conversation: ReturnType<typeof useSupportChat>['conversation'];
+    linkError: boolean;
     reference:    string | null;
+    resolved:     boolean;
+    checkingOnOpen: boolean;
+    onStartNew:   () => void;
     messages:     SupportMessageView[];
     translating:  boolean;
     availability: ReturnType<typeof useSupportChat>['availability'];
@@ -224,14 +249,20 @@ function SupportPanel({
     onAttach:     (file: File) => void;
     onUnstage:    (id: string) => void;
     onClose:      () => void;
-    onSend:       (body: string) => void;
+    onSend:       (body: string) => Promise<boolean>;
 }) {
     const t      = useTranslations('support');
     const locale = useLocale();
     const [draft, setDraft] = useState('');
     const [answer, setAnswer] = useState<SuggestionId | null>(null);
-    const endRef = useRef<HTMLDivElement>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
     const boxRef = useRef<HTMLTextAreaElement>(null);
+
+    const sendDraft = async () => {
+        if (sending || !draft.trim()) return;
+        setDraft('');
+        if (!await onSend(draft)) setDraft(current => current || draft);
+    };
 
     // A draft a page asked with (useSupportWidget) goes into an empty box, never over the
     // customer's own words; it is taken either way, so it cannot turn up later by surprise.
@@ -277,10 +308,42 @@ function SupportPanel({
         onSend(t(`quick.${id}`));
     };
 
-    // Follow the conversation as it grows, including when a held reply finally appears.
-    // `scrollIntoView?.` because it is absent outside a real browser, and a transcript that
-    // cannot scroll itself is not a reason for the panel to fail to render.
-    useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }); }, [messages.length, translating]);
+    /**
+     * Keep the newest message against the composer.
+     *
+     * Not only when a message arrives. The transcript is `flex-1` inside a panel capped to
+     * `100dvh`, so it also shrinks when a phone's keyboard opens, when the send-failed line
+     * appears under it and when a file is staged — and each of those carried the last message
+     * up out of view with nothing to put it back. That is what someone typing actually sees,
+     * so the pin follows the box's size rather than the message count alone.
+     *
+     * `scrollTop` rather than `scrollIntoView`: that one scrolls every scrollable ancestor,
+     * which on a phone dragged the page itself under the panel.
+     */
+    const atBottom = useRef(true);
+    const pin = useCallback(() => {
+        const box = scrollRef.current;
+        if (box && atBottom.current) box.scrollTop = box.scrollHeight;
+    }, []);
+
+    useEffect(pin, [messages.length, translating, failed, staged.length, pin]);
+
+    // Guarded because jsdom has no ResizeObserver, and a transcript that cannot measure
+    // itself is not a reason for the panel to fail to render.
+    useEffect(() => {
+        const box = scrollRef.current;
+        if (!box || typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(pin);
+        observer.observe(box);
+        return () => observer.disconnect();
+    }, [pin]);
+
+    // Someone who scrolled up to re-read is not dragged back down by the next arrival.
+    // A few pixels of slack: a flung scroll rarely lands on the last one exactly.
+    const followScroll = () => {
+        const box = scrollRef.current;
+        if (box) atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+    };
 
     const reopen = availability && !availability.humanAvailable
         ? formatReopen(availability.nextOpening, locale)
@@ -312,7 +375,8 @@ function SupportPanel({
                 </button>
             </header>
 
-            {reopen && (
+            {linkError && <p role="alert" className="px-4 py-2 text-sm">{t('caseMissing')}</p>}
+            {!resolved && reopen && (
                 // Said before they write, not after: someone messaging at 2am should know when
                 // an answer is coming rather than watching an empty chat.
                 <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900
@@ -321,23 +385,35 @@ function SupportPanel({
                 </p>
             )}
 
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-                {messages.length === 0 && !answer && (
+            <div ref={scrollRef} onScroll={followScroll} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+                {availability?.humanAvailable && availability.hoursToday && <p className="text-xs text-slate-500">{t('caseHours', { hours: availability.hoursToday })}</p>}
+                {conversation && !resolved && messages.some(m => !m.pending && ['guest', 'customer'].includes(m.senderType)) && (
+                    <div role="status" className="sticky top-0 z-10 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-slate-900 dark:border-blue-800 dark:bg-blue-950 dark:text-slate-100">
+                        <p className="font-semibold">{conversation.hasOwner
+                            ? conversation.ownerName ? t('caseOwner', { name: conversation.ownerName }) : t('caseTeam')
+                            : t('caseReceived')}</p>
+                        <p>{conversation.waitingOn === 'traveler' ? t('caseTraveler') : conversation.waitingOn === 'hotel' ? t('caseHotel')
+                            : conversation.waitingOn === 'payment' ? t('casePayment') : t('caseSaved')}</p>
+                        {conversation.nextUpdateAt && <p>{t('caseNext', { when: new Date(conversation.nextUpdateAt).toLocaleString(locale) })}</p>}
+                        {!conversation.hasOwner && availability?.typicalMinutes && <p>{t('caseTypical', { minutes: availability.typicalMinutes })}</p>}
+                    </div>
+                )}
+                {conversation?.refundIssued && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{t('caseRefund')}</p>}
+                {!resolved && !checkingOnOpen && messages.length === 0 && !answer && (
                     <QuickQuestions onPick={pick} />
                 )}
-                {answer && <AutomatedAnswer id={answer} onSolved={solved} onPerson={() => askAPerson(answer)} />}
+                {!resolved && answer && <AutomatedAnswer id={answer} onSolved={solved} onPerson={() => askAPerson(answer)} />}
                 {messages.map(message => <Bubble key={message.id} message={message} />)}
                 {translating && (
                     <p className="text-center text-xs text-slate-400">{t('translating')}</p>
                 )}
-                <div ref={endRef} />
             </div>
 
-            {failed && (
+            {!resolved && failed && (
                 <p role="alert" className="px-4 pb-1 text-xs text-rose-600 dark:text-rose-400">{t('sendFailed')}</p>
             )}
 
-            {staged.length > 0 && (
+            {!resolved && staged.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5 px-3 pb-1">
                     {staged.map(file => (
                         <li key={file.id}
@@ -355,9 +431,28 @@ function SupportPanel({
                 </ul>
             )}
 
-            <form
+            {resolved ? (
+                <footer className="shrink-0 space-y-3 border-t border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-slate-900">
+                    <p role="status" className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                        {t('resolved')}
+                    </p>
+                    <Button type="button" className="w-full" onClick={() => { onFollowUp(); setAnswer(null); requestAnimationFrame(() => boxRef.current?.focus()); }}>{t('caseFollow')}</Button>
+                    <Button type="button" variant="outline" className="w-full" disabled={attaching || sending} onClick={() => {
+                        onStartNew();
+                        setAnswer(null);
+                        requestAnimationFrame(() => boxRef.current?.focus());
+                    }}>
+                        {t('startNew')}
+                    </Button>
+                </footer>
+            ) : linkError ? null : checkingOnOpen ? (
+                <div role="status" aria-label={t('loading')} className="grid h-16 shrink-0 place-items-center border-t border-slate-200 dark:border-white/10">
+                    <Loader2 aria-hidden="true" className="size-5 animate-spin text-slate-500" />
+                </div>
+            ) : <form
                 className="flex items-end gap-2 border-t border-slate-200 p-3 dark:border-white/10"
-                onSubmit={e => { e.preventDefault(); onSend(draft); setDraft(''); }}
+                onSubmit={e => { e.preventDefault(); void sendDraft(); }}
             >
                 <textarea
                     ref={boxRef}
@@ -365,23 +460,22 @@ function SupportPanel({
                     onChange={e => setDraft(e.target.value)}
                     onKeyDown={e => {
                         // Enter sends, Shift+Enter starts a line — a chat, not a form.
-                        if (e.key === 'Enter' && !e.shiftKey) {
+                        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                             e.preventDefault();
-                            onSend(draft);
-                            setDraft('');
+                            void sendDraft();
                         }
                     }}
                     rows={1}
                     maxLength={4000}
                     placeholder={t('placeholder')}
                     aria-label={t('placeholder')}
-                    className="max-h-24 flex-1 resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm
+                    className="min-h-11 max-h-24 min-w-0 flex-1 resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm
                                text-slate-900 outline-none transition-all focus:border-blue-400
                                focus-visible:ring-2 focus-visible:ring-blue-500/20
                                dark:border-white/10 dark:bg-white/5 dark:text-white"
                 />
                 {canAttach && (
-                    <label className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg
+                    <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg
                                       text-slate-500 outline-none transition-all hover:bg-slate-100
                                       focus-within:ring-2 focus-within:ring-blue-500/20 dark:hover:bg-white/10">
                         {attaching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
@@ -401,13 +495,16 @@ function SupportPanel({
                 )}
                 <Button
                     type="submit"
+                    size="icon"
                     disabled={sending || draft.trim().length === 0}
                     aria-label={t('send')}
-                    className="h-9 w-9 shrink-0 rounded-lg"
+                    aria-busy={sending}
+                    className="shrink-0 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-100
+                               disabled:shadow-none dark:disabled:bg-slate-800 dark:disabled:text-slate-300"
                 >
-                    {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                    {sending ? <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin" /> : <Send aria-hidden="true" className="size-5 shrink-0" />}
                 </Button>
-            </form>
+            </form>}
         </section>
     );
 }

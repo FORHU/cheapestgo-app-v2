@@ -12,12 +12,12 @@ import { TravelpayoutsDrive } from '../components/travelpayouts-drive';
 const SRC = 'https://emrldtp.com/NjExMjAy.js?t=611202';
 
 describe('TravelpayoutsDrive', () => {
-    it('loads the Drive script once the page is interactive', () => {
+    it('loads the Drive script after the page loads', () => {
         const { container } = render(<TravelpayoutsDrive src={SRC} />);
         const script = container.querySelector('script');
         expect(script).toHaveAttribute('src', SRC);
         expect(script).toHaveAttribute('id', 'travelpayouts-drive');
-        expect(script).toHaveAttribute('strategy', 'afterInteractive');
+        expect(script).toHaveAttribute('strategy', 'lazyOnload');
         expect(script).toHaveAttribute('data-cmp-ab', '2');
     });
 

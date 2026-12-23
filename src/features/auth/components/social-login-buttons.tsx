@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { env } from '@/shared/lib/env';
+import { sameOriginTarget } from '@/shared/lib/return-target';
+import { ShoproSignInButton } from '@/features/shopro/components/shopro-sign-in-button';
 
 const GoogleIcon = () => (
     <svg viewBox="0 0 24 24" width="20" height="20">
@@ -28,10 +30,31 @@ export function SocialLoginButtons({ label }: Props) {
      * identical and nothing changes.
      */
     const [href, setHref] = useState(`${process.env.NEXT_PUBLIC_API_URL}/auth/google`);
-    useEffect(() => { setHref(`${env.NEXT_PUBLIC_API_URL}/auth/google`); }, []);
+    useEffect(() => {
+        /*
+         * The destination travels with the sign-in, or it is lost.
+         *
+         * The password form reads `returnTo` itself and goes back where it came from. This is
+         * a plain link out to api-v2, so nothing here reads anything — and partner sign-in
+         * broke exactly there: `/oauth/authorize` sent someone to /login?returnTo=…, they
+         * clicked Google instead of typing a password, and the callback dropped them on the
+         * home page with the partner still waiting. Same screen, same link, two different
+         * endings depending on which button was pressed.
+         *
+         * api-v2 sanitises this again and only ever appends it to an origin from its own
+         * allowlist, so a tampered value cannot send anyone off-site. Passing only a path is
+         * what makes that possible.
+         */
+        const query = new URLSearchParams(window.location.search);
+        const back = sameOriginTarget(query.get('returnTo') ?? query.get('redirect'), window.location.origin);
+        const suffix = back === '/' ? '' : `?returnTo=${encodeURIComponent(back)}`;
+        setHref(`${env.NEXT_PUBLIC_API_URL}/auth/google${suffix}`);
+    }, []);
 
     return (
         <div className="space-y-3">
+            {/* AirangGo only: renders nothing for a brand that is not a SHOPRO service. */}
+            <ShoproSignInButton />
             <a
                 href={href}
                 className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-lg hover:bg-slate-50 dark:hover:bg-white/10 transition-colors font-medium text-slate-700 dark:text-white"

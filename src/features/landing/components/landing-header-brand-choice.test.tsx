@@ -20,10 +20,9 @@ const brand = vi.hoisted(() => ({ name: 'CheapestGo' }));
 // The real helpers, driven by the brand this test is pretending to be — so the rule under
 // test is the one that ships, not a stub of it.
 vi.mock('@/shared/components/BrandProvider', async () => {
-    const { brandWordmark, brandProfile: profile } = await import('@/shared/lib/brand');
+    const { brandProfile: profile } = await import('@/shared/lib/brand');
     return {
         useBrandName:     () => brand.name,
-        useBrandWordmark: () => brandWordmark(brand.name),
         useBrandProfile:  () => profile(brand.name),
     };
 });

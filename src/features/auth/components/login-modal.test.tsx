@@ -15,7 +15,7 @@ vi.mock('@/i18n/navigation', () => ({
 describe('LoginModal', () => {
     beforeEach(() => useAuthStore.setState({ isAuthModalOpen: false }));
 
-    it('shows the login form and closes on request', () => {
+    it('shows the login form and closes on request', async () => {
         useAuthStore.getState().openAuthModal();
         const queryClient = new QueryClient();
 
@@ -26,7 +26,7 @@ describe('LoginModal', () => {
         );
 
         expect(screen.getByRole('dialog', { name: 'Welcome back' })).toBeInTheDocument();
-        expect(screen.getByLabelText('Email')).toBeInTheDocument();
+        expect(await screen.findByLabelText('Email')).toBeInTheDocument();
         expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'current-password');
 
         fireEvent.click(screen.getByRole('button', { name: 'Close' }));

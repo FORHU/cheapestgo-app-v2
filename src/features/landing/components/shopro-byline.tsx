@@ -20,10 +20,12 @@ import { SHOPRO_URL, SHOPRO_WORDMARK } from '@/shared/config/shopro';
 export function ShoproByline({ tone }: { tone: 'default' | 'onDark' }) {
     const mark = <ShoproMark tone={tone} />;
     return (
-        // The wordmark's box runs about 14px past its "Go" (its width is per glyph, not per
-        // name), so this tucks back in to leave the same 8px before "by" as after it. Moved
-        // down 2px so "by" and the mark sit on the wordmark's baseline rather than its middle.
-        <span className="flex shrink-0 translate-y-0.5 items-center gap-2 -ml-1.5 max-[359px]:gap-1.5 max-[359px]:-ml-2">
+        // AirangGo's logo is artwork that runs to the edge of its box — the paper plane's tail
+        // ends at its right side — so "by" stands 6px clear of it, a little less than the 8px
+        // between "by" and the mark. (It used to tuck 6px back into the box, when the name was
+        // set in type and the box ran about 14px past its "Go".) Moved down 2px so "by" and the
+        // mark sit on the logo's baseline rather than its middle.
+        <span className="flex shrink-0 translate-y-0.5 items-center gap-2 ml-1.5 max-[359px]:gap-1.5 max-[359px]:ml-1">
             <span
                 className={cn(
                     'text-xs leading-none font-medium max-[359px]:text-[10px]',

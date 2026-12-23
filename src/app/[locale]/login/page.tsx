@@ -4,6 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { AuthLayout } from '@/features/auth/components/auth-layout';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { StaffLandingRedirect } from '@/features/auth/components/staff-landing-redirect';
+import { ShoproLoginError } from '@/features/shopro/components/shopro-login-error';
+import { Suspense } from 'react';
 
 /**
  * Rendered per request, not prerendered: on the staff host this page is served under a nonce CSP
@@ -36,6 +38,10 @@ export default function LoginPage() {
                 subtitle={t('signInToContinue')}
                 pitch={t('loginPitch')}
             >
+                {/* Why a SHOPRO sign-in ended here, if one did. `useSearchParams` needs the boundary. */}
+                <Suspense>
+                    <ShoproLoginError />
+                </Suspense>
                 <LoginForm />
             </AuthLayout>
         </>
