@@ -30,10 +30,13 @@ export interface Stay {
  * opened leftwards from a button that, on a narrow phone, sits at the bar's left
  * edge, and so landed off the screen.
  */
-export function StayEditor({ value: stay, tone, onApply, actionLabel }: {
+export function StayEditor({ value: stay, tone, onApply, actionLabel, labelAlways = false }: {
     value: Stay;
     tone: 'light' | 'dark';
     actionLabel?: string;
+    /** Show the dates and guests at every width. The search bar hides them where it is crowded;
+     *  a control standing on its own, as on a destination page, is a bare icon without them. */
+    labelAlways?: boolean;
     onApply: (next: Stay) => void;
 }) {
     const t = useTranslations('landing.search');
@@ -170,7 +173,7 @@ export function StayEditor({ value: stay, tone, onApply, actionLabel }: {
                 {/* Spelled out wherever the toolbar has the width: from `sm`, where
                     the field's row still has room beside it, but not at `lg`, where
                     the bar goes back to one row and the label would crush the field. */}
-                <span className="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">{label}</span>
+                <span className={labelAlways ? 'whitespace-nowrap' : 'hidden whitespace-nowrap sm:inline lg:hidden xl:inline'}>{label}</span>
             </button>
 
             {sheet ? (
