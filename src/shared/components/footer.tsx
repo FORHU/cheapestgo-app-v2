@@ -20,8 +20,10 @@ const FooterContent = () => {
     const pathname = usePathname();
     // The landing page draws this same footer itself, inside its own canvas.
     if (pathname === '/') return null;
+    // `app-footer` is the hook a screen that owns the whole viewport hides it by — the
+    // search page's map view (`.map-immersive` in globals.css).
     return (
-        <div className="reach-nav-gutter" style={{ background: BRAND.canvas }}>
+        <div className="app-footer reach-nav-gutter" style={{ background: BRAND.canvas }}>
             <LandingFooter />
         </div>
     );

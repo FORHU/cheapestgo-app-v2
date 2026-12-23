@@ -158,17 +158,18 @@ Third-party AI chat engine provided by **forhu.ai**. Powers the conversational i
 ## Generative UI
 The hybrid interface pattern described in the product roadmap: AI understands natural-language user intent and responds with structured, interactive UI components (itinerary cards, bookable flight/hotel widgets, maps) rather than plain text. Distinct from a traditional chatbot. The FE is responsible for rendering these components; the AI (ChatWonder) returns structured data that drives the component selection.
 
-## Grokbot
-The recommender behind `POST /api/v2/recommendations` in api-v2. Given a trip, it returns a few
-ranked picks with a one-line reason each: CheapestGo's own hotels and flights alongside partner
-offers — Travelpayouts programs (Aviasales, Booking.com, Trip.com flights, GetYourGuide) and direct
-programs (ComfortPass) — every partner pick carrying an affiliate or referral link. xAI's Grok
-ranks a list the backend gathered; it never writes a URL, a price or a product of its own.
-Distinct from **ChatWonder AI**, which holds the conversation. Spec:
-`docs/superpowers/specs/2026-12-04-grokbot-recommender-design.md`.
-_Avoid_: calling it a chatbot — it does not converse. _Avoid_: letting it run a hotel search; it
-ranks results the page already has, which is what keeps it inside the **TGX Scheduling
-Constraint**.
+## Recommended Referrals
+The section under the flight offers on the flight search page (Korean: "추천 제휴 항공권"): every
+fare Aviasales has cached for the searched route and dates, cheapest first, drawn with the same
+**FlightCard** as our own offers but booked on Aviasales through a Travelpayouts referral link
+("Book on Aviasales"). Served by `POST /api/v2/referrals/flights` in api-v2 (`lib/referrals`), asked
+in parallel with the flight search and never waiting for it, or it for it. Its offers are a list of
+their own: the filters and sorting of the flight offers never touch them, and they never join that
+list. Hidden whenever Aviasales has nothing or fails. It replaced the "Picked for your trip" strip
+and the "Compare prices" section on 2026-12-15, along with the banner ads.
+_Avoid_: calling these offers **Duffel** fares or letting them reach checkout — CheapestGo sells
+none of them. _Avoid_: collecting Aviasales prices in the background: it is asked only when someone
+searches.
 
 ## Phase 1 — Lowest-Fare Engine
 The current build target: a global flight and hotel search/booking platform competitive with Skyscanner. Establishes the user base and collects behavioral data for Phase 2 AI training. Revenue via booking commissions.

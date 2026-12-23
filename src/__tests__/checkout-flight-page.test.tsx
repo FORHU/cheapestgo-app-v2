@@ -10,9 +10,11 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '@/locales/en.json';
 import { useSearchStore } from '@/shared/stores/search.store';
+import { answer, loungeAt } from '@/features/referrals/__tests__/lounge-fixtures';
 
 // ── the world around the page ────────────────────────────────────────────────
 
@@ -33,6 +35,7 @@ vi.mock('@/i18n/navigation', () => ({
         <a href={href} {...rest}>{children}</a>
     ),
     useRouter: () => ({ push, back, replace }),
+    getPathname: ({ href }: { href: string }) => href,
 }));
 vi.mock('@/shared/lib/http', () => ({
     http: { post: (...a: unknown[]) => post(...a), get: (...a: unknown[]) => get(...a) },
@@ -119,8 +122,16 @@ function mockOffer(offer: unknown = FLIGHT_OFFER) {
     });
 }
 
-const renderPage = () =>
-    render(<NextIntlClientProvider locale="en" messages={en as never}><CheckoutPage /></NextIntlClientProvider>);
+/** The page inside the app's own providers. One client per test: the confirmation asks for lounges through it. */
+let queryClient: QueryClient;
+beforeEach(() => { queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }); });
+const page = () => (
+    <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider locale="en" messages={en as never}><CheckoutPage /></NextIntlClientProvider>
+    </QueryClientProvider>
+);
+
+const renderPage = () => render(page());
 
 /** The trip summary: the right-hand column on a wide screen, the bar above the form on a phone. */
 const summary = () => screen.getByRole('region', { name: 'Trip summary' });
@@ -559,8 +570,6 @@ describe('what the traveller is shown, and what the card is held for', () => {
         const withCurrency = (currency: string) => new URLSearchParams({ ...FLIGHT_QUERY, currency }).toString();
         // A fresh element each time: React skips re-rendering the very same one, and the query it
         // reads has changed underneath it.
-        const page = () => <NextIntlClientProvider locale="en" messages={en as never}><CheckoutPage /></NextIntlClientProvider>;
-
         /** An offer that quotes in the currency it is asked for. */
         function mockOfferByCurrency() {
             get.mockImplementation(async (path: string) => {
@@ -839,6 +848,25 @@ describe('after the card', () => {
         expect(golf).toHaveAttribute('href', '/golf/tokyo-hills?date=2026-12-02&players=1');
     });
 
+    it("offers the lounges at the airport it leaves from, its own terminal's first, without leaving the receipt", async () => {
+        api();
+        const booking = post.getMockImplementation()!;
+        post.mockImplementation(async (path: string, ...rest: unknown[]) => {
+            if (path !== '/referrals/lounges') return booking(path, ...rest);
+            return answer({ airport: 'MNL', city: 'Manila', lounges: [
+                loungeAt('MNL', 1, { terminal: 'Terminal 1', image: null }), loungeAt('MNL', 2, { terminal: 'Terminal 2 - Concourse' }),
+            ] });
+        });
+        await payForFlight();
+
+        const lounges = await screen.findByRole('region', { name: 'Airport lounges' });
+        expect(within(lounges).getByText('Your flight leaves from Terminal 2, so lounges there come first.')).toBeInTheDocument();
+        const cards = within(lounges).getAllByRole('link');
+        expect(cards.map(a => a.getAttribute('title'))).toEqual(['Lounge 2', 'Lounge 1']);
+        cards.forEach(a => expect(a).toHaveAttribute('target', '_blank'));
+        expect(screen.getByText('bk-1')).toBeInTheDocument();
+    });
+
     it('keeps "Total paid" in the currency the card was charged in, and adds what it comes to in the one picked', async () => {
         rates.live = true;                       // the store's currency is KRW
         await payForFlight();
@@ -886,6 +914,8 @@ describe('after the card', () => {
         expect(await screen.findByText(/the airline is confirming your ticket/i)).toBeInTheDocument();
         expect(screen.getByText(/don't pay again/i)).toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        // Not booked yet, so nothing to go with it is offered.
+        expect(post.mock.calls.some((c) => c[0] === '/referrals/lounges')).toBe(false);
         fireEvent.click(screen.getByRole('button', { name: /view my trips/i }));
         expect(push).toHaveBeenCalledWith('/trips');
     });
@@ -999,7 +1029,6 @@ describe('a fare that has gone', () => {
     });
 
     it('leaves the receipt alone once the flight is booked, though its offer is gone by then', async () => {
-        const page = () => <NextIntlClientProvider locale="en" messages={en as never}><CheckoutPage /></NextIntlClientProvider>;
         const view = render(page());
         fillPassenger();
         fireEvent.click(screen.getByRole('button', { name: /continue to payment/i }));

@@ -158,10 +158,10 @@ export function FilterSection({
  * already says which one is chosen.
  */
 export function FilterRow({
-    label, active, palette, onClick, right, pressed,
+    label, active, palette, onClick, right, pressed, className,
 }: {
     label: React.ReactNode; active: boolean; palette: FiltersPalette; onClick: () => void;
-    right?: React.ReactNode; pressed?: boolean;
+    right?: React.ReactNode; pressed?: boolean; className?: string;
 }) {
     return (
         <button
@@ -171,6 +171,7 @@ export function FilterRow({
             className={cn(
                 'flex h-[34px] w-full items-center justify-between gap-3 rounded-full pr-4 pl-[26px] text-left text-[15px] transition-colors',
                 active ? palette.rowOn : palette.rowIdle,
+                className,
             )}
         >
             <span className="min-w-0 truncate">{label}</span>

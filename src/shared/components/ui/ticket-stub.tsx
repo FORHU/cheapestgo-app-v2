@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '@/shared/lib/cn';
 
 /** Height of the stub below the tear line, and the notch radius bitten into it. */
 export const STUB_H = 56;
@@ -63,8 +64,15 @@ export function Barcode({ className }: { className?: string }) {
  * Dashed tear line and the stub below it. Render as the last child of a
  * `relative` card carrying {@link TICKET_SURFACE}, and reserve {@link STUB_H}
  * pixels for it by keeping the card's own padding above the line.
+ *
+ * Without a `note` the stub is the barcode alone, still on the right. The
+ * class names restyle the note and the barcode for a card of another colour.
  */
-export function TicketStub({ note }: { note: string }) {
+export function TicketStub({ note, noteClassName, barcodeClassName }: {
+    note?: string | null;
+    noteClassName?: string;
+    barcodeClassName?: string;
+}) {
     return (
         <>
             <div
@@ -76,10 +84,12 @@ export function TicketStub({ note }: { note: string }) {
                 className="flex items-center justify-between gap-4 px-5"
                 style={{ height: STUB_H }}
             >
-                <span className="font-mono text-[11px] tracking-tight text-slate-500 dark:text-slate-400 truncate">
-                    {note}
-                </span>
-                <Barcode className="h-5 w-auto shrink-0 text-slate-800/85 dark:text-white/70" />
+                {note && (
+                    <span className={cn('font-mono text-[11px] tracking-tight text-slate-500 dark:text-slate-400 truncate', noteClassName)}>
+                        {note}
+                    </span>
+                )}
+                <Barcode className={cn('ml-auto h-5 w-auto shrink-0 text-slate-800/85 dark:text-white/70', barcodeClassName)} />
             </div>
         </>
     );

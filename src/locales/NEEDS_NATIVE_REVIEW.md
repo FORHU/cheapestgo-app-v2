@@ -729,35 +729,44 @@ do. Written by Claude (2026-11-18).
 | `hotels.filters.priceMinAboveMax` | Minimum can't be more than the maximum. | 최소 가격은 최대 가격보다 클 수 없습니다. | 最低料金は最高料金を超えられません。 | 最低价格不能高于最高价格。 |
 | `hotels.filters.priceMaxBelowMin` | Maximum can't be less than the minimum. | 최대 가격은 최소 가격보다 작을 수 없습니다. | 最高料金は最低料金を下回れません。 | 最高价格不能低于最低价格。 |
 
-## Grokbot picks
+## Recommended Referrals — flight search
 
-The strip of picks on the hotel search, flight search and property pages. The disclosure is the
-line a reader relies on to tell our picks from paid ones. Review it first. Written by Claude (2026-12-07).
+The Aviasales section under the flight offers, its "Book on Aviasales" link and the "Taking you to
+Aviasales…" page it opens (2026-12-15), and the "Show More" under both lists. The Korean title, 추천 제휴 항공권, was given by the product
+owner; everything else was written by Claude. The disclaimer is what tells a reader the fare is
+booked elsewhere: review it first.
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
-| `recommendations.title` | Picked for your trip | 여행 맞춤 추천 | あなたの旅へのおすすめ | 为您的旅程精选 |
-| `recommendations.disclosure` | Picks marked Sponsored are from our partners. We may earn a commission if you book with them, at no extra cost to you. | ‘스폰서’ 표시가 있는 항목은 제휴사 상품입니다. 제휴사에서 예약하시면 저희가 수수료를 받을 수 있으며, 고객님께 추가 비용은 없습니다. | 「スポンサー」と表示された項目は提携先の商品です。提携先で予約されると当社が手数料を受け取る場合がありますが、お客様の負担は増えません。 | 标有“赞助”的推荐来自我们的合作伙伴。若您通过其预订，我们可能获得佣金，您无需额外付费。 |
-| `recommendations.sponsored` | Sponsored | 스폰서 | スポンサー | 赞助 |
-| `recommendations.price.nightly` | {price} / night | 1박 {price} | 1泊 {price} | {price} / 晚 |
-| `recommendations.price.total` | {price} total | 총 {price} | 合計 {price} | 共 {price} |
-| `recommendations.price.from` | from {price} | {price}부터 | {price}〜 | {price} 起 |
-| `recommendations.fromHint` | Indicative price from searches in the last 2 days. Current fares and availability may differ. | 최근 2일간의 검색 결과를 바탕으로 한 참고 요금입니다. 현재 요금과 좌석 상황은 다를 수 있습니다. | 過去2日間の検索結果に基づく参考料金です。現在の料金や空席状況とは異なる場合があります。 | 基于近 2 天搜索结果的参考价格，当前票价和余位可能有所不同。 |
-| `recommendations.cta.hotel` | View stay | 숙소 보기 | 宿泊施設を見る | 查看住宿 |
-| `recommendations.cta.flight` | Select flight | 항공편 선택 | このフライトを選択 | 选择航班 |
-| `recommendations.cta.partner` | Open {brand} | {brand}에서 보기 | {brand}で見る | 前往 {brand} |
-| `recommendations.partnerLine.hotel` | Compare more stays on {brand} | {brand}에서 더 많은 숙소 비교 | {brand}でほかの宿泊施設を比較 | 在 {brand} 比较更多住宿 |
-| `recommendations.partnerLine.flight` | Compare fares on {brand} | {brand}에서 항공권 요금 비교 | {brand}で航空券を比較 | 在 {brand} 比较机票价格 |
-| `recommendations.partnerLine.activity` | Tours and things to do on {brand} | {brand}의 투어 및 즐길 거리 | {brand}のツアー・アクティビティ | {brand} 上的旅游团和活动 |
-| `recommendations.partnerLine.esim` | Mobile data for your trip from {brand} | {brand}의 여행용 모바일 데이터 | {brand}の旅行用モバイルデータ | {brand} 的旅行流量 |
-| `recommendations.partnerLine.insurance` | Travel insurance from {brand} | {brand}의 여행자 보험 | {brand}の旅行保険 | {brand} 的旅行保险 |
-| `recommendations.partnerLine.transfer` | Airport transfers from {brand} | {brand}의 공항 픽업·샌딩 | {brand}の空港送迎 | {brand} 的机场接送 |
-| `recommendations.partnerLine.airport_service` | Fast track and lounges with {brand} | {brand}의 패스트트랙 및 라운지 | {brand}のファストトラック・ラウンジ | {brand} 的快速通道和贵宾室 |
-| `recommendations.opensNewTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
-| `recommendations.deal.ends` | Ends {date} | {date} 종료 | {date}まで | {date}截止 |
-| `recommendations.deal.code` | Code | 코드 | コード | 优惠码 |
-| `recommendations.deal.copy` | Copy | 복사 | コピー | 复制 |
-| `recommendations.deal.copied` | Copied | 복사됨 | コピーしました | 已复制 |
+| `flights.referrals.title` | Recommended Referrals | 추천 제휴 항공권 | おすすめの提携航空券 | 推荐合作机票 |
+| `flights.referrals.disclaimer` | These deals are booked on {partner}. Prices may change and are confirmed on the partner's site. | 이 항공권은 {partner}에서 예약됩니다. 요금은 변동될 수 있으며 제휴사 사이트에서 최종 확인됩니다. | これらの航空券は{partner}で予約します。料金は変動する場合があり、提携先のサイトで確定します。 | 这些机票需在 {partner} 预订。价格可能变动，以合作伙伴网站确认的为准。 |
+| `flights.referrals.bookOn` | Book on {partner} | {partner}에서 예약 | {partner}で予約 | 在 {partner} 预订 |
+| `flights.referrals.recentlyFound` | Recently found price | 최근 확인된 요금 | 最近見つかった料金 | 近期查到的价格 |
+| `flights.referrals.opensNewTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
+| `flights.referrals.loading` | Finding partner fares… | 제휴 항공권을 찾는 중… | 提携先の航空券を検索中… | 正在查找合作伙伴机票… |
+| `flights.referrals.redirect.title` | Taking you to {partner}… | {partner} 사이트로 이동하는 중… | {partner}に移動しています… | 正在前往 {partner}… |
+| `flights.referrals.redirect.body` | You'll book and pay on {partner}. The price is confirmed there. | 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 您将在 {partner} 完成预订和付款，价格以该网站确认为准。 |
+| `flights.referrals.redirect.continue` | Not moving? Continue to {partner} | 이동되지 않나요? {partner} 사이트로 계속하기 | 移動しない場合は{partner}へ進む | 没有跳转？继续前往 {partner} |
+| `flights.referrals.redirect.invalid` | This link can't be opened. | 이 링크는 열 수 없습니다. | このリンクは開けません。 | 无法打开此链接。 |
+| `flights.referrals.redirect.home` | Back to the home page | 홈으로 돌아가기 | ホームに戻る | 返回首页 |
+| `flights.results.showMore` | Show More ({count} remaining) | 더 보기 ({count}개 남음) | さらに表示（残り{count}件） | 显示更多（还剩 {count} 个） |
+
+## Recommended Referrals — hotel search (Klook)
+
+The Klook menu on the hotel map's top bar and the section under the hotel list (2026-12-16). Written
+by Claude. The disclaimer is what tells a reader the booking happens on Klook: review it first.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `hotels.referrals.menuLabel` | Offers on {partner} | {partner} 상품 보기 | {partner}のおすすめを見る | 查看 {partner} 优惠 |
+| `hotels.referrals.menuTitle` | {city} on {partner} | {partner}에서 보는 {city} | {partner}で見る{city} | 在 {partner} 探索{city} |
+| `hotels.referrals.menuTitleNoCity` | Explore on {partner} | {partner}에서 둘러보기 | {partner}で探す | 在 {partner} 探索 |
+| `hotels.referrals.sectionTitle` | Recommended Referrals | 추천 제휴 상품 | おすすめの提携サービス | 推荐合作服务 |
+| `hotels.referrals.hotels` | Hotels | 호텔 | ホテル | 酒店 |
+| `hotels.referrals.thingsToDo` | Tours & things to do | 투어 & 액티비티 | ツアー・アクティビティ | 旅游和活动 |
+| `hotels.referrals.transport` | Transport & airport transfers | 교통 & 공항 이동 | 交通・空港送迎 | 交通和机场接送 |
+| `hotels.referrals.stay` | {dates} · {count} guest(s) | {dates} · 투숙객 {count}명 | {dates}・{count}名 | {dates} · {count} 位客人 |
+| `hotels.referrals.disclaimer` | Booked and paid on {partner}. Prices are confirmed there. | 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 在 {partner} 完成预订和付款，价格以该网站确认为准。 |
 
 ## Booking emails and PDF receipts (api-v2)
 
@@ -1019,6 +1028,93 @@ its own reads as "personal information". All by Claude (2026-12-14).
 |-----|---------|--------|--------|------|
 | `footer.faq` | FAQ | 자주 묻는 질문 | よくある質問 | 常见问题 |
 | `footer.privacy` (ko only) | Privacy | 개인정보처리방침 | — | — |
+
+## Airport lounges — flight search (LoungePair)
+
+The "Airport lounges" section under the flight results (`flights.lounges`). All by Claude
+(2026-12-17). `{airport}` is "Manila (MNL)"; `{price}` is a formatted amount such as "$39".
+`flights.lounges.disclaimer` repeats `hotels.referrals.disclaimer` word for word, listed above.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.title` | Airport lounges | 공항 라운지 | 空港ラウンジ | 机场贵宾室 |
+| `flights.lounges.flyingOut` | Flying out of {airport} | {airport} 출발 | {airport}発 | 从 {airport} 出发 |
+| `flights.lounges.flyingHome` | Flying home from {airport} | 귀국편 {airport} 출발 | 復路 {airport}発 | 返程从 {airport} 出发 |
+| `flights.lounges.fromPrice` | From {price} | {price}부터 | {price}〜 | {price} 起 |
+
+The lounges page opened from it (`/flights/lounges`), by Claude (2026-12-21). `{terminal}` is
+LoungePair's own wording, "Terminal 1", in English in every language; `{date}` is a formatted day,
+"Thu, Jan 14"; `<big>` and `<unit>` only set the type. "Pass" is one person's entry to a lounge.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.compare` | Compare lounges | 라운지 비교 | ラウンジを比較 | 比较贵宾室 |
+| `flights.lounges.compareAt` | Compare lounges at {airport} | {airport} 라운지 비교 | {airport}のラウンジを比較 | 比较贵宾室（{airport}） |
+| `flights.lounges.page.titleIn` | Airport lounges in {airport} | {airport} 공항 라운지 | {airport}の空港ラウンジ | {airport} 机场贵宾室 |
+| `flights.lounges.page.titleInShort` | Lounges in {airport} | {airport} 라운지 | {airport}のラウンジ | {airport} 贵宾室 |
+| `flights.lounges.page.backToFlights` | Back to flights | 항공편으로 돌아가기 | フライトに戻る | 返回航班 |
+| `flights.lounges.page.outOn` | Flying out {date} | {date} 출발 | {date}出発 | {date} 出发 |
+| `flights.lounges.page.homeOn` | Flying home {date} | 귀국편 {date} 출발 | 復路 {date}出発 | 返程 {date} 出发 |
+| `flights.lounges.page.travellers` | {count, plural, one {# traveller} other {# travellers}} | 여행객 {count}명 | {count}名 | {count} 位旅客 |
+| `flights.lounges.page.found` | {count, plural, one {# lounge found} other {# lounges found}} | 라운지 {count}개 | ラウンジ{count}件 | 找到 {count} 间贵宾室 |
+| `flights.lounges.page.cheapest` | Cheapest | 최저가순 | 安い順 | 价格最低 |
+| `flights.lounges.page.byTerminal` | By terminal | 터미널순 | ターミナル順 | 按航站楼 |
+| `flights.lounges.page.terminal` | Terminal | 터미널 | ターミナル | 航站楼 |
+| `flights.lounges.page.pricePerPerson` | Price per person | 1인 요금 | 1名あたりの料金 | 每人价格 |
+| `flights.lounges.page.upTo` | Up to | 최대 | 上限 | 最高 |
+| `flights.lounges.page.upToEach` | Up to, per person | 1인 최대 | 1名あたりの上限 | 每人最高 |
+| `flights.lounges.page.leadAirport` | Lowest price at this airport | 이 공항 최저가 | この空港の最安値 | 本机场最低价 |
+| `flights.lounges.page.leadTerminal` | Lowest price in {terminal} | {terminal} 최저가 | {terminal}の最安値 | {terminal} 最低价 |
+| `flights.lounges.page.terminalTip` | Check which terminal your flight leaves from before you buy a pass. | 이용권을 구매하기 전에 항공편이 출발하는 터미널을 확인하세요. | 利用券を購入する前に、フライトの出発ターミナルをご確認ください。 | 购买通行券前，请先确认您的航班从哪个航站楼出发。 |
+| `flights.lounges.page.priceEach` | From <big>{price}</big><unit> / person</unit> | <big>{price}</big>부터<unit> / 1인</unit> | <big>{price}</big>〜<unit> / 1名</unit> | <big>{price}</big> 起<unit> / 人</unit> |
+| `flights.lounges.page.selected` | Selected | 선택됨 | 選択中 | 已选择 |
+| `flights.lounges.page.passes` | {count, plural, one {# adult pass} other {# adult passes}} | 성인 이용권 {count}장 | 大人利用券{count}枚 | {count} 张成人通行券 |
+| `flights.lounges.page.continue` | Continue | 계속 | 続ける | 继续 |
+| `flights.lounges.page.continueOn` | Continue on {partner} | {partner}에서 계속 | {partner}で続ける | 继续前往 {partner} |
+| `flights.lounges.page.noMatch` | Nothing matches these filters | 조건에 맞는 결과가 없습니다 | 条件に合う結果がありません | 没有符合筛选条件的结果 |
+| `flights.lounges.page.noneTitle` | No lounges to show right now | 지금 표시할 라운지가 없습니다 | 現在表示できるラウンジがありません | 暂时没有可显示的贵宾室 |
+| `flights.lounges.page.noneBody` | We could not find lounge passes at this airport. Try again, or go back to your flights. | 이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 항공편으로 돌아가세요. | この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、フライトにお戻りください。 | 未能找到该机场的贵宾室通行券。请重试，或返回航班。 |
+
+The lounges on the flight confirmation, by Claude (2026-12-21). `{terminal}` is `flights.itinerary.terminal`,
+"Terminal 3", already in the language of the page.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.leavesFrom` | Your flight leaves from {terminal}. | 항공편은 {terminal}에서 출발합니다. | ご利用のフライトは{terminal}から出発します。 | 您的航班从 {terminal} 出发。 |
+| `flights.lounges.leavesFromFirst` | Your flight leaves from {terminal}, so lounges there come first. | 항공편이 {terminal}에서 출발하므로 해당 터미널의 라운지를 먼저 보여드립니다. | ご利用のフライトは{terminal}から出発するため、そのターミナルのラウンジを先に表示しています。 | 您的航班从 {terminal} 出发，因此优先显示该航站楼的贵宾室。 |
+
+The destination's lounges and LoungePair's other offers, by Claude (2026-12-22). "Landing in" heads
+the row of lounges a traveller can use after landing; the kinds head rows of cards and filter the
+compare page. `noMatch` was reworded at the same time, so it is listed again.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.landingIn` | Landing in {airport} | {airport} 도착 | {airport}着 | 抵达 {airport} |
+| `flights.lounges.titleMore` | Airport lounges and more | 공항 라운지 및 편의 서비스 | 空港ラウンジなど | 机场贵宾室及更多 |
+| `flights.lounges.kinds.lounge` | Lounges | 라운지 | ラウンジ | 贵宾室 |
+| `flights.lounges.kinds.spa` | Spas | 스파 | スパ | 水疗 |
+| `flights.lounges.kinds.sleep` | Sleep pods | 수면 캡슐 | 仮眠カプセル | 睡眠舱 |
+| `flights.lounges.kinds.dining` | Dining | 다이닝 | ダイニング | 餐饮 |
+| `flights.lounges.kinds.activity` | Activities | 액티비티 | アクティビティ | 活动 |
+| `flights.lounges.page.titleInMore` | Lounges and more in {airport} | {airport} 공항 라운지 및 편의 서비스 | {airport}の空港ラウンジなど | {airport} 机场贵宾室及更多 |
+| `flights.lounges.page.titleInShortMore` | Lounges & more in {airport} | {airport} 라운지 및 서비스 | {airport}のラウンジなど | {airport} 贵宾室及更多 |
+| `flights.lounges.page.foundMore` | {count} found | 결과 {count}개 | {count}件 | 找到 {count} 项 |
+| `flights.lounges.page.kind` | Type | 유형 | 種類 | 类型 |
+| `flights.lounges.page.noMatch` | Nothing matches these filters | 조건에 맞는 결과가 없습니다 | 条件に合う結果がありません | 没有符合筛选条件的结果 |
+
+The lounges in each flight result's card, by Claude (2026-12-22). `{terminal}` is
+`flights.itinerary.terminal`, "Terminal 1", already in the language of the page; `{price}` is a
+formatted amount, "$35"; `<big>` only sets the type. `count` and `from` are shown side by side,
+"3 lounges in Terminal 1 from $35". The security notes are set in capitals where the script has them.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.lounges.inCard.count` | {count, plural, one {# lounge} other {# lounges}} in {terminal} | {terminal} 라운지 {count}곳 | {terminal}のラウンジ {count}件 | {terminal}有 {count} 间贵宾室 |
+| `flights.lounges.inCard.from` | from {price} | {price}부터 | {price}〜 | {price} 起 |
+| `flights.lounges.inCard.fromPrice` | From <big>{price}</big> | <big>{price}</big>부터 | <big>{price}</big>〜 | <big>{price}</big> 起 |
+| `flights.lounges.inCard.afterSecurity` | After security | 보안 검색 후 | 保安検査後 | 安检后 |
+| `flights.lounges.inCard.beforeSecurity` | Before security | 보안 검색 전 | 保安検査前 | 安检前 |
+| `flights.lounges.inCard.notInFare` | Not part of your fare. Booked and paid on {partner}. Prices are confirmed there. | 항공권 요금에 포함되지 않습니다. 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | 航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。 |
 
 ## Partner sign-in — the consent screen
 
