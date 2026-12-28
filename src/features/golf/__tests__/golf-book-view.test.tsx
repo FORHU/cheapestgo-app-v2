@@ -129,6 +129,15 @@ describe('GolfBookView', () => {
         expect(api.startGolfBooking).not.toHaveBeenCalled();
     });
 
+    it('starts the phone box on Korea on AirangGo, and on the Philippines on CheapestGo', async () => {
+        const { BrandProvider } = await import('@/shared/components/BrandProvider');
+        const first = renderWithIntl(<BrandProvider name="AirangGo">{view()}</BrandProvider>);
+        expect(await screen.findByLabelText(B.dialCode)).toHaveValue('+82');
+        first.unmount();
+        renderWithIntl(<BrandProvider name="CheapestGo">{view()}</BrandProvider>);
+        expect(await screen.findByLabelText(B.dialCode)).toHaveValue('+63');
+    });
+
     it('sends the dial code chosen with the number, and the other players named', async () => {
         const user = userEvent.setup();
         renderWithIntl(view());

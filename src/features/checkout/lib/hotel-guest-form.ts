@@ -36,14 +36,15 @@ export interface HotelGuestForm {
     specialRequests: string;
 }
 
+/** CheapestGo's; checkout itself starts on the brand's own (`BrandProfile.defaultDialCode`). */
 export const DEFAULT_PHONE_CODE = '+63';
 export const SPECIAL_REQUESTS_MAX = 500;
 
-export function emptyHotelGuestForm(adults: number, children: number): HotelGuestForm {
+export function emptyHotelGuestForm(adults: number, children: number, phoneCode = DEFAULT_PHONE_CODE): HotelGuestForm {
     const others = Math.max(0, Math.floor(adults) - 1);
     const kids   = Math.max(0, Math.floor(children));
     return {
-        holder:   { firstName: '', lastName: '', email: '', phoneCode: DEFAULT_PHONE_CODE, phone: '' },
+        holder:   { firstName: '', lastName: '', email: '', phoneCode, phone: '' },
         coGuests: Array.from({ length: others }, () => ({ firstName: '', lastName: '' })),
         children: Array.from({ length: kids }, () => ({ firstName: '', lastName: '', age: '' })),
         specialRequests: '',
