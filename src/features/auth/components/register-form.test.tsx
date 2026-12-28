@@ -13,8 +13,17 @@ import { RegisterForm } from './register-form';
  */
 
 const mutate = vi.hoisted(() => vi.fn());
+const finish = vi.hoisted(() => vi.fn());
+const codes = vi.hoisted(() => ({ confirmSignup: vi.fn(), resendSignup: vi.fn() }));
 
-vi.mock('@/features/auth/hooks/use-auth',() => ({ useRegister: () => ({ mutate, isPending: false }) }));
+vi.mock('@/features/auth/hooks/use-auth', () => ({
+    useStartSignup: () => ({ mutate, isPending: false }),
+    useFinishSignup: () => finish,
+}));
+vi.mock('../lib/email-code', async importOriginal => ({
+    ...await importOriginal<typeof import('../lib/email-code')>(),
+    emailCodeApi: codes,
+}));
 vi.mock('./social-login-buttons', () => ({ SocialLoginButtons: () => null }));
 vi.mock('@/i18n/navigation', () => ({
     Link: ({ href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...rest} />,
@@ -40,7 +49,7 @@ const submit = (fields: { first?: string; last?: string; confirm?: string }) => 
     fireEvent.click(screen.getByRole('button', { name: en.auth.createAccount }));
 };
 
-beforeEach(() => mutate.mockClear());
+beforeEach(() => { vi.clearAllMocks(); window.sessionStorage.clear(); });
 
 describe('the sign-up form', () => {
     it.each([
@@ -88,7 +97,8 @@ describe('the sign-up form', () => {
             password: 'Passw0rdX',
             first_name: 'José',
             last_name: 'Nguyễn',
-        });
+            locale: 'en',
+        }, expect.anything());
     });
 
     it('leaves out a last name that was not given, which the API would refuse as blank', () => {
@@ -98,7 +108,8 @@ describe('the sign-up form', () => {
             password: 'Passw0rdX',
             first_name: 'José',
             last_name: undefined,
-        });
+            locale: 'en',
+        }, expect.anything());
     });
 
     it('refuses a first name that is only spaces', () => {
@@ -117,5 +128,38 @@ describe('the sign-up form', () => {
             await user.type(input, allowed + 'x');
             expect(input).toHaveValue(allowed);
         }
+    });
+
+    it('asks for the emailed code before there is an account, and signs in once it is right', async () => {
+        mutate.mockImplementation((_body, { onSuccess }) => onSuccess({ pendingToken: 'tok', email: 'jose@example.com', codeExpiresAt: '' }));
+        submit({ first: 'José' });
+
+        expect(await screen.findByTestId('signup-code')).toHaveTextContent('jose@example.com');
+        expect(finish).not.toHaveBeenCalled();
+
+        codes.confirmSignup.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'CODE_INVALID', body: { attemptsLeft: 4 } }));
+        fill(en.auth.code.label, '123456');
+        fireEvent.click(screen.getByRole('button', { name: en.auth.code.finishSignup }));
+        expect(await screen.findByText('That code isn’t right. 4 tries left.')).toBeInTheDocument();
+
+        const user = { id: 'u1', email: 'jose@example.com', role: 'user' };
+        codes.confirmSignup.mockResolvedValueOnce({ user });
+        fill(en.auth.code.label, '654321');
+        fireEvent.click(screen.getByRole('button', { name: en.auth.code.finishSignup }));
+        await vi.waitFor(() => expect(finish).toHaveBeenCalledWith(user));
+        expect(codes.confirmSignup).toHaveBeenLastCalledWith('tok', '654321');
+        expect(window.sessionStorage.getItem('signup:pending')).toBeNull();
+    });
+
+    it('keeps the code step through a reload, and lets the person start again with another email', async () => {
+        window.sessionStorage.setItem('signup:pending', JSON.stringify({ pendingToken: 'tok', email: 'jose@example.com', sentAt: Date.now() }));
+        renderForm();
+        expect(await screen.findByTestId('signup-code')).toBeInTheDocument();
+        // The minute the API asks for before another code.
+        expect(screen.getByRole('button', { name: /Send a new code in/ })).toBeDisabled();
+
+        fireEvent.click(screen.getByRole('button', { name: en.auth.code.changeEmail }));
+        expect(screen.getByRole('button', { name: en.auth.createAccount })).toBeInTheDocument();
+        expect(window.sessionStorage.getItem('signup:pending')).toBeNull();
     });
 });

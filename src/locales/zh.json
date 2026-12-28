@@ -42,7 +42,8 @@
       "terms": "登录即表示您同意我们的{terms}和{privacy}。",
       "termsLink": "服务条款",
       "privacyLink": "隐私政策",
-      "invalidCredentials": "找不到与这些信息匹配的账户"
+      "invalidCredentials": "找不到与这些信息匹配的账户",
+      "googleUnverified": "该 Google 账户的邮箱未经 Google 验证,无法打开此账户。请使用邮箱和密码登录。"
     },
     "forgotPasswordQ": "忘记密码？",
     "createOne": "创建账户",
@@ -128,7 +129,8 @@
       "errorConnectSignedOut": "请先登录，然后在账户设置中连接SHOPRO。",
       "connectStepTitle": "最后一步：将SHOPRO连接到此账户",
       "connectStepBody": "请点击“连接SHOPRO”。您将经过SHOPRO后回到此页面，通过SHOPRO预订的行程会转移到此账户。",
-      "linkingNote": "要连接SHOPRO，请使用邮箱或Google登录您现有的AirangGo账户。登录后会直接返回完成连接。"
+      "linkingNote": "要连接SHOPRO，请使用邮箱或Google登录您现有的AirangGo账户。登录后会直接返回完成连接。",
+      "connectNeedsConfirm": "请先在上方确认邮箱地址,然后即可关联 SHOPRO。"
     },
     "and": "和",
     "resetSentTo": "我们已向 <email></email> 发送密码重置链接。请点击邮件中的链接设置新密码。",
@@ -147,6 +149,32 @@
       "emailTaken": "该邮箱已注册账户,请直接登录。",
       "accountBanned": "此账户无法登录。",
       "rateLimited": "尝试次数过多,请稍后再试。"
+    },
+    "code": {
+      "title": "请查收邮件",
+      "sentTo": "我们已向 <email></email> 发送 6 位验证码。输入验证码即可完成注册。",
+      "label": "验证码",
+      "confirm": "确认",
+      "finishSignup": "创建账户",
+      "resend": "发送新验证码",
+      "resendIn": "{seconds} 秒后可发送新验证码",
+      "resent": "新验证码已发送。",
+      "changeEmail": "使用其他邮箱",
+      "spam": "没有收到?请检查垃圾邮件文件夹。",
+      "confirmTitle": "请确认您的邮箱地址",
+      "confirmBody": "我们将向 <email></email> 发送 6 位验证码。确认邮箱可保护您的账户,并可关联 SHOPRO。",
+      "sendCode": "发送验证码",
+      "confirmed": "您的邮箱地址已确认。",
+      "errorFormat": "请输入邮件中的 6 位数字。",
+      "errorInvalid": "验证码不正确。还可以尝试 {count} 次。",
+      "errorExpired": "验证码已过期,请发送新验证码。",
+      "errorLocked": "输入错误次数过多,请发送新验证码。",
+      "errorSignupExpired": "此注册已过期。请使用其他邮箱或重新填写表单。",
+      "errorTooSoon": "请稍等片刻再请求新验证码。",
+      "errorTooMany": "发送到该地址的验证码过多,请一小时后再试。",
+      "errorUnavailable": "目前无法发送邮件,请稍后再试。",
+      "errorTaken": "该邮箱已注册账户,请直接登录。",
+      "errorGeneral": "出现问题,请重试。"
     }
   },
   "checkout": {

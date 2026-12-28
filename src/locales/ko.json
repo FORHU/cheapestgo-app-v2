@@ -42,7 +42,8 @@
       "terms": "로그인 시 {terms} 및 {privacy}에 동의하게 됩니다.",
       "termsLink": "이용약관",
       "privacyLink": "개인정보처리방침",
-      "invalidCredentials": "입력하신 정보와 일치하는 계정을 찾을 수 없습니다"
+      "invalidCredentials": "입력하신 정보와 일치하는 계정을 찾을 수 없습니다",
+      "googleUnverified": "Google이 이 Google 계정의 이메일을 인증하지 않아 이 계정을 열 수 없습니다. 이메일과 비밀번호로 로그인해 주세요."
     },
     "forgotPasswordQ": "비밀번호를 잊으셨나요?",
     "createOne": "계정 만들기",
@@ -128,7 +129,8 @@
       "errorConnectSignedOut": "먼저 로그인한 뒤 계정 설정에서 SHOPRO를 연결해 주세요.",
       "connectStepTitle": "마지막 단계: 이 계정에 SHOPRO 연결",
       "connectStepBody": "SHOPRO 연결을 누르세요. SHOPRO를 거쳐 이 화면으로 돌아오며, SHOPRO를 통해 예약한 여행이 이 계정으로 옮겨집니다.",
-      "linkingNote": "SHOPRO를 연결하려면 기존 AirangGo 계정에 이메일 또는 Google로 로그인하세요. 로그인 후 바로 돌아와 연결을 마칠 수 있습니다."
+      "linkingNote": "SHOPRO를 연결하려면 기존 AirangGo 계정에 이메일 또는 Google로 로그인하세요. 로그인 후 바로 돌아와 연결을 마칠 수 있습니다.",
+      "connectNeedsConfirm": "먼저 위에서 이메일 주소를 확인하면 SHOPRO를 연결할 수 있습니다."
     },
     "and": "및",
     "resetSentTo": "<email></email>(으)로 비밀번호 재설정 링크를 보냈습니다. 이메일의 링크를 눌러 새 비밀번호를 설정하세요.",
@@ -147,6 +149,32 @@
       "emailTaken": "이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요.",
       "accountBanned": "이 계정으로는 로그인할 수 없습니다.",
       "rateLimited": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요."
+    },
+    "code": {
+      "title": "이메일을 확인하세요",
+      "sentTo": "<email></email>(으)로 6자리 코드를 보냈습니다. 코드를 입력하면 가입이 완료됩니다.",
+      "label": "코드",
+      "confirm": "확인",
+      "finishSignup": "계정 만들기",
+      "resend": "새 코드 보내기",
+      "resendIn": "{seconds}초 후 새 코드 보내기",
+      "resent": "새 코드를 보냈습니다.",
+      "changeEmail": "다른 이메일 사용",
+      "spam": "메일이 보이지 않으면 스팸함을 확인하세요.",
+      "confirmTitle": "이메일 주소를 확인하세요",
+      "confirmBody": "<email></email>(으)로 6자리 코드를 보내드립니다. 이메일을 확인하면 계정을 안전하게 지키고 SHOPRO를 연결할 수 있습니다.",
+      "sendCode": "코드 보내기",
+      "confirmed": "이메일 주소가 확인되었습니다.",
+      "errorFormat": "이메일에 있는 6자리 숫자를 입력하세요.",
+      "errorInvalid": "코드가 올바르지 않습니다. {count}번 더 시도할 수 있습니다.",
+      "errorExpired": "코드가 만료되었습니다. 새 코드를 받으세요.",
+      "errorLocked": "잘못된 코드를 너무 많이 입력했습니다. 새 코드를 받으세요.",
+      "errorSignupExpired": "가입 요청이 만료되었습니다. 다른 이메일을 사용하거나 양식을 다시 작성하세요.",
+      "errorTooSoon": "잠시 후 다시 코드를 요청해 주세요.",
+      "errorTooMany": "이 주소로 코드를 너무 많이 보냈습니다. 1시간 후 다시 시도해 주세요.",
+      "errorUnavailable": "지금은 이메일을 보낼 수 없습니다. 잠시 후 다시 시도해 주세요.",
+      "errorTaken": "이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요.",
+      "errorGeneral": "문제가 발생했습니다. 다시 시도해 주세요."
     }
   },
   "checkout": {

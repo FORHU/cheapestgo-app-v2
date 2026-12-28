@@ -9,8 +9,9 @@ import { useAuthStore } from '@/shared/auth/store';
 import { useBrandProfile } from '@/shared/components/BrandProvider';
 import { shoproSignInVisible } from '@/shared/lib/features';
 import { MESSAGES } from '@/features/shopro/components/shopro-login-error';
+import { EMAIL_CONFIRMED_EVENT } from '@/features/auth/lib/email-code';
 
-type DetailsResponse = { details: { shoproLinked?: boolean } };
+type DetailsResponse = { details: { shoproLinked?: boolean; emailVerified?: boolean } };
 
 /**
  * SHOPRO in account settings — AirangGo only, where SHOPRO sign-in is switched on.
@@ -26,6 +27,8 @@ type DetailsResponse = { details: { shoproLinked?: boolean } };
  *   trips booked on the other one here, then returns with `?shopro=connected` or `merged`.
  *
  * Signing in to both is the proof that both are the same person's; an email is never enough.
+ * The account being connected must have a confirmed address (api-v2 refuses otherwise): until
+ * it does, the section points to the confirmation on the same page.
  */
 export function ShoproConnectSection() {
     const { shoproService } = useBrandProfile();
@@ -36,6 +39,7 @@ function ShoproConnect() {
     const t = useTranslations('auth.shopro');
     const { user, logout } = useAuthStore();
     const [linked, setLinked] = useState<boolean | null>(null);
+    const [emailVerified, setEmailVerified] = useState(true);
     const [notice, setNotice] = useState<'connected' | 'merged' | null>(null);
     const [failure, setFailure] = useState<{ key: string; ref: string | null } | null>(null);
     // Back from "Sign in to my other account": the step that finishes linking, set out on its own.
@@ -45,7 +49,11 @@ function ShoproConnect() {
     useEffect(() => {
         let live = true;
         http.get<DetailsResponse>('/users/details')
-            .then(r => { if (live) setLinked(r.details.shoproLinked === true); })
+            .then(r => {
+                if (!live) return;
+                setLinked(r.details.shoproLinked === true);
+                setEmailVerified(r.details.emailVerified !== false);
+            })
             .catch(() => { if (live) setLinked(null); });
         // api-v2 comes back here with the outcome, or with why connecting was refused.
         const query = new URLSearchParams(window.location.search);
@@ -57,7 +65,9 @@ function ShoproConnect() {
             const ref = query.get('ref');
             setFailure({ key: MESSAGES[error] ?? 'errorGeneral', ref: ref && /^[0-9a-f]{12}$/.test(ref) ? ref : null });
         }
-        return () => { live = false; };
+        const onConfirmed = () => setEmailVerified(true);
+        window.addEventListener(EMAIL_CONFIRMED_EVENT, onConfirmed);
+        return () => { live = false; window.removeEventListener(EMAIL_CONFIRMED_EVENT, onConfirmed); };
     }, []);
 
     useEffect(() => {
@@ -111,6 +121,8 @@ function ShoproConnect() {
             )}
             {linked ? (
                 !notice && <p className="text-xs text-slate-500 dark:text-slate-400">{t('connectedBody')}</p>
+            ) : !emailVerified ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400" data-testid="shopro-needs-confirm">{t('connectNeedsConfirm')}</p>
             ) : (
                 <>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t(step ? 'connectStepBody' : 'connectBody')}</p>

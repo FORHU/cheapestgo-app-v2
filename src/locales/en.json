@@ -42,7 +42,8 @@
       "terms": "By signing in you agree to our {terms} and {privacy}.",
       "termsLink": "Terms",
       "privacyLink": "Privacy",
-      "invalidCredentials": "Those details did not match an account"
+      "invalidCredentials": "Those details did not match an account",
+      "googleUnverified": "Google hasn't verified this Google account's email, so it can't open this account. Sign in with your email and password instead."
     },
     "forgotPasswordQ": "Forgot password?",
     "createOne": "Create one",
@@ -128,7 +129,8 @@
       "errorConnectSignedOut": "Sign in first, then connect SHOPRO from your account settings.",
       "connectStepTitle": "Last step: connect SHOPRO to this account",
       "connectStepBody": "Press Connect SHOPRO. You'll pass through SHOPRO and come back here, and the trips you booked through SHOPRO will move to this account.",
-      "linkingNote": "To connect SHOPRO, sign in to your existing AirangGo account with your email or Google. You'll come straight back to finish."
+      "linkingNote": "To connect SHOPRO, sign in to your existing AirangGo account with your email or Google. You'll come straight back to finish.",
+      "connectNeedsConfirm": "Confirm your email address above first, then you can connect SHOPRO."
     },
     "and": "and",
     "resetSentTo": "We sent a password reset link to <email></email>. Click the link in the email to set a new password.",
@@ -147,6 +149,32 @@
       "emailTaken": "An account with this email already exists. Sign in instead.",
       "accountBanned": "This account can't sign in.",
       "rateLimited": "Too many attempts. Please wait a moment and try again."
+    },
+    "code": {
+      "title": "Check your email",
+      "sentTo": "We sent a 6-digit code to <email></email>. Enter it to finish creating your account.",
+      "label": "Code",
+      "confirm": "Confirm",
+      "finishSignup": "Create account",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds}s",
+      "resent": "A new code is on its way.",
+      "changeEmail": "Use a different email",
+      "spam": "Can't find it? Check your spam folder.",
+      "confirmTitle": "Confirm your email address",
+      "confirmBody": "We'll send a 6-digit code to <email></email>. Confirming keeps your account safe and lets you connect SHOPRO.",
+      "sendCode": "Send code",
+      "confirmed": "Your email address is confirmed.",
+      "errorFormat": "Enter the 6 digits from the email.",
+      "errorInvalid": "That code isn’t right. {count, plural, one {# try left} other {# tries left}}.",
+      "errorExpired": "That code has expired. Send a new code.",
+      "errorLocked": "Too many wrong codes. Send a new code.",
+      "errorSignupExpired": "This sign-up has expired. Use a different email or fill in the form again.",
+      "errorTooSoon": "Please wait a minute before asking for another code.",
+      "errorTooMany": "Too many codes were sent to this address. Please try again in an hour.",
+      "errorUnavailable": "We can't send email right now. Please try again later.",
+      "errorTaken": "An account with this email already exists. Sign in instead.",
+      "errorGeneral": "Something went wrong. Please try again."
     }
   },
   "checkout": {

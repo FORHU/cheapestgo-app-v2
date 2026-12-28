@@ -11,10 +11,11 @@ import en from '@/locales/en.json';
 const state = vi.hoisted(() => ({
     user: null as null | { id: string; email: string | null; role: 'user' },
     linked: false,
+    verified: true,
     logout: vi.fn(async () => {}),
 }));
 
-vi.mock('@/shared/lib/http', () => ({ http: { get: vi.fn(async () => ({ details: { shoproLinked: state.linked } })) } }));
+vi.mock('@/shared/lib/http', () => ({ http: { get: vi.fn(async () => ({ details: { shoproLinked: state.linked, emailVerified: state.verified } })) } }));
 vi.mock('@/shared/auth/store', () => ({ useAuthStore: () => ({ user: state.user, logout: state.logout }) }));
 
 import { BrandProvider } from '@/shared/components/BrandProvider';
@@ -32,6 +33,7 @@ const ui = (brand = 'AirangGo') => render(
 beforeEach(() => {
     state.user = { id: 'u1', email: 'ji@example.com', role: 'user' };
     state.linked = false;
+    state.verified = true;
     state.logout.mockClear();
     window.history.replaceState({}, '', '/account');
 });
@@ -41,6 +43,16 @@ describe('ShoproConnectSection', () => {
         ui();
         const link = await screen.findByRole('link', { name: 'Connect SHOPRO' });
         expect(link.getAttribute('href')).toBe(`${env.NEXT_PUBLIC_API_URL}/auth/shopro/start?connect=1&returnTo=%2Faccount`);
+    });
+
+    it('asks for the address to be confirmed before offering Connect SHOPRO, and offers it once it is', async () => {
+        state.verified = false;
+        ui();
+        expect(await screen.findByTestId('shopro-needs-confirm')).toHaveTextContent('Confirm your email address above first');
+        expect(screen.queryByRole('link', { name: 'Connect SHOPRO' })).toBeNull();
+        const { act } = await import('@testing-library/react');
+        act(() => { window.dispatchEvent(new Event('account:email-confirmed')); });
+        expect(await screen.findByRole('link', { name: 'Connect SHOPRO' })).toBeTruthy();
     });
 
     it('says when the account is connected, and when trips were moved here', async () => {

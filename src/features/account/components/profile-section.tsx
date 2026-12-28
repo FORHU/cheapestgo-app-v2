@@ -7,6 +7,7 @@ import { http } from '@/shared/lib/http';
 import { useAuthStore } from '@/shared/auth/store';
 import { DeleteAccountSection } from '@/features/account/components/delete-account-section';
 import { ShoproConnectSection } from '@/features/shopro/components/shopro-connect-section';
+import { ConfirmEmailBox } from '@/features/account/components/confirm-email-box';
 
 export function ProfileSection() {
     const tAll = useTranslations();
@@ -94,6 +95,8 @@ export function ProfileSection() {
                     </div>
                 )}
             </div>
+
+            {email && <ConfirmEmailBox email={email} />}
 
             {/* Change Password — by email, so not for an account that has none. */}
             {email && <div className="pt-2 border-t border-slate-200 dark:border-white/5">
