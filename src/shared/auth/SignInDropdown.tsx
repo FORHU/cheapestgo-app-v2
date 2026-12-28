@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, Settings, ChevronDown, MessageCircle } from 'lucide-react';
+import { LogOut, Settings, ChevronDown, MessageCircle, UserRound } from 'lucide-react';
 import { useAuthStore, useAuthStore as useModalStore } from '@/shared/stores/auth.store';
 import { Link } from '@/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -13,11 +13,16 @@ import { useSupportWidget } from '@/features/support/lib/supportWidget.store';
 import { cn } from '@/shared/lib/cn';
 import { SELECTOR_TONES, type SelectorChrome, type SelectorVariant } from '@/shared/components/common/selector-tone';
 
-function getInitials(firstName?: string | null, lastName?: string | null, email?: string | null): string {
+/**
+ * Up to two letters for the profile circle, or '' when there is nothing to take them from: an
+ * account made by SHOPRO sign-in can have no name and no email, and then the circle shows a
+ * person icon rather than a question mark.
+ */
+export function getInitials(firstName?: string | null, lastName?: string | null, email?: string | null): string {
     const first = firstName?.[0] ?? '';
     const last = lastName?.[0] ?? '';
     if (first || last) return (first + last).toUpperCase();
-    return (email?.[0] ?? '?').toUpperCase();
+    return (email?.[0] ?? '').toUpperCase();
 }
 
 /**
@@ -71,7 +76,7 @@ const SKIN: Record<SelectorVariant, {
 function Avatar({ initials, className }: { initials: string; className: string }) {
     return (
         <div className={cn('flex shrink-0 items-center justify-center rounded-full font-semibold text-white', FILL, className)}>
-            {initials}
+            {initials || <UserRound aria-hidden data-testid="avatar-person" className="size-[60%]" strokeWidth={2.25} />}
         </div>
     );
 }
@@ -189,9 +194,9 @@ const SignInDropdownContent: React.FC<SignInDropdownProps> = ({ variant = 'dropd
                     <Avatar initials={getInitials(user.firstName, user.lastName, user.email)} className="size-8 text-[clamp(0.65rem,1.5vw,0.75rem)]" />
                     <div className="min-w-0">
                         <p className="font-medium text-[clamp(0.8125rem,1.5vw,0.875rem)] text-slate-900 dark:text-white truncate">
-                            {user.firstName} {user.lastName}
+                            {[user.firstName, user.lastName].filter(Boolean).join(' ') || tAll('account.profile.noEmailName')}
                         </p>
-                        <p className="text-[clamp(0.6875rem,1.25vw,0.75rem)] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
+                        {user.email && <p className="text-[clamp(0.6875rem,1.25vw,0.75rem)] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>}
                     </div>
                 </div>
                 <div className="space-y-0.5">
@@ -303,8 +308,8 @@ const SignInDropdownContent: React.FC<SignInDropdownProps> = ({ variant = 'dropd
                             <div className="flex items-center gap-3">
                                 <Avatar initials={getInitials(user.firstName, user.lastName, user.email)} className={cn('size-10 text-[clamp(0.875rem,2vw,1rem)]', !chrome && skin.avatarRing)} />
                                 <div className="min-w-0">
-                                    <p className={cn('font-medium text-sm truncate', !chrome && skin.title)} style={ink?.title}>{user.firstName} {user.lastName}</p>
-                                    <p className={cn('text-xs truncate', !chrome && skin.muted)} style={ink?.muted}>{user.email}</p>
+                                    <p className={cn('font-medium text-sm truncate', !chrome && skin.title)} style={ink?.title}>{[user.firstName, user.lastName].filter(Boolean).join(' ') || tAll('account.profile.noEmailName')}</p>
+                                    {user.email && <p className={cn('text-xs truncate', !chrome && skin.muted)} style={ink?.muted}>{user.email}</p>}
                                 </div>
                             </div>
                         </div>

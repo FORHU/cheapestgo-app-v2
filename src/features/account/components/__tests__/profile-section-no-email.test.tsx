@@ -25,6 +25,8 @@ describe('ProfileSection', () => {
         expect(screen.getByText('SHOPRO member')).toBeTruthy();
         expect(screen.getByTestId('profile-no-email')).toHaveTextContent(en.account.profile.noEmail);
         expect(screen.queryByRole('button', { name: 'Change Password' })).toBeNull();
+        // A person icon, not a letter taken from the label.
+        expect(screen.getByTestId('profile-avatar-person')).toBeTruthy();
     });
 
     it('shows the email and the password reset for an account that has one', () => {
