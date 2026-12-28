@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import type { Destination } from '@/shared/types';
 import { autocompleteDestinations } from '@/features/search/api/destinations.api';
 import { useTrendingDestinations } from '@/features/search/hooks/useTrendingDestinations';
+import { PhotoCredit } from '@/shared/components/photos/photo-credit';
 import {
     useSearchStore,
     useDestinationQuery,
@@ -240,6 +241,7 @@ export function DestinationInput({ forceOpen, onSelect, segmentIndex, field }: D
                                                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                                            <PhotoCredit src={item.imageUrl} className="top-1 right-1 bottom-auto max-w-[95%] px-1 text-[8px]" />
                                             <div className="absolute bottom-0 left-0 p-2.5">
                                                 <p className="text-[11px] font-bold text-white leading-tight">{item.city}</p>
                                                 <p className="text-[9px] text-white/70 leading-tight">{item.countryName}</p>

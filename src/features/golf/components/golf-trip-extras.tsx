@@ -1,29 +1,65 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import { ArrowRight, BedDouble, PlaneTakeoff, type LucideIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
-import { destinationPhoto } from '@/shared/lib/destination-images';
+import { env } from '@/shared/lib/env';
+import { PhotoCredit } from '@/shared/components/photos/photo-credit';
 
-/** A plane's wing over the clouds: true of any flight, so it stands in where a city has no photo. */
+/** A plane's wing over the clouds: true of any flight, so it stands in where the airport has no photo. */
 export const FLIGHT_FALLBACK_PHOTO = '/images/hero/wing-bg-960.webp';
 
 /**
- * The photo on the hotel card: the city's own, where we hold one; else the course's (it is there, which
- * a stock photo of somewhere else would not be); else none, and the card shows its colour and icon.
+ * A real photo of a named place, found by api-v2 through Google Places (Wikipedia where Google has
+ * none) and served from our own host. A miss answers 404, so the card moves to its next photo rather
+ * than show a grey placeholder as if it were the place.
  */
-export function hotelPhoto(city: string, coursePhoto?: string | null): string | null {
-    return destinationPhoto({ name: city }) ?? coursePhoto ?? null;
+export function placePhotoUrl(query: string): string {
+    return `${env.NEXT_PUBLIC_API_URL}/photos/destination?q=${encodeURIComponent(query)}&fallback=404`;
 }
 
-/** The photo on the flight card: where it lands, by airport code then city; else the wing, never another city. */
-export function flightPhoto(code: string | undefined, city: string): string {
-    return destinationPhoto({ iata: code, name: city }) ?? FLIGHT_FALLBACK_PHOTO;
+/** The hotel card's photos, best first: a hotel in the course's own city, then the course itself. */
+export function hotelPhotos(city: string, country: string, coursePhoto?: string | null): string[] {
+    return [placePhotoUrl(`hotel in ${[city, country].filter(Boolean).join(', ')}`), coursePhoto]
+        .filter((p): p is string => !!p);
+}
+
+/** The flight card's photos: the arrival airport itself, by its name where we know it, then a wing. */
+export function flightPhotos(airportName: string | undefined, city: string, country: string): string[] {
+    const place = airportName || `${city} airport`;
+    return [placePhotoUrl([place, country].filter(Boolean).join(', ')), FLIGHT_FALLBACK_PHOTO];
+}
+
+/** "Clark International Airport · Philippines" → "Clark International Airport". */
+const airportNameOf = (a: { subtitle?: string }) => a.subtitle?.split(' · ')[0]?.trim() || undefined;
+
+/**
+ * The first of the photos that loads, else none. Plain <img>: these come from api-v2 and fail by
+ * design when a place has no photo, which next/image's optimiser would turn into a broken frame.
+ */
+function PhotoChain({ photos }: { photos: string[] }) {
+    const [at, setAt] = useState(0);
+    useEffect(() => setAt(0), [photos.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+    const src = photos[at];
+    if (!src) return null;
+    return (
+        <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={src}
+                alt=""
+                loading="lazy"
+                onError={() => setAt((i) => i + 1)}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            {/* Who took it, as Google's terms ask for a Places photo; nothing for our own. */}
+            <PhotoCredit src={src} className="top-2 right-2 bottom-auto" />
+        </>
+    );
 }
 
 /** `YYYY-MM-DD` plus whole days, counted in UTC so neither end moves with the browser's zone. */
@@ -78,8 +114,8 @@ function countryOf(p: { countryCode?: string; subtitle?: string } | undefined): 
     return last || null;
 }
 
-function TripCard({ href, icon: Icon, photo, title, line, cta }: {
-    href: string; icon: LucideIcon; photo: string | null; title: string; line: string; cta: string;
+function TripCard({ href, icon: Icon, photos, title, line, cta }: {
+    href: string; icon: LucideIcon; photos: string[]; title: string; line: string; cta: string;
 }) {
     return (
         <Link
@@ -87,10 +123,7 @@ function TripCard({ href, icon: Icon, photo, title, line, cta }: {
             className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-lg dark:border-white/10 dark:bg-slate-900 dark:hover:border-blue-400"
         >
             <span className="relative block h-36 w-full overflow-hidden bg-gradient-to-br from-blue-600 to-cyan-500 sm:h-40">
-                {photo && (
-                    <Image src={photo} alt="" fill sizes="(min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                )}
+                <PhotoChain photos={photos} />
                 <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                 <span aria-hidden className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-blue-600 shadow">
                     <Icon size={16} />
@@ -165,7 +198,7 @@ export function GolfTripExtras({ city, country, date, players, photo }: {
                 <TripCard
                     href={golfHotelHref(city, date, players)}
                     icon={BedDouble}
-                    photo={hotelPhoto(city, photo)}
+                    photos={hotelPhotos(city, country, photo)}
                     cta={t('hotelCta')}
                     title={t('hotel', { city })}
                     line={dates ? t('hotelDates', { dates }) : t('hotelLine')}
@@ -174,7 +207,7 @@ export function GolfTripExtras({ city, country, date, players, photo }: {
                     <TripCard
                         href={golfFlightHref(origin.title, flight.title, date, players)}
                         icon={PlaneTakeoff}
-                        photo={flightPhoto(codeOf(flight.title) ?? flight.code, city)}
+                        photos={flightPhotos(airportNameOf(flight), city, country)}
                         cta={t('flightCta')}
                         title={t('flight', { airport: flight.title })}
                         line={dates ? t('flightDates', { origin: originCity, dates }) : t('flightLine', { origin: originCity })}

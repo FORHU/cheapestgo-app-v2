@@ -3363,7 +3363,10 @@
       },
       "timesCount": "{count}个时段",
       "lowest": "最低价",
-      "freeCancelBy": "{date} {time}前可免费取消"
+      "freeCancelBy": "{date} {time}前可免费取消",
+      "onePrice": "{count}人时每人{price}（全包价），所有时段同价。",
+      "yourRound": "您的预订",
+      "freeCancelHours": "开球前{count}小时可免费取消。"
     },
     "count": "{count} 个球场",
     "countIn": "{country}的 {count} 个球场",
@@ -3650,5 +3653,10 @@
     "maldives": "马尔代夫",
     "sydney": "悉尼",
     "melbourne": "墨尔本"
+  },
+  "photoCredit": {
+    "google": "照片：{name} · Google 地图",
+    "wikimedia": "照片：{name}，{license} · Wikimedia Commons",
+    "wikimediaNoLicense": "照片：{name} · Wikimedia Commons"
   }
 }

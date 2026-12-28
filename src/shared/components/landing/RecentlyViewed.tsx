@@ -12,6 +12,7 @@ import { type RecentItem } from '@/shared/types';
 import { convertCurrency } from '@/shared/lib/currency';
 import { formatCurrency } from '@/shared/lib/format';
 import { env } from '@/shared/lib/env';
+import { PhotoCredit } from '@/shared/components/photos/photo-credit';
 import { useUserCurrency, type Destination } from '@/shared/stores/search.store';
 import { IATA_TO_SLUG, findLocalDestinationImage } from '@/shared/lib/destination-images';
 import { useTranslations } from 'next-intl';
@@ -110,6 +111,8 @@ const RecentCard: React.FC<RecentCardProps> = ({ item, destination, index }) => 
             <span className="text-[10px] text-slate-400 dark:text-slate-500">—</span>
           )}
         </div>
+        {/* The thumbnail is too small to carry it: who took a photo api-v2 found, as its source asks. */}
+        <PhotoCredit src={item.image} overlay={false} className="mt-1 text-[9px]" />
       </div>
     </motion.div>
   </motion.div>

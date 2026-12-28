@@ -6,6 +6,7 @@ import { Star, MapPin, X } from 'lucide-react';
 import { env } from '@/shared/lib/env';
 import type { NearbyPlace } from './useMapNearbyPlaces';
 import { getCategoryIcon } from './NearbyPlaceMarker';
+import { useCreditLine, usePhotoCredit } from '@/shared/components/photos/photo-credit';
 
 interface NearbyPlacePopupProps {
     place: NearbyPlace;
@@ -83,6 +84,7 @@ const NearbyPlacePopup = React.memo(function NearbyPlacePopup({
     React.useEffect(() => setImageFailed(false), [place.placeId, place.name]);
 
     const src = poiImageUrl(place);
+    const credit = useCreditLine(usePhotoCredit(src));
     const Glyph = getCategoryIcon(place.category);
 
     const rows: { key: string; icon: React.ReactNode; text: string }[] = [];
@@ -216,6 +218,16 @@ const NearbyPlacePopup = React.memo(function NearbyPlacePopup({
                             </span>
                         </div>
                     ))}
+
+                    {/* Who took the photo, as Google's terms ask: from the same lookup the photo came from. */}
+                    {src && !imageFailed && credit && (
+                        <p title={credit} style={{
+                            fontSize: 9, color: 'var(--map-card-muted)', marginTop: 7, lineHeight: 1.2,
+                            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                        }}>
+                            {credit}
+                        </p>
+                    )}
                 </div>
             </div>
         </Popup>

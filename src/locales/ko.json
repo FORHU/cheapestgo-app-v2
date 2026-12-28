@@ -3363,7 +3363,10 @@
       },
       "timesCount": "{count}개 시간",
       "lowest": "최저가",
-      "freeCancelBy": "{date} {time}까지 무료 취소"
+      "freeCancelBy": "{date} {time}까지 무료 취소",
+      "onePrice": "{count}명 기준 1인당 {price}(모든 비용 포함). 모든 시간대 같은 가격입니다.",
+      "yourRound": "내 라운드",
+      "freeCancelHours": "티타임 {count}시간 전까지 무료 취소."
     },
     "count": "골프장 {count}곳",
     "countIn": "{country}의 골프장 {count}곳",
@@ -3650,5 +3653,10 @@
     "maldives": "몰디브",
     "sydney": "시드니",
     "melbourne": "멜버른"
+  },
+  "photoCredit": {
+    "google": "사진: {name} · Google 지도",
+    "wikimedia": "사진: {name}, {license} · Wikimedia Commons",
+    "wikimediaNoLicense": "사진: {name} · Wikimedia Commons"
   }
 }

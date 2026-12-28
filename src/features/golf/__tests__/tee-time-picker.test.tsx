@@ -57,12 +57,28 @@ beforeEach(() => {
 const time = (label: string) => screen.findByRole('button', { name: new RegExp(`^${label}`) });
 
 describe('TeeTimePicker', () => {
-    it("asks for the visitor's currency and two players, and shows each time with its spots and price", async () => {
+    it("asks for the visitor's currency and two players, and shows one price once when every time shares it", async () => {
         renderWithIntl(<TeeTimePicker course={course} />);
         const t1 = await time('7:30');
-        expect(within(t1).getByText('3 left')).toBeInTheDocument();
-        expect(within(t1).getByText('₩121,243')).toBeInTheDocument();
+        expect(within(t1).queryByText('₩121,243')).toBeNull();
+        expect(within(t1).queryByText('3 left')).toBeNull();
         expect(api.fetchTeeTimes).toHaveBeenCalledWith('wack-wack', { date: undefined, players: 2, currency: 'KRW' });
+        expect(screen.getByText('₩121,243 per player, all in, for 2 players. Same price at every time.')).toBeInTheDocument();
+    });
+
+    it('puts the price on each time when prices differ, and warns where two spots or fewer are left', async () => {
+        api.fetchTeeTimes.mockResolvedValue(day({
+            teeTimes: [
+                { id: 'a', startsAt: '', localTime: '07:30', spotsLeft: 2, allInPerPlayer: 100, currency: 'USD' },
+                { id: 'b', startsAt: '', localTime: '09:00', spotsLeft: 4, allInPerPlayer: 120, currency: 'USD' },
+            ],
+        }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        const a = await time('7:30');
+        expect(within(a).getByText('$100.00')).toBeInTheDocument();
+        expect(within(a).getByText('2 left')).toBeInTheDocument();
+        expect(within(await time('9:00')).getByText('$120.00')).toBeInTheDocument();
+        expect(within(await time('9:00')).queryByText('4 left')).toBeNull();
         expect(screen.getByText(/All-in price per player for 2 players/)).toBeInTheDocument();
     });
 

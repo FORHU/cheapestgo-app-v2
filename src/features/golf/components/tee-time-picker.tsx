@@ -201,20 +201,40 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
     const hasTimes = !!day && day.teeTimes.length > 0;
     // The lines above the times stay up while they reload, so the row under them does not jump.
     const showIntro = hasTimes || (range !== null && state.status === 'loading');
+    /** The one price per player when every bookable time costs the same: shown once, not on each time. */
+    const commonPrice = useMemo(() => {
+        const bookable = (day?.teeTimes ?? []).filter((o) => o.allInPerPlayer != null && o.spotsLeft >= players);
+        const first = bookable[0];
+        return first && bookable.every((o) => o.allInPerPlayer === first.allInPerPlayer && o.currency === first.currency) ? first : null;
+    }, [day, players]);
+
+    /** What the times area says above the times: the one price, or that each time has its own. */
+    const priceLine = commonPrice
+        ? t('teeTimes.onePrice', { price: price(commonPrice), count: players })
+        : t('teeTimes.priceNote', { count: players });
+
+    const summaryText = pickedOffer && shownDate
+        ? t('teeTimes.summary', {
+            date:  formats.short.format(utcDate(shownDate)),
+            time:  clockTime(pickedOffer.localTime, locale),
+            count: players,
+        })
+        : null;
 
     return (
         <section aria-labelledby="tee-times-title" className="rounded-2xl bg-white p-4 shadow-sm sm:p-6 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                 <h2 id="tee-times-title" className="text-lg font-bold text-slate-900 md:text-xl dark:text-slate-50">{t('teeTimes.title')}</h2>
-                <div className="flex items-center gap-2.5" role="group" aria-label={t('teeTimes.players')}>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{t('teeTimes.players')}</span>
+                <div className="flex items-center gap-1 rounded-full bg-slate-100 p-1 dark:bg-white/5" role="group" aria-label={t('teeTimes.players')}>
+                    <span className="px-2 text-xs text-slate-500 dark:text-slate-400">{t('teeTimes.players')}</span>
                     {PARTY.map((n) => (
                         <button
                             key={n}
                             type="button"
                             aria-pressed={players === n}
                             onClick={() => setPlayers(n)}
-                            className={cn('h-9 w-9 cursor-pointer rounded-full border text-sm font-medium transition-colors', players === n ? CHOSEN : IDLE)}
+                            className={cn('h-8 w-8 cursor-pointer rounded-full text-sm font-semibold transition-colors',
+                                players === n ? CHOSEN : 'text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-white/10')}
                         >{n}</button>
                     ))}
                 </div>
@@ -238,16 +258,16 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                                     disabled={closed}
                                     onClick={() => { setDate(d); setPicked(undefined); }}
                                     className={cn(
-                                        'flex w-16 shrink-0 cursor-pointer snap-start flex-col items-center rounded-xl border py-2 transition-colors',
-                                        'disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-40',
+                                        'flex w-14 shrink-0 cursor-pointer snap-start flex-col items-center rounded-xl border py-1.5 transition-colors',
+                                        'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-slate-50 disabled:opacity-50 dark:disabled:bg-white/5',
                                         chosen ? CHOSEN : IDLE,
                                     )}
                                 >
                                     <span className={cn('text-[11px]', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>{formats.weekday.format(utcDate(d))}</span>
                                     <span className="text-base leading-tight font-semibold">{Number(d.slice(8))}</span>
-                                    <span className={cn('text-[11px]', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>{formats.month.format(utcDate(d))}</span>
-                                    {/* A dot under each day with tee times, where api-v2 says which those are. */}
-                                    <span aria-hidden className={cn('mt-1 h-1 w-1 rounded-full',
+                                    <span className={cn('text-[10px]', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>{formats.month.format(utcDate(d))}</span>
+                                    {/* Green under each day with tee times, where api-v2 says which those are. */}
+                                    <span aria-hidden className={cn('mt-1 h-1 w-4 rounded-full',
                                         openDates && isOpen(d) ? (chosen ? 'bg-white' : 'bg-emerald-500') : 'bg-transparent')} />
                                 </button>
                             );
@@ -256,156 +276,162 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                 </div>
             )}
 
-            {showIntro && !picked && (
-                <div className="mt-3 sm:px-10">
-                    <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.pickHint')}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.priceNote', { count: players })}</p>
-                </div>
-            )}
+            <div className="mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-6">
+                <div className="min-w-0">
+                    {showIntro && (
+                        <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{priceLine}</p>
+                    )}
 
-            <div className="mt-3 min-h-[88px]">
-                {state.status === 'loading' && (
-                    <div className="grid grid-cols-2 gap-2 py-1 min-[420px]:grid-cols-3 sm:px-10 md:grid-cols-4 lg:grid-cols-5">
-                        {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
-                    </div>
-                )}
-
-                {state.status === 'error' && (
-                    <div className="space-y-2 py-4 text-sm text-slate-600 dark:text-slate-300">
-                        <p>{t('teeTimes.loadError')}</p>
-                        <button type="button" onClick={() => setAttempt((a) => a + 1)} className="cursor-pointer font-semibold underline">{t('retry')}</button>
-                    </div>
-                )}
-
-                {day && day.teeTimes.length === 0 && (
-                    <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="space-y-3">
-                            <p className="text-sm text-slate-600 dark:text-slate-300">
-                                {noneAtAll ? t('teeTimes.noneListed') : t('teeTimes.none')}
-                            </p>
-                            {nextOpen && (
-                                <button
-                                    type="button"
-                                    onClick={() => { setDate(nextOpen); setPicked(undefined); }}
-                                    className={cn('inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold', IDLE)}
-                                >
-                                    {t('teeTimes.nextOpen', { date: formats.short.format(utcDate(nextOpen)) })}
-                                    <ArrowRight size={15} aria-hidden />
-                                </button>
-                            )}
+                    {state.status === 'loading' && (
+                        <div className="flex flex-wrap gap-2 py-1">
+                            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-10 w-24 rounded-full" />)}
                         </div>
-                        {/* Nothing listed to fit: the team can still ask the course, as it does for a course
-                            with no tee times online. The chat opens with the course, day and party filled in. */}
-                        <div className="w-full sm:w-80">
-                            <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-200">{t('teeTimes.requestLead')}</p>
-                            <AskTeeTimesButton draft={requestDraft} label={t('teeTimes.request')} />
+                    )}
+
+                    {state.status === 'error' && (
+                        <div className="space-y-2 py-4 text-sm text-slate-600 dark:text-slate-300">
+                            <p>{t('teeTimes.loadError')}</p>
+                            <button type="button" onClick={() => setAttempt((a) => a + 1)} className="cursor-pointer font-semibold underline">{t('retry')}</button>
                         </div>
-                    </div>
-                )}
+                    )}
 
-                {day && day.teeTimes.length > 0 && (
-                    // Grouped by the part of the day, as golfers choose: an early round, after lunch, or
-                    // twilight. Each part wraps in a grid, so every time is in view without scrolling.
-                    <div className="space-y-5 sm:px-10">
-                        {groupByPeriod(day.teeTimes).map(({ period, offers }) => {
-                            const Icon = PERIOD_ICON[period];
-                            return (
-                                <div key={period} role="group" aria-label={t(`teeTimes.period.${period}`)}>
-                                    <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                        <Icon size={14} aria-hidden />
-                                        {t(`teeTimes.period.${period}`)}
-                                        <span className="font-normal normal-case tracking-normal">· {t('teeTimes.timesCount', { count: offers.length })}</span>
-                                    </p>
-                                    <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                                        {offers.map((offer) => {
-                                            const chosen = offer.id === picked;
-                                            // Too few spots for this party, or no price to charge: shown, not bookable.
-                                            const unavailable = offer.spotsLeft < players || offer.allInPerPlayer == null;
-                                            const best = !unavailable && cheapest.has(offer.id);
-                                            return (
-                                                <button
-                                                    key={offer.id}
-                                                    data-key={offer.id}
-                                                    type="button"
-                                                    aria-pressed={chosen}
-                                                    disabled={unavailable}
-                                                    onClick={() => setPicked(chosen ? undefined : offer.id)}
-                                                    className={cn(
-                                                        'relative flex cursor-pointer flex-col items-start rounded-xl border px-3 py-2.5 text-left transition',
-                                                        'disabled:cursor-not-allowed disabled:opacity-40',
-                                                        chosen ? CHOSEN : cn(IDLE, 'hover:-translate-y-0.5 hover:shadow-md'),
-                                                    )}
-                                                >
-                                                    <span className="text-base font-bold leading-tight">{clockTime(offer.localTime, locale)}</span>
-                                                    <span className="mt-1 text-sm font-semibold">{price(offer)}</span>
-                                                    <span className={cn('text-[11px]',
-                                                        chosen ? 'opacity-90' : offer.spotsLeft <= 2 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400')}>
-                                                        {t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
-                                                    </span>
-                                                    {best && (
-                                                        <span className={cn('absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
-                                                            chosen ? 'bg-white/25 text-white' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300')}>
-                                                            {t('teeTimes.lowest')}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
-
-            {hasTimes && picked && (
-                <div className="sticky bottom-3 z-10 mt-5 rounded-2xl border border-blue-200 bg-blue-50/95 p-4 shadow-lg backdrop-blur sm:mx-10 dark:border-blue-400/30 dark:bg-slate-800/95">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex min-w-0 items-start gap-3">
-                            <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-300">
-                                <CalendarCheck size={18} />
-                            </span>
-                            <div className="min-w-0">
-                                {pickedOffer && shownDate && (
-                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                                        {t('teeTimes.summary', {
-                                            date:  formats.short.format(utcDate(shownDate)),
-                                            time:  clockTime(pickedOffer.localTime, locale),
-                                            count: players,
-                                        })}
-                                    </p>
+                    {day && day.teeTimes.length === 0 && (
+                        <div className="flex flex-col gap-4 py-2">
+                            <div className="space-y-3">
+                                <p className="text-sm text-slate-600 dark:text-slate-300">
+                                    {noneAtAll ? t('teeTimes.noneListed') : t('teeTimes.none')}
+                                </p>
+                                {nextOpen && (
+                                    <button
+                                        type="button"
+                                        onClick={() => { setDate(nextOpen); setPicked(undefined); }}
+                                        className={cn('inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold', IDLE)}
+                                    >
+                                        {t('teeTimes.nextOpen', { date: formats.short.format(utcDate(nextOpen)) })}
+                                        <ArrowRight size={15} aria-hidden />
+                                    </button>
                                 )}
-                                {cancelBy && <p className="mt-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">{t('teeTimes.freeCancelBy', cancelBy)}</p>}
-                                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.chargedAfter')}</p>
+                            </div>
+                            {/* Nothing listed to fit: the team can still ask the course, as it does for a course
+                                with no tee times online. The chat opens with the course, day and party filled in. */}
+                            <div className="w-full sm:w-80">
+                                <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-200">{t('teeTimes.requestLead')}</p>
+                                <AskTeeTimesButton draft={requestDraft} label={t('teeTimes.request')} />
                             </div>
                         </div>
-                        <div className="flex items-center justify-between gap-4 sm:justify-end">
-                            {quote.status === 'loading' && <Skeleton className="h-7 w-28 rounded-lg" />}
-                            {quote.status === 'ready' && (
-                                <p className="sm:text-right">
-                                    <span className="block text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.total')}</span>
-                                    <span className="text-xl font-bold text-slate-900 dark:text-slate-50">{money(quote.quote.total, quote.quote.currency, locale)}</span>
-                                </p>
-                            )}
-                            {quote.status === 'gone' ? (
-                                <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.justGone')}</p>
-                            ) : (
-                                <Link
-                                    href={`/golf/${course.slug}/book?teeTime=${picked}&players=${players}&date=${shownDate}`}
-                                    aria-disabled={quote.status !== 'ready'}
-                                    className={cn(
-                                        'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110',
-                                        quote.status !== 'ready' && 'pointer-events-none opacity-60',
-                                    )}
-                                >
-                                    {t('teeTimes.book')} <ArrowRight size={16} aria-hidden />
-                                </Link>
-                            )}
+                    )}
+
+                    {day && day.teeTimes.length > 0 && (
+                        // One row of chips per part of the day, as a restaurant's table times are shown: the
+                        // time is the choice, so it is the chip; a price only where the times differ in price.
+                        <div className="divide-y divide-slate-100 dark:divide-white/10">
+                            {groupByPeriod(day.teeTimes).map(({ period, offers }) => {
+                                const Icon = PERIOD_ICON[period];
+                                return (
+                                    <div key={period} role="group" aria-label={t(`teeTimes.period.${period}`)}
+                                        className="flex flex-col gap-2 py-3 first:pt-0 sm:flex-row sm:items-start sm:gap-4">
+                                        <p className="flex w-28 shrink-0 items-center gap-1.5 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                            <Icon size={14} aria-hidden />
+                                            {t(`teeTimes.period.${period}`)}
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {offers.map((offer) => {
+                                                const chosen = offer.id === picked;
+                                                // Too few spots for this party, or no price to charge: shown, not bookable.
+                                                const unavailable = offer.spotsLeft < players || offer.allInPerPlayer == null;
+                                                const best = !unavailable && cheapest.has(offer.id);
+                                                const few = !unavailable && offer.spotsLeft <= 2;
+                                                return (
+                                                    <button
+                                                        key={offer.id}
+                                                        data-key={offer.id}
+                                                        type="button"
+                                                        aria-pressed={chosen}
+                                                        disabled={unavailable}
+                                                        onClick={() => setPicked(chosen ? undefined : offer.id)}
+                                                        className={cn(
+                                                            'relative inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition',
+                                                            'disabled:cursor-not-allowed disabled:border-dashed disabled:font-normal disabled:opacity-45 disabled:line-through',
+                                                            chosen ? CHOSEN : cn(IDLE, best && 'border-emerald-400 dark:border-emerald-400/60'),
+                                                        )}
+                                                    >
+                                                        <span>{clockTime(offer.localTime, locale)}</span>
+                                                        {!commonPrice && offer.allInPerPlayer != null && (
+                                                            <span className={cn('text-xs font-medium', chosen ? 'opacity-90' : best ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400')}>
+                                                                {price(offer)}
+                                                            </span>
+                                                        )}
+                                                        {few && (
+                                                            <span className={cn('text-[11px] font-medium', chosen ? 'opacity-90' : 'text-amber-600 dark:text-amber-400')}>
+                                                                {t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
+                                                            </span>
+                                                        )}
+                                                        {best && <span className="sr-only">{t('teeTimes.lowest')}</span>}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                );
+                            })}
                         </div>
-                    </div>
+                    )}
                 </div>
-            )}
+
+                {/* The choice and the way to book it: beside the times on a wide screen, held at the bottom of
+                    the screen on a phone once a time is picked. */}
+                <aside
+                    aria-label={t('teeTimes.yourRound')}
+                    className={cn(
+                        'sticky bottom-3 z-10 mt-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-lg backdrop-blur lg:top-24 lg:bottom-auto lg:mt-0 lg:shadow-sm dark:border-white/10 dark:bg-slate-800/95',
+                        !picked && 'hidden lg:block',
+                    )}
+                >
+                    {summaryText ? (
+                        <>
+                            <p className="flex items-start gap-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
+                                <CalendarCheck size={16} aria-hidden className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-300" />
+                                {summaryText}
+                            </p>
+                            {cancelBy && <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">{t('teeTimes.freeCancelBy', cancelBy)}</p>}
+                            <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-100 pt-3 lg:flex-col lg:items-stretch dark:border-white/10">
+                                <div>
+                                    {quote.status === 'loading' && <Skeleton className="h-7 w-28 rounded-lg" />}
+                                    {quote.status === 'ready' && (
+                                        <p>
+                                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.total')}</span>
+                                            <span className="text-xl font-bold text-slate-900 dark:text-slate-50">{money(quote.quote.total, quote.quote.currency, locale)}</span>
+                                        </p>
+                                    )}
+                                </div>
+                                {quote.status === 'gone' ? (
+                                    <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.justGone')}</p>
+                                ) : (
+                                    <Link
+                                        href={`/golf/${course.slug}/book?teeTime=${picked}&players=${players}&date=${shownDate}`}
+                                        aria-disabled={quote.status !== 'ready'}
+                                        className={cn(
+                                            'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110',
+                                            quote.status !== 'ready' && 'pointer-events-none opacity-60',
+                                        )}
+                                    >
+                                        {t('teeTimes.book')} <ArrowRight size={16} aria-hidden />
+                                    </Link>
+                                )}
+                            </div>
+                            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.chargedAfter')}</p>
+                        </>
+                    ) : (
+                        <>
+                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{t('teeTimes.pickHint')}</p>
+                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                {t('teeTimes.freeCancelHours', { count: course.freeCancelHours })}
+                            </p>
+                            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.chargedAfter')}</p>
+                        </>
+                    )}
+                </aside>
+            </div>
         </section>
     );
 }

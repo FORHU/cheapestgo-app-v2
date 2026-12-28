@@ -3,7 +3,7 @@
  * after the round, and flights to the course's airport for a golfer from another country.
  */
 import React from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import { useSearchStore } from '@/shared/stores/search.store';
@@ -14,7 +14,7 @@ vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
 }));
 
-import { FLIGHT_FALLBACK_PHOTO, GolfTripExtras, flightPhoto, golfFlightHref, golfHotelHref, hotelPhoto } from '@/features/golf/components/golf-trip-extras';
+import { FLIGHT_FALLBACK_PHOTO, GolfTripExtras, flightPhotos, golfFlightHref, golfHotelHref, hotelPhotos, placePhotoUrl } from '@/features/golf/components/golf-trip-extras';
 
 const hkt = { type: 'airport', title: 'Phuket (HKT)', subtitle: 'Phuket International Airport · Thailand', code: 'HKT', countryCode: '' };
 
@@ -75,16 +75,28 @@ describe('GolfTripExtras', () => {
 });
 
 describe('trip card photos', () => {
-    it("shows the hotel card the city's own photo, else the course's, never another city's", () => {
-        expect(hotelPhoto('Seoul', 'https://img/course.jpg')).toBe('/images/destinations/seoul.jpg');
-        expect(hotelPhoto('Gotemba', 'https://img/course.jpg')).toBe('https://img/course.jpg');
-        expect(hotelPhoto('Gotemba', null)).toBeNull();
+    it('shows the hotel card a real hotel in the course city, then the course itself', () => {
+        expect(hotelPhotos('Clark', 'Philippines', 'https://img/course.jpg'))
+            .toEqual([placePhotoUrl('hotel in Clark, Philippines'), 'https://img/course.jpg']);
+        expect(hotelPhotos('Clark', 'Philippines', null)).toEqual([placePhotoUrl('hotel in Clark, Philippines')]);
     });
 
-    it('shows the flight card where it lands, by airport then city, else a plane wing', () => {
-        expect(flightPhoto('HKT', 'Phuket')).toBe('/images/destinations/phuket.jpg');
-        expect(flightPhoto('CTS', 'Kutchan')).toBe('/images/destinations/sapporo.jpg');
-        expect(flightPhoto(undefined, 'Lapu-Lapu')).toBe(FLIGHT_FALLBACK_PHOTO);
+    it('shows the flight card the arrival airport itself, then a plane wing, never another city', () => {
+        expect(flightPhotos('Clark International Airport', 'Clark', 'Philippines'))
+            .toEqual([placePhotoUrl('Clark International Airport, Philippines'), FLIGHT_FALLBACK_PHOTO]);
+        expect(flightPhotos(undefined, 'Gotemba', 'Japan')).toEqual([placePhotoUrl('Gotemba airport, Japan'), FLIGHT_FALLBACK_PHOTO]);
+    });
+
+    it('asks api-v2 for a 404 on a miss, so the next photo can load', () => {
+        expect(placePhotoUrl('hotel in Clark, Philippines')).toMatch(/\/photos\/destination\?q=hotel%20in%20Clark%2C%20Philippines&fallback=404$/);
+    });
+
+    it('moves to the next photo when one fails to load', async () => {
+        const { container } = renderWithIntl(<GolfTripExtras city="Phuket" country="Thailand" players={2} photo="https://img/course.jpg" />);
+        const first = container.querySelector('img');
+        expect(first?.getAttribute('src')).toBe(placePhotoUrl('hotel in Phuket, Thailand'));
+        fireEvent.error(first!);
+        await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('https://img/course.jpg'));
     });
 
     it('names each card with a button-like call to action', async () => {

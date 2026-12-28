@@ -3363,7 +3363,10 @@
       },
       "timesCount": "{count, plural, one {# time} other {# times}}",
       "lowest": "Lowest",
-      "freeCancelBy": "Free cancellation until {date}, {time}"
+      "freeCancelBy": "Free cancellation until {date}, {time}",
+      "onePrice": "{price} per player, all in, for {count, plural, one {# player} other {# players}}. Same price at every time.",
+      "yourRound": "Your round",
+      "freeCancelHours": "Free cancellation up to {count, plural, one {# hour} other {# hours}} before your tee time."
     },
     "count": "{count, plural, one {# course} other {# courses}}",
     "countIn": "{count, plural, one {# course} other {# courses}} in {country}",
@@ -3650,5 +3653,10 @@
     "maldives": "Maldives",
     "sydney": "Sydney",
     "melbourne": "Melbourne"
+  },
+  "photoCredit": {
+    "google": "Photo: {name} · Google Maps",
+    "wikimedia": "Photo: {name}, {license} · Wikimedia Commons",
+    "wikimediaNoLicense": "Photo: {name} · Wikimedia Commons"
   }
 }
