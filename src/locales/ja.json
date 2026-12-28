@@ -885,6 +885,14 @@
         "beforeSecurity": "保安検査前",
         "notInFare": "航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。"
       }
+    },
+    "roundTrip": {
+      "step": "ステップ {step}/2",
+      "chooseOutbound": "往路の便を選択してください",
+      "chooseReturn": "復路の便を選択してください",
+      "from": "最安",
+      "priceNote": "往復、税・手数料込み",
+      "change": "変更"
     }
   },
   "footer": {
@@ -2426,7 +2434,9 @@
       "fewerChildren": "子どもを減らす",
       "moreChildren": "子どもを増やす",
       "oneWayNote": "行きの便のみ",
-      "roundTripNote": "往復、帰りの日付も選択"
+      "roundTripNote": "往復、帰りの日付も選択",
+      "pickBothDates": "出発日と復路の日付を選択してください。",
+      "pickReturnDate": "復路の日付を選択してください"
     }
   },
   "seo": {

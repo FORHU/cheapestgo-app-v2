@@ -885,6 +885,14 @@
         "beforeSecurity": "Before security",
         "notInFare": "Not part of your fare. Booked and paid on {partner}. Prices are confirmed there."
       }
+    },
+    "roundTrip": {
+      "step": "Step {step} of 2",
+      "chooseOutbound": "Choose your outbound flight",
+      "chooseReturn": "Choose your return flight",
+      "from": "From",
+      "priceNote": "Round trip, taxes & fees included",
+      "change": "Change"
     }
   },
   "footer": {
@@ -2426,7 +2434,9 @@
       "fewerChildren": "Fewer children",
       "moreChildren": "More children",
       "oneWayNote": "Just the flight there",
-      "roundTripNote": "There and back, with a return date"
+      "roundTripNote": "There and back, with a return date",
+      "pickBothDates": "Pick your departure and return dates.",
+      "pickReturnDate": "pick your return date"
     }
   },
   "seo": {

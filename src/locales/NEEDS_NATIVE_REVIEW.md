@@ -1182,3 +1182,19 @@ AI 여행 플래너. Check that 에어텔 fits a hotel booking with a flight add
 The "Delete account" part of the account page. Korean uses 회원 탈퇴, the usual term on Korean
 sites for closing an account. Check that the copy says plainly that booking and payment records
 are kept as the law requires and that bookings still go ahead, and that each error reads naturally.
+
+## Flight results — a round trip, one flight at a time — 2026-12-28
+
+The results page asks for the outbound, then the return; the landing search asks for both dates.
+`from` stands on its own line above a price. Written by Claude.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.roundTrip.step` | Step {step} of 2 | 2단계 중 {step}단계 | ステップ {step}/2 | 第 {step} 步，共 2 步 |
+| `flights.roundTrip.chooseOutbound` | Choose your outbound flight | 가는 편을 선택하세요 | 往路の便を選択してください | 选择去程航班 |
+| `flights.roundTrip.chooseReturn` | Choose your return flight | 오는 편을 선택하세요 | 復路の便を選択してください | 选择回程航班 |
+| `flights.roundTrip.from` | From | 최저 | 最安 | 最低 |
+| `flights.roundTrip.priceNote` | Round trip, taxes & fees included | 왕복, 세금 및 수수료 포함 | 往復、税・手数料込み | 往返，含税费 |
+| `flights.roundTrip.change` | Change | 변경 | 変更 | 更改 |
+| `search.steps.pickBothDates` | Pick your departure and return dates. | 가는 날과 오는 날을 선택하세요. | 出発日と復路の日付を選択してください。 | 请选择出发和返程日期。 |
+| `search.steps.pickReturnDate` | pick your return date | 오는 날을 선택하세요 | 復路の日付を選択してください | 请选择返程日期 |
