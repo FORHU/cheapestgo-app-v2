@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { POPULAR_DESTINATIONS, destinationName } from '@/shared/lib/destinations';
+import { LINKED_DESTINATIONS, POPULAR_DESTINATIONS, destinationName } from '@/shared/lib/destinations';
 
 /**
  * Readable, server-rendered copy under a page's search, written for the searches people
@@ -104,14 +104,17 @@ export async function SeoGuide({ topic }: { topic: SeoGuideTopic }) {
     );
 }
 
-/** One plain link per destination page, which until now only the sitemap pointed at. */
+/**
+ * A plain link to each of the destination pages with the most bookable stays
+ * (`LINKED_DESTINATIONS`). The other pages stay up and in the sitemap.
+ */
 export async function DestinationLinks({ exclude }: { exclude?: string } = {}) {
     const [tLinks, tAll] = await Promise.all([getTranslations('seoGuide.links'), getTranslations()]);
     return (
         <>
             <h3 className="mt-8 text-lg font-semibold text-white">{tLinks('destinationsTitle')}</h3>
             <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3 lg:grid-cols-4">
-                {POPULAR_DESTINATIONS.filter((place) => place.id !== exclude).map((place) => (
+                {LINKED_DESTINATIONS.filter((place) => place.id !== exclude).map((place) => (
                     <li key={place.id}>
                         <Link href={`/destinations/${place.id}`} className="text-sky-300 hover:text-white hover:underline">
                             {tLinks('destination', { place: destinationName(tAll, place.id, place.city) })}

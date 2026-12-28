@@ -3034,6 +3034,25 @@
       "title": "Saved Trips",
       "hint": "Tap the heart icon on any hotel or flight to save it here.",
       "remove": "Remove from saved"
+    },
+    "deleteAccount": {
+      "title": "Delete account",
+      "intro": "This deletes your account and the personal details held with it: your name, email address, phone number, saved trips, alerts and linked sign-ins.",
+      "keeps": "Booking and payment records are kept for as long as the law requires, and your bookings still go ahead. For help with one later, contact support with its booking reference.",
+      "confirm": "I understand that this cannot be undone.",
+      "password": "Password",
+      "passwordHint": "Enter your password to confirm.",
+      "button": "Delete my account",
+      "deleting": "Deleting…",
+      "doneTitle": "Your account has been deleted.",
+      "doneBody": "You have been signed out on every device.",
+      "home": "Go to the home page",
+      "errors": {
+        "passwordRequired": "Enter your password to delete your account.",
+        "invalidPassword": "That password is incorrect.",
+        "staff": "Staff accounts are removed by an administrator.",
+        "generic": "Your account could not be deleted. Please try again."
+      }
     }
   },
   "map": {
