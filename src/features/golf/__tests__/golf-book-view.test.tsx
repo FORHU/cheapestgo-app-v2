@@ -85,7 +85,7 @@ describe('GolfBookView', () => {
         expect(screen.getByLabelText(B.leadName)).toHaveValue('Pat Golfer');
         expect(screen.getByText('Fuji Lakeside')).toBeInTheDocument();
         // On the course's clock: 00:00 UTC is 9:00 AM in Tokyo.
-        expect(screen.getByText('9:00 AM')).toBeInTheDocument();
+        expect(screen.getByText('9:00 AM · Gotemba time')).toBeInTheDocument();
         expect(api.fetchTeeTimeQuote).toHaveBeenCalledWith(TEE, { players: 2, currency: 'KRW', extras: '' });
     });
 

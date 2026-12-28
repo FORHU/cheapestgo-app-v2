@@ -224,6 +224,8 @@ export interface GolfBooking {
     refundAmount:  number;
     /** Whether cancelling works right now: api-v2 decides, so the page need not know the rule. */
     cancellable:   boolean;
+    /** Whether a receipt can be downloaded, and what it says. Null until the card is charged; absent from older API versions. */
+    receipt?:      'paid' | 'refunded' | null;
     course: {
         slug:     string;
         name:     string;
@@ -231,6 +233,8 @@ export interface GolfBooking {
         country:  string;
         timezone: string | null;
         imageUrl: string | null;
+        /** Absent from older API versions and from courses with no address. */
+        address?: string | null;
     };
 }
 

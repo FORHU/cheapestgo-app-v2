@@ -3477,7 +3477,37 @@
       "otherPlayersHint": "선택 사항입니다. 일부 골프장은 모든 플레이어의 이름을 요청합니다.",
       "playerN": "플레이어 {n}",
       "otherPlayersLabel": "다른 플레이어",
-      "phoneLabel": "전화번호"
+      "phoneLabel": "전화번호",
+      "courseTime": "{city} 현지 시각",
+      "yourTime": "내 시간으로 {at}",
+      "supportAsk": "안녕하세요! 골프 예약 {reference}에 대해 문의드립니다.",
+      "timeline": {
+        "title": "예약 진행 상황",
+        "authorised": "카드 승인",
+        "courseConfirms": "골프장 확정",
+        "charged": "카드 결제",
+        "teeOff": "티오프",
+        "state": {
+          "done": "완료",
+          "current": "진행 중",
+          "upcoming": "예정"
+        }
+      },
+      "where": {
+        "title": "찾아가는 길",
+        "openMap": "Google 지도에서 열기"
+      },
+      "documents": {
+        "title": "영수증 및 도움말",
+        "receipt": "영수증 다운로드",
+        "receiptRefunded": "영수증 다운로드(환불됨)",
+        "receiptLoading": "영수증 준비 중…",
+        "receiptError": "영수증을 다운로드하지 못했습니다. 다시 시도해 주세요.",
+        "receiptLater": "골프장이 확정하고 카드가 결제되면 이곳에서 영수증을 받을 수 있습니다.",
+        "calendar": "캘린더에 추가",
+        "help": "문의하기"
+      },
+      "allBookings": "내 예약 전체"
     },
     "photosTitle": "사진",
     "photoAlt": "{name}, 사진 {n}",
