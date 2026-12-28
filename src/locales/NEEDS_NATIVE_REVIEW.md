@@ -1268,3 +1268,10 @@ golfer ask the team for a tee time when none fits. Written by Claude.
 | `golf.teeTimes.request` | Request a tee time | 티타임 요청하기 | ティータイムをリクエスト | 申请开球时间 |
 | `golf.teeTimes.requestDraft` | Hi! I'd like to play {course} on {date} for {count} players. Can you find me a tee time? | (see ko.json) | (see ja.json) | (see zh.json) |
 | `golf.teeTimes.anyDay` | any day that suits | 가능한 날 | 都合のよい日 | 任意合适的日期 |
+
+## Golf course page: at a glance, photos, good to know, FAQ, and the rest of the trip — 2026-12-28
+
+New sections on the course page and a hotel and flight offer beside the tee times and on the golf
+booking page. Every key under `golf.glance`, `golf.goodToKnow`, `golf.faq` and `golf.trip`, plus
+`golf.photosTitle`, `golf.photoAlt` and `golf.openMap`, in all four files. Written by Claude; the
+FAQ and "good to know" are worded with care for money and cancellation, so review those first.

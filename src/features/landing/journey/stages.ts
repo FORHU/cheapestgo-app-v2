@@ -169,8 +169,8 @@ const ALL_STAGES: Stage[] = [
                 lounges: {
                     id: 'lounges' as const,
                     side: 'center' as const,
-                    // An airport lounge, held still like the aircraft. Not delivered yet: until
-                    // the file is added the face shows its ground, as golf's does.
+                    // A traveller waiting at the gate as a plane takes off, held still like the
+                    // aircraft (Unsplash, Unsplash License).
                     showcase: { kind: 'still' as const, image: `${IMG}/airport-lounge.webp`, strength: 0.95 },
                     // Lamplight in a lounge after dark: warm, so the change from the flights
                     // face's blue reads even before the photograph is in.

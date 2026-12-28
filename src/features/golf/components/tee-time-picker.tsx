@@ -84,7 +84,12 @@ function SideScroller({ children, focusKey, prevLabel, nextLabel }: {
  * and time live in the address, so a link can be shared and a visitor sent to sign in comes back to
  * the same choice.
  */
-export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; initial?: TeeTimeSelection }) {
+export function TeeTimePicker({ course, initial = {}, onSelection }: {
+    course: GolfCourse;
+    initial?: TeeTimeSelection;
+    /** Told the day on show and the party, so the page can offer the rest of the trip around them. */
+    onSelection?: (s: { date?: string; players: number }) => void;
+}) {
     const t = useTranslations('golf');
     const locale = useLocale();
     const router = useRouter();
@@ -129,6 +134,10 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
 
     const day = state.status === 'ready' ? state.day : null;
     const shownDate = day?.date ?? date;
+
+    useEffect(() => {
+        onSelection?.({ date: shownDate, players });
+    }, [shownDate, players, onSelection]);
 
     // The address follows the choice, once there is a day to name.
     useEffect(() => {

@@ -269,7 +269,7 @@ describe('stage showcases', () => {
     // Photographs a face is wired to but that have not been delivered yet. Each face listed here
     // shows its own ground until its file lands (`StageShowcase`), so nothing looks broken — but
     // this list is the reminder: delete the entry when the file is added.
-    const AWAITING_PHOTO = new Set(['/images/destinations/airport-lounge.webp']);
+    const AWAITING_PHOTO = new Set<string>();
 
     it('points only at files that exist in public/', async () => {
         const { existsSync } = await import('node:fs');
