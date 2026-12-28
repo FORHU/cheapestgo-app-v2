@@ -3511,7 +3511,8 @@
       "flightLine": "从{origin}出发",
       "lead": "打球所需，一站搞定。",
       "hotelCta": "查看酒店",
-      "flightCta": "查看航班"
+      "flightCta": "查看航班",
+      "hotelNearby": "入住球场附近的{city}"
     }
   },
   "oauth": {
