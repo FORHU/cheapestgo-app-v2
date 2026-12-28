@@ -17,6 +17,7 @@ export const MESSAGES: Record<string, string> = {
     shopro_linked_elsewhere:   'errorLinkedElsewhere',
     shopro_already_linked:     'errorAlreadyLinked',
     shopro_connect_signed_out: 'errorConnectSignedOut',
+    shopro_unconfirmed:        'connectNeedsConfirm',
 };
 
 /**
@@ -29,7 +30,18 @@ export const MESSAGES: Record<string, string> = {
 export function ShoproLoginError() {
     const params = useSearchParams();
     const t = useTranslations('auth.shopro');
+    const tAll = useTranslations();
     const error = params.get('error') ?? '';
+    // Google's own refusal lands here too: an address Google has not verified does not open an
+    // account somebody else may hold the password to (api-v2 `secureGoogleSignIn`).
+    if (error === 'oauth_unverified_email') {
+        return (
+            <div role="alert" data-testid="google-login-error"
+                 className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                <p>{tAll('auth.signIn.googleUnverified')}</p>
+            </div>
+        );
+    }
     if (!error.startsWith('shopro_')) return null;
 
     const ref = params.get('ref');

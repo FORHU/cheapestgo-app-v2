@@ -1,10 +1,13 @@
 'use client';
 
+import { useCallback } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { authApi } from '../api/auth.api';
+import { emailCodeApi } from '../lib/email-code';
+import type { User } from '@/shared/types';
 import { useAuthStore } from '@/shared/auth/store';
 import { useAuthStore as useSessionStore, toSessionUser } from '@/shared/stores/auth.store';
 import { routing } from '@/i18n/routing';
@@ -87,28 +90,41 @@ export function useLogin({
     });
 }
 
-export function useRegister() {
+/**
+ * Sign-up, step one: api-v2 emails a six-digit code to the address and makes no account yet
+ * (`emailConfirmation.service`). The form then asks for the code.
+ */
+export function useStartSignup() {
+    const t = useTranslations('auth.toast');
+    const tCode = useTranslations('auth.code');
+
+    return useMutation({
+        mutationFn: emailCodeApi.startSignup,
+        onError: (err: Error) => {
+            const code = codeOf(err);
+            if (code && KNOWN_REFUSALS[code]) toast.error(t(KNOWN_REFUSALS[code]));
+            else if (code === 'EMAIL_UNAVAILABLE') toast.error(tCode('errorUnavailable'));
+            else toast.error(err.message || t('registerFailed'));
+        },
+    });
+}
+
+/** Sign-up, step two done: the account exists and is signed in. Both stores hear of it. */
+export function useFinishSignup() {
     const { setUser } = useAuthStore();
     const setSessionUser = useSessionStore((s) => s.setUser);
     const router = useRouter();
     const t = useTranslations('auth.toast');
 
-    return useMutation({
-        mutationFn: authApi.register,
-        onSuccess: ({ user }) => {
-            setUser(user);
-            setSessionUser(toSessionUser(user));
-            toast.success(t('accountCreated'));
-            // Same destination rule as signing in. Someone sent here by a partner's sign-in
-            // may not have an account yet, and dropping them on the home page after they make
-            // one abandons the flow they were halfway through.
-            goTo(returnTarget(), router);
-        },
-        onError: (err: Error) => {
-            const code = codeOf(err);
-            toast.error(code && KNOWN_REFUSALS[code] ? t(KNOWN_REFUSALS[code]) : err.message || t('registerFailed'));
-        },
-    });
+    return useCallback((user: User) => {
+        setUser(user);
+        setSessionUser(toSessionUser(user));
+        toast.success(t('accountCreated'));
+        // Same destination rule as signing in. Someone sent here by a partner's sign-in, or to
+        // link SHOPRO, may not have had an account yet, and dropping them on the home page after
+        // they make one abandons the flow they were halfway through.
+        goTo(returnTarget(), router);
+    }, [setUser, setSessionUser, t, router]);
 }
 
 export function useLogout() {

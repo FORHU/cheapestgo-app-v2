@@ -1,5 +1,6 @@
 'use client';
 
+import { useBrandProfile } from '@/shared/components/BrandProvider';
 import { useCallback, useEffect, useState } from 'react';
 import { loadStripe } from '@stripe/stripe-js/pure';
 import type { Appearance } from '@stripe/stripe-js';
@@ -21,7 +22,7 @@ import { fetchTeeTimeQuote, startGolfBooking } from '@/features/golf/api/golf.ap
 import { GolfBookingSummary } from '@/features/golf/components/golf-booking-summary';
 import { GolfExtrasPicker } from '@/features/golf/components/golf-extras-picker';
 import { formatExtrasParam, parseExtrasParam } from '@/features/golf/lib/extras';
-import { DEFAULT_DIAL_CODE, isPhoneNumber, joinPhone, otherPlayerSlots, playerNamesFor } from '@/features/golf/lib/contact';
+import { isPhoneNumber, joinPhone, otherPlayerSlots, playerNamesFor } from '@/features/golf/lib/contact';
 import { DIAL_CODES } from '@/features/checkout/lib/dial-codes';
 import { cn } from '@/shared/lib/cn';
 import { money, teeTimeLabels } from '@/features/golf/lib/format';
@@ -107,7 +108,8 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
     const [repricing, setRepricing] = useState(false);
     const [leadName, setLeadName] = useState('');
     const [nameTouched, setNameTouched] = useState(false);
-    const [dialCode, setDialCode] = useState(DEFAULT_DIAL_CODE);
+    // Korea for AirangGo, the Philippines for CheapestGo (`BrandProfile.defaultDialCode`).
+    const [dialCode, setDialCode] = useState(useBrandProfile().defaultDialCode);
     const [phone, setPhone] = useState('');
     const [phoneError, setPhoneError] = useState<string | null>(null);
     const [otherNames, setOtherNames] = useState<string[]>([]);

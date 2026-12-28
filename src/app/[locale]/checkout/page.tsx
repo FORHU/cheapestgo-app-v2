@@ -1,5 +1,6 @@
 'use client';
 
+import { useBrandProfile } from '@/shared/components/BrandProvider';
 import React, { useState, useCallback, useEffect, useId, useMemo, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
@@ -547,8 +548,10 @@ function CheckoutContent() {
      *  show, in place of the fare the link carried. */
     const [held, setHeld] = useState<{ amount: number; currency: string; fare: number; serviceFee: number } | null>(null);
 
+    // The phone boxes start on the brand's own country: Korea for AirangGo, the Philippines for CheapestGo.
+    const { defaultDialCode } = useBrandProfile();
     // Hotel guest form — passenger 1 is the booking holder
-    const [guest, setGuest]             = useState<GuestInfo>({ firstName: '', lastName: '', email: '', phone: '', phoneCode: '+63' });
+    const [guest, setGuest]             = useState<GuestInfo>({ firstName: '', lastName: '', email: '', phone: '', phoneCode: defaultDialCode });
 
     // Hotel co-guests — passenger 2..N, name only
     const [coGuests, setCoGuests]           = useState<HotelGuestForm['coGuests']>(() =>
@@ -578,7 +581,7 @@ function CheckoutContent() {
         ];
     });
     /** The lead traveller's dial code. Without it the API reads a national number as Korean. */
-    const [contactPhoneCode, setContactPhoneCode] = useState('+63');
+    const [contactPhoneCode, setContactPhoneCode] = useState(defaultDialCode);
     const [passengerErrors, setPassengerErrors] = useState<Record<string, string>>({});
 
     // Pre-fill from logged-in user

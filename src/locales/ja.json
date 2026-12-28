@@ -42,7 +42,8 @@
       "terms": "ログインすることで{terms}と{privacy}に同意したものとみなされます。",
       "termsLink": "利用規約",
       "privacyLink": "プライバシーポリシー",
-      "invalidCredentials": "入力情報に一致するアカウントが見つかりませんでした"
+      "invalidCredentials": "入力情報に一致するアカウントが見つかりませんでした",
+      "googleUnverified": "このGoogleアカウントのメールはGoogleで確認されていないため、このアカウントを開けません。メールアドレスとパスワードでサインインしてください。"
     },
     "forgotPasswordQ": "パスワードをお忘れですか？",
     "createOne": "アカウントを作成",
@@ -128,7 +129,8 @@
       "errorConnectSignedOut": "先にログインしてから、アカウント設定でSHOPROを連携してください。",
       "connectStepTitle": "最後のステップ：このアカウントにSHOPROを連携",
       "connectStepBody": "「SHOPROを連携」を押してください。SHOPROを経由してこの画面に戻り、SHOPRO経由で予約した旅行がこのアカウントに移ります。",
-      "linkingNote": "SHOPROを連携するには、既存のAirangGoアカウントにメールまたはGoogleでログインしてください。ログイン後すぐに戻って連携を完了できます。"
+      "linkingNote": "SHOPROを連携するには、既存のAirangGoアカウントにメールまたはGoogleでログインしてください。ログイン後すぐに戻って連携を完了できます。",
+      "connectNeedsConfirm": "先に上でメールアドレスを確認すると、SHOPROを連携できます。"
     },
     "and": "と",
     "resetSentTo": "<email></email> にパスワード再設定リンクを送信しました。メール内のリンクから新しいパスワードを設定してください。",
@@ -147,6 +149,32 @@
       "emailTaken": "このメールアドレスのアカウントはすでにあります。サインインしてください。",
       "accountBanned": "このアカウントではサインインできません。",
       "rateLimited": "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
+    },
+    "code": {
+      "title": "メールを確認してください",
+      "sentTo": "<email></email> に6桁のコードを送信しました。入力するとアカウントの作成が完了します。",
+      "label": "コード",
+      "confirm": "確認",
+      "finishSignup": "アカウントを作成",
+      "resend": "新しいコードを送信",
+      "resendIn": "{seconds}秒後に新しいコードを送信",
+      "resent": "新しいコードを送信しました。",
+      "changeEmail": "別のメールアドレスを使う",
+      "spam": "見つからない場合は迷惑メールフォルダを確認してください。",
+      "confirmTitle": "メールアドレスを確認してください",
+      "confirmBody": "<email></email> に6桁のコードを送信します。確認するとアカウントが保護され、SHOPROを連携できます。",
+      "sendCode": "コードを送信",
+      "confirmed": "メールアドレスを確認しました。",
+      "errorFormat": "メールに記載された6桁の数字を入力してください。",
+      "errorInvalid": "コードが正しくありません。あと{count}回試せます。",
+      "errorExpired": "コードの有効期限が切れました。新しいコードを送信してください。",
+      "errorLocked": "間違ったコードの入力が多すぎます。新しいコードを送信してください。",
+      "errorSignupExpired": "この登録は期限切れです。別のメールアドレスを使うか、もう一度入力してください。",
+      "errorTooSoon": "少し待ってから新しいコードを依頼してください。",
+      "errorTooMany": "このアドレスに送信したコードが多すぎます。1時間後にもう一度お試しください。",
+      "errorUnavailable": "現在メールを送信できません。しばらくしてからもう一度お試しください。",
+      "errorTaken": "このメールアドレスのアカウントはすでにあります。サインインしてください。",
+      "errorGeneral": "問題が発生しました。もう一度お試しください。"
     }
   },
   "checkout": {

@@ -1366,3 +1366,17 @@ sends with a code (`EMAIL_TAKEN`, `ACCOUNT_BANNED`, `RATE_LIMITED`) are answered
 | `auth.and` | and | 및 |
 | `auth.resetSentTo` | We sent a password reset link to {email}. … | {email}(으)로 비밀번호 재설정 링크를 보냈습니다. … |
 | `account.savedTrips.subtitle` | Hotels and flights you've saved. | 저장한 호텔과 항공편입니다. |
+
+## Sign-up email code, and confirming an address — 2026-12-28
+
+Sign-up now emails a 6-digit code and makes the account once it is entered (`auth.code.*`). The
+account page offers the same code to accounts made before this (`auth.code.confirm*`), and
+Connect SHOPRO waits for it (`auth.shopro.connectNeedsConfirm`). `auth.signIn.googleUnverified`
+explains a Google sign-in refused because Google has not verified the address.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.code.sentTo` | We sent a 6-digit code to {email}. Enter it to finish creating your account. | {email}(으)로 6자리 코드를 보냈습니다. 코드를 입력하면 가입이 완료됩니다. |
+| `auth.code.confirmBody` | We'll send a 6-digit code to {email}. Confirming keeps your account safe and lets you connect SHOPRO. | {email}(으)로 6자리 코드를 보내드립니다. 이메일을 확인하면 계정을 안전하게 지키고 SHOPRO를 연결할 수 있습니다. |
+| `auth.code.errorInvalid` | That code isn't right. {count} tries left. | 코드가 올바르지 않습니다. {count}번 더 시도할 수 있습니다. |
+| `auth.shopro.connectNeedsConfirm` | Confirm your email address above first, then you can connect SHOPRO. | 먼저 위에서 이메일 주소를 확인하면 SHOPRO를 연결할 수 있습니다. |

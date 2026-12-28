@@ -7,8 +7,6 @@
  * players' names are optional everywhere: a group may not know them all when it books.
  */
 
-export const DEFAULT_DIAL_CODE = '+63';
-
 /** E.164 allows 15 digits; under six is nobody's number. The same rule as the hotel and flight forms. */
 export function isPhoneNumber(number: string): boolean {
     const digits = number.trim().replace(/[\s().-]/g, '');
