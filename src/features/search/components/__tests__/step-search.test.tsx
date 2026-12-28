@@ -395,6 +395,28 @@ describe('flights — trip, from, to, when, who', () => {
         expect(searched().params).toMatchObject({ depart: '2026-12-12', return: '2026-12-19', tripType: 'round-trip' });
     });
 
+    it('does not go on from a round trip without its return date, which would be searched as one way', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(<StepSearch mode="flights" />);
+        await toDestination(user, 'Round-trip');
+        await user.click(within(screen.getByRole('listbox')).getByRole('option', { name: /ICN/ }));
+        await user.click(screen.getByRole('button', { name: 'Next: dates' }));
+        expect(screen.getByText('Pick your departure and return dates.')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Next: travellers' }));
+        expect(question()).toBe('When are you flying?');
+
+        await user.click(screen.getByRole('button', { name: 'Next month' }));
+        await pickDay(user, 12);
+        expect(screen.getByText(/pick your return date/)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Next: travellers' }));
+        expect(question()).toBe('When are you flying?');
+
+        await pickDay(user, 19);
+        await user.click(screen.getByRole('button', { name: 'Next: travellers' }));
+        expect(question()).toBe("Who's flying?");
+    });
+
     it('does not fly somewhere from itself', async () => {
         const user = userEvent.setup();
         renderWithIntl(<StepSearch mode="flights" />);
@@ -431,6 +453,9 @@ describe('back', () => {
         await user.click(screen.getByRole('button', { name: 'Next: destination' }));
         await user.click(within(screen.getByRole('listbox')).getByRole('option', { name: /ICN/ }));
         await user.click(screen.getByRole('button', { name: 'Next: dates' }));
+        await user.click(screen.getByRole('button', { name: 'Next month' }));
+        await pickDay(user, 12);
+        await pickDay(user, 19);
         await user.click(screen.getByRole('button', { name: 'Next: travellers' }));
         expect(question()).toBe("Who's flying?");
 

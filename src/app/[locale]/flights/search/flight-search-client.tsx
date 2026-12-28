@@ -28,6 +28,10 @@ import {
     type PriceConverter,
 } from '@/features/flights/lib/filter-offers';
 import { formatPrice } from '@/features/flights/lib/flight-utils';
+import {
+    OUTBOUND_PARAM, cheapestPerOutbound, isRoundTripOffer, outboundsForPanel, offerLeg, outboundKey, type FlightLeg,
+} from '@/features/flights/lib/round-trip';
+import { ChosenOutbound } from '@/features/flights/components/chosen-outbound';
 import { convertForDisplay } from '@/shared/lib/currency';
 import { useLiveRates } from '@/shared/lib/use-live-rates';
 import type { FlightOffer } from '@/shared/types';
@@ -171,10 +175,11 @@ export function FlightSearchClient() {
 
     const bundleHotelId = sp.get('bundleHotelId');
 
-    /** This search, as its URL has it — without the note below, which is about how they got here. */
+    /** This search, as its URL has it — without the note below, which is about how they got here, or the outbound picked from it. */
     const searchQuery = useMemo(() => {
         const q = new URLSearchParams(sp.toString());
         q.delete(FARE_GONE_PARAM);
+        q.delete(OUTBOUND_PARAM);
         return q.toString();
     }, [sp]);
     /**
@@ -189,22 +194,38 @@ export function FlightSearchClient() {
     const [retryKey, setRetryKey] = useState(0);
     const abortRef = useRef<AbortController | null>(null);
     // Filter state
-    const [filters, setFilters] = useState<FlightFilterState>(DEFAULT_FLIGHT_FILTERS);
+    const [mainFilters, setMainFilters] = useState<FlightFilterState>(DEFAULT_FLIGHT_FILTERS);
+    /** The return's own: a time or an airline picked for the way out means nothing on the way back. */
+    const [returnFilters, setReturnFilters] = useState<FlightFilterState>(DEFAULT_FLIGHT_FILTERS);
     const [filtersCollapsed, setFiltersCollapsed] = useState(false);
     const sidebar = useStickyTop(SIDEBAR_TOP, SIDEBAR_FOOT_GAP);
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
     // allOffers holds the unfiltered list (used to populate the filter panel)
     const [allOffers, setAllOffers] = useState<FlightOffer[]>([]);
 
-    const handleFilterChange = (partial: Partial<FlightFilterState>) => {
-        setFilters((prev) => ({ ...prev, ...partial }));
-    };
-    const resetFilters = () => setFilters(DEFAULT_FLIGHT_FILTERS);
-
     // Client-side filtering — v1's rules, in `lib/filter-offers.ts`.
     // Memoised so the empty-state array keeps its identity across renders —
     // otherwise it invalidates the `filteredOffers` memo below on every render.
     const rawOffers = useMemo(() => (state.status === 'success' ? state.offers : []), [state]);
+
+    // A round trip is chosen a flight at a time: the outbound, then a return sold with it. An
+    // outbound this search no longer sells (an old link, a fare that went) asks for one again.
+    const tripOffers = allOffers.length > 0 ? allOffers : rawOffers;
+    const chosenOutbound = sp.get(OUTBOUND_PARAM);
+    const { leg, legOffers } = useMemo<{ leg: FlightLeg | null; legOffers: FlightOffer[] }>(() => {
+        if (tripOffers.length === 0 || !tripOffers.every(isRoundTripOffer)) return { leg: null, legOffers: tripOffers };
+        const sold = chosenOutbound ? tripOffers.filter((o) => outboundKey(o) === chosenOutbound) : [];
+        return sold.length > 0
+            ? { leg: 'return', legOffers: sold.map((o) => offerLeg(o, 'return')) }
+            : { leg: 'outbound', legOffers: tripOffers.map((o) => offerLeg(o, 'outbound')) };
+    }, [tripOffers, chosenOutbound]);
+
+    const filters = leg === 'return' ? returnFilters : mainFilters;
+    const setFilters = leg === 'return' ? setReturnFilters : setMainFilters;
+    const handleFilterChange = (partial: Partial<FlightFilterState>) => {
+        setFilters((prev) => ({ ...prev, ...partial }));
+    };
+    const resetFilters = () => setFilters(DEFAULT_FLIGHT_FILTERS);
 
     /**
      * Fares as the cards print them: in the currency picked in the top bar, once the rates
@@ -222,12 +243,17 @@ export function FlightSearchClient() {
     // A range typed in one currency means nothing in another: when the cards change currency
     // — the selector, or the rates landing — the price filter starts over in the new one.
     useEffect(() => {
-        setFilters((prev) => (prev.priceRange ? { ...prev, priceRange: null } : prev));
+        for (const set of [setMainFilters, setReturnFilters]) {
+            set((prev) => (prev.priceRange ? { ...prev, priceRange: null } : prev));
+        }
     }, [shownCurrency]);
 
     const filteredOffers = useMemo(
-        () => applyFlightFilters(allOffers.length > 0 ? allOffers : rawOffers, filters, shownPrice),
-        [allOffers, rawOffers, filters, shownPrice],
+        () => {
+            const matched = applyFlightFilters(legOffers, filters, shownPrice);
+            return leg === 'outbound' ? cheapestPerOutbound(matched) : matched;
+        },
+        [legOffers, leg, filters, shownPrice],
     );
     // The cheapest and the fastest of what the filters leave, in the currency the cards print.
     const highlights = useMemo(() => offerHighlights(filteredOffers, shownPrice), [filteredOffers, shownPrice]);
@@ -302,6 +328,36 @@ export function FlightSearchClient() {
         // over, and the layout's footer was all a phone showed until checkout arrived.
         router.push(`/checkout?${qs.toString()}`);
     }, [router, params.adults, params.children, params.infants, bundleHotelId, checkoutCurrency, userCurrency, searchQuery]);
+
+    /** To the returns sold with an outbound, or (null) back to the outbounds. A history entry, not a new search. */
+    const goToOutbound = (key: string | null) => {
+        const q = new URLSearchParams(searchQuery);
+        if (key) q.set(OUTBOUND_PARAM, key);
+        window.history.pushState(null, '', `?${q.toString()}`);
+    };
+
+    const handlePick = (picked: FlightOffer) => {
+        if (leg === 'outbound') {
+            // What was asked of the whole trip still stands; the rest was about the outbound.
+            const { sortBy, refundableOnly, priceRange, selectedProviders } = mainFilters;
+            setReturnFilters({ ...DEFAULT_FLIGHT_FILTERS, sortBy, refundableOnly, priceRange, selectedProviders });
+            goToOutbound(outboundKey(picked));
+            return;
+        }
+        // The card shows one flight; the fare checked and booked is the whole offer.
+        void handleSelect(tripOffers.find((o) => o.offerId === picked.offerId) ?? picked);
+    };
+
+    // A new step starts at its top, and says what it asks for.
+    const stepRef = useRef<HTMLHeadingElement>(null);
+    const lastLeg = useRef<FlightLeg | null>(null);
+    useEffect(() => {
+        const moved = leg !== null && lastLeg.current !== null && lastLeg.current !== leg;
+        if (leg !== null) lastLeg.current = leg;
+        if (!moved) return;
+        window.scrollTo({ top: 0 });
+        stepRef.current?.focus({ preventScroll: true });
+    }, [leg]);
 
     // ─── Search effect ─────────────────────────────────────────────────────────
     useEffect(() => {
@@ -417,15 +473,19 @@ export function FlightSearchClient() {
         });
         if (merged.returnDate) qs.set('return', merged.returnDate);
         if (bundleHotelId) qs.set('bundleHotelId', bundleHotelId);
-        setFilters(DEFAULT_FLIGHT_FILTERS);
+        setMainFilters(DEFAULT_FLIGHT_FILTERS);
+        setReturnFilters(DEFAULT_FLIGHT_FILTERS);
         router.push(`/flights/search?${qs.toString()}`);
     };
+
+    // The panel counts what the list shows: flights, not the fares each is sold at.
+    const panelOffers = useMemo(() => (leg === 'outbound' ? outboundsForPanel(legOffers) : legOffers), [leg, legOffers]);
 
     const panelProps = {
         filters,
         onChange: handleFilterChange,
         onReset: resetFilters,
-        allOffers: allOffers.length > 0 ? allOffers : rawOffers,
+        allOffers: panelOffers,
         convert: shownPrice,
         priceCurrency: shownCurrency,
     };
@@ -470,7 +530,8 @@ export function FlightSearchClient() {
     );
 
     // "Seoul (ICN)" from the search bar reads as "Seoul" in "Flights to …"; a bare code stays a code.
-    const destinationCity = params.destination.replace(/\s*\([A-Z]{3}\)\s*$/, '') || params.destination;
+    const headingTo = leg === 'return' ? params.origin : params.destination;
+    const destinationCity = headingTo.replace(/\s*\([A-Z]{3}\)\s*$/, '') || headingTo;
 
     /**
      * The same search for the "Recommended Referrals" section: the route this search resolved, its
@@ -686,6 +747,22 @@ export function FlightSearchClient() {
                                     </div>
                                 )}
 
+                                {leg === 'return' && (
+                                    <ChosenOutbound
+                                        offer={offerLeg(tripOffers.find((o) => outboundKey(o) === chosenOutbound)!, 'outbound')}
+                                        onChange={() => goToOutbound(null)}
+                                    />
+                                )}
+                                {leg && (
+                                    <h2 ref={stepRef} tabIndex={-1} className="mb-3 text-[15px] font-semibold text-slate-900 outline-none md:text-lg dark:text-slate-50">
+                                        <span className="font-normal text-slate-500 dark:text-white/55">
+                                            {tAll('flights.roundTrip.step', { step: leg === 'outbound' ? 1 : 2 })}
+                                        </span>
+                                        {' · '}
+                                        {tAll(leg === 'outbound' ? 'flights.roundTrip.chooseOutbound' : 'flights.roundTrip.chooseReturn')}
+                                    </h2>
+                                )}
+
                                 {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
                                         <h3 className="font-medium text-slate-900 dark:text-white">{tAll('flights.results.noMatch')}</h3>
@@ -702,11 +779,13 @@ export function FlightSearchClient() {
                                     <FlightResults
                                         offers={filteredOffers}
                                         loading={isLoading}
-                                        onSelect={handleSelect}
+                                        onSelect={handlePick}
+                                        leg={leg}
                                         checkingOfferId={revalidating}
                                         highlights={highlights}
                                         skeletonCount={8}
-                                        loungeRoute={loungeRoute}
+                                        // The lounges are those of the trip's first airport.
+                                        loungeRoute={leg === 'return' ? null : loungeRoute}
                                         loungesSearch={searchQuery}
                                     />
                                 )}

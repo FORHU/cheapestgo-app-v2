@@ -1,4 +1,5 @@
 import type { FlightOffer } from '@/shared/types';
+import { groupSegmentsBySlice } from './flight-utils';
 
 /**
  * The query string a chosen flight goes to checkout with.
@@ -30,8 +31,10 @@ export function flightCheckoutQuery(
 ): URLSearchParams {
     const qs = new URLSearchParams();
     qs.set('offerId', offer.offerId);
-    const first = offer.segments?.[0];
-    const last  = offer.segments?.[offer.segments.length - 1];
+    // The outbound's two ends: a round trip's last flight lands back where it began, MNL → MNL.
+    const outbound = groupSegmentsBySlice(offer.segments ?? [])[0]?.segments ?? [];
+    const first = outbound[0];
+    const last  = outbound[outbound.length - 1];
     qs.set('totalAmount', String(offer.price?.total ?? 0));
     const fareCurrency = offer.price?.currency ?? 'USD';
     qs.set('currency', displayCurrency || fareCurrency);
