@@ -8,6 +8,7 @@ import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/lib/cn';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { fetchTeeTimeQuote, fetchTeeTimes } from '@/features/golf/api/golf.api';
+import { AskTeeTimesButton } from '@/features/golf/components/ask-tee-times-button';
 import { eachDay } from '@/features/golf/lib/calendar';
 import { clockTime, money } from '@/features/golf/lib/format';
 import type { GolfCourse, TeeTimeDay, TeeTimeOffer, TeeTimeQuote } from '@/features/golf/types';
@@ -83,7 +84,12 @@ function SideScroller({ children, focusKey, prevLabel, nextLabel }: {
  * and time live in the address, so a link can be shared and a visitor sent to sign in comes back to
  * the same choice.
  */
-export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; initial?: TeeTimeSelection }) {
+export function TeeTimePicker({ course, initial = {}, onSelection }: {
+    course: GolfCourse;
+    initial?: TeeTimeSelection;
+    /** Told the day on show and the party, so the page can offer the rest of the trip around them. */
+    onSelection?: (s: { date?: string; players: number }) => void;
+}) {
     const t = useTranslations('golf');
     const locale = useLocale();
     const router = useRouter();
@@ -102,6 +108,8 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
     const answeredDate = useRef<string | undefined>(initial.date);
     // What the day strip spans. Kept across reloads of the times, so it does not blink away while they load.
     const [range, setRange] = useState<{ first: string; last: string } | null>(null);
+    // Which of those days have tee times, kept the same way; null when api-v2 does not say.
+    const [openDates, setOpenDates] = useState<string[] | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -112,6 +120,7 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                 answeredDate.current = day.date;
                 setState({ status: 'ready', day });
                 setRange({ first: day.firstDate, last: day.lastDate });
+                setOpenDates(day.openDates ?? null);
                 // A picked time that is no longer listed (taken, or another day), or too small for
                 // this party, is let go.
                 setPicked((id) => {
@@ -125,6 +134,10 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
 
     const day = state.status === 'ready' ? state.day : null;
     const shownDate = day?.date ?? date;
+
+    useEffect(() => {
+        onSelection?.({ date: shownDate, players });
+    }, [shownDate, players, onSelection]);
 
     // The address follows the choice, once there is a day to name.
     useEffect(() => {
@@ -164,6 +177,17 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
             : t('teeTimes.priceOnRequest');
 
     const days = useMemo(() => (range ? eachDay(range.first, range.last) : []), [range]);
+    const isOpen = (d: string) => !openDates || openDates.includes(d);
+    /** No tee times anywhere in the course's window: nothing to pick, only to ask for. */
+    const noneAtAll = openDates !== null && openDates.length === 0;
+    /** The next day after the one on show that has tee times, to offer when this one has none. */
+    const nextOpen = shownDate ? openDates?.find((d) => d > shownDate) : undefined;
+    /** What the support chat opens with when a visitor asks for a tee time none of the listed ones fit. */
+    const requestDraft = t('teeTimes.requestDraft', {
+        course: course.name,
+        date:   shownDate ? formats.full.format(utcDate(shownDate)) : t('teeTimes.anyDay'),
+        count:  players,
+    });
     const pickedOffer = day?.teeTimes.find((tt) => tt.id === picked);
     const hasTimes = !!day && day.teeTimes.length > 0;
     // The lines above the times stay up while they reload, so the row under them does not jump.
@@ -192,16 +216,21 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                     <SideScroller focusKey={shownDate} prevLabel={t('teeTimes.earlierDays')} nextLabel={t('teeTimes.laterDays')}>
                         {days.map((d) => {
                             const chosen = d === shownDate;
+                            // A day with no tee times is shown, so the week keeps its shape, but cannot be
+                            // picked; the one on show stays as it is even when it has none.
+                            const closed = !chosen && !isOpen(d);
                             return (
                                 <button
                                     key={d}
                                     data-key={d}
                                     type="button"
                                     aria-pressed={chosen}
-                                    aria-label={formats.full.format(utcDate(d))}
+                                    aria-label={closed ? `${formats.full.format(utcDate(d))}, ${t('teeTimes.noTimesThatDay')}` : formats.full.format(utcDate(d))}
+                                    disabled={closed}
                                     onClick={() => { setDate(d); setPicked(undefined); }}
                                     className={cn(
                                         'flex w-16 shrink-0 cursor-pointer snap-start flex-col items-center rounded-xl border py-2 transition-colors',
+                                        'disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-40',
                                         chosen ? CHOSEN : IDLE,
                                     )}
                                 >
@@ -252,7 +281,29 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                 )}
 
                 {day && day.teeTimes.length === 0 && (
-                    <p className="py-6 text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.none')}</p>
+                    <div className="flex flex-col gap-4 py-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="space-y-3">
+                            <p className="text-sm text-slate-600 dark:text-slate-300">
+                                {noneAtAll ? t('teeTimes.noneListed') : t('teeTimes.none')}
+                            </p>
+                            {nextOpen && (
+                                <button
+                                    type="button"
+                                    onClick={() => { setDate(nextOpen); setPicked(undefined); }}
+                                    className={cn('inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold', IDLE)}
+                                >
+                                    {t('teeTimes.nextOpen', { date: formats.short.format(utcDate(nextOpen)) })}
+                                    <ArrowRight size={15} aria-hidden />
+                                </button>
+                            )}
+                        </div>
+                        {/* Nothing listed to fit: the team can still ask the course, as it does for a course
+                            with no tee times online. The chat opens with the course, day and party filled in. */}
+                        <div className="w-full sm:w-80">
+                            <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-200">{t('teeTimes.requestLead')}</p>
+                            <AskTeeTimesButton draft={requestDraft} label={t('teeTimes.request')} />
+                        </div>
+                    </div>
                 )}
 
                 {day && day.teeTimes.length > 0 && (

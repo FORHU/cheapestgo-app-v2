@@ -2452,7 +2452,11 @@
       "oneWayNote": "Just the flight there",
       "roundTripNote": "There and back, with a return date",
       "pickBothDates": "Pick your departure and return dates.",
-      "pickReturnDate": "pick your return date"
+      "pickReturnDate": "pick your return date",
+      "course": "Course",
+      "askCourse": "Where do you want to play?",
+      "nextPlayers": "Next: players",
+      "searchTeeTimes": "Find tee times"
     },
     "lounges": {
       "lead": "Lounges",
@@ -3341,6 +3345,13 @@
       "chargedAfter": "Your card is only charged once the course confirms.",
       "total": "Total",
       "justGone": "That time has just gone. Please pick another.",
+      "noneListed": "No tee times are listed at this course right now.",
+      "noTimesThatDay": "no tee times",
+      "nextOpen": "Next tee times: {date}",
+      "requestLead": "Want another day or time? Our team can ask the course for you.",
+      "request": "Request a tee time",
+      "requestDraft": "Hi! I'd like to play {course} on {date} for {count, plural, one {# player} other {# players}}. Can you find me a tee time?",
+      "anyDay": "any day that suits",
       "book": "Book"
     },
     "count": "{count, plural, one {# course} other {# courses}}",
@@ -3443,6 +3454,47 @@
       "cancelling": "Cancelling…",
       "cancelFailed": "We couldn’t cancel this just now, and nothing has changed. Please try again.",
       "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement."
+    },
+    "photosTitle": "Photos",
+    "photoAlt": "{name}, photo {n}",
+    "openMap": "Open in Google Maps",
+    "glance": {
+      "perPlayer": "A guide per player; tee times show the exact price.",
+      "freeCancelDays": "Free cancellation up to {count, plural, one {# day} other {# days}} before",
+      "freeCancelHours": "Free cancellation up to {count, plural, one {# hour} other {# hours}} before",
+      "freeCancelLine": "Cancel online before then for a full refund.",
+      "window": "Tee times up to {count} days ahead",
+      "windowLine": "Pick a day, then a time for your group.",
+      "charged": "Charged only once the course confirms",
+      "chargedLine": "Within 48 hours at most. If it can't take you, the hold is released."
+    },
+    "goodToKnow": {
+      "title": "Good to know",
+      "arrive": "Arrive about 30 minutes before your tee time to check in and warm up.",
+      "dress": "Most courses ask for a collared shirt and golf shoes, and no denim. Check with the course if you're unsure.",
+      "extras": "Caddies, carts and club hire can be added when you book, where the course offers them.",
+      "reference": "Bring your booking reference. The course has the lead player's name on its sheet."
+    },
+    "faq": {
+      "title": "Questions before you book",
+      "chargedQ": "When is my card charged?",
+      "chargedA": "Your card is authorised when you book, and charged only once the course confirms your tee time, within 48 hours at most. If the course can't take you, the hold is released and you're not charged.",
+      "cancelQ": "Can I cancel?",
+      "cancelA": "Yes, free of charge up to {hours, plural, one {# hour} other {# hours}} before your tee time, from your booking's page. After that, talk to us in the support chat.",
+      "cancelNoneA": "Talk to us in the support chat and we'll ask the course for you.",
+      "groupQ": "Can more than four of us play?",
+      "groupA": "A tee time takes up to four players. For a bigger group, book two tee times one after the other, or ask our team in the support chat.",
+      "changeQ": "Can I change the day or time?",
+      "changeA": "Cancel while it's still free and book the new time, or ask our team in the support chat to change it for you."
+    },
+    "trip": {
+      "title": "Make it a golf trip",
+      "hotel": "Stay near {city}",
+      "hotelDates": "{dates}, the night before and after your round",
+      "hotelLine": "Hotels close to the course",
+      "flight": "Fly to {airport}",
+      "flightDates": "From {origin}, {dates}",
+      "flightLine": "From {origin}"
     }
   },
   "oauth": {

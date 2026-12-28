@@ -2452,7 +2452,11 @@
       "oneWayNote": "仅去程航班",
       "roundTripNote": "往返，含返程日期",
       "pickBothDates": "请选择出发和返程日期。",
-      "pickReturnDate": "请选择返程日期"
+      "pickReturnDate": "请选择返程日期",
+      "course": "球场",
+      "askCourse": "您想在哪里打球？",
+      "nextPlayers": "下一步：人数",
+      "searchTeeTimes": "查找开球时间"
     },
     "lounges": {
       "lead": "贵宾室",
@@ -3341,6 +3345,13 @@
       "chargedAfter": "球场确认后才会从您的银行卡扣款。",
       "total": "合计",
       "justGone": "该时间刚刚被订走，请选择其他时间。",
+      "noneListed": "该球场目前没有可预订的开球时间。",
+      "noTimesThatDay": "无开球时间",
+      "nextOpen": "下一个开球时间：{date}",
+      "requestLead": "想要其他日期或时间？我们的团队可以替您联系球场。",
+      "request": "申请开球时间",
+      "requestDraft": "您好！我想在{date}于{course}打球，共{count}人。能帮我找一个开球时间吗？",
+      "anyDay": "任意合适的日期",
       "book": "预订"
     },
     "count": "{count} 个球场",
@@ -3443,6 +3454,47 @@
       "cancelling": "正在取消…",
       "cancelFailed": "暂时无法取消，预订没有任何变化。请重试。",
       "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。"
+    },
+    "photosTitle": "照片",
+    "photoAlt": "{name}，照片 {n}",
+    "openMap": "在 Google 地图中打开",
+    "glance": {
+      "perPlayer": "每人参考价，准确价格以开球时间为准。",
+      "freeCancelDays": "提前 {count} 天可免费取消",
+      "freeCancelHours": "提前 {count} 小时可免费取消",
+      "freeCancelLine": "在此之前在线取消可全额退款。",
+      "window": "可预订最多 {count} 天后的开球时间",
+      "windowLine": "先选日期，再为您的团队选时间。",
+      "charged": "球场确认后才扣款",
+      "chargedLine": "最迟 48 小时内确认。如无法安排，预授权将被释放。"
+    },
+    "goodToKnow": {
+      "title": "注意事项",
+      "arrive": "请在开球前约 30 分钟到达，办理登记并热身。",
+      "dress": "大多数球场要求穿有领上衣和高尔夫球鞋，不可穿牛仔裤。如不确定，请向球场确认。",
+      "extras": "如球场提供，可在预订时加选球童、球车和球杆租赁。",
+      "reference": "请携带预订编号。球场名单上登记的是主要球员的姓名。"
+    },
+    "faq": {
+      "title": "预订前常见问题",
+      "chargedQ": "什么时候扣款？",
+      "chargedA": "预订时会预授权您的银行卡，球场确认开球时间后才会扣款，最迟 48 小时内确认。如球场无法安排，预授权将被释放，不会扣款。",
+      "cancelQ": "可以取消吗？",
+      "cancelA": "可以，开球前 {hours} 小时内都可在预订页面免费取消。之后请通过客服聊天联系我们。",
+      "cancelNoneA": "请通过客服聊天联系我们，我们会替您询问球场。",
+      "groupQ": "超过四人可以一起打吗？",
+      "groupA": "一个开球时间最多四人。人数更多时，可预订前后相连的两个开球时间，或通过客服聊天联系我们。",
+      "changeQ": "可以更改日期或时间吗？",
+      "changeA": "可在免费取消期内取消并重新预订，或通过客服聊天请我们帮您更改。"
+    },
+    "trip": {
+      "title": "安排一次高尔夫之旅",
+      "hotel": "住在{city}附近",
+      "hotelDates": "{dates}，打球前一晚和后一天",
+      "hotelLine": "球场附近的酒店",
+      "flight": "飞往{airport}",
+      "flightDates": "从{origin}出发，{dates}",
+      "flightLine": "从{origin}出发"
     }
   },
   "oauth": {

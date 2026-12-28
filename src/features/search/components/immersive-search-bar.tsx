@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import React, { useState, useCallback } from 'react';
 import { BRAND } from '@/shared/lib/palette';
-import { GolfSentence } from '@/features/golf/components/golf-sentence';
 import type { GolfCourse } from '@/features/golf/types';
 import { LoungeSentence } from '@/features/referrals/components/lounge-sentence';
 import { StepSearch, type StayPick } from './step-search';
@@ -31,31 +30,24 @@ function modes(): Mode[] {
 /**
  * The landing search: a row of tabs, and under them the search for the tab that is on.
  *
- * Stays and Flights ask one question at a time (`step-search.tsx`), where they used to be a
- * fill-in-the-blank sentence. Golf and Lounges are sentences (`golf-sentence.tsx`,
- * `lounge-sentence.tsx`), built from the pieces in `prose-parts.tsx`; the keyframes and rules those
- * pieces use are declared here, once, for whichever sentence is on show.
+ * Stays, Flights and Golf ask one question at a time (`step-search.tsx`), where they used to be a
+ * fill-in-the-blank sentence. Lounges is still a sentence (`lounge-sentence.tsx`), built from the
+ * pieces in `prose-parts.tsx`; the keyframes and rules those pieces use are declared here, once.
  */
 export function ImmersiveSearchBar({
     defaultMode = 'stays',
     onModeSelect,
     stayPicks,
     golfCourses,
-    coursePick,
-    onCourseChange,
 }: {
     /** The cities Stays offers as picture tiles before anything is typed. */
     stayPicks?: StayPick[];
     /**
-     * Golf's courses, for its sentence: `null` while loading, `[]` for none. Left out, the golf
-     * sentence asks for them itself — the case for a bar switched to Golf in place, which nobody
+     * Golf's courses, for its first step: `null` while loading, `[]` for none. Left out, the golf
+     * search asks for them itself — the case for a bar switched to Golf in place, which nobody
      * handed a catalogue.
      */
     golfCourses?: GolfCourse[] | null;
-    /** A course chosen outside the bar — the landing page's course pills. */
-    coursePick?: { slug: string } | null;
-    /** Told which course the golf sentence holds, so the pill for it can light. */
-    onCourseChange?: (slug: string | null) => void;
     /**
      * When given, picking another tab calls this instead of switching in place. The landing
      * Journey uses it to slide its panel to that tab's face, whose own bar opens on that mode.
@@ -171,13 +163,16 @@ export function ImmersiveSearchBar({
                             ))}
                         </div>
 
-                        {mode === 'golf' ? (
-                            <GolfSentence courses={golfCourses} coursePick={coursePick} onCourseChange={onCourseChange} />
-                        ) : mode === 'lounges' ? (
+                        {mode === 'lounges' ? (
                             <LoungeSentence />
                         ) : (
                             // Keyed by mode: a tab switched in place starts its own search afresh.
-                            <StepSearch key={mode} mode={mode} picks={mode === 'stays' ? stayPicks : undefined} />
+                            <StepSearch
+                                key={mode}
+                                mode={mode}
+                                picks={mode === 'stays' ? stayPicks : undefined}
+                                courses={mode === 'golf' ? golfCourses : undefined}
+                            />
                         )}
                     </div>
                 </div>

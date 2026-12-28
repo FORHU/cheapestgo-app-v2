@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Flag, MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -13,6 +13,8 @@ import { useUserCurrency } from '@/shared/stores/search.store';
 import { fetchGolfCourse } from '@/features/golf/api/golf.api';
 import { AskTeeTimesButton } from '@/features/golf/components/ask-tee-times-button';
 import { CourseColumn, CourseHero, Reveal } from '@/features/golf/components/course-hero';
+import { CourseAtAGlance, CourseFaq, CourseGoodToKnow, CourseMapLink, CoursePhotos } from '@/features/golf/components/course-details';
+import { GolfTripExtras } from '@/features/golf/components/golf-trip-extras';
 import { TeeTimePicker, type TeeTimeSelection } from '@/features/golf/components/tee-time-picker';
 import type { GolfCourse } from '@/features/golf/types';
 
@@ -27,7 +29,9 @@ const CHIP = 'rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-slate
 /**
  * `/golf/[slug]`: one course, its facts and photos, and the way to ask about playing it — in the
  * property page's design: the photographs full-bleed with the name over them, then the page's column
- * on the flat ground, its sections rising in as they are reached, closing on the band that books a tee time.
+ * on the flat ground, its sections rising in as they are reached. The facts and the band that books a
+ * tee time come first, with a hotel and flights for the trip beside it; then the course, its photos,
+ * what to know, the way there and the questions asked before booking (`course-details.tsx`).
  *
  * Fetched in the viewer's Display Currency and again when that changes. An unknown or draft slug is
  * already a 404 from the server page; `missing` here covers a course unpublished while the page was open.
@@ -41,6 +45,9 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
     const currency = useUserCurrency();
     const [state, setState] = useState<State>(initialCourse ? { status: 'ready', course: initialCourse } : { status: 'loading' });
     const [attempt, setAttempt] = useState(0);
+    // The day and party the tee-time band is on, for the hotel and flight offered beside it.
+    const [trip, setTrip] = useState<{ date?: string; players: number }>({ date: initial?.date, players: initial?.players ?? 2 });
+    const onSelection = useCallback((s: { date?: string; players: number }) => setTrip(s), []);
 
     useEffect(() => {
         if (initialCourse?.currency === currency && attempt === 0) {
@@ -107,6 +114,29 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
                         </ul>
                     </Reveal>
 
+                    {/* What a round costs and how booking works, before the tee times. */}
+                    <Reveal><CourseAtAGlance course={c} /></Reveal>
+
+                    {/* The booking band near the top, where a golfer who came to book finds it. With tee
+                        times it shows real prices, so the "from" guide stays in the facts above. */}
+                    <div id="tee-times" className="scroll-mt-24 space-y-6">
+                        {c.bookable ? (
+                            <TeeTimePicker course={c} initial={initial} onSelection={onSelection} />
+                        ) : (
+                            <aside className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6 dark:bg-slate-900">
+                                {c.greenFeeFrom != null && (
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('fromLabel')}</p>
+                                        <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{formatCurrency(c.greenFeeFrom, c.currency)}</p>
+                                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('guidePrice')}</p>
+                                    </div>
+                                )}
+                                <div className="w-full sm:w-80"><AskTeeTimesButton /></div>
+                            </aside>
+                        )}
+                        <GolfTripExtras city={c.city} country={c.country} date={trip.date} players={trip.players} />
+                    </div>
+
                     {c.amenities.length > 0 && (
                         <Reveal>
                             <h2 className={`${SECTION_HEADING} mb-5 text-slate-900 dark:text-slate-50`}>{t('amenitiesTitle')}</h2>
@@ -125,32 +155,21 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
                         </Reveal>
                     )}
 
+                    <Reveal><CoursePhotos course={c} /></Reveal>
+
+                    <Reveal><CourseGoodToKnow /></Reveal>
+
                     {c.address && (
                         <Reveal>
                             <h2 className="mb-1.5 text-xs font-semibold tracking-[0.14em] text-slate-500 uppercase dark:text-slate-400">{t('addressTitle')}</h2>
                             <p className="flex items-start gap-1.5 text-base text-slate-700 dark:text-slate-300">
                                 <MapPin size={16} className="mt-1 shrink-0 text-blue-500" aria-hidden /> {c.address}
                             </p>
+                            <CourseMapLink course={c} />
                         </Reveal>
                     )}
-                </div>
 
-                {/* With tee times the band shows real prices, so the "from" guide would only repeat it. */}
-                <div className="mt-12">
-                    {c.bookable ? (
-                        <TeeTimePicker course={c} initial={initial} />
-                    ) : (
-                        <aside className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6 dark:bg-slate-900">
-                            {c.greenFeeFrom != null && (
-                                <div>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">{t('fromLabel')}</p>
-                                    <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{formatCurrency(c.greenFeeFrom, c.currency)}</p>
-                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('guidePrice')}</p>
-                                </div>
-                            )}
-                            <div className="w-full sm:w-80"><AskTeeTimesButton /></div>
-                        </aside>
-                    )}
+                    <Reveal><CourseFaq course={c} /></Reveal>
                 </div>
             </CourseColumn>
         </div>

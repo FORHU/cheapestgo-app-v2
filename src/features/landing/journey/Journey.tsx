@@ -6,10 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { BRAND } from '@/shared/lib/palette';
 import { ImmersiveSearchBar } from '@/features/search/components/immersive-search-bar';
 import type { StayPick } from '@/features/search/components/step-search';
-import { formatCurrency } from '@/shared/lib/format';
 import { isGolfFace } from '@/features/golf/lib/last-search';
 import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
-import type { GolfCourse } from '@/features/golf/types';
 import {
     HERO_FADE_END,
     JOURNEY_STOPS,
@@ -467,113 +465,14 @@ function StaysSurface({
 }
 
 /**
- * The golf search with the course pills under it — Stays' arrangement, for golf. The catalogue is
- * asked for here, once, and handed to both, so the pills and the sentence's dropdown are the same
- * list; it is asked for only when the Golf face is first shown, since this mounts with it.
+ * The golf search, asked as Stays and Flights are: one question at a time, its first offering courses
+ * as picture tiles (`golf-course-step.tsx`), as Stays offers cities. The catalogue is asked for here,
+ * once, when the Golf face is first shown, since this mounts with it.
  */
 function GolfSurface({ onModeSelect }: { onModeSelect?: (mode: SearchMode) => void }) {
     const courses = useGolfCourses();
-    // A fresh object per click, so picking the same pill again still reaches the bar.
-    const [pick, setPick] = useState<{ slug: string } | null>(null);
-    const [chosen, setChosen] = useState<string | null>(null);
-    return (
-        // A flex gap, sized as StaysSurface's is and for the same reasons.
-        <div className="flex flex-col gap-4 min-[641px]:gap-0">
-            <ImmersiveSearchBar
-                defaultMode="golf"
-                onModeSelect={onModeSelect}
-                golfCourses={courses}
-                coursePick={pick}
-                onCourseChange={setChosen}
-            />
-            <CourseStrip courses={courses} chosen={chosen} onPick={slug => setPick({ slug })} />
-        </div>
-    );
+    return <ImmersiveSearchBar defaultMode="golf" onModeSelect={onModeSelect} golfCourses={courses} />;
 }
-
-/** How many courses the strip under the golf search names, and how many of those a phone shows. */
-const STRIP_COURSES = 4;
-const PHONE_COURSES = 2;
-
-/**
- * A few courses under the golf search, with what they cost to play.
- * Picking one fills the sentence's course, and the lit pill is always the course GO will open.
- *
- * The fee is api-v2's, already in the currency picked in the header and only a guide: it is not
- * converted here, because golf never converts in the browser. Nothing is
- * drawn when there are no courses — the sentence's own dropdown says so, once.
- */
-function CourseStrip({
-    courses,
-    chosen,
-    onPick,
-}: {
-    courses: GolfCourse[] | null;
-    chosen: string | null;
-    onPick: (slug: string) => void;
-}) {
-    const tAll = useTranslations();
-    const glass = { background: BRAND.glass, border: `1px solid ${BRAND.glassBorder}` };
-
-    if (courses === null) {
-        return (
-            <div className={STRIP} aria-hidden>
-                {Array.from({ length: STRIP_COURSES }, (_, i) => (
-                    <span key={i} className={`${STRIP_PILL} h-11 animate-pulse sm:h-10 ${i >= PHONE_COURSES ? 'max-sm:hidden' : ''}`} style={glass} />
-                ))}
-            </div>
-        );
-    }
-    if (courses.length === 0) return null;
-
-    return (
-        <div className={STRIP}>
-            {courses.slice(0, STRIP_COURSES).map((c, i) => {
-                const isChosen = chosen === c.slug;
-                return (
-                    <button
-                        key={c.id}
-                        type="button"
-                        aria-pressed={isChosen}
-                        onClick={() => onPick(c.slug)}
-                        // A phone names two; the rest are a tap away in the sentence's own list.
-                        className={`${STRIP_PILL} ${i >= PHONE_COURSES ? 'max-sm:hidden' : ''} cursor-pointer transition-[filter,transform] duration-150 hover:brightness-125 active:scale-95`}
-                        style={{
-                            background: isChosen ? BRAND.primaryWash : BRAND.glass,
-                            border: `1px solid ${isChosen ? BRAND.accent : BRAND.glassBorder}`,
-                        }}
-                    >
-                        <span className="truncate text-sm font-medium text-white">{c.name}</span>
-                        {c.greenFeeFrom != null && (
-                            <span className="truncate text-[11px] text-white/55 sm:ml-2 sm:text-xs">
-                                {tAll('landing.journey.strip.from', { price: formatCurrency(c.greenFeeFrom, c.currency) })}
-                            </span>
-                        )}
-                    </button>
-                );
-            })}
-            {/* The grid's whole second row on a phone, under the two courses. */}
-            <Link
-                href="/golf"
-                className={`${STRIP_PILL} col-span-2 items-center text-center text-sm font-medium text-white/80 transition-[filter] duration-150 hover:brightness-125`}
-                style={glass}
-            >
-                {tAll('search.golf.allCourses')}
-            </Link>
-        </div>
-    );
-}
-
-/**
- * The pills under the stays and golf searches. On a phone they are a two-column grid, each pill a
- * cell with its price under its name: as one-line capsules they ran one or two to a row, four rows
- * deep, down under the bottom bar. From `sm` up they are the capsules in a wrapping row they were.
- * `min-h-11` keeps a phone's pill a full 44px target even with no price under the name.
- */
-const STRIP = 'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap';
-const STRIP_PILL =
-    'flex min-h-11 min-w-0 flex-col justify-center rounded-2xl px-3.5 py-1.5 text-left ' +
-    'sm:block sm:min-h-0 sm:min-w-36 sm:rounded-full sm:px-7 sm:py-2.5 sm:text-center';
 
 /** How long the old wording takes to fade out before the new is put in its place, in ms. */
 const FACE_SWAP_MS = 240;

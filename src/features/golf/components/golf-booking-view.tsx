@@ -13,6 +13,7 @@ import { cn } from '@/shared/lib/cn';
 import { useSupportWidget } from '@/features/support/lib/supportWidget.store';
 import { cancelGolfBooking, fetchGolfBooking } from '@/features/golf/api/golf.api';
 import { GolfBookingSummary } from '@/features/golf/components/golf-booking-summary';
+import { GolfTripExtras } from '@/features/golf/components/golf-trip-extras';
 import { formatExtrasParam } from '@/features/golf/lib/extras';
 import { money, teeTimeLabels } from '@/features/golf/lib/format';
 import type { GolfBooking } from '@/features/golf/types';
@@ -166,6 +167,19 @@ export function GolfBookingView({ reference }: { reference: string }) {
                                     {(b.status === 'expired' || b.status === 'declined' || b.status === 'cancelled') && (
                                         <Link href={`/golf/${b.course.slug}`} className={stateActionClass}>{t('pickAnother')}</Link>
                                     )}
+
+                                    {/* Once the round is asked for, the rest of the trip: a hotel near the course
+                                        and, from abroad, flights there, around the tee time's day. */}
+                                    {(b.status === 'requested' || b.status === 'confirmed') && (
+                                        <div className="border-t border-slate-100 pt-5 dark:border-white/10">
+                                            <GolfTripExtras
+                                                city={b.course.city}
+                                                country={b.course.country}
+                                                date={courseDay(b.startsAt, b.course.timezone)}
+                                                players={b.players}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
 
                                 <GolfBookingSummary
@@ -186,6 +200,16 @@ export function GolfBookingView({ reference }: { reference: string }) {
             </main>
         </div>
     );
+}
+
+/** The tee time's day on the course's clock, "YYYY-MM-DD"; the browser's own when the course has none. */
+function courseDay(startsAt: string, timezone: string | null): string | undefined {
+    try {
+        return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', ...(timezone ? { timeZone: timezone } : {}) })
+            .format(new Date(startsAt));
+    } catch {
+        return undefined;
+    }
 }
 
 const OUTLINE = 'inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 px-5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:text-slate-200 dark:hover:border-white/30';

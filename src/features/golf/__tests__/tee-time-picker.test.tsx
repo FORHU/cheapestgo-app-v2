@@ -185,4 +185,34 @@ describe('TeeTimePicker', () => {
         await user.click(await screen.findByRole('button', { name: en.golf.retry }));
         expect(await time('7:30')).toBeInTheDocument();
     });
+
+    it('greys out the days with no tee times, and leaves the others to pick', async () => {
+        api.fetchTeeTimes.mockImplementation(async (_slug: string, opts: { date?: string; players: number }) =>
+            day({ date: opts.date ?? '2026-11-15', players: opts.players, openDates: ['2026-11-15', '2026-11-17'] }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        await time('7:30');
+        expect(screen.getByRole('button', { name: '16 November 2026, no tee times' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: '17 November 2026' })).toBeEnabled();
+    });
+
+    it('on a day with none, offers the next day that has some, and a request to the team', async () => {
+        const user = userEvent.setup();
+        api.fetchTeeTimes.mockImplementation(async (_slug: string, opts: { date?: string; players: number }) =>
+            day({ date: opts.date ?? '2026-11-15', players: opts.players, openDates: ['2026-11-20'], teeTimes: opts.date === '2026-11-20' ? day().teeTimes : [] }));
+        renderWithIntl(<TeeTimePicker course={course} initial={{ date: '2026-11-15' }} />);
+
+        expect(await screen.findByText(en.golf.teeTimes.none)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: en.golf.teeTimes.request })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Next tee times: Fri 20 Nov/ }));
+        await waitFor(() => expect(api.fetchTeeTimes).toHaveBeenLastCalledWith('wack-wack', { date: '2026-11-20', players: 2, currency: 'KRW' }));
+        expect(await time('7:30')).toBeInTheDocument();
+    });
+
+    it('says when no tee times are listed at all, and still offers the request', async () => {
+        api.fetchTeeTimes.mockResolvedValue(day({ openDates: [], teeTimes: [] }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        expect(await screen.findByText(en.golf.teeTimes.noneListed)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Next tee times/ })).toBeNull();
+        expect(screen.getByRole('button', { name: en.golf.teeTimes.request })).toBeInTheDocument();
+    });
 });

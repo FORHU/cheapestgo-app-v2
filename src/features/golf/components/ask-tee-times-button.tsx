@@ -16,7 +16,7 @@ import { useSupportWidget } from '@/features/support/lib/supportWidget.store';
  * With a `draft` (a tee time picked on the course page) it asks about that tee time: the chat opens
  * with the draft in its message box, for the customer to send.
  */
-export function AskTeeTimesButton({ draft }: { draft?: string }) {
+export function AskTeeTimesButton({ draft, label }: { draft?: string; label?: string }) {
     const t = useTranslations('golf');
     const router = useRouter();
     const user = useAuthStore((s) => s.user);
@@ -40,7 +40,7 @@ export function AskTeeTimesButton({ draft }: { draft?: string }) {
                 className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 <MessageCircle size={16} aria-hidden />
-                {draft ? t('teeTimes.askThis') : t('askTeeTimes')}
+                {label ?? (draft ? t('teeTimes.askThis') : t('askTeeTimes'))}
             </button>
             <p className="text-xs text-slate-500 dark:text-slate-400">
                 {user || checking ? t('askHint') : t('askSignIn')}

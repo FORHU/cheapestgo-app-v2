@@ -1241,3 +1241,37 @@ The results page asks for the outbound, then the return; the landing search asks
 | `flights.roundTrip.change` | Change | 변경 | 変更 | 更改 |
 | `search.steps.pickBothDates` | Pick your departure and return dates. | 가는 날과 오는 날을 선택하세요. | 出発日と復路の日付を選択してください。 | 请选择出发和返程日期。 |
 | `search.steps.pickReturnDate` | pick your return date | 오는 날을 선택하세요 | 復路の日付を選択してください | 请选择返程日期 |
+
+## Golf search, one question at a time — 2026-12-28
+
+The landing page's golf search asks which course, then which day, then how many players, as Stays
+and Flights do. Written by Claude.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `search.steps.course` | Course | 골프장 | ゴルフ場 | 球场 |
+| `search.steps.askCourse` | Where do you want to play? | 어디서 라운드하시겠어요? | どこでプレーしますか？ | 您想在哪里打球？ |
+| `search.steps.nextPlayers` | Next: players | 다음: 인원 | 次へ：人数 | 下一步：人数 |
+| `search.steps.searchTeeTimes` | Find tee times | 티타임 찾기 | ティータイムを探す | 查找开球时间 |
+
+## Golf tee times: days without times, and asking for one — 2026-12-28
+
+The course page greys out days with no tee times, offers the next day that has some, and lets a
+golfer ask the team for a tee time when none fits. Written by Claude.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `golf.teeTimes.noneListed` | No tee times are listed at this course right now. | 지금은 이 골프장에 예약 가능한 티타임이 없습니다. | 現在、このゴルフ場で予約できるティータイムはありません。 | 该球场目前没有可预订的开球时间。 |
+| `golf.teeTimes.noTimesThatDay` | no tee times | 티타임 없음 | ティータイムなし | 无开球时间 |
+| `golf.teeTimes.nextOpen` | Next tee times: {date} | 다음 티타임: {date} | 次のティータイム：{date} | 下一个开球时间：{date} |
+| `golf.teeTimes.requestLead` | Want another day or time? Our team can ask the course for you. | 다른 날짜나 시간을 원하세요? 저희 팀이 골프장에 대신 문의해 드립니다. | 別の日や時間をご希望ですか？担当チームがゴルフ場に問い合わせます。 | 想要其他日期或时间？我们的团队可以替您联系球场。 |
+| `golf.teeTimes.request` | Request a tee time | 티타임 요청하기 | ティータイムをリクエスト | 申请开球时间 |
+| `golf.teeTimes.requestDraft` | Hi! I'd like to play {course} on {date} for {count} players. Can you find me a tee time? | (see ko.json) | (see ja.json) | (see zh.json) |
+| `golf.teeTimes.anyDay` | any day that suits | 가능한 날 | 都合のよい日 | 任意合适的日期 |
+
+## Golf course page: at a glance, photos, good to know, FAQ, and the rest of the trip — 2026-12-28
+
+New sections on the course page and a hotel and flight offer beside the tee times and on the golf
+booking page. Every key under `golf.glance`, `golf.goodToKnow`, `golf.faq` and `golf.trip`, plus
+`golf.photosTitle`, `golf.photoAlt` and `golf.openMap`, in all four files. Written by Claude; the
+FAQ and "good to know" are worded with care for money and cancellation, so review those first.
