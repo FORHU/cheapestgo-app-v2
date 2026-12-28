@@ -106,26 +106,6 @@
     "shopro": {
       "continue": "Continue with SHOPRO",
       "pitch": "Sign in once with SHOPRO and use AirangGo without another password.",
-      "firstVisitTitle": "Welcome from SHOPRO",
-      "firstVisitSubtitle": "Tell us which {brand} account is yours. You only do this once.",
-      "haveAccountTitle": "I already have a {brand} account",
-      "haveAccountBody": "Sign in to it once, and we'll connect it to SHOPRO. Your trips stay where they are.",
-      "signInToLink": "Sign in to {brand}",
-      "linkSignedIn": "You're signed in as {email}. Connect this account to SHOPRO?",
-      "linkButton": "Connect to SHOPRO",
-      "or": "or",
-      "newTitle": "I'm new to {brand}",
-      "newBody": "SHOPRO doesn't share your email with us. Enter one so we can send your booking confirmations.",
-      "emailLabel": "Email",
-      "sendCode": "Send code",
-      "codeSent": "We sent a 6-digit code to {email}.",
-      "codeLabel": "Verification code",
-      "verify": "Verify and continue",
-      "useAnotherEmail": "Use a different email",
-      "nothingTitle": "Nothing is waiting",
-      "nothingSubtitle": "This page opens after signing in with SHOPRO. The sign-in may have expired.",
-      "startAgain": "Sign in with SHOPRO again",
-      "goHome": "Go to the homepage",
       "reference": "Reference: {ref}",
       "errorDenied": "SHOPRO sign-in was cancelled, so you weren't signed in.",
       "errorState": "That SHOPRO sign-in didn't start in this browser. Please try again.",
@@ -135,15 +115,17 @@
       "errorBanned": "This account can't sign in.",
       "errorStaff": "Staff accounts can't sign in with SHOPRO.",
       "errorGeneral": "Something went wrong. Please try again.",
-      "errorEmailInvalid": "Enter a valid email address.",
-      "errorCodeInvalid": "That code isn't right.",
-      "errorCodeExpired": "That code has expired. Ask for a new one.",
-      "errorTooManyAttempts": "Too many wrong codes. Ask for a new one.",
-      "errorTooManyCodes": "Too many codes were sent. Start again from SHOPRO.",
-      "errorExpired": "This sign-in has expired. Start again from SHOPRO.",
       "errorAlreadyLinked": "This account is already connected to a different SHOPRO account.",
       "errorLinkedElsewhere": "This SHOPRO account is already connected to another AirangGo account.",
-      "errorMailFailed": "We couldn't send the code. Please try again shortly."
+      "mergeTitle": "Already have an AirangGo account?",
+      "mergeBody": "Sign in to it and press Connect SHOPRO in its account settings. Trips you booked here move to that account.",
+      "mergeButton": "Sign in to my other account",
+      "connectBody": "Connect SHOPRO to this account to open AirangGo from SHOPRO's Travel button without signing in again.",
+      "connectButton": "Connect SHOPRO",
+      "connectedBody": "This account is connected to SHOPRO.",
+      "connectedNotice": "SHOPRO is now connected to this account.",
+      "mergedNotice": "SHOPRO is now connected to this account, and the trips you booked through SHOPRO have moved here.",
+      "errorConnectSignedOut": "Sign in first, then connect SHOPRO from your account settings."
     }
   },
   "checkout": {
@@ -3081,7 +3063,9 @@
       "subtitle": "Your personal account information.",
       "admin": "Admin",
       "displayName": "Display name",
-      "password": "Password"
+      "password": "Password",
+      "noEmailName": "SHOPRO member",
+      "noEmail": "No email address. You sign in with SHOPRO, and each booking asks where to send its confirmation."
     },
     "savedTrips": {
       "title": "Saved Trips",
@@ -3467,7 +3451,10 @@
       "keepBooking": "Keep my booking",
       "cancelling": "Cancelling…",
       "cancelFailed": "We couldn’t cancel this just now, and nothing has changed. Please try again.",
-      "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement."
+      "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement.",
+      "contactEmail": "Email for the confirmation",
+      "contactEmailHint": "We'll send the booking confirmation here.",
+      "contactEmailRequired": "Enter an email address for the booking confirmation."
     },
     "photosTitle": "Photos",
     "photoAlt": "{name}, photo {n}",
@@ -3533,7 +3520,8 @@
     "failed": "That could not be completed. Please try again.",
     "invalidTitle": "Nothing to approve",
     "invalidSubtitle": "This page opens during sign-in from a partner site. There is no request waiting right now.",
-    "goHome": "Go to the homepage"
+    "goHome": "Go to the homepage",
+    "signedInAsNoEmail": "your SHOPRO account"
   },
   "seoGuide": {
     "faqTitle": "Frequently asked questions",

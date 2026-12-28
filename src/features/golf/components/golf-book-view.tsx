@@ -98,6 +98,9 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
     const [choices, setChoices] = useState<GolfExtraChoice[]>(() => parseExtrasParam(extras));
     const [repricing, setRepricing] = useState(false);
     const [leadName, setLeadName] = useState('');
+    // An account made by SHOPRO sign-in has no email, so the confirmation's address is asked here.
+    const [contactEmail, setContactEmail] = useState('');
+    const needsEmail = Boolean(user) && !user?.email;
     const [nameTouched, setNameTouched] = useState(false);
     const [started, setStarted] = useState<StartedGolfBooking | null>(null);
     const [busy, setBusy] = useState(false);
@@ -165,6 +168,8 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
         if (load.status !== 'ready' || busy || repricing) return;
         const name = leadName.trim();
         if (!name) { setError(t('leadNameRequired')); return; }
+        const email = contactEmail.trim();
+        if (needsEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError(t('contactEmailRequired')); return; }
         setBusy(true);
         setError(null);
         setNotice(null);
@@ -173,6 +178,7 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
             const out = await startGolfBooking({
                 teeTimeId, players, leadName: name, currency: load.quote.currency, shownTotal: load.quote.total,
                 extras: load.quote.extras.map(({ code, quantity }) => ({ code, quantity })),
+                ...(needsEmail ? { contactEmail: email } : {}),
             });
             if (!out.clientSecret) {
                 router.replace(`/golf/bookings/${out.reference}`);
@@ -278,6 +284,21 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
                                                 />
                                                 <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t('leadNameHint')}</p>
                                             </div>
+                                            {needsEmail && (
+                                                <div>
+                                                    <label htmlFor="golf-contact-email" className="mb-1.5 block text-sm font-medium text-slate-800 dark:text-slate-100">{t('contactEmail')}</label>
+                                                    <input
+                                                        id="golf-contact-email"
+                                                        type="email"
+                                                        value={contactEmail}
+                                                        maxLength={254}
+                                                        autoComplete="email"
+                                                        onChange={(e) => { setContactEmail(e.target.value); setError(null); }}
+                                                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                                    />
+                                                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t('contactEmailHint')}</p>
+                                                </div>
+                                            )}
                                             {notice && <p role="status" className="rounded-xl bg-blue-500/10 px-4 py-3 text-sm text-blue-700 dark:text-blue-200">{notice}</p>}
                                             {error && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
                                             <button type="button" onClick={() => void begin()} disabled={busy || repricing} className={PRIMARY}>

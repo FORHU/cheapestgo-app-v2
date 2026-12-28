@@ -106,26 +106,6 @@
     "shopro": {
       "continue": "使用 SHOPRO 继续",
       "pitch": "使用 SHOPRO 登录一次，无需另设密码即可使用 AirangGo。",
-      "firstVisitTitle": "欢迎从 SHOPRO 来到这里",
-      "firstVisitSubtitle": "请告诉我们哪个 {brand} 账户是您的。只需操作一次。",
-      "haveAccountTitle": "我已有 {brand} 账户",
-      "haveAccountBody": "登录一次，我们会将其与 SHOPRO 关联。您的行程保持不变。",
-      "signInToLink": "登录 {brand}",
-      "linkSignedIn": "您已以 {email} 登录。要将此账户与 SHOPRO 关联吗？",
-      "linkButton": "关联 SHOPRO",
-      "or": "或",
-      "newTitle": "我是 {brand} 新用户",
-      "newBody": "SHOPRO 不会与我们共享您的电子邮件。请输入用于接收预订确认的电子邮件。",
-      "emailLabel": "电子邮件",
-      "sendCode": "发送验证码",
-      "codeSent": "我们已向 {email} 发送了 6 位验证码。",
-      "codeLabel": "验证码",
-      "verify": "验证并继续",
-      "useAnotherEmail": "使用其他电子邮件",
-      "nothingTitle": "没有待处理的登录",
-      "nothingSubtitle": "此页面在使用 SHOPRO 登录后打开。登录可能已过期。",
-      "startAgain": "重新使用 SHOPRO 登录",
-      "goHome": "返回首页",
       "reference": "参考编号：{ref}",
       "errorDenied": "SHOPRO 登录已取消，您尚未登录。",
       "errorState": "该 SHOPRO 登录不是在此浏览器中发起的。请重试。",
@@ -135,15 +115,17 @@
       "errorBanned": "此账户无法登录。",
       "errorStaff": "员工账户不能使用 SHOPRO 登录。",
       "errorGeneral": "出现问题。请重试。",
-      "errorEmailInvalid": "请输入有效的电子邮件地址。",
-      "errorCodeInvalid": "验证码不正确。",
-      "errorCodeExpired": "验证码已过期。请重新获取。",
-      "errorTooManyAttempts": "错误次数过多。请重新获取验证码。",
-      "errorTooManyCodes": "发送验证码次数过多。请从 SHOPRO 重新开始。",
-      "errorExpired": "登录已过期。请从 SHOPRO 重新开始。",
       "errorAlreadyLinked": "此账户已关联其他 SHOPRO 账户。",
       "errorLinkedElsewhere": "此 SHOPRO 账户已关联其他 AirangGo 账户。",
-      "errorMailFailed": "无法发送验证码。请稍后重试。"
+      "mergeTitle": "已经有AirangGo账户？",
+      "mergeBody": "请登录该账户，并在其账户设置中点击“连接SHOPRO”。在此预订的行程会转移到该账户。",
+      "mergeButton": "登录我的其他账户",
+      "connectBody": "将SHOPRO连接到此账户后，可从SHOPRO的旅行按钮直接打开AirangGo，无需再次登录。",
+      "connectButton": "连接SHOPRO",
+      "connectedBody": "此账户已连接SHOPRO。",
+      "connectedNotice": "SHOPRO已连接到此账户。",
+      "mergedNotice": "SHOPRO已连接到此账户，您通过SHOPRO预订的行程已转移到这里。",
+      "errorConnectSignedOut": "请先登录，然后在账户设置中连接SHOPRO。"
     }
   },
   "checkout": {
@@ -3081,7 +3063,9 @@
       "subtitle": "您的个人账户信息。",
       "admin": "管理员",
       "displayName": "显示名称",
-      "password": "密码"
+      "password": "密码",
+      "noEmailName": "SHOPRO会员",
+      "noEmail": "未登记邮箱。您通过SHOPRO登录，每次预订时会询问确认邮件的发送地址。"
     },
     "savedTrips": {
       "title": "收藏的行程",
@@ -3467,7 +3451,10 @@
       "keepBooking": "保留预订",
       "cancelling": "正在取消…",
       "cancelFailed": "暂时无法取消，预订没有任何变化。请重试。",
-      "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。"
+      "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。",
+      "contactEmail": "接收确认的邮箱",
+      "contactEmailHint": "我们会将预订确认发送到此邮箱。",
+      "contactEmailRequired": "请输入接收预订确认的邮箱地址。"
     },
     "photosTitle": "照片",
     "photoAlt": "{name}，照片 {n}",
@@ -3533,7 +3520,8 @@
     "failed": "无法完成，请重试。",
     "invalidTitle": "没有需要批准的请求",
     "invalidSubtitle": "此页面会在您从合作网站登录时打开。目前没有待处理的请求。",
-    "goHome": "返回首页"
+    "goHome": "返回首页",
+    "signedInAsNoEmail": "SHOPRO账户"
   },
   "seoGuide": {
     "faqTitle": "常见问题",

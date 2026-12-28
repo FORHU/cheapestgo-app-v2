@@ -52,6 +52,8 @@ export async function fetchTeeTimeQuote(teeTimeId: string, opts: { players: numb
  */
 export async function startGolfBooking(body: {
     teeTimeId: string; players: number; leadName: string; currency?: string; shownTotal: number; extras: GolfExtraChoice[];
+    /** Where the confirmation goes, for an account with no email of its own (made by SHOPRO sign-in). */
+    contactEmail?: string;
 }): Promise<StartedGolfBooking> {
     return (await http.post<Envelope<StartedGolfBooking>>('/golf/bookings', body)).data;
 }

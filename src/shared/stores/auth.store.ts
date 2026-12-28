@@ -9,7 +9,8 @@ import { env } from '@/shared/lib/env';
 /** A user as api-v2 sends it: the `users` row, snake_case, without the password hash. */
 export interface ApiUser {
     id:          string;
-    email:       string;
+    /** Null for an account made by SHOPRO sign-in. */
+    email:       string | null;
     role?:       string;
     first_name?: string | null;
     last_name?:  string | null;
