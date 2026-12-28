@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
-import { User, Mail, KeyRound, CheckCircle, Loader2 } from 'lucide-react';
+import { User, UserRound, Mail, KeyRound, CheckCircle, Loader2 } from 'lucide-react';
 import { http } from '@/shared/lib/http';
 import { useAuthStore } from '@/shared/auth/store';
 import { DeleteAccountSection } from '@/features/account/components/delete-account-section';
@@ -20,7 +20,8 @@ export function ProfileSection() {
     // An account made by SHOPRO sign-in has no email (and no password to reset).
     const email = user.email;
     const displayName = [user.first_name, user.last_name].filter(Boolean).join(' ') || email || tAll('account.profile.noEmailName');
-    const initials = (user.first_name?.[0] ?? email?.[0] ?? displayName[0] ?? 'A').toUpperCase();
+    // No name and no email (an account made by SHOPRO sign-in): a person icon, not a letter.
+    const initials = (user.first_name?.[0] ?? user.last_name?.[0] ?? email?.[0] ?? '').toUpperCase();
 
     const handleChangePassword = async () => {
         setResetLoading(true);
@@ -46,7 +47,7 @@ export function ProfileSection() {
             {/* Avatar + Name */}
             <div className="flex items-center gap-4 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/60 dark:border-white/5">
                 <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white text-xl font-bold shrink-0">
-                    {initials}
+                    {initials || <UserRound aria-hidden data-testid="profile-avatar-person" size={26} strokeWidth={2.25} />}
                 </div>
                 {/* `min-w-0` and `break-all`: an address has no break of its own, so a long one
                     held this card wider than a 320px screen. It wraps rather than truncates,

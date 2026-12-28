@@ -12,7 +12,8 @@ import { Skeleton } from '@/shared/components/ui/skeleton';
 interface AdminUser {
     id:        string;
     fullName:  string;
-    email:     string;
+    /** Null for an account with no email (made by SHOPRO sign-in, or deleted). */
+    email:     string | null;
     role:      'user' | 'admin';
     isBanned:  boolean;
     createdAt: string;
@@ -64,7 +65,7 @@ export default function AdminUsersPage() {
 
     const filtered = useMemo(() => {
         return users.filter(u => {
-            const matchSearch = !search || u.fullName.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
+            const matchSearch = !search || u.fullName.toLowerCase().includes(search.toLowerCase()) || (u.email ?? '').toLowerCase().includes(search.toLowerCase());
             const matchRole = roleFilter === 'all' || u.role === roleFilter;
             return matchSearch && matchRole;
         });
@@ -171,7 +172,7 @@ export default function AdminUsersPage() {
                                                 <span className="font-bold text-slate-900">{user.fullName}</span>
                                             </div>
                                         </td>
-                                        <td className="px-3 py-1.5 text-slate-500 text-xs">{user.email}</td>
+                                        <td className="px-3 py-1.5 text-slate-500 text-xs">{user.email ?? 'No email on file'}</td>
                                         <td className="px-3 py-1.5">
                                             <Badge variant={user.role === 'admin' ? 'default' : 'secondary'} size="sm">
                                                 {user.role === 'admin' ? 'Admin' : 'User'}

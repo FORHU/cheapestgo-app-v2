@@ -17,7 +17,8 @@ import { cn } from '@/shared/lib/cn';
 interface Customer {
     id:            string;
     name:          string;
-    email:         string;
+    /** Null for an account with no email (made by SHOPRO sign-in, or deleted). */
+    email:         string | null;
     status:        'active' | 'banned';
     totalBookings: number;
     totalSpend:    number;
@@ -91,7 +92,7 @@ export default function AdminCustomersPage() {
     const filtered = useMemo(() => customers.filter(c => {
         const matchSearch = !search ||
             c.name.toLowerCase().includes(search.toLowerCase()) ||
-            c.email.toLowerCase().includes(search.toLowerCase());
+            (c.email ?? '').toLowerCase().includes(search.toLowerCase());
         const matchStatus = statusFilter === 'all' || c.status === statusFilter;
         return matchSearch && matchStatus;
     }), [customers, search, statusFilter]);
@@ -226,7 +227,7 @@ export default function AdminCustomersPage() {
                                                     </div>
                                                     <div>
                                                         <p className="font-bold text-slate-900 leading-tight">{c.name}</p>
-                                                        <p className="text-[10px] text-slate-400">{c.email}</p>
+                                                        <p className="text-[10px] text-slate-400">{c.email ?? 'No email on file'}</p>
                                                     </div>
                                                 </div>
                                             </td>
@@ -311,7 +312,7 @@ export default function AdminCustomersPage() {
                                     </div>
                                     <div>
                                         <DialogTitle>{selected.name}</DialogTitle>
-                                        <p className="text-sm text-slate-400">{selected.email}</p>
+                                        <p className="text-sm text-slate-400">{selected.email ?? 'No email on file'}</p>
                                     </div>
                                 </div>
                             </DialogHeader>
