@@ -13,9 +13,9 @@
  * order the pass fills in — a stage may only write a line below the one before it.
  */
 
-import { golfVisible } from '@/shared/lib/features';
+import { golfVisible, loungesVisible } from '@/shared/lib/features';
 
-export type StageId = 'stays' | 'flights' | 'golf' | 'ai';
+export type StageId = 'stays' | 'flights' | 'golf' | 'lounges' | 'ai';
 
 const IMG = '/images/destinations';
 
@@ -86,16 +86,16 @@ export interface StageFace {
 }
 
 /** The things the search stage can be searching for. */
-export type SearchMode = 'stays' | 'flights' | 'golf';
+export type SearchMode = 'stays' | 'flights' | 'golf' | 'lounges';
 
 export interface Stage extends StageFace {
     from: number;
     to: number;
     /**
      * Other faces this stretch of track can wear, in place. The stage's own fields are its
-     * `'stays'` face; this holds the rest. Hotels, Flights and Golf are one stage: choosing
-     * another tab slides the panel across and changes the backdrop under it, rather than
-     * carrying the visitor to a separate section further down the track.
+     * `'stays'` face; this holds the rest. Hotels, Flights, Golf and Lounges are one stage:
+     * choosing another tab slides the panel across and changes the backdrop under it, rather
+     * than carrying the visitor to a separate section further down the track.
      */
     faces?: Partial<Record<Exclude<SearchMode, 'stays'>, StageFace>>;
 }
@@ -159,6 +159,22 @@ const ALL_STAGES: Stage[] = [
                     showcase: { kind: 'still' as const, image: `${IMG}/golf-dusk.webp`, strength: 0.95 },
                     // Dusk over grass. Seen only if the photograph will not load.
                     ground: 'linear-gradient(180deg,#0b1f17 0%,#14532d 55%,#3f7d4f 100%)',
+                },
+            } : {}),
+            // Lounges, by golf's rules: present only where lounges are shown, and the search
+            // bar drops its tab under the same flag. Three places to dock and four tabs, so it
+            // shares the middle with Golf; between those two only the photograph changes, and
+            // where golf is hidden (production) the middle is its own.
+            ...(loungesVisible() ? {
+                lounges: {
+                    id: 'lounges' as const,
+                    side: 'center' as const,
+                    // An airport lounge, held still like the aircraft. Not delivered yet: until
+                    // the file is added the face shows its ground, as golf's does.
+                    showcase: { kind: 'still' as const, image: `${IMG}/airport-lounge.webp`, strength: 0.95 },
+                    // Lamplight in a lounge after dark: warm, so the change from the flights
+                    // face's blue reads even before the photograph is in.
+                    ground: 'linear-gradient(180deg,#140f0a 0%,#3a2817 55%,#7a5634 100%)',
                 },
             } : {}),
         },

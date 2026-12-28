@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
@@ -19,6 +19,11 @@ vi.mock('@/features/golf/api/golf.api', () => ({ fetchGolfCatalogue }));
 vi.mock('@/i18n/navigation', () => ({
     useRouter: () => ({ push }),
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
+}));
+const lounges = vi.hoisted(() => ({ shown: true }));
+vi.mock('@/shared/lib/features', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/shared/lib/features')>()),
+    loungesVisible: () => lounges.shown,
 }));
 
 import { ImmersiveSearchBar } from './immersive-search-bar';
@@ -120,5 +125,57 @@ describe('ImmersiveSearchBar — golf', () => {
         await userEvent.setup().click(screen.getByRole('button', { name: 'Golf' }));
         expect(screen.getByText('the course')).toBeInTheDocument();
         await waitFor(() => expect(fetchGolfCatalogue).toHaveBeenCalledTimes(1));
+    });
+});
+
+/** Lounges: a fourth tab, after Golf, with a sentence of its own (`lounge-sentence.tsx`). */
+describe('ImmersiveSearchBar — lounges', () => {
+    beforeEach(() => {
+        lounges.shown = true;
+    });
+
+    const tabs = () =>
+        within(screen.getByRole('button', { name: 'Stays' }).parentElement!).getAllByRole('button').map(b => b.textContent);
+
+    it('puts the Lounges tab after Stays, Flights and Golf', () => {
+        renderWithIntl(<ImmersiveSearchBar />);
+        expect(tabs()).toEqual(['Stays', 'Flights', 'Golf', 'Lounges']);
+    });
+
+    it('hands the Lounges tab to the Journey rather than following it', async () => {
+        const onModeSelect = vi.fn();
+        renderWithIntl(<ImmersiveSearchBar onModeSelect={onModeSelect} />);
+
+        await userEvent.setup().click(screen.getByRole('button', { name: 'Lounges' }));
+
+        expect(onModeSelect).toHaveBeenCalledExactlyOnceWith('lounges');
+        expect(screen.getByRole('heading', { name: 'Where do you want to stay?' })).toBeInTheDocument();
+    });
+
+    it('opens on the lounge sentence, its airport filled in', () => {
+        renderWithIntl(<ImmersiveSearchBar defaultMode="lounges" />);
+
+        expect(screen.getByText('before flying out of')).toBeInTheDocument();
+        expect(screen.getByText('Manila (MNL)')).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Where do you want to stay?' })).not.toBeInTheDocument();
+    });
+
+    it('switched to in place, shows the lounge sentence', async () => {
+        renderWithIntl(<ImmersiveSearchBar />);
+
+        await userEvent.setup().click(screen.getByRole('button', { name: 'Lounges' }));
+
+        expect(screen.getByText('before flying out of')).toBeInTheDocument();
+    });
+
+    it('labels the tab in the page language', () => {
+        renderWithIntl(<ImmersiveSearchBar />, { locale: 'ko', messages: ko });
+        expect(screen.getByRole('button', { name: ko.landing.search.searchMode.lounges })).toBeInTheDocument();
+    });
+
+    it('offers no Lounges tab where lounges are hidden', () => {
+        lounges.shown = false;
+        renderWithIntl(<ImmersiveSearchBar />);
+        expect(tabs()).toEqual(['Stays', 'Flights', 'Golf']);
     });
 });

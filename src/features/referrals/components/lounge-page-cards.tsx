@@ -8,7 +8,7 @@ import { CHIP } from '@/features/flights/components/flight-card-parts';
 import { cn } from '@/shared/lib/cn';
 import type { Lounge } from '../api/lounges.api';
 import type { LoungeGroup } from '../hooks/useLounges';
-import { trackLoungeClicked } from '../lib/analytics';
+import { trackLoungeClicked, type LoungeClicked } from '../lib/analytics';
 import { REFERRAL_PARTNERS, partnerRedirectHref } from '../lib/partners';
 import { LoungePhoto } from './lounge-photo';
 
@@ -24,6 +24,11 @@ export interface LoungeCardProps {
     price: string | null;
     picked: boolean;
     onPick: () => void;
+    /**
+     * "International flights only", for a lounge only one kind of flight reaches; null when it says
+     * nothing. Only a lounge search has it: asked with a trip, api-v2 leaves out the other kind's.
+     */
+    flightKind?: string | null;
 }
 
 const cardClass = (picked: boolean) => cn(
@@ -37,10 +42,12 @@ const cardClass = (picked: boolean) => cn(
  */
 const access = (lounge: Lounge): string | null => lounge.location?.split(' · ')[0] ?? null;
 
-/** The cheapest, across the top: its photo beside the words from `md`, over them on a phone. */
-export function LeadLoungeCard({ label, ...props }: LoungeCardProps & { label: string }) {
-    const t = useTranslations('flights.lounges.page');
-    const { lounge, picked } = props;
+/**
+ * The cheapest, across the top: its photo beside the words from `md`, over them on a phone. `tip` is
+ * the terminal to check, which the page says itself on a phone.
+ */
+export function LeadLoungeCard({ label, tip, ...props }: LoungeCardProps & { label: string; tip: string }) {
+    const { lounge, picked, flightKind } = props;
     const reach = access(lounge);
     return (
         <article className={cn(cardClass(picked), 'col-span-full flex-col md:flex-row')}>
@@ -56,7 +63,8 @@ export function LeadLoungeCard({ label, ...props }: LoungeCardProps & { label: s
                     <h2 className={cn('text-xl leading-tight font-bold md:text-2xl', TITLE)}>{lounge.name}</h2>
                     {lounge.terminal && <p className={cn('text-[13px] md:text-sm', BODY)}>{lounge.terminal}</p>}
                     {reach && <p className={cn('text-[13px]', MUTED)}>{reach}</p>}
-                    <p className={cn('max-w-[46ch] text-[13px] max-md:hidden', MUTED)}>{t('terminalTip')}</p>
+                    {flightKind && <p className={cn('text-[13px] font-semibold', BODY)}>{flightKind}</p>}
+                    <p className={cn('max-w-[46ch] text-[13px] max-md:hidden', MUTED)}>{tip}</p>
                 </div>
                 <PriceAndPick {...props} figure="text-[26px] md:text-3xl" />
             </div>
@@ -65,7 +73,7 @@ export function LeadLoungeCard({ label, ...props }: LoungeCardProps & { label: s
 }
 
 export function LoungeCard(props: LoungeCardProps) {
-    const { lounge, picked } = props;
+    const { lounge, picked, flightKind } = props;
     const reach = access(lounge);
     return (
         <article className={cn(cardClass(picked), 'flex-col')}>
@@ -74,6 +82,7 @@ export function LoungeCard(props: LoungeCardProps) {
                 <h2 className={cn('text-sm leading-snug font-bold md:text-[17px]', TITLE)}>{lounge.name}</h2>
                 {lounge.terminal && <p className={cn('text-[13px]', BODY)}>{lounge.terminal}</p>}
                 {reach && <p className={cn('text-[13px] max-md:hidden', MUTED)}>{reach}</p>}
+                {flightKind && <p className={cn('text-xs font-semibold md:text-[13px]', BODY)}>{flightKind}</p>}
                 <PriceAndPick {...props} figure="text-lg md:text-[22px]" />
             </div>
         </article>
@@ -122,7 +131,7 @@ function PriceAndPick({ lounge, price, picked, onPick, figure }: LoungeCardProps
  * tag. It rides the foot of the screen, above the phone's nav, until the list ends; the support
  * button and the brand switcher move up out of its way (`--foot-bar`, globals.css).
  */
-export function PickedLoungeBar({ group, lounge, position, total, adults }: {
+export function PickedLoungeBar({ group, lounge, position, total, adults, placement }: {
     group: LoungeGroup;
     lounge: Lounge;
     /** Where it stands at its airport, from 1, the cheapest. */
@@ -130,6 +139,8 @@ export function PickedLoungeBar({ group, lounge, position, total, adults }: {
     /** As printed, for every adult; null when LoungePair gives no price. */
     total: string | null;
     adults: number;
+    /** Which way in the page was opened by: from a flight, or by the Lounges tab's search. */
+    placement: Extract<LoungeClicked['placement'], 'lounges_page' | 'lounge_search'>;
 }) {
     const t = useTranslations('flights.lounges.page');
     const tAll = useTranslations();
@@ -143,7 +154,7 @@ export function PickedLoungeBar({ group, lounge, position, total, adults }: {
 
     const reportClick = () => trackLoungeClicked({
         partner: PARTNER,
-        placement: 'lounges_page',
+        placement,
         airport: group.airport,
         leg: group.leg,
         kind: lounge.kind,

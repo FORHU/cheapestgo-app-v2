@@ -9,7 +9,7 @@ import { exactDestination, stayHref } from '../lib/stay-destination';
 import { useRouter } from '@/i18n/navigation';
 import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
-import { POPULAR_AIRPORTS } from '@/features/search/lib/popular-airports';
+import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
 import { useTrendingDestinations } from '@/features/search/hooks/useTrendingDestinations';
 import { excludeOrigin } from '@/features/search/lib/exclude-origin';
 import { isoDate } from '@/features/landing/lib/links';
@@ -52,9 +52,6 @@ const STEPS: Record<StepMode, StepId[]> = {
     flights: ['trip', 'from', 'to', 'when', 'who'],
 };
 
-/** Where a flight leaves from before anyone says otherwise: the airport for the page's language. */
-const HOME_AIRPORT: Record<string, string> = { ko: 'ICN', ja: 'NRT' };
-const DEFAULT_AIRPORT = 'MNL';
 
 /** How many rows a list holds.
  *
@@ -74,10 +71,6 @@ function cityOf(title: string): string {
 /** "Manila (MNL)" → "MNL", or nothing. */
 function codeOf(title: string): string | undefined {
     return /\(([A-Z]{3})\)$/.exec(title)?.[1];
-}
-function homeAirport(locale: string): string {
-    const code = HOME_AIRPORT[locale] ?? DEFAULT_AIRPORT;
-    return POPULAR_AIRPORTS.find((a) => a.code === code)?.title ?? 'Manila (MNL)';
 }
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -141,7 +134,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     // ── Answers ──────────────────────────────────────────────────────────────
     const [stay, setStay] = useState<Destination | null>(null);
-    const [origin, setOrigin] = useState<string>(() => homeAirport(locale));
+    const [origin, setOrigin] = useState<string>(() => homeAirport(locale).title);
     const [originTouched, setOriginTouched] = useState(false);
     const [destination, setDestinationAnswer] = useState<string | null>(null);
     /** Chosen on a flight's first step; nothing is assumed for it. */

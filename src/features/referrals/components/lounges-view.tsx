@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Sofa } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { MapPin, Sofa } from 'lucide-react';
+import { Link, useRouter } from '@/i18n/navigation';
 import { LandingHeader } from '@/features/landing/components/landing-header';
 import { FlatGround } from '@/shared/components/common/FlatGround';
 import { StateScreen, stateActionClass, stateSecondaryClass } from '@/shared/components/StateScreen';
@@ -13,76 +13,126 @@ import { cn } from '@/shared/lib/cn';
 import type { LoungeKind } from '../api/lounges.api';
 import { useLoungePrices } from '../hooks/useLoungePrices';
 import { useLounges, type LoungeGroup } from '../hooks/useLounges';
+import type { LoungeClicked } from '../lib/analytics';
 import { arrangeLounges, loungeKinds, loungePriceScale, loungeTerminals, type LoungeSort, type ShownLounge } from '../lib/lounge-filters';
 import { hasOtherKinds } from '../lib/lounge-kinds';
-import type { LoungesTrip } from '../lib/lounges-page';
+import type { LoungeAirport } from '../lib/loungepair';
+import { loungeSearchHref, type LoungesPage } from '../lib/lounges-page';
 import { REFERRAL_PARTNERS } from '../lib/partners';
 import { LeadLoungeCard, LoungeCard, PickedLoungeBar } from './lounge-page-cards';
 import { LoungeFilterChips, LoungeFilterSidebar, type LoungePageFiltersProps } from './lounge-page-filters';
+import { LoungeSearchBar, type LoungeBarPanel } from './lounge-search-bar';
 
 /** Two cards across on a phone; from `md`, as many 280px ones as fit. */
 const GRID = 'grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] md:gap-5';
 
 /**
- * `/flights/lounges`: one airport's lounges, and its spas, sleep pods, dining and activities, to sort,
- * filter and pick from, opened from "Airport lounges" under the flight results. Drawn from "A · Photo
- * grid" on the lounge offers canvas.
+ * `/lounges`: one airport's lounges, and its spas, sleep pods, dining and activities, to sort,
+ * filter and pick from. Drawn from "A · Photo grid" on the lounge offers canvas.
+ *
+ * Two ways in (`LoungesPage`): a flight card's "Compare lounges", for the airport that flight leaves
+ * from, with a way back to the flights; and the Lounges tab's own search, for any airport, flying
+ * out of it or just landed, for a number of people. The bar at the top changes the search either
+ * way, and a change makes it a lounge search of its own.
  *
  * It says only what is known. LoungePair gives no amenities and no opening hours, so a card says how
- * to get to the lounge instead; and a search does not know which terminal the flight leaves from, so
- * the page asks the traveller to check rather than telling them. Prices are "from", for one adult,
- * and nothing is bought here: picking a lounge puts it in the bar at the foot, and Continue opens it
- * on LoungePair.
+ * to get to the lounge instead; and no search knows which terminal the traveller uses, so the page
+ * asks them to check rather than telling them. Prices are "from", for one adult, and nothing is
+ * bought here: picking a lounge puts it in the bar at the foot, and Continue opens it on LoungePair.
  *
  * On My Bookings' and Golf's ground, bar and measure.
  */
-export function LoungesView({ trip }: { trip: LoungesTrip }) {
+export function LoungesView({ page }: { page: LoungesPage }) {
     const t = useTranslations('flights.lounges.page');
+    const tSearch = useTranslations('search.lounges');
     const tAll = useTranslations();
     const locale = useLocale();
+    const router = useRouter();
     const queryClient = useQueryClient();
-    const state = useLounges([trip.airport], trip.route);
+    const [panel, setPanel] = useState<LoungeBarPanel | null>(null);
+
+    const trip = page.door === 'flight' ? page.trip : null;
+    const code = page.door === 'flight' ? page.trip.airport.code : page.airport;
+    const way = page.door === 'search' ? page.way : 'out';
+    // From a flight, its adults: the price is an adult's, and LoungePair prices children itself.
+    const people = page.door === 'flight' ? page.trip.adults : page.people;
+
+    const asked: LoungeAirport[] = trip ? [trip.airport] : code ? [{ code, leg: way === 'in' ? 'arrival' : 'outbound' }] : [];
+    const state = useLounges(asked, trip?.route ?? null);
     const group = state.status === 'ready' ? state.groups[0] : null;
     const more = group !== null && hasOtherKinds(group.lounges);
 
-    const airport = group?.city ? `${group.city} (${group.airport})` : trip.airport.code;
-    const date = trip.date && new Intl.DateTimeFormat(locale, {
+    const airportName = group?.city ? `${group.city} (${group.airport})` : null;
+    const airport = airportName ?? code;
+    const date = trip?.date && new Intl.DateTimeFormat(locale, {
         weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
     }).format(new Date(trip.date));
-    const when = [
-        date && t(trip.airport.leg === 'return' ? 'homeOn' : 'outOn', { date }),
-        t('travellers', { count: trip.travellers }),
-    ].filter(Boolean).join(' · ');
+    const line = trip
+        ? [date && t(trip.airport.leg === 'return' ? 'homeOn' : 'outOn', { date }), t('travellers', { count: trip.travellers })]
+        : [tSearch(way === 'in' ? 'justLanded' : 'flyingOut'), tSearch('people', { count: people })];
 
     return (
         <div className="flex min-h-screen flex-col">
             <FlatGround />
             <LandingHeader tone="default" />
             <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-5 px-4 pt-2 pb-5 sm:px-6 md:gap-6 md:pt-4 md:pb-10">
-                <div className="flex items-center gap-3 md:gap-4">
-                    <Link
-                        href={trip.backHref}
-                        aria-label={t('backToFlights')}
-                        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm transition-colors outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
-                    >
-                        <ChevronLeft size={20} aria-hidden />
-                    </Link>
-                    <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-4 md:gap-5">
+                    <LoungeSearchBar
+                        airport={code}
+                        airportName={airportName}
+                        way={way}
+                        people={people}
+                        backHref={trip?.backHref ?? null}
+                        open={panel}
+                        onOpen={setPanel}
+                        onSearch={next => router.push(loungeSearchHref(next))}
+                    />
+                    <div className="min-w-0">
                         <h1 className="text-xl leading-tight font-bold text-slate-900 md:text-2xl dark:text-slate-50">
-                            <span className="max-md:hidden">{t(more ? 'titleInMore' : 'titleIn', { airport })}</span>
-                            <span className="md:hidden">{t(more ? 'titleInShortMore' : 'titleInShort', { airport })}</span>
+                            {airport ? (
+                                <>
+                                    <span className="max-md:hidden">{t(more ? 'titleInMore' : 'titleIn', { airport })}</span>
+                                    <span className="md:hidden">{t(more ? 'titleInShortMore' : 'titleInShort', { airport })}</span>
+                                </>
+                            ) : tAll('flights.lounges.title')}
                         </h1>
-                        <p className="mt-0.5 text-[13px] text-slate-500 md:mt-1 md:text-sm dark:text-slate-400">{when}</p>
+                        {code && (
+                            <p className="mt-0.5 text-[13px] text-slate-500 md:mt-1 md:text-sm dark:text-slate-400">
+                                {line.filter(Boolean).join(' · ')}
+                            </p>
+                        )}
                     </div>
                 </div>
 
-                {group && <Lounges group={group} adults={trip.adults} />}
+                {!code && (
+                    <div className="flex flex-col items-center rounded-[20px] bg-white px-6 py-16 text-center dark:bg-slate-900">
+                        <div className="flex size-16 items-center justify-center rounded-full bg-[#1A1A1A] dark:bg-white">
+                            <MapPin size={24} aria-hidden className="text-white dark:text-[#111111]" />
+                        </div>
+                        <p className="mt-5 text-[17px] font-medium text-slate-900 dark:text-white">{t('pickBody')}</p>
+                        <button type="button" className={cn(stateActionClass, 'mt-8')} onClick={() => setPanel('airport')}>
+                            {t('pickAirport')}
+                        </button>
+                    </div>
+                )}
+                {group && (
+                    // Started over at another airport or way, even one already answered; kept when
+                    // only the people change.
+                    <Lounges
+                        key={`${code}-${way}`}
+                        group={group}
+                        adults={people}
+                        placement={trip ? 'lounges_page' : 'lounge_search'}
+                        flightKinds={!trip}
+                        landed={way === 'in'}
+                    />
+                )}
                 {state.status === 'loading' && <LoungesSkeleton />}
-                {state.status === 'hidden' && (
+                {code && state.status === 'hidden' && (
                     <StateScreen
                         icon={Sofa}
                         title={t('noneTitle')}
-                        lines={[t('noneBody')]}
+                        lines={[t(trip ? 'noneBody' : 'noneBodySearch')]}
                         className="rounded-[20px]"
                         actions={
                             <>
@@ -93,7 +143,13 @@ export function LoungesView({ trip }: { trip: LoungesTrip }) {
                                 >
                                     {tAll('flights.results.tryAgain')}
                                 </button>
-                                <Link href={trip.backHref} className={stateSecondaryClass}>{t('backToFlights')}</Link>
+                                {trip ? (
+                                    <Link href={trip.backHref} className={stateSecondaryClass}>{t('backToFlights')}</Link>
+                                ) : (
+                                    <button type="button" className={stateSecondaryClass} onClick={() => setPanel('airport')}>
+                                        {t('changeAirport')}
+                                    </button>
+                                )}
                             </>
                         }
                     />
@@ -103,8 +159,19 @@ export function LoungesView({ trip }: { trip: LoungesTrip }) {
     );
 }
 
-/** The filters, the cards they leave, and the bar with the one picked. */
-function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
+/**
+ * The filters, the cards they leave, and the bar with the one picked. `flightKinds`: say on a card
+ * when only one kind of flight reaches it, which a lounge search has to (asked with a trip, api-v2
+ * leaves the other kind's out). `landed`: the traveller is arriving, so the terminal to check is the
+ * one they land at.
+ */
+function Lounges({ group, adults, placement, flightKinds, landed }: {
+    group: LoungeGroup;
+    adults: number;
+    placement: Extract<LoungeClicked['placement'], 'lounges_page' | 'lounge_search'>;
+    flightKinds: boolean;
+    landed: boolean;
+}) {
     const t = useTranslations('flights.lounges.page');
     const tAll = useTranslations();
     const { shown, format } = useLoungePrices();
@@ -128,11 +195,13 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
     // What was picked stays picked behind a filter; until something is, it is the airport's cheapest.
     const picked = lounges.find(l => l.lounge.id === pickedId) ?? lounges[0];
 
+    const tip = t(landed ? 'terminalTipLanded' : 'terminalTip');
     const cardFor = (l: ShownLounge) => ({
         lounge: l.lounge,
         price: l.amount === null ? null : format(l.amount, currency),
         picked: l === picked,
         onPick: () => setPickedId(l.lounge.id),
+        flightKind: flightKinds && l.lounge.serves ? tAll(`flights.lounges.serves.${l.lounge.serves}`) : null,
     });
     const filters: LoungePageFiltersProps = {
         sort,
@@ -167,7 +236,7 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
                     <p role="status">{t(hasOtherKinds(group.lounges) ? 'foundMore' : 'found', { count: found.length })}</p>
                     <p>{tAll('flights.lounges.disclaimer', { partner: REFERRAL_PARTNERS.loungepair.name })}</p>
                     {/* On a phone the lead card has no room for it. */}
-                    <p className="md:hidden">{t('terminalTip')}</p>
+                    <p className="md:hidden">{tip}</p>
                 </div>
 
                 {found.length === 0 ? (
@@ -186,6 +255,7 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
                         {lead && (
                             <LeadLoungeCard
                                 {...cardFor(lead)}
+                                tip={tip}
                                 label={terminals.length > 0 && lead.lounge.terminal
                                     ? t('leadTerminal', { terminal: lead.lounge.terminal })
                                     : t('leadAirport')}
@@ -201,6 +271,7 @@ function Lounges({ group, adults }: { group: LoungeGroup; adults: number }) {
                     position={lounges.indexOf(picked) + 1}
                     total={picked.amount === null ? null : format(picked.amount * adults, currency)}
                     adults={adults}
+                    placement={placement}
                 />
             </section>
         </div>
