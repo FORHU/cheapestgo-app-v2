@@ -2452,7 +2452,11 @@
       "oneWayNote": "Just the flight there",
       "roundTripNote": "There and back, with a return date",
       "pickBothDates": "Pick your departure and return dates.",
-      "pickReturnDate": "pick your return date"
+      "pickReturnDate": "pick your return date",
+      "course": "Course",
+      "askCourse": "Where do you want to play?",
+      "nextPlayers": "Next: players",
+      "searchTeeTimes": "Find tee times"
     },
     "lounges": {
       "lead": "Lounges",

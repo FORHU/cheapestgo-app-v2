@@ -1241,3 +1241,15 @@ The results page asks for the outbound, then the return; the landing search asks
 | `flights.roundTrip.change` | Change | 변경 | 変更 | 更改 |
 | `search.steps.pickBothDates` | Pick your departure and return dates. | 가는 날과 오는 날을 선택하세요. | 出発日と復路の日付を選択してください。 | 请选择出发和返程日期。 |
 | `search.steps.pickReturnDate` | pick your return date | 오는 날을 선택하세요 | 復路の日付を選択してください | 请选择返程日期 |
+
+## Golf search, one question at a time — 2026-12-28
+
+The landing page's golf search asks which course, then which day, then how many players, as Stays
+and Flights do. Written by Claude.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `search.steps.course` | Course | 골프장 | ゴルフ場 | 球场 |
+| `search.steps.askCourse` | Where do you want to play? | 어디서 라운드하시겠어요? | どこでプレーしますか？ | 您想在哪里打球？ |
+| `search.steps.nextPlayers` | Next: players | 다음: 인원 | 次へ：人数 | 下一步：人数 |
+| `search.steps.searchTeeTimes` | Find tee times | 티타임 찾기 | ティータイムを探す | 查找开球时间 |

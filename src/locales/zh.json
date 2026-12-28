@@ -2452,7 +2452,11 @@
       "oneWayNote": "仅去程航班",
       "roundTripNote": "往返，含返程日期",
       "pickBothDates": "请选择出发和返程日期。",
-      "pickReturnDate": "请选择返程日期"
+      "pickReturnDate": "请选择返程日期",
+      "course": "球场",
+      "askCourse": "您想在哪里打球？",
+      "nextPlayers": "下一步：人数",
+      "searchTeeTimes": "查找开球时间"
     },
     "lounges": {
       "lead": "贵宾室",

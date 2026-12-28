@@ -1,6 +1,6 @@
 /**
- * The landing search bar: three tabs, and under them the search for the tab that is on. Stays
- * and Flights ask one question at a time (`step-search.tsx`, tested on its own); Golf keeps its
+ * The landing search bar: its tabs, and under them the search for the tab that is on. Stays,
+ * Flights and Golf ask one question at a time (`step-search.tsx`, tested on its own); Lounges is a
  * sentence. The tabs, and how a tab is handed to the Journey, are the bar's.
  */
 
@@ -112,18 +112,17 @@ describe('ImmersiveSearchBar — golf', () => {
         expect(onModeSelect).toHaveBeenCalledWith('golf');
     });
 
-    it('opens on the golf sentence, with the courses it is handed', () => {
+    it('opens on golf\'s first step, with the courses it is handed', () => {
         renderWithIntl(<ImmersiveSearchBar defaultMode="golf" golfCourses={[]} />);
-        expect(screen.getByText(/Tee off at/)).toBeInTheDocument();
-        expect(screen.getByText('the course')).toBeInTheDocument();
-        expect(screen.queryByText(/Find me a stay in/)).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Where do you want to play?' })).toBeInTheDocument();
+        expect(screen.getByText('No courses are open for booking yet.')).toBeInTheDocument();
         expect(fetchGolfCatalogue).not.toHaveBeenCalled();
     });
 
     it('switched to golf in place, asks for the catalogue itself, since nobody handed it one', async () => {
         renderWithIntl(<ImmersiveSearchBar />);
         await userEvent.setup().click(screen.getByRole('button', { name: 'Golf' }));
-        expect(screen.getByText('the course')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Where do you want to play?' })).toBeInTheDocument();
         await waitFor(() => expect(fetchGolfCatalogue).toHaveBeenCalledTimes(1));
     });
 });

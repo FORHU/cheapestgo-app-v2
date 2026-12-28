@@ -2452,7 +2452,11 @@
       "oneWayNote": "行きの便のみ",
       "roundTripNote": "往復、帰りの日付も選択",
       "pickBothDates": "出発日と復路の日付を選択してください。",
-      "pickReturnDate": "復路の日付を選択してください"
+      "pickReturnDate": "復路の日付を選択してください",
+      "course": "ゴルフ場",
+      "askCourse": "どこでプレーしますか？",
+      "nextPlayers": "次へ：人数",
+      "searchTeeTimes": "ティータイムを探す"
     },
     "lounges": {
       "lead": "ラウンジ",

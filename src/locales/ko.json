@@ -2452,7 +2452,11 @@
       "oneWayNote": "가는 항공편만",
       "roundTripNote": "왕복, 돌아오는 날짜까지",
       "pickBothDates": "가는 날과 오는 날을 선택하세요.",
-      "pickReturnDate": "오는 날을 선택하세요"
+      "pickReturnDate": "오는 날을 선택하세요",
+      "course": "골프장",
+      "askCourse": "어디서 라운드하시겠어요?",
+      "nextPlayers": "다음: 인원",
+      "searchTeeTimes": "티타임 찾기"
     },
     "lounges": {
       "lead": "라운지",

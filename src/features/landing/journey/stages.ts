@@ -155,7 +155,7 @@ const ALL_STAGES: Stage[] = [
                 golf: {
                     id: 'golf' as const,
                     side: 'center' as const,
-                    // A fairway at dusk, held still like the aircraft.
+                    // A green from above at dusk, held still like the aircraft (Unsplash, Unsplash License).
                     showcase: { kind: 'still' as const, image: `${IMG}/golf-dusk.webp`, strength: 0.95 },
                     // Dusk over grass. Seen only if the photograph will not load.
                     ground: 'linear-gradient(180deg,#0b1f17 0%,#14532d 55%,#3f7d4f 100%)',

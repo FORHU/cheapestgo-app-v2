@@ -32,8 +32,8 @@ const MUTED: React.CSSProperties = { fontSize: '13px', color: 'rgba(241,245,249,
  * [Manila (MNL)] for [1 person]." GO opens `/lounges` for that airport, that way through it and
  * that many people (`loungeSearchHref`).
  *
- * Golf's sentence (`golf-sentence.tsx`), for lounges, from the same parts (`prose-parts.tsx`); the
- * bar draws the tabs above it and declares the keyframes its tokens use.
+ * Built from the sentence parts in `prose-parts.tsx`, as golf's search was before it became steps;
+ * the bar draws the tabs above it and declares the keyframes its tokens use.
  *
  * The airport is filled in from the start, so GO can be one tap: the one the visitor's last flight
  * search left from, else the one for the page's language, as the flight search starts from it.

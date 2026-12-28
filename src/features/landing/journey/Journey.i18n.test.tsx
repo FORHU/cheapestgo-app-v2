@@ -1,9 +1,8 @@
 import React from 'react';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderWithIntl, withIntl } from '@/shared/testing/renderWithIntl';
 import { GOLF_FACE } from '@/features/golf/lib/last-search';
-import { formatCurrency } from '@/shared/lib/format';
 import { useSearchStore } from '@/shared/stores/search.store';
 import en from '@/locales/en.json';
 import ko from '@/locales/ko.json';
@@ -259,34 +258,14 @@ describe('Journey golf face', () => {
         expect(bar.props.defaultMode).toBe('golf');
         // Asked for by an effect once the face is in, which a loaded machine can run a beat later.
         await waitFor(() => expect(golfApi.fetchGolfCatalogue).toHaveBeenCalledWith({ currency: 'KRW' }));
-        await screen.findByRole('button', { name: /Wack Wack/ });
-        expect(bar.props.golfCourses).toEqual([course]);
+        await waitFor(() => expect(bar.props.golfCourses).toEqual([course]));
     });
 
-    it('names four courses under the search, priced as api-v2 sent them, and the way to the rest', async () => {
+    it('draws nothing under the search: the courses are the search\'s own first step, as Stays\' cities are', async () => {
         golfApi.fetchGolfCatalogue.mockResolvedValue({ courses: [course, ...more], countries: [] });
         await toGolf();
-
-        const wack = await screen.findByRole('button', { name: /Wack Wack/ });
-        expect(within(wack).getByText(`from ${formatCurrency(120000, 'KRW')}`)).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Course D' })).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Course E' })).toBeNull();
-        expect(screen.getByRole('link', { name: en.search.golf.allCourses })).toHaveAttribute('href', '/golf');
-    });
-
-    it('hands a picked course to the sentence, and lights the pill the sentence holds', async () => {
-        golfApi.fetchGolfCatalogue.mockResolvedValue({ courses: [course], countries: [] });
-        await toGolf();
-
-        fireEvent.click(await screen.findByRole('button', { name: /Wack Wack/ }));
-        expect(bar.props.coursePick).toEqual({ slug: 'wack-wack' });
-        act(() => { (bar.props.onCourseChange as (s: string | null) => void)('wack-wack'); });
-        expect(screen.getByRole('button', { name: /Wack Wack/ })).toHaveAttribute('aria-pressed', 'true');
-    });
-
-    it('draws no pills when there are no courses', async () => {
-        await toGolf();
-        await waitFor(() => expect(bar.props.golfCourses).toEqual([]));
+        await waitFor(() => expect(bar.props.golfCourses).toHaveLength(5));
+        expect(screen.queryByRole('button', { name: /Wack Wack/ })).toBeNull();
         expect(screen.queryByRole('link', { name: en.search.golf.allCourses })).toBeNull();
     });
 });
