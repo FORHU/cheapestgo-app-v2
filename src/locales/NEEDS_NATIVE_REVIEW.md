@@ -1275,3 +1275,10 @@ New sections on the course page and a hotel and flight offer beside the tee time
 booking page. Every key under `golf.glance`, `golf.goodToKnow`, `golf.faq` and `golf.trip`, plus
 `golf.photosTitle`, `golf.photoAlt` and `golf.openMap`, in all four files. Written by Claude; the
 FAQ and "good to know" are worded with care for money and cancellation, so review those first.
+
+## Golf trip cards, course search by place, tee-time box (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.trip.lead`, `golf.trip.hotelCta`, `golf.trip.flightCta`,
+`search.golf.whereWePlay`, `search.golf.courseCount`, `search.golf.closeMatches`,
+`golf.teeTimes.period.morning|afternoon|twilight`, `golf.teeTimes.timesCount`, `golf.teeTimes.lowest`,
+`golf.teeTimes.freeCancelBy`.

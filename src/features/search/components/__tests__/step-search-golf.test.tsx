@@ -76,6 +76,25 @@ describe('golf — course, then when, then players', () => {
         expect(screen.getByText('No course matches “zzz”.')).toBeInTheDocument();
     });
 
+    it('finds courses by country with a typo, and offers the countries there are when nothing fits', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(<StepSearch mode="golf" courses={[course(), sky]} />);
+        const field = screen.getByRole('combobox');
+
+        await user.type(field, 'phillipines');
+        expect(screen.getByRole('option', { name: /Wack Wack/ })).toBeInTheDocument();
+        expect(screen.queryByRole('option', { name: /Sky72/ })).not.toBeInTheDocument();
+        expect(screen.getByText('Close matches for “phillipines”')).toBeInTheDocument();
+
+        await user.clear(field);
+        await user.type(field, 'indonisia');
+        expect(screen.getByText('No course matches “indonisia”.')).toBeInTheDocument();
+        expect(screen.getByText('Where you can play')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /South Korea/ }));
+        expect(field).toHaveValue('South Korea');
+        expect(screen.getByRole('option', { name: /Sky72/ })).toBeInTheDocument();
+    });
+
     it('opens a picked course for the party, and lets the course choose its first day', async () => {
         const user = userEvent.setup();
         renderWithIntl(<StepSearch mode="golf" courses={[course(), sky]} />);

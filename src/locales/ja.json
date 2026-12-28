@@ -2413,7 +2413,10 @@
       "anyDayNote": "空欄のままにすると、ティータイムのある最短の日を表示します。",
       "howMany": "何名でプレーしますか？",
       "fewer": "人数を減らす",
-      "more": "人数を増やす"
+      "more": "人数を増やす",
+      "whereWePlay": "プレーできる場所",
+      "courseCount": "{count}コース",
+      "closeMatches": "「{query}」に近い結果"
     },
     "steps": {
       "navLabel": "検索ステップ",
@@ -3352,7 +3355,15 @@
       "request": "ティータイムをリクエスト",
       "requestDraft": "こんにちは！{date}に{course}で{count}名でプレーしたいです。ティータイムを探していただけますか？",
       "anyDay": "都合のよい日",
-      "book": "予約"
+      "book": "予約",
+      "period": {
+        "morning": "午前",
+        "afternoon": "午後",
+        "twilight": "薄暮"
+      },
+      "timesCount": "{count}枠",
+      "lowest": "最安",
+      "freeCancelBy": "{date} {time}まで無料キャンセル"
     },
     "count": "ゴルフ場 {count}件",
     "countIn": "{country}のゴルフ場 {count}件",
@@ -3494,7 +3505,10 @@
       "hotelLine": "ゴルフ場近くのホテル",
       "flight": "{airport}への航空券",
       "flightDates": "{origin}発、{dates}",
-      "flightLine": "{origin}発"
+      "flightLine": "{origin}発",
+      "lead": "ラウンドに必要なものをまとめて。",
+      "hotelCta": "ホテルを見る",
+      "flightCta": "航空券を見る"
     }
   },
   "oauth": {

@@ -2413,7 +2413,10 @@
       "anyDayNote": "Leave it open and the course shows its first day with a tee time.",
       "howMany": "How many players?",
       "fewer": "Fewer players",
-      "more": "More players"
+      "more": "More players",
+      "whereWePlay": "Where you can play",
+      "courseCount": "{count, plural, one {# course} other {# courses}}",
+      "closeMatches": "Close matches for “{query}”"
     },
     "steps": {
       "navLabel": "Search steps",
@@ -3352,7 +3355,15 @@
       "request": "Request a tee time",
       "requestDraft": "Hi! I'd like to play {course} on {date} for {count, plural, one {# player} other {# players}}. Can you find me a tee time?",
       "anyDay": "any day that suits",
-      "book": "Book"
+      "book": "Book",
+      "period": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "twilight": "Twilight"
+      },
+      "timesCount": "{count, plural, one {# time} other {# times}}",
+      "lowest": "Lowest",
+      "freeCancelBy": "Free cancellation until {date}, {time}"
     },
     "count": "{count, plural, one {# course} other {# courses}}",
     "countIn": "{count, plural, one {# course} other {# courses}} in {country}",
@@ -3494,7 +3505,10 @@
       "hotelLine": "Hotels close to the course",
       "flight": "Fly to {airport}",
       "flightDates": "From {origin}, {dates}",
-      "flightLine": "From {origin}"
+      "flightLine": "From {origin}",
+      "lead": "Everything for the round, in one place.",
+      "hotelCta": "See hotels",
+      "flightCta": "See flights"
     }
   },
   "oauth": {

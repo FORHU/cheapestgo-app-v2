@@ -2413,7 +2413,10 @@
       "anyDayNote": "비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다.",
       "howMany": "몇 분이 라운드하시나요?",
       "fewer": "인원 줄이기",
-      "more": "인원 늘리기"
+      "more": "인원 늘리기",
+      "whereWePlay": "라운드 가능한 곳",
+      "courseCount": "골프장 {count}곳",
+      "closeMatches": "“{query}”와 비슷한 결과"
     },
     "steps": {
       "navLabel": "검색 단계",
@@ -3352,7 +3355,15 @@
       "request": "티타임 요청하기",
       "requestDraft": "안녕하세요! {date}에 {course}에서 {count}명이 라운드하고 싶습니다. 티타임을 찾아주실 수 있나요?",
       "anyDay": "가능한 날",
-      "book": "예약"
+      "book": "예약",
+      "period": {
+        "morning": "오전",
+        "afternoon": "오후",
+        "twilight": "트와일라잇"
+      },
+      "timesCount": "{count}개 시간",
+      "lowest": "최저가",
+      "freeCancelBy": "{date} {time}까지 무료 취소"
     },
     "count": "골프장 {count}곳",
     "countIn": "{country}의 골프장 {count}곳",
@@ -3494,7 +3505,10 @@
       "hotelLine": "골프장 근처 호텔",
       "flight": "{airport}행 항공편",
       "flightDates": "{origin} 출발, {dates}",
-      "flightLine": "{origin} 출발"
+      "flightLine": "{origin} 출발",
+      "lead": "라운드에 필요한 모든 것을 한곳에서.",
+      "hotelCta": "호텔 보기",
+      "flightCta": "항공편 보기"
     }
   },
   "oauth": {

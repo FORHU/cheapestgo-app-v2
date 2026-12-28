@@ -177,6 +177,7 @@ export function GolfBookingView({ reference }: { reference: string }) {
                                                 country={b.course.country}
                                                 date={courseDay(b.startsAt, b.course.timezone)}
                                                 players={b.players}
+                                                photo={b.course.imageUrl}
                                             />
                                         </div>
                                     )}

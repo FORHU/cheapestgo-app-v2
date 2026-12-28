@@ -14,7 +14,7 @@ vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
 }));
 
-import { GolfTripExtras, golfFlightHref, golfHotelHref } from '@/features/golf/components/golf-trip-extras';
+import { FLIGHT_FALLBACK_PHOTO, GolfTripExtras, flightPhoto, golfFlightHref, golfHotelHref, hotelPhoto } from '@/features/golf/components/golf-trip-extras';
 
 const hkt = { type: 'airport', title: 'Phuket (HKT)', subtitle: 'Phuket International Airport · Thailand', code: 'HKT', countryCode: '' };
 
@@ -71,5 +71,25 @@ describe('GolfTripExtras', () => {
         await new Promise((r) => setTimeout(r, 0));
         expect(screen.queryByRole('link', { name: /Fly to/ })).toBeNull();
         expect(screen.getByRole('link', { name: /Stay near Kutchan/ })).toHaveTextContent('Hotels close to the course');
+    });
+});
+
+describe('trip card photos', () => {
+    it("shows the hotel card the city's own photo, else the course's, never another city's", () => {
+        expect(hotelPhoto('Seoul', 'https://img/course.jpg')).toBe('/images/destinations/seoul.jpg');
+        expect(hotelPhoto('Gotemba', 'https://img/course.jpg')).toBe('https://img/course.jpg');
+        expect(hotelPhoto('Gotemba', null)).toBeNull();
+    });
+
+    it('shows the flight card where it lands, by airport then city, else a plane wing', () => {
+        expect(flightPhoto('HKT', 'Phuket')).toBe('/images/destinations/phuket.jpg');
+        expect(flightPhoto('CTS', 'Kutchan')).toBe('/images/destinations/sapporo.jpg');
+        expect(flightPhoto(undefined, 'Lapu-Lapu')).toBe(FLIGHT_FALLBACK_PHOTO);
+    });
+
+    it('names each card with a button-like call to action', async () => {
+        renderWithIntl(<GolfTripExtras city="Phuket" country="Thailand" date="2027-01-01" players={2} photo={null} />);
+        expect(await screen.findByText('See hotels')).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByText('See flights')).toBeInTheDocument());
     });
 });
