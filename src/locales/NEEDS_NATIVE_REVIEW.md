@@ -1282,3 +1282,7 @@ Written by Claude in ko/ja/zh; please check: `golf.trip.lead`, `golf.trip.hotelC
 `search.golf.whereWePlay`, `search.golf.courseCount`, `search.golf.closeMatches`,
 `golf.teeTimes.period.morning|afternoon|twilight`, `golf.teeTimes.timesCount`, `golf.teeTimes.lowest`,
 `golf.teeTimes.freeCancelBy`.
+
+## Tee-time box v2 (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.teeTimes.onePrice`, `golf.teeTimes.yourRound`, `golf.teeTimes.freeCancelHours`.
