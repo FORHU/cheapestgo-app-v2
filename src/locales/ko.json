@@ -3653,5 +3653,10 @@
     "maldives": "몰디브",
     "sydney": "시드니",
     "melbourne": "멜버른"
+  },
+  "photoCredit": {
+    "google": "사진: {name} · Google 지도",
+    "wikimedia": "사진: {name}, {license} · Wikimedia Commons",
+    "wikimediaNoLicense": "사진: {name} · Wikimedia Commons"
   }
 }

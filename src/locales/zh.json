@@ -3653,5 +3653,10 @@
     "maldives": "马尔代夫",
     "sydney": "悉尼",
     "melbourne": "墨尔本"
+  },
+  "photoCredit": {
+    "google": "照片：{name} · Google 地图",
+    "wikimedia": "照片：{name}，{license} · Wikimedia Commons",
+    "wikimediaNoLicense": "照片：{name} · Wikimedia Commons"
   }
 }

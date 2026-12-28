@@ -3653,5 +3653,10 @@
     "maldives": "Maldives",
     "sydney": "Sydney",
     "melbourne": "Melbourne"
+  },
+  "photoCredit": {
+    "google": "Photo: {name} · Google Maps",
+    "wikimedia": "Photo: {name}, {license} · Wikimedia Commons",
+    "wikimediaNoLicense": "Photo: {name} · Wikimedia Commons"
   }
 }

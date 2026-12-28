@@ -8,6 +8,7 @@ import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
 import { env } from '@/shared/lib/env';
+import { PhotoCredit } from '@/shared/components/photos/photo-credit';
 
 /** A plane's wing over the clouds: true of any flight, so it stands in where the airport has no photo. */
 export const FLIGHT_FALLBACK_PHOTO = '/images/hero/wing-bg-960.webp';
@@ -46,14 +47,18 @@ function PhotoChain({ photos }: { photos: string[] }) {
     const src = photos[at];
     if (!src) return null;
     return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-            src={src}
-            alt=""
-            loading="lazy"
-            onError={() => setAt((i) => i + 1)}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={src}
+                alt=""
+                loading="lazy"
+                onError={() => setAt((i) => i + 1)}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            {/* Who took it, as Google's terms ask for a Places photo; nothing for our own. */}
+            <PhotoCredit src={src} className="top-2 right-2 bottom-auto" />
+        </>
     );
 }
 

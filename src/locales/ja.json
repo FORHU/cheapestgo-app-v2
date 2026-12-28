@@ -3653,5 +3653,10 @@
     "maldives": "モルディブ",
     "sydney": "シドニー",
     "melbourne": "メルボルン"
+  },
+  "photoCredit": {
+    "google": "写真: {name} · Google マップ",
+    "wikimedia": "写真: {name}、{license} · Wikimedia Commons",
+    "wikimediaNoLicense": "写真: {name} · Wikimedia Commons"
   }
 }

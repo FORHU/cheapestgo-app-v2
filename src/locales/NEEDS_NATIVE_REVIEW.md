@@ -1286,3 +1286,7 @@ Written by Claude in ko/ja/zh; please check: `golf.trip.lead`, `golf.trip.hotelC
 ## Tee-time box v2 (2026-12-28)
 
 Written by Claude in ko/ja/zh; please check: `golf.teeTimes.onePrice`, `golf.teeTimes.yourRound`, `golf.teeTimes.freeCancelHours`.
+
+## Photo credits (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `photoCredit.google`, `photoCredit.wikimedia`, `photoCredit.wikimediaNoLicense`.
