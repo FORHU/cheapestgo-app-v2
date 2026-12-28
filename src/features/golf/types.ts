@@ -203,6 +203,10 @@ export interface GolfBooking {
     players:       number;
     leadName:      string;
     contactEmail:  string;
+    /** Dial code first. Absent or null on bookings made before it was asked for. */
+    contactPhone?: string | null;
+    /** The other players, lead player not included. Absent on older bookings. */
+    playerNames?:  string[];
     currency:      string;
     greenFee:      number;
     extras:        GolfExtraLine[];
@@ -220,6 +224,8 @@ export interface GolfBooking {
     refundAmount:  number;
     /** Whether cancelling works right now: api-v2 decides, so the page need not know the rule. */
     cancellable:   boolean;
+    /** Whether a receipt can be downloaded, and what it says. Null until the card is charged; absent from older API versions. */
+    receipt?:      'paid' | 'refunded' | null;
     course: {
         slug:     string;
         name:     string;
@@ -227,6 +233,8 @@ export interface GolfBooking {
         country:  string;
         timezone: string | null;
         imageUrl: string | null;
+        /** Absent from older API versions and from courses with no address. */
+        address?: string | null;
     };
 }
 

@@ -46,8 +46,12 @@ const started = (over: Partial<StartedGolfBooking> = {}): StartedGolfBooking => 
 });
 
 const view = () => <GolfBookView slug="fuji" teeTimeId={TEE} players={2} />;
-const proceed = async (user: ReturnType<typeof userEvent.setup>) =>
-    user.click(await screen.findByRole('button', { name: B.continue }));
+/** Continues, with a mobile number typed first when the test has not given one. */
+const proceed = async (user: ReturnType<typeof userEvent.setup>) => {
+    const phone = await screen.findByLabelText(B.phone);
+    if (!(phone as HTMLInputElement).value) await user.type(phone, '917 123 4567');
+    await user.click(await screen.findByRole('button', { name: B.continue }));
+};
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -81,7 +85,7 @@ describe('GolfBookView', () => {
         expect(screen.getByLabelText(B.leadName)).toHaveValue('Pat Golfer');
         expect(screen.getByText('Fuji Lakeside')).toBeInTheDocument();
         // On the course's clock: 00:00 UTC is 9:00 AM in Tokyo.
-        expect(screen.getByText('9:00 AM')).toBeInTheDocument();
+        expect(screen.getByText('9:00 AM · Gotemba time')).toBeInTheDocument();
         expect(api.fetchTeeTimeQuote).toHaveBeenCalledWith(TEE, { players: 2, currency: 'KRW', extras: '' });
     });
 
@@ -98,6 +102,7 @@ describe('GolfBookView', () => {
         await proceed(user);
         expect(api.startGolfBooking).toHaveBeenCalledWith({
             teeTimeId: TEE, players: 2, leadName: 'Pat Golfer', currency: 'KRW', shownTotal: 204124, extras: [],
+            contactPhone: '+63 917 123 4567', playerNames: [],
         });
         expect(await screen.findByTestId('payment-element')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Request this tee time · ₩204,124' })).toBeInTheDocument();
@@ -110,6 +115,38 @@ describe('GolfBookView', () => {
         await proceed(user);
         expect(await screen.findByRole('alert')).toHaveTextContent(B.leadNameRequired);
         expect(api.startGolfBooking).not.toHaveBeenCalled();
+    });
+
+    it('needs a mobile number, and one that has the digits of a phone number', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(view());
+        await user.click(await screen.findByRole('button', { name: B.continue }));
+        expect(await screen.findByRole('alert')).toHaveTextContent(B.phoneRequired);
+
+        await user.type(screen.getByLabelText(B.phone), '12');
+        await user.click(screen.getByRole('button', { name: B.continue }));
+        expect(await screen.findByRole('alert')).toHaveTextContent(B.phoneInvalid);
+        expect(api.startGolfBooking).not.toHaveBeenCalled();
+    });
+
+    it('sends the dial code chosen with the number, and the other players named', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(view());
+        await user.selectOptions(await screen.findByLabelText(B.dialCode), '+82');
+        await user.type(screen.getByLabelText(B.phone), '10 1234 5678');
+        // A party of two has one other player to name.
+        expect(screen.getAllByLabelText(/^Player \d$/)).toHaveLength(1);
+        await user.type(screen.getByLabelText('Player 2'), ' Sam Golfer ');
+        await proceed(user);
+        expect(api.startGolfBooking).toHaveBeenCalledWith(expect.objectContaining({
+            contactPhone: '+82 10 1234 5678', playerNames: ['Sam Golfer'],
+        }));
+    });
+
+    it('asks for no other names when one person is playing', async () => {
+        renderWithIntl(<GolfBookView slug="fuji" teeTimeId={TEE} players={1} />);
+        await screen.findByLabelText(B.phone);
+        expect(screen.queryByText(B.otherPlayers)).not.toBeInTheDocument();
     });
 
     it('sends the name typed, and keeps it when the session updates', async () => {

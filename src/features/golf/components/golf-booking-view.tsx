@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, CreditCard, Flag, XCircle, type LucideIcon } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, Clock, CreditCard, Flag, XCircle, type LucideIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { LandingHeader } from '@/features/landing/components/landing-header';
@@ -14,6 +14,8 @@ import { useSupportWidget } from '@/features/support/lib/supportWidget.store';
 import { cancelGolfBooking, fetchGolfBooking } from '@/features/golf/api/golf.api';
 import { GolfBookingSummary } from '@/features/golf/components/golf-booking-summary';
 import { GolfTripExtras } from '@/features/golf/components/golf-trip-extras';
+import { GolfBookingNext } from '@/features/golf/components/golf-booking-next';
+import { useBookingsHref } from '@/features/trips/lib/bookings-href';
 import { formatExtrasParam } from '@/features/golf/lib/extras';
 import { money, teeTimeLabels } from '@/features/golf/lib/format';
 import type { GolfBooking } from '@/features/golf/types';
@@ -61,6 +63,7 @@ export function GolfBookingView({ reference }: { reference: string }) {
     const [state, setState] = useState<State>({ status: 'loading' });
     const [attempt, setAttempt] = useState(0);
     const [polls, setPolls] = useState(0);
+    const bookingsHref = useBookingsHref();
 
     useEffect(() => {
         if (!checking && !user) {
@@ -120,14 +123,24 @@ export function GolfBookingView({ reference }: { reference: string }) {
                     const b = state.booking;
                     const key = messageKey(b);
                     const { icon: Icon, tone } = LOOK[key];
+                    // On the course's clock, named; and on the reader's own when the two differ.
                     const dateTime = (at: string | null) => {
                         if (!at) return '';
                         const { date, time } = teeTimeLabels(at, b.course.timezone, locale);
-                        return `${date} ${time}`;
+                        const course = `${date} ${time} (${t('courseTime', { city: b.course.city })})`;
+                        const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                        if (!b.course.timezone || !here) return course;
+                        const theirs = teeTimeLabels(at, here, locale);
+                        return theirs.date === date && theirs.time === time
+                            ? course
+                            : `${course}, ${t('yourTime', { at: `${theirs.date} ${theirs.time}` })}`;
                     };
                     const refunded = b.refundAmount > 0;
                     return (
                         <>
+                            <Link href={bookingsHref} className="mb-3 inline-flex items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-blue-500 dark:text-white/55">
+                                <ArrowLeft size={14} aria-hidden /> {t('allBookings')}
+                            </Link>
                             <h1 className="mb-5 text-lg font-bold text-slate-900 md:text-2xl dark:text-slate-50">{t('yourBooking')}</h1>
                             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
                                 <div className="h-fit space-y-5 rounded-2xl bg-white p-5 shadow-sm sm:p-6 dark:bg-slate-900">
@@ -146,7 +159,9 @@ export function GolfBookingView({ reference }: { reference: string }) {
                                     <dl className="space-y-1.5 border-t border-slate-100 pt-4 text-sm dark:border-white/10">
                                         <Detail label={t('reference')} value={b.reference} />
                                         <Detail label={t('leadName')} value={b.leadName} />
+                                        {(b.playerNames ?? []).length > 0 && <Detail label={t('otherPlayersLabel')} value={(b.playerNames ?? []).join(', ')} />}
                                         <Detail label={t('email')} value={b.contactEmail} />
+                                        {b.contactPhone && <Detail label={t('phoneLabel')} value={b.contactPhone} />}
                                     </dl>
 
                                     {(b.status === 'requested' || b.status === 'confirmed') && (
@@ -157,6 +172,8 @@ export function GolfBookingView({ reference }: { reference: string }) {
                                             onMovedOn={() => setAttempt((a) => a + 1)}
                                         />
                                     )}
+
+                                    <GolfBookingNext booking={b} />
 
                                     {b.status === 'held' && (
                                         <Link

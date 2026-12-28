@@ -3467,7 +3467,47 @@
       "keepBooking": "Keep my booking",
       "cancelling": "Cancelling…",
       "cancelFailed": "We couldn’t cancel this just now, and nothing has changed. Please try again.",
-      "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement."
+      "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement.",
+      "phone": "Mobile number",
+      "dialCode": "Country code",
+      "phoneHint": "For the course and our team to reach you about this tee time.",
+      "phoneRequired": "Please enter a mobile number.",
+      "phoneInvalid": "Please enter a phone number of 6 to 15 digits.",
+      "otherPlayers": "Other players",
+      "otherPlayersHint": "Optional. Some courses ask for every name on their sheet.",
+      "playerN": "Player {n}",
+      "otherPlayersLabel": "Other players",
+      "phoneLabel": "Phone",
+      "courseTime": "{city} time",
+      "yourTime": "{at} your time",
+      "supportAsk": "Hi! I have a question about my golf booking {reference}.",
+      "timeline": {
+        "title": "Where your booking is",
+        "authorised": "Card authorised",
+        "courseConfirms": "Course confirms",
+        "charged": "Card charged",
+        "teeOff": "Tee off",
+        "state": {
+          "done": "done",
+          "current": "now",
+          "upcoming": "to come"
+        }
+      },
+      "where": {
+        "title": "Where to go",
+        "openMap": "Open in Google Maps"
+      },
+      "documents": {
+        "title": "Receipt and help",
+        "receipt": "Download receipt",
+        "receiptRefunded": "Download receipt (refunded)",
+        "receiptLoading": "Preparing receipt…",
+        "receiptError": "We couldn’t download your receipt. Please try again.",
+        "receiptLater": "Your receipt will be here once the course confirms and your card is charged.",
+        "calendar": "Add to calendar",
+        "help": "Ask us a question"
+      },
+      "allBookings": "All your bookings"
     },
     "photosTitle": "Photos",
     "photoAlt": "{name}, photo {n}",

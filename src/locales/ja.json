@@ -3467,7 +3467,47 @@
       "keepBooking": "予約を続ける",
       "cancelling": "キャンセルしています…",
       "cancelFailed": "今はキャンセルできませんでした。変更はありません。もう一度お試しください。",
-      "refunded": "{amount} を返金しました。明細に反映されるまで 5〜10 営業日かかる場合があります。"
+      "refunded": "{amount} を返金しました。明細に反映されるまで 5〜10 営業日かかる場合があります。",
+      "phone": "携帯電話番号",
+      "dialCode": "国番号",
+      "phoneHint": "このティータイムについて、ゴルフ場と当社チームからご連絡するための番号です。",
+      "phoneRequired": "携帯電話番号を入力してください。",
+      "phoneInvalid": "6〜15桁の電話番号を入力してください。",
+      "otherPlayers": "同伴プレーヤー",
+      "otherPlayersHint": "任意です。全員の名前が必要なゴルフ場もあります。",
+      "playerN": "プレーヤー{n}",
+      "otherPlayersLabel": "同伴プレーヤー",
+      "phoneLabel": "電話番号",
+      "courseTime": "{city}時間",
+      "yourTime": "お客様の時間で{at}",
+      "supportAsk": "こんにちは。ゴルフ予約{reference}について質問があります。",
+      "timeline": {
+        "title": "予約の状況",
+        "authorised": "カード承認",
+        "courseConfirms": "ゴルフ場の確定",
+        "charged": "カード決済",
+        "teeOff": "ティーオフ",
+        "state": {
+          "done": "完了",
+          "current": "現在",
+          "upcoming": "予定"
+        }
+      },
+      "where": {
+        "title": "アクセス",
+        "openMap": "Google マップで開く"
+      },
+      "documents": {
+        "title": "領収書とサポート",
+        "receipt": "領収書をダウンロード",
+        "receiptRefunded": "領収書をダウンロード（返金済み）",
+        "receiptLoading": "領収書を準備中…",
+        "receiptError": "領収書をダウンロードできませんでした。もう一度お試しください。",
+        "receiptLater": "ゴルフ場が確定し、カードが決済されると、ここで領収書を受け取れます。",
+        "calendar": "カレンダーに追加",
+        "help": "問い合わせる"
+      },
+      "allBookings": "すべての予約"
     },
     "photosTitle": "写真",
     "photoAlt": "{name}、写真{n}",
