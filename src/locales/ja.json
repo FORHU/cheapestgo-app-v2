@@ -106,26 +106,6 @@
     "shopro": {
       "continue": "SHOPROで続ける",
       "pitch": "SHOPROで一度ログインすれば、パスワードなしでAirangGoを利用できます。",
-      "firstVisitTitle": "SHOPROからようこそ",
-      "firstVisitSubtitle": "どの{brand}アカウントを使うか教えてください。最初の一度だけです。",
-      "haveAccountTitle": "{brand}のアカウントを持っています",
-      "haveAccountBody": "一度ログインすると、SHOPROと連携します。予約はそのまま残ります。",
-      "signInToLink": "{brand}にログイン",
-      "linkSignedIn": "{email}でログイン中です。このアカウントをSHOPROと連携しますか？",
-      "linkButton": "SHOPROと連携する",
-      "or": "または",
-      "newTitle": "{brand}は初めてです",
-      "newBody": "SHOPROはメールアドレスを共有しません。予約確認を受け取るメールアドレスを入力してください。",
-      "emailLabel": "メールアドレス",
-      "sendCode": "コードを送信",
-      "codeSent": "{email}に6桁のコードを送信しました。",
-      "codeLabel": "認証コード",
-      "verify": "認証して続ける",
-      "useAnotherEmail": "別のメールアドレスを使う",
-      "nothingTitle": "待機中のログインはありません",
-      "nothingSubtitle": "このページはSHOPROでログインした後に開きます。有効期限が切れた可能性があります。",
-      "startAgain": "SHOPROでもう一度ログイン",
-      "goHome": "ホームへ",
       "reference": "参照番号: {ref}",
       "errorDenied": "SHOPROのログインがキャンセルされたため、ログインしていません。",
       "errorState": "このブラウザで開始したSHOPROログインではありません。もう一度お試しください。",
@@ -135,15 +115,17 @@
       "errorBanned": "このアカウントではログインできません。",
       "errorStaff": "スタッフアカウントはSHOPROでログインできません。",
       "errorGeneral": "問題が発生しました。もう一度お試しください。",
-      "errorEmailInvalid": "有効なメールアドレスを入力してください。",
-      "errorCodeInvalid": "コードが正しくありません。",
-      "errorCodeExpired": "コードの有効期限が切れました。新しいコードをリクエストしてください。",
-      "errorTooManyAttempts": "誤ったコードの入力が多すぎます。新しいコードをリクエストしてください。",
-      "errorTooManyCodes": "コードの送信回数が多すぎます。SHOPROからやり直してください。",
-      "errorExpired": "ログインの有効期限が切れました。SHOPROからやり直してください。",
       "errorAlreadyLinked": "このアカウントはすでに別のSHOPROアカウントと連携しています。",
       "errorLinkedElsewhere": "このSHOPROアカウントはすでに別のAirangGoアカウントと連携しています。",
-      "errorMailFailed": "コードを送信できませんでした。しばらくしてからお試しください。"
+      "mergeTitle": "すでにAirangGoのアカウントをお持ちですか？",
+      "mergeBody": "そのアカウントにログインし、アカウント設定で「SHOPROを連携」を押してください。ここで予約した旅行はそのアカウントに移ります。",
+      "mergeButton": "別のアカウントにログイン",
+      "connectBody": "このアカウントにSHOPROを連携すると、SHOPROの旅行ボタンから再ログインせずにAirangGoを開けます。",
+      "connectButton": "SHOPROを連携",
+      "connectedBody": "このアカウントはSHOPROと連携しています。",
+      "connectedNotice": "このアカウントにSHOPROを連携しました。",
+      "mergedNotice": "このアカウントにSHOPROを連携し、SHOPRO経由で予約した旅行をこちらに移しました。",
+      "errorConnectSignedOut": "先にログインしてから、アカウント設定でSHOPROを連携してください。"
     }
   },
   "checkout": {
@@ -3081,7 +3063,9 @@
       "subtitle": "個人のアカウント情報です。",
       "admin": "管理者",
       "displayName": "表示名",
-      "password": "パスワード"
+      "password": "パスワード",
+      "noEmailName": "SHOPRO会員",
+      "noEmail": "メールアドレスは登録されていません。SHOPROでログインし、予約のたびに確認の送信先を入力します。"
     },
     "savedTrips": {
       "title": "保存した旅程",
@@ -3507,7 +3491,10 @@
         "calendar": "カレンダーに追加",
         "help": "問い合わせる"
       },
-      "allBookings": "すべての予約"
+      "allBookings": "すべての予約",
+      "contactEmail": "予約確認用メールアドレス",
+      "contactEmailHint": "予約確認をこのアドレスにお送りします。",
+      "contactEmailRequired": "予約確認を受け取るメールアドレスを入力してください。"
     },
     "photosTitle": "写真",
     "photoAlt": "{name}、写真{n}",
@@ -3573,7 +3560,8 @@
     "failed": "完了できませんでした。もう一度お試しください。",
     "invalidTitle": "承認する要求がありません",
     "invalidSubtitle": "このページは提携サイトからのログイン時に開きます。現在、待機中の要求はありません。",
-    "goHome": "ホームへ"
+    "goHome": "ホームへ",
+    "signedInAsNoEmail": "SHOPROアカウント"
   },
   "seoGuide": {
     "faqTitle": "よくある質問",

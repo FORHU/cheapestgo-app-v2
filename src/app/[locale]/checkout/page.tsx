@@ -583,7 +583,9 @@ function CheckoutContent() {
 
     // Pre-fill from logged-in user
     useEffect(() => {
-        if (user?.email)      setGuest(g => ({ ...g, email:     g.email     || user.email }));
+        // An account made by SHOPRO sign-in has no email: the field stays empty and is asked for.
+        const email = user?.email;
+        if (email)            setGuest(g => ({ ...g, email:     g.email     || email }));
         if (user?.first_name) setGuest(g => ({ ...g, firstName: g.firstName || (user.first_name ?? '') }));
         if (user?.last_name)  setGuest(g => ({ ...g, lastName:  g.lastName  || (user.last_name  ?? '') }));
     }, [user]);

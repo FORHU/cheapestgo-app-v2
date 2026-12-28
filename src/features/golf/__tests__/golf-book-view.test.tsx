@@ -149,6 +149,30 @@ describe('GolfBookView', () => {
         expect(screen.queryByText(B.otherPlayers)).not.toBeInTheDocument();
     });
 
+    it('asks where to send the confirmation when the account has no email (made by SHOPRO sign-in)', async () => {
+        useAuthStore.setState({ user: { id: 'u2', email: null, first_name: 'Ji', last_name: 'Kim' } as never, isLoading: false });
+        const user = userEvent.setup();
+        renderWithIntl(view());
+        await proceed(user);
+        expect(await screen.findByRole('alert')).toHaveTextContent(B.contactEmailRequired);
+        expect(api.startGolfBooking).not.toHaveBeenCalled();
+
+        await user.type(screen.getByLabelText(B.contactEmail), 'ji@example.com');
+        await proceed(user);
+        // Sent with the mobile number and the other players, validated together.
+        expect(api.startGolfBooking).toHaveBeenCalledWith(expect.objectContaining({
+            contactEmail: 'ji@example.com', contactPhone: '+63 917 123 4567', playerNames: [],
+        }));
+    });
+
+    it('does not ask for an email the account already has', async () => {
+        const user = userEvent.setup();
+        renderWithIntl(view());
+        await proceed(user);
+        expect(screen.queryByLabelText(B.contactEmail)).toBeNull();
+        expect(api.startGolfBooking.mock.calls[0][0]).not.toHaveProperty('contactEmail');
+    });
+
     it('sends the name typed, and keeps it when the session updates', async () => {
         const user = userEvent.setup();
         renderWithIntl(view());

@@ -111,6 +111,10 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
     const [phone, setPhone] = useState('');
     const [phoneError, setPhoneError] = useState<string | null>(null);
     const [otherNames, setOtherNames] = useState<string[]>([]);
+    // An account made by SHOPRO sign-in has no email, so the confirmation's address is asked here.
+    const [contactEmail, setContactEmail] = useState('');
+    const [emailError, setEmailError] = useState<string | null>(null);
+    const needsEmail = Boolean(user) && !user?.email;
     const [started, setStarted] = useState<StartedGolfBooking | null>(null);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
@@ -179,6 +183,8 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
         if (!name) { setError(t('leadNameRequired')); return; }
         if (!phone.trim()) { setPhoneError(t('phoneRequired')); return; }
         if (!isPhoneNumber(phone)) { setPhoneError(t('phoneInvalid')); return; }
+        const email = contactEmail.trim();
+        if (needsEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setEmailError(t('contactEmailRequired')); return; }
         setBusy(true);
         setError(null);
         setNotice(null);
@@ -188,6 +194,7 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
                 teeTimeId, players, leadName: name, currency: load.quote.currency, shownTotal: load.quote.total,
                 contactPhone: joinPhone(dialCode, phone), playerNames: playerNamesFor(players, otherNames),
                 extras: load.quote.extras.map(({ code, quantity }) => ({ code, quantity })),
+                ...(needsEmail ? { contactEmail: email } : {}),
             });
             if (!out.clientSecret) {
                 router.replace(`/golf/bookings/${out.reference}`);
@@ -322,6 +329,25 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
                                                     ? <p id="golf-phone-hint" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{phoneError}</p>
                                                     : <p id="golf-phone-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t('phoneHint')}</p>}
                                             </div>
+                                            {needsEmail && (
+                                                <div>
+                                                    <label htmlFor="golf-contact-email" className="mb-1.5 block text-sm font-medium text-slate-800 dark:text-slate-100">{t('contactEmail')}</label>
+                                                    <input
+                                                        id="golf-contact-email"
+                                                        type="email"
+                                                        value={contactEmail}
+                                                        maxLength={254}
+                                                        autoComplete="email"
+                                                        aria-invalid={emailError ? true : undefined}
+                                                        aria-describedby="golf-contact-email-hint"
+                                                        onChange={(e) => { setContactEmail(e.target.value); setEmailError(null); setError(null); }}
+                                                        className={cn(FIELD, 'w-full', emailError && FIELD_INVALID)}
+                                                    />
+                                                    {emailError
+                                                        ? <p id="golf-contact-email-hint" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{emailError}</p>
+                                                        : <p id="golf-contact-email-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t('contactEmailHint')}</p>}
+                                                </div>
+                                            )}
                                             {players > 1 && (
                                                 <fieldset>
                                                     <legend className="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-100">{t('otherPlayers')}</legend>

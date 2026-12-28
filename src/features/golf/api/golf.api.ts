@@ -56,6 +56,8 @@ export async function startGolfBooking(body: {
     contactPhone: string;
     /** The other players, lead player not included. */
     playerNames: string[];
+    /** Where the confirmation goes, for an account with no email of its own (made by SHOPRO sign-in). */
+    contactEmail?: string;
 }): Promise<StartedGolfBooking> {
     return (await http.post<Envelope<StartedGolfBooking>>('/golf/bookings', body)).data;
 }

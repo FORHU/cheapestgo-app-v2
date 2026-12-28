@@ -1305,3 +1305,24 @@ Written by Claude in ko/ja/zh; please check: `golf.booking.phone`, `golf.booking
 
 Written by Claude in ko/ja/zh; please check: `golf.booking.courseTime`, `golf.booking.yourTime`, `golf.booking.supportAsk`, `golf.booking.allBookings`,
 and every key under `golf.booking.timeline`, `golf.booking.where` and `golf.booking.documents` (including `documents.help`).
+
+## SHOPRO members with no email, and "Connect SHOPRO" — 2026-12-28
+
+SHOPRO's Travel button now makes an AirangGo account for a first-time member with no email and no
+form, so the first-visit page and its strings are gone. Added: the account page's SHOPRO section
+(connecting SHOPRO to an account the person already had), the line shown where an email would be,
+and the golf checkout's email field for such an account. Korean was written first and matters
+most; check that 연결 reads naturally for attaching SHOPRO to an account. Written by Claude.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.shopro.connectButton` | Connect SHOPRO | SHOPRO 연결 |
+| `auth.shopro.mergeTitle` | Already have an AirangGo account? | 이미 AirangGo 계정이 있으신가요? |
+| `auth.shopro.mergeButton` | Sign in to my other account | 다른 계정으로 로그인 |
+| `auth.shopro.mergedNotice` | SHOPRO is now connected to this account, and the trips you booked through SHOPRO have moved here. | 이 계정에 SHOPRO가 연결되었고, SHOPRO를 통해 예약한 여행이 이 계정으로 옮겨졌습니다. |
+| `account.profile.noEmail` | No email address. You sign in with SHOPRO, and each booking asks where to send its confirmation. | 등록된 이메일이 없습니다. SHOPRO로 로그인하며, 예약할 때마다 확인서를 받을 이메일을 입력합니다. |
+| `golf.booking.contactEmail` | Email for the confirmation | 예약 확인 이메일 |
+
+The rest (`auth.shopro.connectBody`, `connectedBody`, `connectedNotice`, `mergeBody`,
+`errorConnectSignedOut`, `account.profile.noEmailName`, `golf.booking.contactEmailHint`,
+`contactEmailRequired`, `oauth.signedInAsNoEmail`) are in each locale file.

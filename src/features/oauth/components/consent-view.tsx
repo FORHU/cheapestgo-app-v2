@@ -84,7 +84,7 @@ export function ConsentView() {
             <div className="space-y-6">
                 {user && (
                     <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600 dark:bg-white/5 dark:text-slate-300">
-                        {t('signedInAs')} <span className="font-medium text-slate-900 dark:text-white">{user.email}</span>
+                        {t('signedInAs')} <span className="font-medium text-slate-900 dark:text-white">{user.email ?? t('signedInAsNoEmail')}</span>
                     </p>
                 )}
 
