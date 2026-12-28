@@ -21,6 +21,9 @@ import { fetchTeeTimeQuote, startGolfBooking } from '@/features/golf/api/golf.ap
 import { GolfBookingSummary } from '@/features/golf/components/golf-booking-summary';
 import { GolfExtrasPicker } from '@/features/golf/components/golf-extras-picker';
 import { formatExtrasParam, parseExtrasParam } from '@/features/golf/lib/extras';
+import { DEFAULT_DIAL_CODE, isPhoneNumber, joinPhone, otherPlayerSlots, playerNamesFor } from '@/features/golf/lib/contact';
+import { DIAL_CODES } from '@/features/checkout/lib/dial-codes';
+import { cn } from '@/shared/lib/cn';
 import { money, teeTimeLabels } from '@/features/golf/lib/format';
 import type { GolfExtraChoice, GolfExtraCode, GolfExtraLine, StartedGolfBooking, TeeTimeQuote } from '@/features/golf/types';
 
@@ -61,6 +64,11 @@ function stripeAppearance(theme: 'light' | 'dark'): Appearance {
     };
 }
 
+const FIELD = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white';
+const FIELD_INVALID = 'border-rose-500 dark:border-rose-400';
+/** One entry per dial code: Canada and the US share +1, and a select needs each value once. */
+const DIAL_OPTIONS = DIAL_CODES.filter((d, i) => DIAL_CODES.findIndex((x) => x.dial === d.dial) === i);
+
 const PRIMARY = 'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60';
 
 /** Seconds until `at`, ticking, floored at zero. */
@@ -99,6 +107,10 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
     const [repricing, setRepricing] = useState(false);
     const [leadName, setLeadName] = useState('');
     const [nameTouched, setNameTouched] = useState(false);
+    const [dialCode, setDialCode] = useState(DEFAULT_DIAL_CODE);
+    const [phone, setPhone] = useState('');
+    const [phoneError, setPhoneError] = useState<string | null>(null);
+    const [otherNames, setOtherNames] = useState<string[]>([]);
     const [started, setStarted] = useState<StartedGolfBooking | null>(null);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
@@ -165,6 +177,8 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
         if (load.status !== 'ready' || busy || repricing) return;
         const name = leadName.trim();
         if (!name) { setError(t('leadNameRequired')); return; }
+        if (!phone.trim()) { setPhoneError(t('phoneRequired')); return; }
+        if (!isPhoneNumber(phone)) { setPhoneError(t('phoneInvalid')); return; }
         setBusy(true);
         setError(null);
         setNotice(null);
@@ -172,6 +186,7 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
             // The quote's lines, not the buttons: they are what `shownTotal` was worked out from.
             const out = await startGolfBooking({
                 teeTimeId, players, leadName: name, currency: load.quote.currency, shownTotal: load.quote.total,
+                contactPhone: joinPhone(dialCode, phone), playerNames: playerNamesFor(players, otherNames),
                 extras: load.quote.extras.map(({ code, quantity }) => ({ code, quantity })),
             });
             if (!out.clientSecret) {
@@ -278,6 +293,59 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
                                                 />
                                                 <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t('leadNameHint')}</p>
                                             </div>
+                                            <div>
+                                                <label htmlFor="golf-phone" className="mb-1.5 block text-sm font-medium text-slate-800 dark:text-slate-100">{t('phone')}</label>
+                                                <div className="flex gap-2">
+                                                    <select
+                                                        aria-label={t('dialCode')}
+                                                        value={dialCode}
+                                                        onChange={(e) => setDialCode(e.target.value)}
+                                                        className={cn(FIELD, 'w-auto shrink-0 cursor-pointer px-3')}
+                                                    >
+                                                        {DIAL_OPTIONS.map((d) => <option key={d.code} value={d.dial}>{d.dial}</option>)}
+                                                    </select>
+                                                    <input
+                                                        id="golf-phone"
+                                                        type="tel"
+                                                        inputMode="tel"
+                                                        autoComplete="tel-national"
+                                                        aria-required
+                                                        aria-invalid={phoneError ? true : undefined}
+                                                        aria-describedby="golf-phone-hint"
+                                                        value={phone}
+                                                        maxLength={24}
+                                                        onChange={(e) => { setPhone(e.target.value); setPhoneError(null); }}
+                                                        className={cn(FIELD, 'min-w-0 flex-1', phoneError && FIELD_INVALID)}
+                                                    />
+                                                </div>
+                                                {phoneError
+                                                    ? <p id="golf-phone-hint" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{phoneError}</p>
+                                                    : <p id="golf-phone-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t('phoneHint')}</p>}
+                                            </div>
+                                            {players > 1 && (
+                                                <fieldset>
+                                                    <legend className="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-100">{t('otherPlayers')}</legend>
+                                                    <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t('otherPlayersHint')}</p>
+                                                    <div className="grid gap-2 sm:grid-cols-2">
+                                                        {otherPlayerSlots(players, otherNames).map((value, i) => (
+                                                            <input
+                                                                key={i}
+                                                                aria-label={t('playerN', { n: i + 2 })}
+                                                                placeholder={t('playerN', { n: i + 2 })}
+                                                                value={value}
+                                                                maxLength={120}
+                                                                autoComplete="off"
+                                                                onChange={(e) => setOtherNames((names) => {
+                                                                    const next = otherPlayerSlots(players, names);
+                                                                    next[i] = e.target.value;
+                                                                    return next;
+                                                                })}
+                                                                className={FIELD}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                </fieldset>
+                                            )}
                                             {notice && <p role="status" className="rounded-xl bg-blue-500/10 px-4 py-3 text-sm text-blue-700 dark:text-blue-200">{notice}</p>}
                                             {error && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
                                             <button type="button" onClick={() => void begin()} disabled={busy || repricing} className={PRIMARY}>

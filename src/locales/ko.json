@@ -3467,7 +3467,17 @@
       "keepBooking": "예약 유지",
       "cancelling": "취소 중…",
       "cancelFailed": "지금은 취소할 수 없으며 변경된 내용은 없습니다. 다시 시도해 주세요.",
-      "refunded": "{amount}을(를) 환불했습니다. 명세서에 표시되기까지 영업일 기준 5~10일이 걸릴 수 있습니다."
+      "refunded": "{amount}을(를) 환불했습니다. 명세서에 표시되기까지 영업일 기준 5~10일이 걸릴 수 있습니다.",
+      "phone": "휴대폰 번호",
+      "dialCode": "국가 번호",
+      "phoneHint": "이 티타임과 관련해 골프장과 저희 팀이 연락드릴 번호입니다.",
+      "phoneRequired": "휴대폰 번호를 입력해 주세요.",
+      "phoneInvalid": "6~15자리 전화번호를 입력해 주세요.",
+      "otherPlayers": "다른 플레이어",
+      "otherPlayersHint": "선택 사항입니다. 일부 골프장은 모든 플레이어의 이름을 요청합니다.",
+      "playerN": "플레이어 {n}",
+      "otherPlayersLabel": "다른 플레이어",
+      "phoneLabel": "전화번호"
     },
     "photosTitle": "사진",
     "photoAlt": "{name}, 사진 {n}",

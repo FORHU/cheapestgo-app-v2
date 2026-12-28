@@ -1294,3 +1294,9 @@ Written by Claude in ko/ja/zh; please check: `photoCredit.google`, `photoCredit.
 ## Golf hotel card near the course (2026-12-28)
 
 Written by Claude in ko/ja/zh; please check: `golf.trip.hotelNearby`.
+
+## Golf booking phone and other players (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.booking.phone`, `golf.booking.dialCode`, `golf.booking.phoneHint`,
+`golf.booking.phoneRequired`, `golf.booking.phoneInvalid`, `golf.booking.otherPlayers`, `golf.booking.otherPlayersHint`,
+`golf.booking.playerN`, `golf.booking.otherPlayersLabel`, `golf.booking.phoneLabel`.

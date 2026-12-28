@@ -146,7 +146,9 @@ export function GolfBookingView({ reference }: { reference: string }) {
                                     <dl className="space-y-1.5 border-t border-slate-100 pt-4 text-sm dark:border-white/10">
                                         <Detail label={t('reference')} value={b.reference} />
                                         <Detail label={t('leadName')} value={b.leadName} />
+                                        {(b.playerNames ?? []).length > 0 && <Detail label={t('otherPlayersLabel')} value={(b.playerNames ?? []).join(', ')} />}
                                         <Detail label={t('email')} value={b.contactEmail} />
+                                        {b.contactPhone && <Detail label={t('phoneLabel')} value={b.contactPhone} />}
                                     </dl>
 
                                     {(b.status === 'requested' || b.status === 'confirmed') && (

@@ -3467,7 +3467,17 @@
       "keepBooking": "予約を続ける",
       "cancelling": "キャンセルしています…",
       "cancelFailed": "今はキャンセルできませんでした。変更はありません。もう一度お試しください。",
-      "refunded": "{amount} を返金しました。明細に反映されるまで 5〜10 営業日かかる場合があります。"
+      "refunded": "{amount} を返金しました。明細に反映されるまで 5〜10 営業日かかる場合があります。",
+      "phone": "携帯電話番号",
+      "dialCode": "国番号",
+      "phoneHint": "このティータイムについて、ゴルフ場と当社チームからご連絡するための番号です。",
+      "phoneRequired": "携帯電話番号を入力してください。",
+      "phoneInvalid": "6〜15桁の電話番号を入力してください。",
+      "otherPlayers": "同伴プレーヤー",
+      "otherPlayersHint": "任意です。全員の名前が必要なゴルフ場もあります。",
+      "playerN": "プレーヤー{n}",
+      "otherPlayersLabel": "同伴プレーヤー",
+      "phoneLabel": "電話番号"
     },
     "photosTitle": "写真",
     "photoAlt": "{name}、写真{n}",

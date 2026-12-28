@@ -203,6 +203,10 @@ export interface GolfBooking {
     players:       number;
     leadName:      string;
     contactEmail:  string;
+    /** Dial code first. Absent or null on bookings made before it was asked for. */
+    contactPhone?: string | null;
+    /** The other players, lead player not included. Absent on older bookings. */
+    playerNames?:  string[];
     currency:      string;
     greenFee:      number;
     extras:        GolfExtraLine[];
