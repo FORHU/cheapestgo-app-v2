@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { Bell, BellOff, Trash2, Plane, Hotel as HotelIcon } from 'lucide-react';
 import { http } from '@/shared/lib/http';
@@ -10,6 +10,7 @@ import type { PriceAlert } from '@/shared/types';
 
 export function PriceAlertsSection() {
     const tAll = useTranslations();
+    const locale = useLocale();
     const [alerts, setAlerts] = useState<PriceAlert[]>([]);
     const [loading, setLoading] = useState(true);
     const [removingId, setRemovingId] = useState<string | null>(null);
@@ -92,7 +93,7 @@ export function PriceAlertsSection() {
                                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{alert.destination}</p>
                                 )}
                                 <p className="text-[10px] text-slate-400 mt-0.5">
-                                    Created {new Date(alert.created_at).toLocaleDateString()}
+                                    {tAll('account.priceAlerts.created', { date: new Date(alert.created_at).toLocaleDateString(locale) })}
                                 </p>
                             </div>
 

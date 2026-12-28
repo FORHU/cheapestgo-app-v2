@@ -7,6 +7,8 @@
 import React from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import ko from '@/locales/ko.json';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const authApi = vi.hoisted(() => ({ login: vi.fn(), register: vi.fn(), logout: vi.fn() }));
@@ -29,7 +31,9 @@ const apiUser = {
 };
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+    <NextIntlClientProvider locale="ko" messages={ko}>
+        <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+    </NextIntlClientProvider>
 );
 
 describe('auth hooks keep the header store in step', () => {
@@ -167,5 +171,23 @@ describe('signing in returns to where it was asked from', () => {
         ['an address that does not parse', '//['],
     ])('ignores %s and goes home', async (_label, target) => {
         expect(await signInFrom(`?redirect=${encodeURIComponent(target)}`)).toBe('/');
+    });
+});
+
+describe('what signing up says, in the reader\'s language', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    it('confirms a new account in Korean on the Korean site', async () => {
+        authApi.register.mockResolvedValue({ user: apiUser });
+        const { result } = renderHook(() => useRegister(), { wrapper });
+        result.current.mutate({ email: 'billy@example.com', password: 'Secret123', first_name: 'Billy' });
+        await waitFor(() => expect(toast.success).toHaveBeenCalledWith('계정이 만들어졌습니다.'));
+    });
+
+    it('answers an address that already has an account in Korean, not with the API\'s English', async () => {
+        authApi.register.mockRejectedValue(Object.assign(new Error('Email already in use'), { code: 'EMAIL_TAKEN' }));
+        const { result } = renderHook(() => useRegister(), { wrapper });
+        result.current.mutate({ email: 'billy@example.com', password: 'Secret123', first_name: 'Billy' });
+        await waitFor(() => expect(toast.error).toHaveBeenCalledWith('이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요.'));
     });
 });

@@ -24,7 +24,7 @@ describe('ProfileSection', () => {
         ui();
         expect(screen.getByText('SHOPRO member')).toBeTruthy();
         expect(screen.getByTestId('profile-no-email')).toHaveTextContent(en.account.profile.noEmail);
-        expect(screen.queryByRole('button', { name: 'Change Password' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
         // A person icon, not a letter taken from the label.
         expect(screen.getByTestId('profile-avatar-person')).toBeTruthy();
     });
@@ -33,6 +33,6 @@ describe('ProfileSection', () => {
         useAuthStore.setState({ user: { id: 'u2', email: 'ji@example.com', role: 'user' } });
         ui();
         expect(screen.getAllByText('ji@example.com').length).toBeGreaterThan(0);
-        expect(screen.getByRole('button', { name: 'Change Password' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Change password' })).toBeTruthy();
     });
 });

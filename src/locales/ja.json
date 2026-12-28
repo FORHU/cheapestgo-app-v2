@@ -118,14 +118,35 @@
       "errorAlreadyLinked": "このアカウントはすでに別のSHOPROアカウントと連携しています。",
       "errorLinkedElsewhere": "このSHOPROアカウントはすでに別のAirangGoアカウントと連携しています。",
       "mergeTitle": "すでにAirangGoのアカウントをお持ちですか？",
-      "mergeBody": "そのアカウントにログインし、アカウント設定で「SHOPROを連携」を押してください。ここで予約した旅行はそのアカウントに移ります。",
+      "mergeBody": "そのアカウントにログインすると、この画面に戻ってSHOPROを連携できます。ここで予約した旅行はそのアカウントに移ります。",
       "mergeButton": "別のアカウントにログイン",
       "connectBody": "このアカウントにSHOPROを連携すると、SHOPROの旅行ボタンから再ログインせずにAirangGoを開けます。",
       "connectButton": "SHOPROを連携",
       "connectedBody": "このアカウントはSHOPROと連携しています。",
       "connectedNotice": "このアカウントにSHOPROを連携しました。",
       "mergedNotice": "このアカウントにSHOPROを連携し、SHOPRO経由で予約した旅行をこちらに移しました。",
-      "errorConnectSignedOut": "先にログインしてから、アカウント設定でSHOPROを連携してください。"
+      "errorConnectSignedOut": "先にログインしてから、アカウント設定でSHOPROを連携してください。",
+      "connectStepTitle": "最後のステップ：このアカウントにSHOPROを連携",
+      "connectStepBody": "「SHOPROを連携」を押してください。SHOPROを経由してこの画面に戻り、SHOPRO経由で予約した旅行がこのアカウントに移ります。",
+      "linkingNote": "SHOPROを連携するには、既存のAirangGoアカウントにメールまたはGoogleでログインしてください。ログイン後すぐに戻って連携を完了できます。"
+    },
+    "and": "と",
+    "resetSentTo": "<email></email> にパスワード再設定リンクを送信しました。メール内のリンクから新しいパスワードを設定してください。",
+    "notReceived": "届かない場合は迷惑メールフォルダを確認するか、<retry>もう一度お試しください</retry>。",
+    "resetPasswordFailed": "パスワードを再設定できませんでした。もう一度お試しください。",
+    "passwordResetDone": "パスワードを再設定し、すべての端末からサインアウトしました。新しいパスワードでのサインイン画面に移動します…",
+    "toast": {
+      "welcomeBack": "おかえりなさい!",
+      "signInFailed": "サインインできませんでした。もう一度お試しください。",
+      "accountCreated": "アカウントを作成しました。",
+      "registerFailed": "アカウントを作成できませんでした。もう一度お試しください。",
+      "signedOut": "サインアウトしました。",
+      "signOutFailed": "サインアウトできませんでした。もう一度お試しください。",
+      "resetSent": "再設定リンクを送信しました。受信トレイを確認してください。",
+      "resetFailed": "再設定リンクを送信できませんでした。もう一度お試しください。",
+      "emailTaken": "このメールアドレスのアカウントはすでにあります。サインインしてください。",
+      "accountBanned": "このアカウントではサインインできません。",
+      "rateLimited": "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
     }
   },
   "checkout": {
@@ -3048,7 +3069,11 @@
       "language": "言語",
       "notifications": "通知",
       "emailNotifications": "メール通知",
-      "emailNotificationsHint": "予約確認、価格アラート、旅行のリマインダー"
+      "emailNotificationsHint": "予約確認、価格アラート、旅行のリマインダー",
+      "save": "設定を保存",
+      "saving": "保存中…",
+      "saved": "保存しました",
+      "saveFailed": "設定を保存できませんでした。もう一度お試しください。"
     },
     "priceAlerts": {
       "title": "価格アラート",
@@ -3056,7 +3081,8 @@
       "emptyTitle": "価格アラートはありません",
       "emptyBody": "検索結果ページからアラートを設定して価格を追跡しましょう。",
       "alertAt": "アラート価格",
-      "delete": "アラートを削除"
+      "delete": "アラートを削除",
+      "created": "{date} 作成"
     },
     "profile": {
       "title": "プロフィール",
@@ -3065,12 +3091,20 @@
       "displayName": "表示名",
       "password": "パスワード",
       "noEmailName": "SHOPRO会員",
-      "noEmail": "メールアドレスは登録されていません。SHOPROでログインし、予約のたびに確認の送信先を入力します。"
+      "noEmail": "メールアドレスは登録されていません。SHOPROでログインし、予約のたびに確認の送信先を入力します。",
+      "readOnly": "（変更不可）",
+      "passwordHint": "パスワード再設定用のリンクをメールでお送りします。",
+      "changePassword": "パスワードを変更",
+      "sending": "送信中…",
+      "resetSent": "{email} に再設定リンクを送信しました",
+      "resetFailed": "再設定リンクを送信できませんでした。もう一度お試しください。"
     },
     "savedTrips": {
       "title": "保存した旅程",
       "hint": "ホテルや航空券のハートアイコンをタップすると、ここに保存されます。",
-      "remove": "保存から削除"
+      "remove": "保存から削除",
+      "subtitle": "保存したホテルとフライトです。",
+      "savedOn": "{date} 保存"
     },
     "deleteAccount": {
       "title": "アカウントの削除",
@@ -3090,6 +3124,12 @@
         "staff": "スタッフアカウントは管理者が削除します。",
         "generic": "アカウントを削除できませんでした。もう一度お試しください。"
       }
+    },
+    "tabs": {
+      "profile": "プロフィール",
+      "preferences": "設定",
+      "saved": "保存済み",
+      "alerts": "アラート"
     }
   },
   "map": {

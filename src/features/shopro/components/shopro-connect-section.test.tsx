@@ -64,9 +64,19 @@ describe('ShoproConnectSection', () => {
         vi.stubGlobal('location', { ...window.location, assign, search: '' });
         ui();
         fireEvent.click(await screen.findByRole('button', { name: 'Sign in to my other account' }));
-        await waitFor(() => expect(assign).toHaveBeenCalledWith('/login?returnTo=%2Faccount'));
+        await waitFor(() => expect(assign).toHaveBeenCalledWith('/login?returnTo=%2Faccount%3FconnectShopro%3D1'));
         expect(state.logout).toHaveBeenCalled();
         vi.unstubAllGlobals();
+    });
+
+    it('back from signing in to the other account, sets out the last step with Connect SHOPRO, and connects nothing by itself', async () => {
+        window.history.replaceState({}, '', '/account?connectShopro=1');
+        Element.prototype.scrollIntoView = vi.fn();
+        ui();
+        expect(await screen.findByText('Last step: connect SHOPRO to this account')).toBeTruthy();
+        const link = screen.getByRole('link', { name: 'Connect SHOPRO' });
+        expect(link.getAttribute('href')).toBe(`${env.NEXT_PUBLIC_API_URL}/auth/shopro/start?connect=1&returnTo=%2Faccount`);
+        await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled());
     });
 
     it('is never shown on CheapestGo', async () => {

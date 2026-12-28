@@ -118,14 +118,35 @@
       "errorAlreadyLinked": "此账户已关联其他 SHOPRO 账户。",
       "errorLinkedElsewhere": "此 SHOPRO 账户已关联其他 AirangGo 账户。",
       "mergeTitle": "已经有AirangGo账户？",
-      "mergeBody": "请登录该账户，并在其账户设置中点击“连接SHOPRO”。在此预订的行程会转移到该账户。",
+      "mergeBody": "登录该账户后，您会直接回到此页面连接SHOPRO。在此预订的行程会转移到该账户。",
       "mergeButton": "登录我的其他账户",
       "connectBody": "将SHOPRO连接到此账户后，可从SHOPRO的旅行按钮直接打开AirangGo，无需再次登录。",
       "connectButton": "连接SHOPRO",
       "connectedBody": "此账户已连接SHOPRO。",
       "connectedNotice": "SHOPRO已连接到此账户。",
       "mergedNotice": "SHOPRO已连接到此账户，您通过SHOPRO预订的行程已转移到这里。",
-      "errorConnectSignedOut": "请先登录，然后在账户设置中连接SHOPRO。"
+      "errorConnectSignedOut": "请先登录，然后在账户设置中连接SHOPRO。",
+      "connectStepTitle": "最后一步：将SHOPRO连接到此账户",
+      "connectStepBody": "请点击“连接SHOPRO”。您将经过SHOPRO后回到此页面，通过SHOPRO预订的行程会转移到此账户。",
+      "linkingNote": "要连接SHOPRO，请使用邮箱或Google登录您现有的AirangGo账户。登录后会直接返回完成连接。"
+    },
+    "and": "和",
+    "resetSentTo": "我们已向 <email></email> 发送密码重置链接。请点击邮件中的链接设置新密码。",
+    "notReceived": "没有收到?请检查垃圾邮件文件夹,或<retry>重试</retry>。",
+    "resetPasswordFailed": "无法重置密码,请重试。",
+    "passwordResetDone": "密码已重置,所有设备均已退出登录。正在前往使用新密码登录…",
+    "toast": {
+      "welcomeBack": "欢迎回来!",
+      "signInFailed": "登录失败,请重试。",
+      "accountCreated": "账户已创建。",
+      "registerFailed": "无法创建账户,请重试。",
+      "signedOut": "已退出登录。",
+      "signOutFailed": "无法退出登录,请重试。",
+      "resetSent": "重置链接已发送,请查收邮件。",
+      "resetFailed": "无法发送重置链接,请重试。",
+      "emailTaken": "该邮箱已注册账户,请直接登录。",
+      "accountBanned": "此账户无法登录。",
+      "rateLimited": "尝试次数过多,请稍后再试。"
     }
   },
   "checkout": {
@@ -3048,7 +3069,11 @@
       "language": "语言",
       "notifications": "通知",
       "emailNotifications": "邮件通知",
-      "emailNotificationsHint": "预订确认、价格提醒和行程提醒"
+      "emailNotificationsHint": "预订确认、价格提醒和行程提醒",
+      "save": "保存偏好设置",
+      "saving": "保存中…",
+      "saved": "已保存",
+      "saveFailed": "无法保存偏好设置，请重试。"
     },
     "priceAlerts": {
       "title": "价格提醒",
@@ -3056,7 +3081,8 @@
       "emptyTitle": "暂无价格提醒",
       "emptyBody": "在搜索结果页面设置提醒以追踪价格。",
       "alertAt": "提醒价格",
-      "delete": "删除提醒"
+      "delete": "删除提醒",
+      "created": "创建于 {date}"
     },
     "profile": {
       "title": "个人资料",
@@ -3065,12 +3091,20 @@
       "displayName": "显示名称",
       "password": "密码",
       "noEmailName": "SHOPRO会员",
-      "noEmail": "未登记邮箱。您通过SHOPRO登录，每次预订时会询问确认邮件的发送地址。"
+      "noEmail": "未登记邮箱。您通过SHOPRO登录，每次预订时会询问确认邮件的发送地址。",
+      "readOnly": "（不可修改）",
+      "passwordHint": "我们会将密码重置链接发送到您的邮箱。",
+      "changePassword": "修改密码",
+      "sending": "发送中…",
+      "resetSent": "已将重置链接发送至 {email}",
+      "resetFailed": "无法发送重置链接，请重试。"
     },
     "savedTrips": {
       "title": "收藏的行程",
       "hint": "点击任意酒店或航班上的爱心图标即可收藏到这里。",
-      "remove": "从收藏中移除"
+      "remove": "从收藏中移除",
+      "subtitle": "您保存的酒店和航班。",
+      "savedOn": "保存于 {date}"
     },
     "deleteAccount": {
       "title": "删除账户",
@@ -3090,6 +3124,12 @@
         "staff": "员工账户由管理员删除。",
         "generic": "无法删除账户，请重试。"
       }
+    },
+    "tabs": {
+      "profile": "个人资料",
+      "preferences": "偏好设置",
+      "saved": "已保存",
+      "alerts": "提醒"
     }
   },
   "map": {

@@ -30,7 +30,7 @@ export function ProfileSection() {
             await http.post('/auth/request-reset', { email });
             setResetSent(true);
         } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Failed to send reset link. Please try again.';
+            const msg = err instanceof Error ? err.message : tAll('account.profile.resetFailed');
             setResetError(msg);
         } finally {
             setResetLoading(false);
@@ -74,7 +74,7 @@ export function ProfileSection() {
                         {email ? (
                             <>
                                 <span className="min-w-0 break-all">{email}</span>
-                                <span className="ml-auto shrink-0 text-[10px] font-medium text-slate-400">(read-only)</span>
+                                <span className="ml-auto shrink-0 text-[10px] font-medium text-slate-400">{tAll('account.profile.readOnly')}</span>
                             </>
                         ) : (
                             <span className="min-w-0 text-slate-500 dark:text-slate-400" data-testid="profile-no-email">{tAll('account.profile.noEmail')}</span>
@@ -99,13 +99,13 @@ export function ProfileSection() {
             {email && <div className="pt-2 border-t border-slate-200 dark:border-white/5">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">{tAll('account.profile.password')}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                    We&apos;ll send a password reset link to your email.
+                    {tAll('account.profile.passwordHint')}
                 </p>
 
                 {resetSent ? (
                     <div className="flex items-center gap-2 p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl text-sm text-emerald-700 dark:text-emerald-400">
                         <CheckCircle size={15} />
-                        Reset link sent to {email}
+                        {tAll('account.profile.resetSent', { email: email ?? '' })}
                     </div>
                 ) : (
                     <>
@@ -118,7 +118,7 @@ export function ProfileSection() {
                             className="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 hover:border-blue-300 dark:hover:border-blue-700 text-sm font-medium text-slate-700 dark:text-slate-300 rounded-xl transition-colors disabled:opacity-50"
                         >
                             {resetLoading ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
-                            {resetLoading ? 'Sending…' : 'Change Password'}
+                            {resetLoading ? tAll('account.profile.sending') : tAll('account.profile.changePassword')}
                         </button>
                     </>
                 )}

@@ -62,7 +62,7 @@ function ResetPasswordForm() {
             setSuccess(true);
             setTimeout(() => router.push('/login?reset=success'), 1500);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to reset password. Please try again.');
+            setError(err instanceof Error && err.message ? err.message : tAll('auth.resetPasswordFailed'));
         } finally {
             setIsLoading(false);
         }
@@ -76,7 +76,7 @@ function ResetPasswordForm() {
                 </div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">{tAll('auth.passwordUpdated')}</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Your password has been reset and you have been signed out everywhere. Redirecting you to sign in with the new one&hellip;
+                    {tAll('auth.passwordResetDone')}
                 </p>
             </div>
         );

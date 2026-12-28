@@ -1153,7 +1153,7 @@ function CheckoutContent() {
 
                                 <div style={{ display: 'grid', gap: 8 }}>
                                     {[
-                                        { label: t('summary.dates'),  value: formatStayDates(checkIn, checkOut) },
+                                        { label: t('summary.dates'),  value: formatStayDates(checkIn, checkOut, locale, (count) => t('nightsCount', { count })) },
                                         { label: t('summary.guests'), value: t('guestsCount', { count: adults + children }) },
                                         { label: t('summary.room'),   value: roomName },
                                     ].filter(r => r.value).map(r => (

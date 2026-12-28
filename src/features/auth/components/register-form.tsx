@@ -9,6 +9,7 @@ import { Input } from '@/shared/components/ui/input';
 import { useRegister } from '../hooks/use-auth';
 import { SocialLoginButtons } from './social-login-buttons';
 import { PasswordInput } from './password-input';
+import { useCarriedReturn } from '../lib/use-carried-return';
 
 interface PasswordRule {
     labelKey: 'auth.atLeast8' | 'auth.atLeastOneUppercase' | 'auth.atLeastOneNumber';
@@ -49,6 +50,7 @@ function PasswordStrength({ password }: { password: string }) {
 
 export function RegisterForm() {
     const tAll = useTranslations();
+    const carried = useCarriedReturn();
     const [form, setForm] = useState({ email: '', firstName: '', lastName: '', password: '', confirmPassword: '' });
     const [errors, setErrors] = useState<Partial<typeof form>>({});
 
@@ -158,13 +160,13 @@ export function RegisterForm() {
             <p className="text-xs text-center text-slate-500 dark:text-slate-400">
                 {tAll('auth.agreePrefix')}{' '}
                 <Link href="/terms" className="text-alabaster-accent hover:underline">{tAll('auth.signIn.termsLink')}</Link>
-                {' '}and{' '}
+                {' '}{tAll('auth.and')}{' '}
                 <Link href="/privacy" className="text-alabaster-accent hover:underline">{tAll('legal.termsGate.privacyLink')}</Link>.
             </p>
 
             <p className="text-center text-sm text-slate-500 dark:text-slate-400">
                 {tAll('auth.haveAccount')}{' '}
-                <Link href="/login" className="text-alabaster-accent dark:text-obsidian-accent hover:underline font-medium">
+                <Link href={`/login${carried}`} className="text-alabaster-accent dark:text-obsidian-accent hover:underline font-medium">
                     {tAll('nav.signIn')}
                 </Link>
             </p>

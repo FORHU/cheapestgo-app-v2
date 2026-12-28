@@ -19,6 +19,22 @@ import { shoproSignInVisible } from '@/shared/lib/features';
  * A plain link to api-v2's start route, which is the same route SHOPRO's own button opens. The
  * destination travels with it as `returnTo`, sanitised to this origin, as the Google button does.
  */
+/**
+ * True when this sign-in screen was opened to link SHOPRO to an AirangGo account the person
+ * already had ("Sign in to my other account" in account settings, which comes back with
+ * `connectShopro=1`). SHOPRO is not offered then: signing in with it would only open the
+ * account SHOPRO made, which is the one they are leaving.
+ */
+export function isLinkingShopro(search: string): boolean {
+    const query = new URLSearchParams(search);
+    const back = query.get('returnTo') ?? query.get('redirect') ?? '';
+    try {
+        return new URL(back, 'https://x.invalid').searchParams.get('connectShopro') === '1';
+    } catch {
+        return false;
+    }
+}
+
 export function ShoproSignInButton() {
     // Decided before any other hook, so a brand without SHOPRO renders nothing and needs nothing.
     // `shoproSignInVisible` is the deployment's switch: off until its API holds SHOPRO's
@@ -30,14 +46,25 @@ export function ShoproSignInButton() {
 function ShoproLink() {
     const t = useTranslations('auth.shopro');
     const [href, setHref] = useState(`${process.env.NEXT_PUBLIC_API_URL}/auth/shopro/start`);
+    const [linking, setLinking] = useState(false);
 
     useEffect(() => {
+        setLinking(isLinkingShopro(window.location.search));
         const query = new URLSearchParams(window.location.search);
         const back = sameOriginTarget(query.get('returnTo') ?? query.get('redirect'), window.location.origin);
         // Signing in to link SHOPRO should not start another SHOPRO sign-in on the way back.
         const suffix = back === '/' || back.startsWith('/auth/shopro') ? '' : `?returnTo=${encodeURIComponent(back)}`;
         setHref(`${env.NEXT_PUBLIC_API_URL}/auth/shopro/start${suffix}`);
     }, []);
+
+    if (linking) {
+        return (
+            <p data-testid="shopro-linking-note"
+               className="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:bg-blue-500/10 dark:text-blue-200">
+                {t('linkingNote')}
+            </p>
+        );
+    }
 
     const size = { width: SHOPRO_WORDMARK.width, height: SHOPRO_WORDMARK.height };
     return (
