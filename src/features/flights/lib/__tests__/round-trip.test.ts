@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { FlightOffer } from '@/shared/types';
 import { flightCheckoutQuery } from '../flight-checkout-query';
-import { cheapestPerOutbound, isRoundTripOffer, offerLeg, outboundKey, outboundsForPanel } from '../round-trip';
+import { cheapestPerOutbound, isRoundTripOffer, offerLeg, outboundKey, outboundsForPanel, repriced } from '../round-trip';
 
 const seg = (segmentIndex: number, flightNumber: string, origin: string, destination: string, time: string) =>
     ({ segmentIndex, flightNumber, origin, destination, departure: { time }, arrival: { time } });
@@ -39,6 +39,11 @@ describe('a round trip, one flight at a time', () => {
     it('lists each outbound once at its cheapest, keeping their order', () => {
         const list = [offer('a', 300, 'X1', 'Y1'), offer('b', 200, 'X2', 'Y1'), offer('c', 250, 'X1', 'Y2')];
         expect(cheapestPerOutbound(list).map((o) => o.offerId)).toEqual(['c', 'b']);
+    });
+
+    it('takes a new price for the trip and for each traveller', () => {
+        const two = { ...offer('a', 300, 'X1', 'Y1'), price: { total: 300, pricePerAdult: 150, currency: 'USD' } } as FlightOffer;
+        expect(repriced(two, 330).price).toMatchObject({ total: 330, pricePerAdult: 165 });
     });
 
     it('counts an outbound once for the filters, refundable when any of its fares is', () => {

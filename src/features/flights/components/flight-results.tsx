@@ -106,6 +106,8 @@ interface FlightResultsProps {
     loungesSearch?: string;
     /** Which flight of a round trip these are, when it is chosen a flight at a time (`offerLeg`). */
     leg?: FlightLeg | null;
+    /** What `loading` is waiting for, when it is not the search. */
+    loadingLabel?: string;
 }
 
 /** Where an offer's outbound leaves from: the airport its card shows first. */
@@ -126,6 +128,7 @@ export function FlightResults({
     loungeRoute = null,
     loungesSearch = '',
     leg = null,
+    loadingLabel,
 }: FlightResultsProps) {
     const tAll = useTranslations();
     // Ten at first and ten more for each "Show More", back to ten for a new search, sort or filter.
@@ -162,7 +165,7 @@ export function FlightResults({
                         aria-hidden="true"
                         className="size-5 shrink-0 animate-spin rounded-full border-2 border-blue-600/20 border-t-blue-600 motion-reduce:animate-none dark:border-blue-400/20 dark:border-t-blue-400"
                     />
-                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{tAll('flights.results.findingFares')}</p>
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{loadingLabel ?? tAll('flights.results.findingFares')}</p>
                 </div>
 
                 {/* Skeleton cards */}

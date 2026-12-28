@@ -53,6 +53,13 @@ export function cheapestPerOutbound(offers: FlightOffer[]): FlightOffer[] {
     return [...best.values()];
 }
 
+/** An offer at the price the airline has just quoted for it. */
+export function repriced(offer: FlightOffer, total: number): FlightOffer {
+    const { price } = offer;
+    const pricePerAdult = price.total > 0 ? price.pricePerAdult * (total / price.total) : price.pricePerAdult;
+    return { ...offer, price: { ...price, total, pricePerAdult } };
+}
+
 /** Each outbound once, for the filter panel to count: refundable if any fare it is sold at is. */
 export function outboundsForPanel(offers: FlightOffer[]): FlightOffer[] {
     const refundable = new Set(offers.filter(offerIsRefundable).map(outboundKey));

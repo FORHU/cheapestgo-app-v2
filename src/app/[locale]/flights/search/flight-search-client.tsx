@@ -29,7 +29,7 @@ import {
 } from '@/features/flights/lib/filter-offers';
 import { formatPrice } from '@/features/flights/lib/flight-utils';
 import {
-    OUTBOUND_PARAM, cheapestPerOutbound, isRoundTripOffer, outboundsForPanel, offerLeg, outboundKey, type FlightLeg,
+    OUTBOUND_PARAM, cheapestPerOutbound, isRoundTripOffer, outboundsForPanel, offerLeg, outboundKey, repriced, type FlightLeg,
 } from '@/features/flights/lib/round-trip';
 import { ChosenOutbound } from '@/features/flights/components/chosen-outbound';
 import { convertForDisplay } from '@/shared/lib/currency';
@@ -45,6 +45,14 @@ import { useStickyTop } from '@/shared/hooks/useStickyTop';
 
 const SLOW_MS = 15_000;
 const TIMEOUT_MS = 45_000;
+
+/** Returns whose price is asked for at once when an outbound is chosen, and how many times over while all are sold out. */
+const RETURN_CHECKS = 5;
+const RETURN_CHECK_ROUNDS = 3;
+/** The longest the returns wait for those answers. Shown unchecked after it, one is still checked when picked. */
+const RETURN_CHECK_MS = 8_000;
+/** How long an airline's answer on a price is taken as current. */
+const PRICE_FRESH_MS = 2 * 60_000;
 
 /**
  * The sidebar's motion, as the hotel results page has it (`hotel-results.tsx`):
@@ -273,11 +281,16 @@ export function FlightSearchClient() {
      */
     const [revalidating, setRevalidating] = useState<string | null>(null);
 
+    /** When the airline last confirmed each offer's price, by offer id. */
+    const pricedAt = useRef(new Map<string, number>());
+    const isFresh = (offer: FlightOffer) => Date.now() - (pricedAt.current.get(offer.offerId) ?? 0) < PRICE_FRESH_MS;
+
     const handleSelect = useCallback(async (offer: FlightOffer) => {
         let chosen = offer;
         try {
             setRevalidating(offer.offerId);
-            const check = await http.post<{ priceChanged?: boolean; newPrice?: number; offerExpired?: boolean }>(
+            // Asked as the returns were listed: the card already shows the airline's answer.
+            const check = isFresh(offer) ? {} : await http.post<{ priceChanged?: boolean; newPrice?: number; offerExpired?: boolean }>(
                 '/api/flights/revalidate',
                 { provider: offer.provider, flightPayload: offer },
             );
@@ -329,8 +342,67 @@ export function FlightSearchClient() {
         router.push(`/checkout?${qs.toString()}`);
     }, [router, params.adults, params.children, params.infants, bundleHotelId, checkoutCurrency, userCurrency, searchQuery]);
 
+    /**
+     * The returns' prices, asked of the airline before they are shown: a search's fares can be sold
+     * out by the time an outbound is picked, and a return that is gone the moment it is chosen reads
+     * as a site that has nothing to sell. The cheapest few, as each is a request to the airline; any
+     * other is checked when picked. Those gone are dropped, and an outbound with none left with them,
+     * which leaves the traveller on the outbounds that are still sold.
+     */
+    const [returnsCheckedFor, setReturnsCheckedFor] = useState<string | null>(null);
+    const checkingReturns = leg === 'return' && returnsCheckedFor !== chosenOutbound;
+    const tripOffersRef = useRef(tripOffers);
+    tripOffersRef.current = tripOffers;
+    useEffect(() => {
+        if (leg !== 'return' || !chosenOutbound) return;
+        let current = true;
+        const done = () => { if (current) setReturnsCheckedFor(chosenOutbound); };
+        const cap = setTimeout(done, RETURN_CHECK_MS);
+        const sold = tripOffersRef.current
+            .filter((o) => outboundKey(o) === chosenOutbound)
+            .sort((a, b) => a.price.total - b.price.total);
+
+        const check = async (offer: FlightOffer) => {
+            if (isFresh(offer)) return { offer, gone: false };
+            try {
+                const { offerId, provider, price } = offer;
+                const answer = await http.post<{ newPrice?: number; offerExpired?: boolean }>(
+                    '/api/flights/revalidate', { provider, flightPayload: { offerId, price } },
+                );
+                if (answer.offerExpired) return { offer, gone: true };
+                if (!answer.newPrice) return { offer, gone: false };
+                pricedAt.current.set(offerId, Date.now());
+                return { offer: repriced(offer, answer.newPrice), gone: false };
+            } catch {
+                return { offer, gone: false };      // No answer is not a refusal: it is asked again when picked.
+            }
+        };
+
+        void (async () => {
+            const answers = new Map<string, FlightOffer | null>();
+            for (let i = 0; i < RETURN_CHECKS * RETURN_CHECK_ROUNDS && i < sold.length; i += RETURN_CHECKS) {
+                const round = await Promise.all(sold.slice(i, i + RETURN_CHECKS).map(check));
+                if (!current) return;
+                for (const { offer, gone } of round) answers.set(offer.offerId, gone ? null : offer);
+                if (round.some((r) => !r.gone)) break;
+            }
+            const left = tripOffersRef.current.flatMap((o) => answers.get(o.offerId) === null ? [] : [answers.get(o.offerId) ?? o]);
+            if (!left.some((o) => outboundKey(o) === chosenOutbound)) {
+                setFareGoneOn(searchQuery);
+                window.history.replaceState(null, '', `?${searchQuery}`);
+                // Nothing at all left of this search: a new one.
+                if (left.length === 0) { setRetryKey((k) => k + 1); return; }
+            }
+            setAllOffers(left);
+            done();
+        })();
+        return () => { current = false; clearTimeout(cap); };
+    }, [leg, chosenOutbound, searchQuery]);
+
     /** To the returns sold with an outbound, or (null) back to the outbounds. A history entry, not a new search. */
     const goToOutbound = (key: string | null) => {
+        // The note was about the fare before this one.
+        setFareGoneOn(null);
         const q = new URLSearchParams(searchQuery);
         if (key) q.set(OUTBOUND_PARAM, key);
         window.history.pushState(null, '', `?${q.toString()}`);
@@ -369,6 +441,7 @@ export function FlightSearchClient() {
         // The last route's offers would otherwise fill the filter panel — its airlines,
         // its prices — until this one answers.
         setAllOffers([]);
+        setReturnsCheckedFor(null);
 
         // Resolve city names to IATA
         const resolvedOrigin = resolveIATA(params.origin);
@@ -701,8 +774,8 @@ export function FlightSearchClient() {
                                             {tAll('flights.results.flightsTo', { city: destinationCity })}
                                         </h1>
                                         <p className="mt-0.5 text-[11px] text-slate-500 md:text-sm dark:text-white/55">
-                                            {isLoading
-                                                ? tAll('flights.results.findingFares')
+                                            {isLoading || checkingReturns
+                                                ? tAll(isLoading ? 'flights.results.findingFares' : 'flights.results.checkingFare')
                                                 : tAll('flights.results.flightsFound', { count: filteredOffers.length })}
                                         </p>
                                     </div>
@@ -763,7 +836,7 @@ export function FlightSearchClient() {
                                     </h2>
                                 )}
 
-                                {state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
+                                {!checkingReturns && state.status === 'success' && filteredOffers.length === 0 && allOffers.length > 0 ? (
                                     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center dark:border-white/10 dark:bg-slate-900">
                                         <h3 className="font-medium text-slate-900 dark:text-white">{tAll('flights.results.noMatch')}</h3>
                                         <p className="mt-1 text-sm text-slate-500 dark:text-white/50">{tAll('flights.results.noMatchHint')}</p>
@@ -778,7 +851,8 @@ export function FlightSearchClient() {
                                 ) : (
                                     <FlightResults
                                         offers={filteredOffers}
-                                        loading={isLoading}
+                                        loading={isLoading || checkingReturns}
+                                        loadingLabel={checkingReturns ? tAll('flights.results.checkingFare') : undefined}
                                         onSelect={handlePick}
                                         leg={leg}
                                         checkingOfferId={revalidating}

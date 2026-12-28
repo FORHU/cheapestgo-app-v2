@@ -69,6 +69,12 @@ const cards = () => screen.getAllByRole('article').map((c) => c.querySelector('h
 const select = (i: number) => fireEvent.click(screen.getAllByRole('article')[i].querySelector<HTMLButtonElement>('button.h-11')!);
 const searches = () => post.mock.calls.filter((c) => c[0] === '/api/flights/search');
 
+/** What the airline answers about an offer's price: by default, nothing it can say. */
+let prices: Record<string, object> = {};
+/** Held, the airline has not answered yet. */
+let held: Promise<void> | null = null;
+const checks = () => post.mock.calls.filter((c) => c[0] === '/api/flights/revalidate').map((c) => c[1].flightPayload);
+
 const open = (search = SEARCH) => {
     window.history.replaceState(null, '', `/flights/search?${search}`);
     render(
@@ -83,9 +89,12 @@ const returnStep = () => screen.findByRole('heading', { name: /Choose your retur
 beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
-    post.mockImplementation(async (path: string) => {
+    prices = {};
+    held = null;
+    post.mockImplementation(async (path: string, body: { flightPayload: { offerId: string } }) => {
         if (path === '/api/flights/search') return { offers: OFFERS };
-        if (path === '/api/flights/revalidate') return { priceChanged: false };
+        if (path === '/api/flights/revalidate') await held;
+        if (path === '/api/flights/revalidate') return prices[body.flightPayload.offerId] ?? { priceChanged: false };
         if (path === '/referrals/lounges') return answer();
         throw new Error(`unexpected POST ${path}`);
     });
@@ -120,8 +129,7 @@ describe('choosing a round trip', () => {
         expect(qs.get('destination')).toBe('ICN');
         expect(qs.get('search')).toBe(SEARCH);
         // The airline is asked about, and checkout given, the whole offer rather than the leg shown.
-        const checked = post.mock.calls.find((c) => c[0] === '/api/flights/revalidate')![1];
-        expect(checked.flightPayload).toEqual(OFFERS[1]);
+        expect(checks().at(-1)).toEqual(OFFERS[1]);
         expect(JSON.parse(sessionStorage.getItem('selectedFlight')!).segments).toHaveLength(2);
     });
 
@@ -149,6 +157,47 @@ describe('choosing a round trip', () => {
         select(0);
         await returnStep();
         await waitFor(() => expect(cards()).toEqual(['BACK2 Air']));
+    });
+
+    it('asks the airline for the returns\' prices before showing them, dropping those sold out', async () => {
+        prices = { o1: { offerExpired: true }, o2: { newPrice: 355, priceChanged: true } };
+        let answerNow = () => {};
+        held = new Promise((r) => { answerNow = r; });
+        open();
+        await outboundStep();
+        select(0);
+        await returnStep();
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+        expect(screen.getAllByText(/Checking the fare/).length).toBeGreaterThan(0);
+        answerNow();
+
+        await waitFor(() => expect(cards()).toEqual(['BACK2 Air']));
+        expect(screen.getByText('$355')).toBeInTheDocument();
+        expect(screen.queryByText('That fare is no longer available')).not.toBeInTheDocument();
+
+        // Just confirmed, so neither asked again nor put to the traveller as a change.
+        const asked = checks().length;
+        select(0);
+        await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+        expect(String(push.mock.calls[0][0])).toContain('totalAmount=355');
+        expect(checks()).toHaveLength(asked);
+    });
+
+    it('goes back to the outbounds still sold when an outbound has no return left, and says why until the next pick', async () => {
+        prices = { o1: { offerExpired: true }, o2: { offerExpired: true } };
+        open();
+        await outboundStep();
+        select(0);
+        expect(await screen.findByText('That fare is no longer available', undefined, SHOWN)).toBeInTheDocument();
+        await outboundStep();
+        await waitFor(() => expect(cards()).toEqual(['OUT2 Air']));
+        expect(window.location.search).not.toContain('outbound=');
+        expect(searches()).toHaveLength(1);
+
+        select(0);
+        await returnStep();
+        expect(screen.queryByText('That fare is no longer available')).not.toBeInTheDocument();
+        await waitFor(() => expect(cards()).toEqual(['BACK1 Air', 'BACK3 Air']));
     });
 
     it('asks for an outbound again when the one in the address is no longer sold', async () => {
