@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { env } from '@/shared/lib/env';
 import { sameOriginTarget } from '@/shared/lib/return-target';
 import { ShoproSignInButton } from '@/features/shopro/components/shopro-sign-in-button';
@@ -29,6 +30,7 @@ export function SocialLoginButtons({ label }: Props) {
      * sent — and the effect corrects it on mount. On every host but the staff one the two are
      * identical and nothing changes.
      */
+    const t = useTranslations('auth.signIn');
     const [href, setHref] = useState(`${process.env.NEXT_PUBLIC_API_URL}/auth/google`);
     useEffect(() => {
         /*
@@ -68,7 +70,7 @@ export function SocialLoginButtons({ label }: Props) {
                     <div className="w-full border-t border-slate-200 dark:border-white/10" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                    <span className="px-4 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">or</span>
+                    <span className="px-4 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">{t('orDivider')}</span>
                 </div>
             </div>
         </div>

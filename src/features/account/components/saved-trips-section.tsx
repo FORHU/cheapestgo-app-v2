@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { Heart, Plane, Hotel as HotelIcon, Trash2, ExternalLink, ArrowRight } from 'lucide-react';
@@ -14,6 +14,7 @@ import type { SavedTrip } from '@/shared/types';
 
 export function SavedTripsSection() {
     const tAll = useTranslations();
+    const locale = useLocale();
     // A saved price is the one the results card showed, in the supplier's currency — shown here
     // by the cards' rule: in the currency picked once the rates are live, its own until then.
     const userCurrency = useUserCurrency();
@@ -62,7 +63,7 @@ export function SavedTripsSection() {
         <div className="space-y-4">
             <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-1">{tAll('account.savedTrips.title')}</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Hotels and flights you&apos;ve bookmarked.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{tAll('account.savedTrips.subtitle')}</p>
             </div>
 
             {savedTrips.length === 0 ? (
@@ -106,7 +107,7 @@ export function SavedTripsSection() {
                                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{trip.subtitle}</p>
                                 )}
                                 <p className="text-[10px] text-slate-400 mt-0.5">
-                                    Saved {new Date(trip.created_at).toLocaleDateString()}
+                                    {tAll('account.savedTrips.savedOn', { date: new Date(trip.created_at).toLocaleDateString(locale) })}
                                 </p>
                             </div>
 

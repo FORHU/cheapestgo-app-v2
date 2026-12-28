@@ -26,10 +26,23 @@ describe('LoginModal', () => {
         );
 
         expect(screen.getByRole('dialog', { name: 'Welcome back' })).toBeInTheDocument();
-        expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+        expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
         expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'current-password');
 
         fireEvent.click(screen.getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('keeps where the person is going when they switch to creating an account', async () => {
+        window.history.replaceState({}, '', '/login?returnTo=%2Faccount%3FconnectShopro%3D1');
+        useAuthStore.getState().openAuthModal();
+        renderWithIntl(
+            <QueryClientProvider client={new QueryClient()}>
+                <LoginModal />
+            </QueryClientProvider>,
+        );
+        const create = await screen.findByRole('link', { name: 'Create one' });
+        await vi.waitFor(() => expect(create.getAttribute('href')).toBe('/register?returnTo=%2Faccount%3FconnectShopro%3D1'));
+        window.history.replaceState({}, '', '/');
     });
 });

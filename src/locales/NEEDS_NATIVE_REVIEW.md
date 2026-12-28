@@ -1326,3 +1326,43 @@ most; check that 연결 reads naturally for attaching SHOPRO to an account. Writ
 The rest (`auth.shopro.connectBody`, `connectedBody`, `connectedNotice`, `mergeBody`,
 `errorConnectSignedOut`, `account.profile.noEmailName`, `golf.booking.contactEmailHint`,
 `contactEmailRequired`, `oauth.signedInAsNoEmail`) are in each locale file.
+
+## Account page tabs and texts, and the guided "Connect SHOPRO" step — 2026-12-28
+
+The account page's tabs, password reset and preferences buttons were English on every site. They
+are now in each locale file under `account.tabs`, `account.profile` and `account.preferences`.
+Currency names in Preferences come from the browser's own list for the reader's language. A
+member signing in to their other account now comes back to a highlighted "last step" with the
+Connect SHOPRO button (`auth.shopro.connectStepTitle`, `connectStepBody`, and a reworded
+`mergeBody`). Korean first; written by Claude.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `account.tabs.preferences` | Preferences | 환경설정 |
+| `account.tabs.saved` | Saved | 저장한 항목 |
+| `account.profile.readOnly` | (read-only) | (수정 불가) |
+| `auth.shopro.connectStepTitle` | Last step: connect SHOPRO to this account | 마지막 단계: 이 계정에 SHOPRO 연결 |
+
+`auth.shopro.linkingNote` replaces "Continue with SHOPRO" on the sign-in and sign-up pages when a
+member comes there to link SHOPRO to the account they already had. The sign-in form's "or", email
+and password labels now use the existing `auth.signIn.orDivider`, `auth.signIn.emailLabel` and
+`auth.password`.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.shopro.linkingNote` | To connect SHOPRO, sign in to your existing AirangGo account with your email or Google. You'll come straight back to finish. | SHOPRO를 연결하려면 기존 AirangGo 계정에 이메일 또는 Google로 로그인하세요. 로그인 후 바로 돌아와 연결을 마칠 수 있습니다. |
+
+### Sign-in, sign-up and password messages that were still English
+
+The pop-up messages after signing in, signing up, signing out and asking for a reset link, the
+"and" in the sign-up terms line, the forgot-password and reset-password confirmations, and the
+dates on saved trips and price alerts. api-v2 words its refusals in English, so the three it
+sends with a code (`EMAIL_TAKEN`, `ACCOUNT_BANNED`, `RATE_LIMITED`) are answered from here.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.toast.accountCreated` | Your account is ready. | 계정이 만들어졌습니다. |
+| `auth.toast.emailTaken` | An account with this email already exists. Sign in instead. | 이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요. |
+| `auth.and` | and | 및 |
+| `auth.resetSentTo` | We sent a password reset link to {email}. … | {email}(으)로 비밀번호 재설정 링크를 보냈습니다. … |
+| `account.savedTrips.subtitle` | Hotels and flights you've saved. | 저장한 호텔과 항공편입니다. |

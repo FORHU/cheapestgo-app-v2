@@ -118,14 +118,35 @@
       "errorAlreadyLinked": "This account is already connected to a different SHOPRO account.",
       "errorLinkedElsewhere": "This SHOPRO account is already connected to another AirangGo account.",
       "mergeTitle": "Already have an AirangGo account?",
-      "mergeBody": "Sign in to it and press Connect SHOPRO in its account settings. Trips you booked here move to that account.",
+      "mergeBody": "Sign in to that account, and you'll come straight back here to connect SHOPRO to it. Trips you booked here move to that account.",
       "mergeButton": "Sign in to my other account",
       "connectBody": "Connect SHOPRO to this account to open AirangGo from SHOPRO's Travel button without signing in again.",
       "connectButton": "Connect SHOPRO",
       "connectedBody": "This account is connected to SHOPRO.",
       "connectedNotice": "SHOPRO is now connected to this account.",
       "mergedNotice": "SHOPRO is now connected to this account, and the trips you booked through SHOPRO have moved here.",
-      "errorConnectSignedOut": "Sign in first, then connect SHOPRO from your account settings."
+      "errorConnectSignedOut": "Sign in first, then connect SHOPRO from your account settings.",
+      "connectStepTitle": "Last step: connect SHOPRO to this account",
+      "connectStepBody": "Press Connect SHOPRO. You'll pass through SHOPRO and come back here, and the trips you booked through SHOPRO will move to this account.",
+      "linkingNote": "To connect SHOPRO, sign in to your existing AirangGo account with your email or Google. You'll come straight back to finish."
+    },
+    "and": "and",
+    "resetSentTo": "We sent a password reset link to <email></email>. Click the link in the email to set a new password.",
+    "notReceived": "Didn't receive it? Check your spam folder or <retry>try again</retry>.",
+    "resetPasswordFailed": "Your password could not be reset. Please try again.",
+    "passwordResetDone": "Your password has been reset and you've been signed out everywhere. Taking you to sign in with the new one…",
+    "toast": {
+      "welcomeBack": "Welcome back!",
+      "signInFailed": "Sign in failed. Please try again.",
+      "accountCreated": "Your account is ready.",
+      "registerFailed": "Your account could not be created. Please try again.",
+      "signedOut": "Signed out.",
+      "signOutFailed": "You could not be signed out. Please try again.",
+      "resetSent": "Reset link sent. Check your inbox.",
+      "resetFailed": "The reset link could not be sent. Please try again.",
+      "emailTaken": "An account with this email already exists. Sign in instead.",
+      "accountBanned": "This account can't sign in.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again."
     }
   },
   "checkout": {
@@ -3048,7 +3069,11 @@
       "language": "Language",
       "notifications": "Notifications",
       "emailNotifications": "Email notifications",
-      "emailNotificationsHint": "Booking confirmations, price alerts, and trip reminders"
+      "emailNotificationsHint": "Booking confirmations, price alerts, and trip reminders",
+      "save": "Save preferences",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveFailed": "Your preferences could not be saved. Please try again."
     },
     "priceAlerts": {
       "title": "Price Alerts",
@@ -3056,7 +3081,8 @@
       "emptyTitle": "No price alerts",
       "emptyBody": "Set up alerts from the search results page to track prices.",
       "alertAt": "Alert at",
-      "delete": "Delete alert"
+      "delete": "Delete alert",
+      "created": "Created {date}"
     },
     "profile": {
       "title": "Profile",
@@ -3065,12 +3091,20 @@
       "displayName": "Display name",
       "password": "Password",
       "noEmailName": "SHOPRO member",
-      "noEmail": "No email address. You sign in with SHOPRO, and each booking asks where to send its confirmation."
+      "noEmail": "No email address. You sign in with SHOPRO, and each booking asks where to send its confirmation.",
+      "readOnly": "(read-only)",
+      "passwordHint": "We'll send a password reset link to your email.",
+      "changePassword": "Change password",
+      "sending": "Sending…",
+      "resetSent": "Reset link sent to {email}",
+      "resetFailed": "The reset link could not be sent. Please try again."
     },
     "savedTrips": {
       "title": "Saved Trips",
       "hint": "Tap the heart icon on any hotel or flight to save it here.",
-      "remove": "Remove from saved"
+      "remove": "Remove from saved",
+      "subtitle": "Hotels and flights you've saved.",
+      "savedOn": "Saved {date}"
     },
     "deleteAccount": {
       "title": "Delete account",
@@ -3090,6 +3124,12 @@
         "staff": "Staff accounts are removed by an administrator.",
         "generic": "Your account could not be deleted. Please try again."
       }
+    },
+    "tabs": {
+      "profile": "Profile",
+      "preferences": "Preferences",
+      "saved": "Saved",
+      "alerts": "Alerts"
     }
   },
   "map": {

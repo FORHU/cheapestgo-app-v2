@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link2, CheckCircle } from 'lucide-react';
 import { env } from '@/shared/lib/env';
@@ -19,7 +19,8 @@ type DetailsResponse = { details: { shoproLinked?: boolean } };
  * (api-v2 `shopro.service`). A member who already had an AirangGo account keeps it this way:
  *
  * - On the account SHOPRO made (it has no email): "Sign in to my other account" signs out and
- *   opens the sign-in page, coming back here.
+ *   opens the sign-in page, coming back here with `?connectShopro=1`, where the next step waits
+ *   ready and explained. Nothing is connected until the person presses Connect SHOPRO.
  * - On an account with its own sign-in, not yet connected: "Connect SHOPRO" goes through SHOPRO
  *   (`/auth/shopro/start?connect=1`). The API attaches SHOPRO to this account and moves the
  *   trips booked on the other one here, then returns with `?shopro=connected` or `merged`.
@@ -37,6 +38,9 @@ function ShoproConnect() {
     const [linked, setLinked] = useState<boolean | null>(null);
     const [notice, setNotice] = useState<'connected' | 'merged' | null>(null);
     const [failure, setFailure] = useState<{ key: string; ref: string | null } | null>(null);
+    // Back from "Sign in to my other account": the step that finishes linking, set out on its own.
+    const [guided, setGuided] = useState(false);
+    const section = useRef<HTMLElement>(null);
 
     useEffect(() => {
         let live = true;
@@ -45,6 +49,7 @@ function ShoproConnect() {
             .catch(() => { if (live) setLinked(null); });
         // api-v2 comes back here with the outcome, or with why connecting was refused.
         const query = new URLSearchParams(window.location.search);
+        setGuided(query.get('connectShopro') === '1');
         const outcome = query.get('shopro');
         if (outcome === 'connected' || outcome === 'merged') setNotice(outcome);
         const error = query.get('error') ?? '';
@@ -54,6 +59,10 @@ function ShoproConnect() {
         }
         return () => { live = false; };
     }, []);
+
+    useEffect(() => {
+        if (guided && linked === false) section.current?.scrollIntoView({ block: 'center' });
+    }, [guided, linked]);
 
     if (!user || linked === null) return null;
 
@@ -71,7 +80,7 @@ function ShoproConnect() {
                     className={button}
                     onClick={async () => {
                         await logout();
-                        window.location.assign(`/login?returnTo=${encodeURIComponent('/account')}`);
+                        window.location.assign(`/login?returnTo=${encodeURIComponent(`${window.location.pathname}?connectShopro=1`)}`);
                     }}
                 >
                     {t('mergeButton')}
@@ -80,9 +89,14 @@ function ShoproConnect() {
         );
     }
 
+    const step = guided && !linked && !notice;
     return (
-        <section className={box} data-testid="shopro-connect">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">SHOPRO</h3>
+        <section
+            ref={section}
+            className={step ? 'rounded-2xl border-2 border-blue-500 bg-blue-50/60 p-4 dark:bg-blue-500/10' : box}
+            data-testid="shopro-connect"
+        >
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">{step ? t('connectStepTitle') : 'SHOPRO'}</h3>
             {failure && (
                 <div role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
                     <p>{t(failure.key)}</p>
@@ -99,11 +113,11 @@ function ShoproConnect() {
                 !notice && <p className="text-xs text-slate-500 dark:text-slate-400">{t('connectedBody')}</p>
             ) : (
                 <>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t('connectBody')}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t(step ? 'connectStepBody' : 'connectBody')}</p>
                     {/* A full navigation: the API sends the browser on to SHOPRO and back here. */}
                     <a
                         href={`${env.NEXT_PUBLIC_API_URL}/auth/shopro/start?connect=1&returnTo=${encodeURIComponent('/account')}`}
-                        className={button}
+                        className={step ? 'inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors' : button}
                     >
                         <Link2 size={14} />
                         {t('connectButton')}
