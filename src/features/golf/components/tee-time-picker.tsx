@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ChevronLeft, ChevronRight, Moon, Sun, Sunrise } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Skeleton } from '@/shared/components/ui/skeleton';
@@ -10,7 +10,8 @@ import { useUserCurrency } from '@/shared/stores/search.store';
 import { fetchTeeTimeQuote, fetchTeeTimes } from '@/features/golf/api/golf.api';
 import { AskTeeTimesButton } from '@/features/golf/components/ask-tee-times-button';
 import { eachDay } from '@/features/golf/lib/calendar';
-import { clockTime, money } from '@/features/golf/lib/format';
+import { clockTime, money, teeTimeLabels } from '@/features/golf/lib/format';
+import { groupByPeriod, lowestPriced } from '@/features/golf/lib/tee-time-periods';
 import type { GolfCourse, TeeTimeDay, TeeTimeOffer, TeeTimeQuote } from '@/features/golf/types';
 
 export interface TeeTimeSelection {
@@ -24,6 +25,8 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; da
 type Quote = { status: 'none' | 'loading' | 'gone' } | { status: 'ready'; quote: TeeTimeQuote };
 
 const PARTY = [1, 2, 3, 4];
+
+const PERIOD_ICON = { morning: Sunrise, afternoon: Sun, twilight: Moon } as const;
 
 /** A chosen party size, day or time: the brand's gradient, as every chosen control on v2 is. */
 const CHOSEN = 'border-transparent bg-linear-to-r from-blue-600 to-cyan-500 text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.6)]';
@@ -189,6 +192,12 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
         count:  players,
     });
     const pickedOffer = day?.teeTimes.find((tt) => tt.id === picked);
+    /** The cheapest bookable time of each part of the day, marked so the bargain is easy to see. */
+    const cheapest = useMemo(() => lowestPriced(day?.teeTimes ?? [], players), [day, players]);
+    /** When the picked round can still be cancelled for a full refund, on the course's clock. */
+    const cancelBy = quote.status === 'ready' && quote.quote.freeCancelUntil && new Date(quote.quote.freeCancelUntil) > new Date()
+        ? teeTimeLabels(quote.quote.freeCancelUntil, quote.quote.timezone, locale)
+        : null;
     const hasTimes = !!day && day.teeTimes.length > 0;
     // The lines above the times stay up while they reload, so the row under them does not jump.
     const showIntro = hasTimes || (range !== null && state.status === 'loading');
@@ -237,6 +246,9 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                                     <span className={cn('text-[11px]', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>{formats.weekday.format(utcDate(d))}</span>
                                     <span className="text-base leading-tight font-semibold">{Number(d.slice(8))}</span>
                                     <span className={cn('text-[11px]', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>{formats.month.format(utcDate(d))}</span>
+                                    {/* A dot under each day with tee times, where api-v2 says which those are. */}
+                                    <span aria-hidden className={cn('mt-1 h-1 w-1 rounded-full',
+                                        openDates && isOpen(d) ? (chosen ? 'bg-white' : 'bg-emerald-500') : 'bg-transparent')} />
                                 </button>
                             );
                         })}
@@ -244,32 +256,17 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                 </div>
             )}
 
-            {showIntro && (
-                <div className="mt-3 min-h-14 sm:min-h-10 sm:px-10">
-                    {pickedOffer && shownDate ? (
-                        <>
-                            <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
-                                {t('teeTimes.summary', {
-                                    date:  formats.short.format(utcDate(shownDate)),
-                                    time:  clockTime(pickedOffer.localTime, locale),
-                                    count: players,
-                                })}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.chargedAfter')}</p>
-                        </>
-                    ) : !picked && (
-                        <>
-                            <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.pickHint')}</p>
-                            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.priceNote', { count: players })}</p>
-                        </>
-                    )}
+            {showIntro && !picked && (
+                <div className="mt-3 sm:px-10">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.pickHint')}</p>
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.priceNote', { count: players })}</p>
                 </div>
             )}
 
             <div className="mt-3 min-h-[88px]">
                 {state.status === 'loading' && (
-                    <div className="flex gap-2 overflow-hidden py-1 sm:px-10">
-                        {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-20 w-28 shrink-0 rounded-xl" />)}
+                    <div className="grid grid-cols-2 gap-2 py-1 min-[420px]:grid-cols-3 sm:px-10 md:grid-cols-4 lg:grid-cols-5">
+                        {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
                     </div>
                 )}
 
@@ -307,60 +304,106 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                 )}
 
                 {day && day.teeTimes.length > 0 && (
-                    <SideScroller focusKey={picked} prevLabel={t('teeTimes.earlierTimes')} nextLabel={t('teeTimes.laterTimes')}>
-                        {day.teeTimes.map((offer) => {
-                            const chosen = offer.id === picked;
-                            // Too few spots for this party, or no price to charge: shown, not bookable.
-                            const unavailable = offer.spotsLeft < players || offer.allInPerPlayer == null;
+                    // Grouped by the part of the day, as golfers choose: an early round, after lunch, or
+                    // twilight. Each part wraps in a grid, so every time is in view without scrolling.
+                    <div className="space-y-5 sm:px-10">
+                        {groupByPeriod(day.teeTimes).map(({ period, offers }) => {
+                            const Icon = PERIOD_ICON[period];
                             return (
-                                <button
-                                    key={offer.id}
-                                    data-key={offer.id}
-                                    type="button"
-                                    aria-pressed={chosen}
-                                    disabled={unavailable}
-                                    onClick={() => setPicked(chosen ? undefined : offer.id)}
-                                    className={cn(
-                                        'flex w-28 shrink-0 cursor-pointer snap-start flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors',
-                                        'disabled:cursor-not-allowed disabled:opacity-40',
-                                        chosen ? CHOSEN : IDLE,
-                                    )}
-                                >
-                                    <span className="text-sm font-semibold">{clockTime(offer.localTime, locale)}</span>
-                                    <span className={cn('text-[11px]', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>
-                                        {t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
-                                    </span>
-                                    <span className="mt-0.5 text-xs font-medium">{price(offer)}</span>
-                                </button>
+                                <div key={period} role="group" aria-label={t(`teeTimes.period.${period}`)}>
+                                    <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                        <Icon size={14} aria-hidden />
+                                        {t(`teeTimes.period.${period}`)}
+                                        <span className="font-normal normal-case tracking-normal">· {t('teeTimes.timesCount', { count: offers.length })}</span>
+                                    </p>
+                                    <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                                        {offers.map((offer) => {
+                                            const chosen = offer.id === picked;
+                                            // Too few spots for this party, or no price to charge: shown, not bookable.
+                                            const unavailable = offer.spotsLeft < players || offer.allInPerPlayer == null;
+                                            const best = !unavailable && cheapest.has(offer.id);
+                                            return (
+                                                <button
+                                                    key={offer.id}
+                                                    data-key={offer.id}
+                                                    type="button"
+                                                    aria-pressed={chosen}
+                                                    disabled={unavailable}
+                                                    onClick={() => setPicked(chosen ? undefined : offer.id)}
+                                                    className={cn(
+                                                        'relative flex cursor-pointer flex-col items-start rounded-xl border px-3 py-2.5 text-left transition',
+                                                        'disabled:cursor-not-allowed disabled:opacity-40',
+                                                        chosen ? CHOSEN : cn(IDLE, 'hover:-translate-y-0.5 hover:shadow-md'),
+                                                    )}
+                                                >
+                                                    <span className="text-base font-bold leading-tight">{clockTime(offer.localTime, locale)}</span>
+                                                    <span className="mt-1 text-sm font-semibold">{price(offer)}</span>
+                                                    <span className={cn('text-[11px]',
+                                                        chosen ? 'opacity-90' : offer.spotsLeft <= 2 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400')}>
+                                                        {t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
+                                                    </span>
+                                                    {best && (
+                                                        <span className={cn('absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+                                                            chosen ? 'bg-white/25 text-white' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300')}>
+                                                            {t('teeTimes.lowest')}
+                                                        </span>
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
                             );
                         })}
-                    </SideScroller>
+                    </div>
                 )}
             </div>
 
             {hasTimes && picked && (
-                <div className="mt-3 flex items-center justify-end gap-4 border-t border-slate-100 pt-4 dark:border-white/10">
-                    {quote.status === 'loading' && <Skeleton className="h-7 w-28 rounded-lg" />}
-                    {quote.status === 'ready' && (
-                        <p className="text-right">
-                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.total')}</span>
-                            <span className="text-xl font-bold text-slate-900 dark:text-slate-50">{money(quote.quote.total, quote.quote.currency, locale)}</span>
-                        </p>
-                    )}
-                    {quote.status === 'gone' ? (
-                        <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.justGone')}</p>
-                    ) : (
-                        <Link
-                            href={`/golf/${course.slug}/book?teeTime=${picked}&players=${players}&date=${shownDate}`}
-                            aria-disabled={quote.status !== 'ready'}
-                            className={cn(
-                                'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110',
-                                quote.status !== 'ready' && 'pointer-events-none opacity-60',
+                <div className="sticky bottom-3 z-10 mt-5 rounded-2xl border border-blue-200 bg-blue-50/95 p-4 shadow-lg backdrop-blur sm:mx-10 dark:border-blue-400/30 dark:bg-slate-800/95">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex min-w-0 items-start gap-3">
+                            <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-blue-600 shadow-sm dark:bg-slate-900 dark:text-blue-300">
+                                <CalendarCheck size={18} />
+                            </span>
+                            <div className="min-w-0">
+                                {pickedOffer && shownDate && (
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                                        {t('teeTimes.summary', {
+                                            date:  formats.short.format(utcDate(shownDate)),
+                                            time:  clockTime(pickedOffer.localTime, locale),
+                                            count: players,
+                                        })}
+                                    </p>
+                                )}
+                                {cancelBy && <p className="mt-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">{t('teeTimes.freeCancelBy', cancelBy)}</p>}
+                                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.chargedAfter')}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-4 sm:justify-end">
+                            {quote.status === 'loading' && <Skeleton className="h-7 w-28 rounded-lg" />}
+                            {quote.status === 'ready' && (
+                                <p className="sm:text-right">
+                                    <span className="block text-[11px] text-slate-500 dark:text-slate-400">{t('teeTimes.total')}</span>
+                                    <span className="text-xl font-bold text-slate-900 dark:text-slate-50">{money(quote.quote.total, quote.quote.currency, locale)}</span>
+                                </p>
                             )}
-                        >
-                            {t('teeTimes.book')} <ArrowRight size={16} aria-hidden />
-                        </Link>
-                    )}
+                            {quote.status === 'gone' ? (
+                                <p className="text-sm text-slate-600 dark:text-slate-300">{t('teeTimes.justGone')}</p>
+                            ) : (
+                                <Link
+                                    href={`/golf/${course.slug}/book?teeTime=${picked}&players=${players}&date=${shownDate}`}
+                                    aria-disabled={quote.status !== 'ready'}
+                                    className={cn(
+                                        'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110',
+                                        quote.status !== 'ready' && 'pointer-events-none opacity-60',
+                                    )}
+                                >
+                                    {t('teeTimes.book')} <ArrowRight size={16} aria-hidden />
+                                </Link>
+                            )}
+                        </div>
+                    </div>
                 </div>
             )}
         </section>

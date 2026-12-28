@@ -215,4 +215,28 @@ describe('TeeTimePicker', () => {
         expect(screen.queryByRole('button', { name: /Next tee times/ })).toBeNull();
         expect(screen.getByRole('button', { name: en.golf.teeTimes.request })).toBeInTheDocument();
     });
+
+    it('groups the times by part of the day and marks the cheapest', async () => {
+        api.fetchTeeTimes.mockResolvedValue(day({
+            teeTimes: [
+                { id: 'm1', startsAt: '', localTime: '07:30', spotsLeft: 4, allInPerPlayer: 100, currency: 'USD' },
+                { id: 'a1', startsAt: '', localTime: '13:30', spotsLeft: 4, allInPerPlayer: 90, currency: 'USD' },
+                { id: 'e1', startsAt: '', localTime: '16:30', spotsLeft: 4, allInPerPlayer: 70, currency: 'USD' },
+            ],
+        }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        const twilight = await screen.findByRole('group', { name: 'Twilight' });
+        expect(screen.getByRole('group', { name: 'Morning' })).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Afternoon' })).toBeInTheDocument();
+        expect(within(twilight).getByText('Lowest')).toBeInTheDocument();
+        expect(screen.getAllByText('Lowest')).toHaveLength(1);
+    });
+
+    it('shows, once a time is picked, until when it can be cancelled for free', async () => {
+        const user = userEvent.setup();
+        api.fetchTeeTimeQuote.mockResolvedValue({ ...quote, freeCancelUntil: '2099-11-13T00:00:00Z' });
+        renderWithIntl(<TeeTimePicker course={course} />);
+        await user.click(await time('7:30'));
+        expect(await screen.findByText(/^Free cancellation until Fri, 13 Nov 2099, 8:00/)).toBeInTheDocument();
+    });
 });

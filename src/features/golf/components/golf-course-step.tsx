@@ -7,6 +7,7 @@ import { Flag, Search } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { BRAND } from '@/shared/lib/palette';
 import { formatCurrency } from '@/shared/lib/format';
+import { countriesWithCourses, matchCourses } from '@/features/golf/lib/course-match';
 import type { GolfCourse } from '@/features/golf/types';
 
 /** How many matching courses the list holds; it scrolls past about five. */
@@ -50,9 +51,10 @@ export function GolfCourseStep({
     }, [chosen, typed]);
 
     const q = typed ? query.trim().toLowerCase() : '';
-    const matches = useMemo(() => (courses ?? [])
-        .filter((c) => !q || `${c.name} ${c.city} ${c.country}`.toLowerCase().includes(q))
-        .slice(0, LISTED), [courses, q]);
+    // Name, city or country, typos forgiven; see `course-match.ts`.
+    const found = useMemo(() => matchCourses(courses ?? [], q), [courses, q]);
+    const matches = found.courses.slice(0, LISTED);
+    const countries = useMemo(() => countriesWithCourses(courses ?? []), [courses]);
     useEffect(() => setHighlight(0), [q]);
 
     const listOpen = typed && q.length > 0;
@@ -77,10 +79,16 @@ export function GolfCourseStep({
     };
 
     const muted: React.CSSProperties = { padding: '12px 14px', fontSize: '14px', color: 'rgba(255,255,255,.65)' };
+    const noMatch = !!courses?.length && listOpen && matches.length === 0;
     const status = courses === null ? tAll('search.golf.loading')
         : courses.length === 0 ? tAll('search.golf.none')
-        : listOpen && matches.length === 0 ? tAll('search.golf.noMatch', { query: query.trim() })
         : null;
+    /** A country chip fills the field with it, so the list shows that country's courses. */
+    const searchCountry = (country: string) => {
+        setQuery(country);
+        setTyped(true);
+        inputRef.current?.focus();
+    };
     const tiles = (courses ?? []).slice(0, TILES);
 
     return (
@@ -114,9 +122,38 @@ export function GolfCourseStep({
                         style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', color: '#fff', fontSize: 'var(--ss-field-size,19px)', fontFamily: 'var(--font-sans)' }}
                     />
                 </div>
-                {(status || (listOpen && matches.length > 0)) && (
+                {(status || noMatch || (listOpen && matches.length > 0)) && (
                     <div style={{ borderTop: `1px solid ${BRAND.glassBorder}`, padding: '8px' }}>
-                        {status ? <div aria-live="polite" style={muted}>{status}</div> : (
+                        {status ? <div aria-live="polite" style={muted}>{status}</div> : noMatch ? (
+                            // Nothing there: say so, and show where there are courses, one tap each.
+                            <div aria-live="polite" style={{ padding: '10px 14px 12px' }}>
+                                <div style={{ fontSize: '14px', color: 'rgba(255,255,255,.8)' }}>
+                                    {tAll('search.golf.noMatch', { query: query.trim() })}
+                                </div>
+                                <div style={{ marginTop: '10px', fontSize: '12px', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'rgba(255,255,255,.55)' }}>
+                                    {tAll('search.golf.whereWePlay')}
+                                </div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
+                                    {countries.map(({ country, count }) => (
+                                        <button
+                                            key={country}
+                                            type="button"
+                                            className="ss-chip"
+                                            onMouseDown={(e) => e.preventDefault()}
+                                            onClick={() => searchCountry(country)}
+                                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', borderRadius: '999px', border: `1px solid ${BRAND.glassBorder}`, background: 'rgba(255,255,255,.08)', color: '#fff', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+                                        >
+                                            {country}
+                                            <span style={{ fontWeight: 500, color: 'rgba(255,255,255,.6)' }}>{tAll('search.golf.courseCount', { count })}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                            {found.forgiving && (
+                                <div style={{ ...muted, padding: '6px 14px 8px', fontSize: '13px' }}>{tAll('search.golf.closeMatches', { query: query.trim() })}</div>
+                            )}
                             <ul id={listId} role="listbox" aria-label={question} style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: 'var(--ss-list-h,320px)', overflowY: 'auto' }}>
                                 {matches.map((c, i) => {
                                     const active = i === highlight;
@@ -146,6 +183,7 @@ export function GolfCourseStep({
                                     );
                                 })}
                             </ul>
+                            </>
                         )}
                     </div>
                 )}

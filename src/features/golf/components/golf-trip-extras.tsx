@@ -1,12 +1,30 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { ArrowRight, BedDouble, PlaneTakeoff, type LucideIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
+import { destinationPhoto } from '@/shared/lib/destination-images';
+
+/** A plane's wing over the clouds: true of any flight, so it stands in where a city has no photo. */
+export const FLIGHT_FALLBACK_PHOTO = '/images/hero/wing-bg-960.webp';
+
+/**
+ * The photo on the hotel card: the city's own, where we hold one; else the course's (it is there, which
+ * a stock photo of somewhere else would not be); else none, and the card shows its colour and icon.
+ */
+export function hotelPhoto(city: string, coursePhoto?: string | null): string | null {
+    return destinationPhoto({ name: city }) ?? coursePhoto ?? null;
+}
+
+/** The photo on the flight card: where it lands, by airport code then city; else the wing, never another city. */
+export function flightPhoto(code: string | undefined, city: string): string {
+    return destinationPhoto({ iata: code, name: city }) ?? FLIGHT_FALLBACK_PHOTO;
+}
 
 /** `YYYY-MM-DD` plus whole days, counted in UTC so neither end moves with the browser's zone. */
 export function plusDays(day: string, days: number): string {
@@ -60,20 +78,32 @@ function countryOf(p: { countryCode?: string; subtitle?: string } | undefined): 
     return last || null;
 }
 
-function TripCard({ href, icon: Icon, title, line }: { href: string; icon: LucideIcon; title: string; line: string }) {
+function TripCard({ href, icon: Icon, photo, title, line, cta }: {
+    href: string; icon: LucideIcon; photo: string | null; title: string; line: string; cta: string;
+}) {
     return (
         <Link
             href={href}
-            className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-blue-400 dark:border-white/10 dark:bg-slate-900 dark:hover:border-blue-400"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-lg dark:border-white/10 dark:bg-slate-900 dark:hover:border-blue-400"
         >
-            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
-                <Icon size={17} />
+            <span className="relative block h-36 w-full overflow-hidden bg-gradient-to-br from-blue-600 to-cyan-500 sm:h-40">
+                {photo && (
+                    <Image src={photo} alt="" fill sizes="(min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                )}
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                <span aria-hidden className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-blue-600 shadow">
+                    <Icon size={16} />
+                </span>
+                <span className="absolute inset-x-4 bottom-3 block text-lg font-bold leading-tight text-white drop-shadow">{title}</span>
             </span>
-            <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</span>
-                <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{line}</span>
+            <span className="flex items-center gap-3 px-4 py-3.5">
+                <span className="min-w-0 flex-1 text-sm text-slate-600 dark:text-slate-300">{line}</span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-blue-700">
+                    {cta}
+                    <ArrowRight size={14} aria-hidden />
+                </span>
             </span>
-            <ArrowRight size={16} aria-hidden className="shrink-0 text-slate-400" />
         </Link>
     );
 }
@@ -86,9 +116,11 @@ function TripCard({ href, icon: Icon, title, line }: { href: string; icon: Lucid
  * search, in another country, so nobody is offered a flight across town. The other way round of the
  * flight receipt's "next steps", which offer a hotel and a tee time where a flight lands.
  */
-export function GolfTripExtras({ city, country, date, players }: {
+export function GolfTripExtras({ city, country, date, players, photo }: {
     city:    string;
     country: string;
+    /** The course's cover photo, for the hotel card where the city has none of its own. */
+    photo?:  string | null;
     /** The tee time's day, on the course's clock, when one is chosen. */
     date?:   string;
     players: number;
@@ -127,11 +159,14 @@ export function GolfTripExtras({ city, country, date, players }: {
     if (!city) return null;
     return (
         <section aria-labelledby="golf-trip-title">
-            <h2 id="golf-trip-title" className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-50">{t('title')}</h2>
+            <h2 id="golf-trip-title" className="text-lg font-bold text-slate-900 dark:text-slate-50">{t('title')}</h2>
+            <p className="mb-3 mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t('lead')}</p>
             <div className="grid gap-3 sm:grid-cols-2">
                 <TripCard
                     href={golfHotelHref(city, date, players)}
                     icon={BedDouble}
+                    photo={hotelPhoto(city, photo)}
+                    cta={t('hotelCta')}
                     title={t('hotel', { city })}
                     line={dates ? t('hotelDates', { dates }) : t('hotelLine')}
                 />
@@ -139,6 +174,8 @@ export function GolfTripExtras({ city, country, date, players }: {
                     <TripCard
                         href={golfFlightHref(origin.title, flight.title, date, players)}
                         icon={PlaneTakeoff}
+                        photo={flightPhoto(codeOf(flight.title) ?? flight.code, city)}
+                        cta={t('flightCta')}
                         title={t('flight', { airport: flight.title })}
                         line={dates ? t('flightDates', { origin: originCity, dates }) : t('flightLine', { origin: originCity })}
                     />
