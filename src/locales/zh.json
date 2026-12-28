@@ -3345,6 +3345,13 @@
       "chargedAfter": "球场确认后才会从您的银行卡扣款。",
       "total": "合计",
       "justGone": "该时间刚刚被订走，请选择其他时间。",
+      "noneListed": "该球场目前没有可预订的开球时间。",
+      "noTimesThatDay": "无开球时间",
+      "nextOpen": "下一个开球时间：{date}",
+      "requestLead": "想要其他日期或时间？我们的团队可以替您联系球场。",
+      "request": "申请开球时间",
+      "requestDraft": "您好！我想在{date}于{course}打球，共{count}人。能帮我找一个开球时间吗？",
+      "anyDay": "任意合适的日期",
       "book": "预订"
     },
     "count": "{count} 个球场",

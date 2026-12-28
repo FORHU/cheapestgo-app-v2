@@ -85,6 +85,11 @@ export interface TeeTimeDay {
     firstDate: string;
     lastDate:  string;
     players:   number;
+    /**
+     * The days with tee times, earliest first: the day strip greys out the rest. Null (or left out, by
+     * an api-v2 from before it was sent) when they are not known, and then every day can be picked.
+     */
+    openDates?: string[] | null;
     teeTimes:  TeeTimeOffer[];
 }
 

@@ -3345,6 +3345,13 @@
       "chargedAfter": "Your card is only charged once the course confirms.",
       "total": "Total",
       "justGone": "That time has just gone. Please pick another.",
+      "noneListed": "No tee times are listed at this course right now.",
+      "noTimesThatDay": "no tee times",
+      "nextOpen": "Next tee times: {date}",
+      "requestLead": "Want another day or time? Our team can ask the course for you.",
+      "request": "Request a tee time",
+      "requestDraft": "Hi! I'd like to play {course} on {date} for {count, plural, one {# player} other {# players}}. Can you find me a tee time?",
+      "anyDay": "any day that suits",
       "book": "Book"
     },
     "count": "{count, plural, one {# course} other {# courses}}",
