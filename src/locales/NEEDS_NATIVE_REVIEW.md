@@ -1290,3 +1290,7 @@ Written by Claude in ko/ja/zh; please check: `golf.teeTimes.onePrice`, `golf.tee
 ## Photo credits (2026-12-28)
 
 Written by Claude in ko/ja/zh; please check: `photoCredit.google`, `photoCredit.wikimedia`, `photoCredit.wikimediaNoLicense`.
+
+## Golf hotel card near the course (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.trip.hotelNearby`.

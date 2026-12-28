@@ -3511,7 +3511,8 @@
       "flightLine": "From {origin}",
       "lead": "Everything for the round, in one place.",
       "hotelCta": "See hotels",
-      "flightCta": "See flights"
+      "flightCta": "See flights",
+      "hotelNearby": "Stay in {city}, near the course"
     }
   },
   "oauth": {

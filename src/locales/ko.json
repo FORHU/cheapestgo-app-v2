@@ -3511,7 +3511,8 @@
       "flightLine": "{origin} 출발",
       "lead": "라운드에 필요한 모든 것을 한곳에서.",
       "hotelCta": "호텔 보기",
-      "flightCta": "항공편 보기"
+      "flightCta": "항공편 보기",
+      "hotelNearby": "코스 근처 {city}에서 숙박"
     }
   },
   "oauth": {

@@ -3511,7 +3511,8 @@
       "flightLine": "{origin}発",
       "lead": "ラウンドに必要なものをまとめて。",
       "hotelCta": "ホテルを見る",
-      "flightCta": "航空券を見る"
+      "flightCta": "航空券を見る",
+      "hotelNearby": "コース近くの{city}に泊まる"
     }
   },
   "oauth": {

@@ -8,6 +8,7 @@ import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
 import { env } from '@/shared/lib/env';
+import { useHotelStay } from '@/features/golf/lib/hotel-stay';
 import { PhotoCredit } from '@/shared/components/photos/photo-credit';
 
 /** A plane's wing over the clouds: true of any flight, so it stands in where the airport has no photo. */
@@ -77,8 +78,9 @@ const codeOf = (title: string) => /\(([A-Z]{3})\)$/.exec(title)?.[1];
  * after it, for the party in one room. Without a day the results page picks the dates, as it does for
  * a landing search without them.
  */
-export function golfHotelHref(city: string, date: string | undefined, players: number): string {
+export function golfHotelHref(city: string, date: string | undefined, players: number, countryCode?: string | null): string {
     const params = new URLSearchParams({ destination: city });
+    if (countryCode) params.set('countryCode', countryCode);
     if (date) {
         params.set('checkIn', plusDays(date, -1));
         params.set('checkOut', plusDays(date, 1));
@@ -149,9 +151,11 @@ function TripCard({ href, icon: Icon, photos, title, line, cta }: {
  * search, in another country, so nobody is offered a flight across town. The other way round of the
  * flight receipt's "next steps", which offer a hotel and a tee time where a flight lands.
  */
-export function GolfTripExtras({ city, country, date, players, photo }: {
+export function GolfTripExtras({ city, country, address, date, players, photo }: {
     city:    string;
     country: string;
+    /** The course's address: its later parts are where to look for hotels when its own town has none. */
+    address?: string | null;
     /** The course's cover photo, for the hotel card where the city has none of its own. */
     photo?:  string | null;
     /** The tee time's day, on the course's clock, when one is chosen. */
@@ -163,6 +167,8 @@ export function GolfTripExtras({ city, country, date, players, photo }: {
     const lastOrigin = useSearchStore((s) => s.flightState.flights[0]?.origin ?? null);
     const origin: { title: string; subtitle?: string; countryCode?: string } = lastOrigin?.title ? lastOrigin : homeAirport(locale);
     const [airport, setAirport] = useState<DestinationSuggestion | null>(null);
+    // Where we hold hotels near the course; the hotel card waits for it, and is left out without it.
+    const stay = useHotelStay(city, country, address);
 
     useEffect(() => {
         if (!city) return;
@@ -189,20 +195,23 @@ export function GolfTripExtras({ city, country, date, players, photo }: {
         : null;
     const originCity = origin.title.replace(/\s*\([A-Z]{3}\)$/, '');
 
-    if (!city) return null;
+    // Nothing to offer yet, or at all: no heading over an empty row.
+    if (!city || (!stay && !flight)) return null;
     return (
         <section aria-labelledby="golf-trip-title">
             <h2 id="golf-trip-title" className="text-lg font-bold text-slate-900 dark:text-slate-50">{t('title')}</h2>
             <p className="mb-3 mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t('lead')}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-                <TripCard
-                    href={golfHotelHref(city, date, players)}
-                    icon={BedDouble}
-                    photos={hotelPhotos(city, country, photo)}
-                    cta={t('hotelCta')}
-                    title={t('hotel', { city })}
-                    line={dates ? t('hotelDates', { dates }) : t('hotelLine')}
-                />
+                {stay && (
+                    <TripCard
+                        href={golfHotelHref(stay.city, date, players, stay.countryCode)}
+                        icon={BedDouble}
+                        photos={hotelPhotos(stay.city, country, stay.nearby ? null : photo)}
+                        cta={t('hotelCta')}
+                        title={stay.nearby ? t('hotelNearby', { city: stay.city }) : t('hotel', { city: stay.city })}
+                        line={dates ? t('hotelDates', { dates }) : t('hotelLine')}
+                    />
+                )}
                 {flight && (
                     <TripCard
                         href={golfFlightHref(origin.title, flight.title, date, players)}

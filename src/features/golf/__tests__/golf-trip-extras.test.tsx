@@ -10,6 +10,13 @@ import { useSearchStore } from '@/shared/stores/search.store';
 
 const autocompleteDestinations = vi.hoisted(() => vi.fn());
 vi.mock('@/features/search/api/destinations.api', () => ({ autocompleteDestinations }));
+// api-v2's catalogue count, by city: places not listed hold no hotels.
+const http = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@/shared/lib/http', () => ({ http }));
+const holding = (counts: Record<string, number>) => http.get.mockImplementation(async (path: string) => {
+    const city = new URLSearchParams(path.split('?')[1]).get('city') ?? '';
+    return { count: counts[city] ?? 0 };
+});
 vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
 }));
@@ -21,6 +28,8 @@ const hkt = { type: 'airport', title: 'Phuket (HKT)', subtitle: 'Phuket Internat
 beforeEach(() => {
     autocompleteDestinations.mockReset();
     autocompleteDestinations.mockResolvedValue([hkt]);
+    http.get.mockReset();
+    holding({ Phuket: 12, Clark: 3, Kutchan: 2 });
     useSearchStore.setState((s) => ({ flightState: { ...s.flightState, flights: s.flightState.flights.map((f) => ({ ...f, origin: null })) } }));
 });
 
@@ -48,7 +57,7 @@ describe('golfFlightHref', () => {
 describe('GolfTripExtras', () => {
     it('offers a hotel near the course and, from another country, flights to its airport', async () => {
         renderWithIntl(<GolfTripExtras city="Phuket" country="Thailand" date="2027-01-01" players={2} />);
-        expect(screen.getByRole('link', { name: /Stay near Phuket/ })).toHaveAttribute('href', expect.stringContaining('checkIn=2026-12-31'));
+        expect(await screen.findByRole('link', { name: /Stay near Phuket/ })).toHaveAttribute('href', expect.stringContaining('checkIn=2026-12-31'));
         const flight = await screen.findByRole('link', { name: /Fly to Phuket \(HKT\)/ });
         expect(flight).toHaveAttribute('href', expect.stringContaining('destination=Phuket+%28HKT%29'));
         expect(autocompleteDestinations).toHaveBeenCalledWith('Phuket', 'flights', undefined, expect.anything());
@@ -60,8 +69,8 @@ describe('GolfTripExtras', () => {
         renderWithIntl(<GolfTripExtras city="Clark" country="Philippines" date="2027-01-01" players={2} />);
         await waitFor(() => expect(autocompleteDestinations).toHaveBeenCalled());
         await new Promise((r) => setTimeout(r, 0));
+        expect(await screen.findByRole('link', { name: /Stay near Clark/ })).toBeInTheDocument();
         expect(screen.queryByRole('link', { name: /Fly to/ })).toBeNull();
-        expect(screen.getByRole('link', { name: /Stay near Clark/ })).toBeInTheDocument();
     });
 
     it('offers no flight where the course\'s city has no airport to search', async () => {
@@ -69,8 +78,31 @@ describe('GolfTripExtras', () => {
         renderWithIntl(<GolfTripExtras city="Kutchan" country="Japan" players={2} />);
         await waitFor(() => expect(autocompleteDestinations).toHaveBeenCalled());
         await new Promise((r) => setTimeout(r, 0));
+        expect(await screen.findByRole('link', { name: /Stay near Kutchan/ })).toHaveTextContent('Hotels close to the course');
         expect(screen.queryByRole('link', { name: /Fly to/ })).toBeNull();
-        expect(screen.getByRole('link', { name: /Stay near Kutchan/ })).toHaveTextContent('Hotels close to the course');
+    });
+});
+
+describe('where the hotel card sends a golfer', () => {
+    it('sends them to the nearest place on the address with hotels when the course town has none', async () => {
+        holding({ Cebu: 41 });
+        autocompleteDestinations.mockResolvedValue([]);
+        renderWithIntl(<GolfTripExtras city="Lapu-Lapu" country="Philippines" address="Punta Engaño Road, Lapu-Lapu, Cebu" date="2027-01-14" players={1} />);
+        const card = await screen.findByRole('link', { name: /Stay in Cebu, near the course/ });
+        const qs = new URLSearchParams(card.getAttribute('href')!.split('?')[1]);
+        expect(qs.get('destination')).toBe('Cebu');
+        expect(qs.get('countryCode')).toBe('PH');
+        expect(http.get).toHaveBeenCalledWith('/hotels/count?city=Lapu-Lapu&cc=PH', expect.anything());
+    });
+
+    it('offers no hotel card, and no heading, when nowhere near the course has hotels', async () => {
+        holding({});
+        autocompleteDestinations.mockResolvedValue([]);
+        renderWithIntl(<GolfTripExtras city="Gotemba" country="Japan" address="Nakabata, Gotemba, Shizuoka" players={2} />);
+        await waitFor(() => expect(http.get).toHaveBeenCalledTimes(2));
+        await new Promise((r) => setTimeout(r, 0));
+        expect(screen.queryByRole('link', { name: /Stay/ })).toBeNull();
+        expect(screen.queryByText('Make it a golf trip')).toBeNull();
     });
 });
 
@@ -93,6 +125,7 @@ describe('trip card photos', () => {
 
     it('moves to the next photo when one fails to load', async () => {
         const { container } = renderWithIntl(<GolfTripExtras city="Phuket" country="Thailand" players={2} photo="https://img/course.jpg" />);
+        await screen.findByRole('link', { name: /Stay near Phuket/ });
         const first = container.querySelector('img');
         expect(first?.getAttribute('src')).toBe(placePhotoUrl('hotel in Phuket, Thailand'));
         fireEvent.error(first!);
