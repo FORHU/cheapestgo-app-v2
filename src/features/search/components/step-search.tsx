@@ -322,7 +322,10 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     const answered = (id: StepId): boolean =>
         id === 'trip' ? !!tripType
-        : id === 'where' ? !!stay : id === 'from' ? !!origin : id === 'to' ? !!destination : true;
+        : id === 'where' ? !!stay : id === 'from' ? !!origin : id === 'to' ? !!destination
+        // Without its return a round trip is searched, and sold, as one way.
+        : id === 'when' ? !(mode === 'flights' && tripType === 'roundtrip') || (!!checkIn && !!checkOut)
+        : true;
 
     /** A different kind of trip asks for different dates: one, or a pair. */
     const chooseTrip = useCallback((tt: TripType) => {
@@ -461,6 +464,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
         }
         if (step === 'when') {
             if (checkIn && checkOut) return `${fmtDate(checkIn)} → ${fmtDate(checkOut)}${nights ? ` · ${tAll('search.nights', { count: nights })}` : ''}`;
+            if (mode === 'flights' && !oneWay) return checkIn ? `${fmtDate(checkIn)} → ${t('pickReturnDate')}` : t('pickBothDates');
             if (checkIn) return oneWay ? fmtDate(checkIn) : `${fmtDate(checkIn)} → ?`;
             return t('datesOptional');
         }
@@ -853,7 +857,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                 )}
 
                 {step === 'when' && (
-                    <div style={{ width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div className={shake ? 'ss-shake' : undefined} style={{ width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         <div style={{ borderRadius: '18px', padding: 'var(--ss-cal-pad,16px)', background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))', border: `1px solid ${BRAND.glassBorder}` }}>
                             <CalendarGrid checkIn={checkIn} checkOut={oneWay ? null : checkOut} onSelect={selectDay} accent={FILL} />
                         </div>

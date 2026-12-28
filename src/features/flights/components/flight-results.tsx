@@ -12,6 +12,7 @@ import { useLounges } from '@/features/referrals/hooks/useLounges';
 import { compareLoungesHref, departureAirports } from '@/features/referrals/lib/terminal-lounges';
 import { groupSegmentsBySlice } from '../lib/flight-utils';
 import type { OfferHighlight } from '../lib/filter-offers';
+import type { FlightLeg } from '../lib/round-trip';
 import { FlightCard } from './flight-card';
 import { SHOW_MORE_STEP, ShowMoreButton, useShowMore } from './show-more';
 
@@ -103,6 +104,10 @@ interface FlightResultsProps {
     loungeRoute?: LoungeRoute | null;
     /** This search's query, as its address has it: the lounges link to the page that compares them with it. */
     loungesSearch?: string;
+    /** Which flight of a round trip these are, when it is chosen a flight at a time (`offerLeg`). */
+    leg?: FlightLeg | null;
+    /** What `loading` is waiting for, when it is not the search. */
+    loadingLabel?: string;
 }
 
 /** Where an offer's outbound leaves from: the airport its card shows first. */
@@ -122,6 +127,8 @@ export function FlightResults({
     highlights,
     loungeRoute = null,
     loungesSearch = '',
+    leg = null,
+    loadingLabel,
 }: FlightResultsProps) {
     const tAll = useTranslations();
     // Ten at first and ten more for each "Show More", back to ten for a new search, sort or filter.
@@ -158,7 +165,7 @@ export function FlightResults({
                         aria-hidden="true"
                         className="size-5 shrink-0 animate-spin rounded-full border-2 border-blue-600/20 border-t-blue-600 motion-reduce:animate-none dark:border-blue-400/20 dark:border-t-blue-400"
                     />
-                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{tAll('flights.results.findingFares')}</p>
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{loadingLabel ?? tAll('flights.results.findingFares')}</p>
                 </div>
 
                 {/* Skeleton cards */}
@@ -208,6 +215,7 @@ export function FlightResults({
                         // so the 51st card does not wait a second and a half to appear.
                         index={idx % SHOW_MORE_STEP}
                         onSelect={onSelect}
+                        leg={leg}
                         checkingPrice={checkingOfferId === offer.offerId}
                         highlight={highlights?.get(offer)}
                         lounges={loungeGroups}

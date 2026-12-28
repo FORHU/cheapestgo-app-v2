@@ -895,6 +895,14 @@
         "international": "仅限国际航班",
         "domestic": "仅限国内航班"
       }
+    },
+    "roundTrip": {
+      "step": "第 {step} 步，共 2 步",
+      "chooseOutbound": "选择去程航班",
+      "chooseReturn": "选择回程航班",
+      "from": "最低",
+      "priceNote": "往返，含税费",
+      "change": "更改"
     }
   },
   "footer": {
@@ -2442,7 +2450,9 @@
       "fewerChildren": "减少儿童",
       "moreChildren": "增加儿童",
       "oneWayNote": "仅去程航班",
-      "roundTripNote": "往返，含返程日期"
+      "roundTripNote": "往返，含返程日期",
+      "pickBothDates": "请选择出发和返程日期。",
+      "pickReturnDate": "请选择返程日期"
     },
     "lounges": {
       "lead": "贵宾室",
