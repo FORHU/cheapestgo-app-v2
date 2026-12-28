@@ -3452,6 +3452,46 @@
       "cancelling": "正在取消…",
       "cancelFailed": "暂时无法取消，预订没有任何变化。请重试。",
       "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。",
+      "phone": "手机号码",
+      "dialCode": "国家/地区代码",
+      "phoneHint": "用于球场和我们的团队就此开球时间联系您。",
+      "phoneRequired": "请输入手机号码。",
+      "phoneInvalid": "请输入6至15位的电话号码。",
+      "otherPlayers": "其他球员",
+      "otherPlayersHint": "选填。部分球场需要每位球员的姓名。",
+      "playerN": "球员 {n}",
+      "otherPlayersLabel": "其他球员",
+      "phoneLabel": "电话",
+      "courseTime": "{city}时间",
+      "yourTime": "您的时间 {at}",
+      "supportAsk": "您好！我想咨询高尔夫预订 {reference}。",
+      "timeline": {
+        "title": "预订进度",
+        "authorised": "银行卡已授权",
+        "courseConfirms": "球场确认",
+        "charged": "银行卡扣款",
+        "teeOff": "开球",
+        "state": {
+          "done": "已完成",
+          "current": "当前",
+          "upcoming": "待进行"
+        }
+      },
+      "where": {
+        "title": "前往球场",
+        "openMap": "在 Google 地图中打开"
+      },
+      "documents": {
+        "title": "收据与帮助",
+        "receipt": "下载收据",
+        "receiptRefunded": "下载收据（已退款）",
+        "receiptLoading": "正在准备收据…",
+        "receiptError": "无法下载收据，请重试。",
+        "receiptLater": "球场确认并扣款后，可在此下载收据。",
+        "calendar": "添加到日历",
+        "help": "向我们咨询"
+      },
+      "allBookings": "我的全部预订",
       "contactEmail": "接收确认的邮箱",
       "contactEmailHint": "我们会将预订确认发送到此邮箱。",
       "contactEmailRequired": "请输入接收预订确认的邮箱地址。"

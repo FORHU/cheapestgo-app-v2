@@ -42,7 +42,8 @@ export function GolfBookingSummary({ course, startsAt, timezone, players, curren
                 </div>
                 <dl className="space-y-1.5 text-sm">
                     <Row label={t('date')} value={date} />
-                    <Row label={t('time')} value={time} />
+                    {/* Named, so nobody reads the course's clock as their own. */}
+                    <Row label={t('time')} value={`${time} · ${t('courseTime', { city: course.city })}`} />
                     <Row label={t('players')} value={String(players)} />
                 </dl>
                 <dl className="space-y-1.5 border-t border-slate-100 pt-4 text-sm dark:border-white/10">
