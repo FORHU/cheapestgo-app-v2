@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import { useSearchStore } from '@/shared/stores/search.store';
+import en from '@/locales/en.json';
 import type { GolfCourse, PartnerOfferDetails, TeeTimeDay, TeeTimeOffer } from '@/features/golf/types';
 
 const api = vi.hoisted(() => ({ fetchTeeTimes: vi.fn(), fetchTeeTimeQuote: vi.fn() }));
@@ -18,9 +19,9 @@ vi.mock('@/i18n/navigation', () => ({
 import { TeeTimePicker } from '@/features/golf/components/tee-time-picker';
 
 /**
- * The booking band on a partner's course (spec 2026-12-23-golf-deemples-partner §7.4): its closed
- * days and its minimum party greyed, nothing quoted, the partner's price summed up, and Book sending
- * the golfer to the partner's site through our redirect page.
+ * The booking band on a partner's course (spec 2026-12-29-golf-deemples-only §5): its days and its
+ * tee times with their prices, shown and not picked, since the golfer picks the time and pays on the
+ * partner's site; and one Book on Deemples, always there, through our redirect page.
  */
 
 const BOOK_URL = 'https://site.example/my/course/palm-ridge-golf-club';
@@ -60,101 +61,83 @@ beforeEach(() => {
     answer([offer()]);
 });
 
-const time = (label: string) => screen.findByRole('button', { name: new RegExp(`^${label}`) });
+/** A tee time's box, by its clock time. */
+const slot = async (time: RegExp) => (await screen.findByText(time)).closest('[data-key]') as HTMLElement;
+const book = () => screen.getAllByRole('link', { name: /^Book on Deemples/ });
 
 describe('TeeTimePicker on a partner course', () => {
     it('greys the days the partner has no tee times on', async () => {
         renderWithIntl(<TeeTimePicker course={course} />);
-        await time('8:50');
+        await slot(/^8:50/);
         expect(screen.getByRole('button', { name: '25 December 2026' })).toBeDisabled();
         expect(screen.getByRole('button', { name: '26 December 2026' })).toBeEnabled();
     });
 
-    it('greys a time the party is too small for, and says the minimum', async () => {
+    it('shows the times with their prices, and lets none be picked', async () => {
+        renderWithIntl(<TeeTimePicker course={course} />);
+        expect(within(await slot(/^8:50/)).getByText('MYR 230.00')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /^8:50/ })).toBeNull();
+        expect(screen.queryByText(en.golf.teeTimes.pickHint)).toBeNull();
+        expect(screen.getByText(/^Price per player as Deemples charges it/)).toBeInTheDocument();
+        expect(screen.queryByText(/Total for/)).toBeNull();
+        expect(api.fetchTeeTimeQuote).not.toHaveBeenCalled();
+    });
+
+    it('marks a time the party is too small for, and says the minimum', async () => {
         const user = userEvent.setup();
         renderWithIntl(<TeeTimePicker course={course} />);
-        expect(await time('8:50')).toBeEnabled();
+        expect(await slot(/^8:50/)).not.toHaveAttribute('aria-disabled');
         await user.click(screen.getByRole('button', { name: '1' }));
         await waitFor(() => expect(api.fetchTeeTimes).toHaveBeenLastCalledWith('palm-ridge-golf-club', { date: '2026-12-24', players: 1, currency: 'MYR' }));
-        const chip = await time('8:50');
-        await waitFor(() => expect(chip).toBeDisabled());
-        expect(within(chip).getByText('2 players minimum')).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByText(/^8:50/).closest('[data-key]')).toHaveAttribute('aria-disabled', 'true'));
+        expect(within(await slot(/^8:50/)).getByText('2 players minimum')).toBeInTheDocument();
     });
 
     it("names each time's holes when a day mixes them", async () => {
         answer([offer(), offer({ id: 'dm-102', localTime: '09:00', startsAt: '2026-12-24T01:00:00Z', partner: details({ holes: 9 }) })]);
         renderWithIntl(<TeeTimePicker course={course} />);
-        expect(within(await time('8:50')).getByText('18 holes')).toBeInTheDocument();
-        expect(within(await time('9:00')).getByText('9 holes')).toBeInTheDocument();
+        expect(within(await slot(/^8:50/)).getByText('18 holes')).toBeInTheDocument();
+        expect(within(await slot(/^9:00/)).getByText('9 holes')).toBeInTheDocument();
     });
 
     it('does not name the holes when every time has the same', async () => {
         renderWithIntl(<TeeTimePicker course={course} />);
-        expect(within(await time('8:50')).queryByText(/holes/)).toBeNull();
+        expect(within(await slot(/^8:50/)).queryByText(/holes/)).toBeNull();
     });
 
-    it('quotes nothing, and sums up the picked time as the partner charges it', async () => {
-        const user = userEvent.setup();
+    it("offers the partner's site before any time is picked, in a new tab, through our redirect page", async () => {
         renderWithIntl(<TeeTimePicker course={course} />);
-        await time('8:50');
-        expect(screen.getByText(/^Price per player as Deemples charges it/)).toBeInTheDocument();
-
-        await user.click(await time('8:50'));
-        expect(screen.getByText(/8:50 AM · 2 players · 18 holes$/)).toBeInTheDocument();
-        expect(screen.getByText('Paid at the course: Caddy MYR 90.00 (shared by 2)')).toBeInTheDocument();
-        expect(screen.getByText('Total for 2 players')).toBeInTheDocument();
-        expect(screen.getByText('MYR 460.00')).toBeInTheDocument();
-        expect(screen.getByText("You'll pick this time again on Deemples and pay there, in MYR.")).toBeInTheDocument();
-        expect(screen.queryByText(/Deemples charges/)).toBeNull();
-        expect(screen.queryByText(/only charged once the course confirms/)).toBeNull();
-        expect(api.fetchTeeTimeQuote).not.toHaveBeenCalled();
+        await slot(/^8:50/);
+        expect(book()).toHaveLength(1);
+        expect(book()[0]).toHaveAttribute('href', BOOK_HREF);
+        expect(book()[0]).toHaveAttribute('target', '_blank');
+        expect(book()[0]).toHaveAttribute('rel', 'sponsored noopener');
+        expect(screen.getByText("You'll pick your tee time and pay on Deemples.")).toBeInTheDocument();
     });
 
-    it('says what the partner charges when the page shows another currency', async () => {
-        useSearchStore.setState({ userCurrency: 'KRW' });
-        answer([offer({ allInPerPlayer: 245000, currency: 'KRW', partner: details({ partyTotal: 490000 }) })]);
+    it('keeps the day and the party in the address, and no time, even from a link that had one', async () => {
         const user = userEvent.setup();
-        renderWithIntl(<TeeTimePicker course={course} />);
-        await user.click(await time('8:50'));
-        expect(screen.getByText('₩490,000')).toBeInTheDocument();
-        expect(screen.getByText('Deemples charges MYR 460.00')).toBeInTheDocument();
-        expect(screen.getByText("You'll pick this time again on Deemples and pay there, in MYR.")).toBeInTheDocument();
+        renderWithIntl(<TeeTimePicker course={course} initial={{ date: '2026-12-24', players: 2, time: 'dm-101' }} />);
+        await slot(/^8:50/);
+        await waitFor(() => expect(nav.replace).toHaveBeenLastCalledWith('/golf/palm-ridge-golf-club?date=2026-12-24&players=2', { scroll: false }));
+        await user.click(screen.getByRole('button', { name: '3' }));
+        await waitFor(() => expect(nav.replace).toHaveBeenLastCalledWith('/golf/palm-ridge-golf-club?date=2026-12-24&players=3', { scroll: false }));
     });
 
-    it("shows the partner's price groups and its note", async () => {
-        answer([offer({ partner: details({ priceGroups: [{ label: 'Resident', perPlayer: 200 }, { label: 'Visitor', perPlayer: 230 }], note: 'Soft spikes only.' }) })]);
-        const user = userEvent.setup();
+    it("offers the partner's site on a day without tee times", async () => {
+        answer([]);
         renderWithIntl(<TeeTimePicker course={course} />);
-        await user.click(await time('8:50'));
-        expect(screen.getByText('Per player: Resident MYR 200.00 · Visitor MYR 230.00')).toBeInTheDocument();
-        expect(screen.getByText('Soft spikes only.')).toBeInTheDocument();
+        expect(await screen.findByText(en.golf.teeTimes.none)).toBeInTheDocument();
+        expect(book()[0]).toHaveAttribute('href', BOOK_HREF);
     });
 
-    it("books on the partner's site, in a new tab, through our redirect page", async () => {
-        const user = userEvent.setup();
-        renderWithIntl(<TeeTimePicker course={course} />);
-        await user.click(await time('8:50'));
-        const book = screen.getByRole('link', { name: /^Book on Deemples/ });
-        expect(book).toHaveAttribute('href', BOOK_HREF);
-        expect(book).toHaveAttribute('target', '_blank');
-        expect(book).toHaveAttribute('rel', 'sponsored noopener');
-    });
-
-    it("keeps the partner's tee time in the address", async () => {
-        const user = userEvent.setup();
-        renderWithIntl(<TeeTimePicker course={course} />);
-        await user.click(await time('8:50'));
-        await waitFor(() => expect(nav.replace).toHaveBeenLastCalledWith(
-            '/golf/palm-ridge-golf-club?date=2026-12-24&players=2&time=dm-101', { scroll: false },
-        ));
-    });
-
-    it("still offers the partner's site when its tee times do not load", async () => {
+    it("still offers the partner's site, once, when its tee times do not load", async () => {
         api.fetchTeeTimes.mockRejectedValue(new Error('503'));
         renderWithIntl(<TeeTimePicker course={course} />);
         expect(await screen.findByText("Tee times didn't load.")).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /^Book on Deemples/ })).toHaveAttribute('href', BOOK_HREF);
+        expect(book()).toHaveLength(1);
+        expect(book()[0]).toHaveAttribute('href', BOOK_HREF);
     });
 
     it('offers every day of its window when nothing came back, to try another', async () => {
