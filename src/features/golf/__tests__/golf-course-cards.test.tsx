@@ -3,7 +3,7 @@
  * one sideways row of course cards, each opening our page for the course.
  */
 import React from 'react';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
@@ -85,7 +85,7 @@ describe('GolfCourseCards — the cards', () => {
         renderWithIntl(<GolfCourseCards courses={[]} />);
         expect(screen.getByText('No courses are open for booking yet.')).toBeInTheDocument();
         expect(screen.queryByRole('group', { name: 'Filter by country' })).toBeNull();
-        expect(screen.queryByRole('button', { name: 'Scroll right', hidden: true })).toBeNull();
+        expect(screen.queryByLabelText('Scroll right')).toBeNull();
     });
 
     it("asks for the catalogue itself, in the visitor's currency, when it is not handed one", async () => {
@@ -166,5 +166,46 @@ describe('GolfCourseCards — the rest of a country', () => {
     it('keeps "All courses" under the row, for the whole list', () => {
         renderWithIntl(<GolfCourseCards courses={catalogue} />);
         expect(screen.getByRole('link', { name: 'All courses →' })).toHaveAttribute('href', '/golf');
+    });
+});
+
+describe('GolfCourseCards — the arrows', () => {
+    it('keeps them out of sight while every card fits', () => {
+        renderWithIntl(<GolfCourseCards courses={many(3, 'Malaysia', 'M')} />);
+        // Out of sight, a button has no accessible name, so these are found by their label.
+        const right = screen.getByLabelText('Scroll right');
+        expect(right).toBeDisabled();
+        expect(screen.getByLabelText('Scroll left')).toBeDisabled();
+        expect(right.parentElement).toHaveStyle({ visibility: 'hidden' });
+        expect(screen.queryByRole('button', { name: 'Scroll right' })).toBeNull();
+    });
+
+    it('moves the row a little under its width, each arrow greyed out at its end', async () => {
+        // jsdom lays nothing out: the row is made 1000px of cards seen 400px at a time.
+        vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(1000);
+        vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(400);
+        // jsdom has no element scrolling either.
+        const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollBy');
+        const scrollBy = vi.fn();
+        Object.defineProperty(Element.prototype, 'scrollBy', { configurable: true, writable: true, value: scrollBy });
+        try {
+            renderWithIntl(<GolfCourseCards courses={many(8, 'Malaysia', 'M')} />);
+            const left = screen.getByRole('button', { name: 'Scroll left' });
+            const right = screen.getByRole('button', { name: 'Scroll right' });
+            expect(left).toBeDisabled();
+            expect(right).toBeEnabled();
+
+            await userEvent.setup().click(right);
+            expect(scrollBy).toHaveBeenCalledWith({ left: 320 });
+
+            // Scrolled to the far end: 1000 − 400.
+            Object.defineProperty(row(), 'scrollLeft', { configurable: true, writable: true, value: 600 });
+            fireEvent.scroll(row());
+            expect(left).toBeEnabled();
+            expect(right).toBeDisabled();
+        } finally {
+            if (original) Object.defineProperty(Element.prototype, 'scrollBy', original);
+            else delete (Element.prototype as { scrollBy?: unknown }).scrollBy;
+        }
     });
 });

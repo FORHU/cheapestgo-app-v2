@@ -138,7 +138,7 @@ describe('GolfCourseCards — the cards', () => {
         renderWithIntl(<GolfCourseCards courses={[]} />);
         expect(screen.getByText('No courses are open for booking yet.')).toBeInTheDocument();
         expect(screen.queryByRole('group', { name: 'Filter by country' })).toBeNull();
-        expect(screen.queryByRole('button', { name: 'Scroll right', hidden: true })).toBeNull();
+        expect(screen.queryByLabelText('Scroll right')).toBeNull();
     });
 
     it("asks for the catalogue itself, in the visitor's currency, when it is not handed one", async () => {
@@ -457,10 +457,12 @@ Add `fireEvent` to the Testing Library import (`import { fireEvent, screen, with
 describe('GolfCourseCards — the arrows', () => {
     it('keeps them out of sight while every card fits', () => {
         renderWithIntl(<GolfCourseCards courses={many(3, 'Malaysia', 'M')} />);
-        const right = screen.getByRole('button', { name: 'Scroll right', hidden: true });
+        // Out of sight, a button has no accessible name, so these are found by their label.
+        const right = screen.getByLabelText('Scroll right');
         expect(right).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Scroll left', hidden: true })).toBeDisabled();
+        expect(screen.getByLabelText('Scroll left')).toBeDisabled();
         expect(right.parentElement).toHaveStyle({ visibility: 'hidden' });
+        expect(screen.queryByRole('button', { name: 'Scroll right' })).toBeNull();
     });
 
     it('moves the row a little under its width, each arrow greyed out at its end', async () => {
@@ -497,7 +499,7 @@ describe('GolfCourseCards — the arrows', () => {
 - [ ] **Step 2: Run them and watch them fail**
 
 Run: `TZ=UTC npx vitest run src/features/golf/__tests__/golf-course-cards.test.tsx`
-Expected: the two new tests FAIL, each because no button is found: "Scroll right" in the first, "Scroll left" in the second (`Unable to find an … element with the role "button"`). The other 15 pass.
+Expected: the two new tests FAIL, each because there is no arrow: `Unable to find a label with the text of: Scroll right` in the first, `Unable to find an accessible element with the role "button" and name "Scroll left"` in the second. The other 15 pass.
 
 - [ ] **Step 3: Add the arrows**
 
