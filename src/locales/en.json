@@ -1223,8 +1223,7 @@
       "go": "GO",
       "searchingStays": "Searching hotels…",
       "searchingFlights": "Searching flights…",
-      "whosComing": "Who's coming?",
-      "searchingGolf": "Finding tee times…"
+      "whosComing": "Who's coming?"
     },
     "journey": {
       "hero": {
@@ -2414,10 +2413,6 @@
     "chatWithCheap": "Chat with Cheap",
     "chatPlaceholder": "Ask anything — flights, hotels, trip planning...",
     "hotels": "Hotels",
-    "prose": {
-      "teeOffAt": "Tee off at",
-      "theCourse": "the course"
-    },
     "popularAirports": "Popular airports",
     "noAirportsMatch": "No airports match “{query}”",
     "oneWay": "One-way",
@@ -2429,15 +2424,9 @@
     "openInteractiveMap": "Explore interactive map",
     "metaTitle": "Search hotels and stays",
     "golf": {
-      "findCourse": "Search courses, cities, countries…",
       "loading": "Loading courses…",
       "none": "No courses are open for booking yet.",
-      "noMatch": "No course matches “{query}”.",
-      "allCourses": "All courses →",
-      "courses": "Courses",
-      "whereWePlay": "Where you can play",
-      "courseCount": "{count, plural, one {# course} other {# courses}}",
-      "closeMatches": "Close matches for “{query}”"
+      "allCourses": "All courses →"
     },
     "steps": {
       "navLabel": "Search steps",
@@ -2476,10 +2465,7 @@
       "oneWayNote": "Just the flight there",
       "roundTripNote": "There and back, with a return date",
       "pickBothDates": "Pick your departure and return dates.",
-      "pickReturnDate": "pick your return date",
-      "course": "Course",
-      "askCourse": "Where do you want to play?",
-      "searchTeeTimes": "Find tee times"
+      "pickReturnDate": "pick your return date"
     },
     "lounges": {
       "lead": "Lounges",

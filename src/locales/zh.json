@@ -1223,8 +1223,7 @@
       "go": "出发",
       "searchingStays": "正在搜索酒店…",
       "searchingFlights": "正在搜索航班…",
-      "whosComing": "谁来入住？",
-      "searchingGolf": "正在查找开球时间…"
+      "whosComing": "谁来入住？"
     },
     "journey": {
       "hero": {
@@ -2414,10 +2413,6 @@
     "chatWithCheap": "与 Cheap 聊天",
     "chatPlaceholder": "有什么都可以问——机票、酒店、行程规划...",
     "hotels": "酒店",
-    "prose": {
-      "teeOffAt": "球场",
-      "theCourse": "心仪的球场"
-    },
     "popularAirports": "热门机场",
     "noAirportsMatch": "没有与“{query}”匹配的机场",
     "oneWay": "单程",
@@ -2429,15 +2424,9 @@
     "openInteractiveMap": "打开互动地图",
     "metaTitle": "搜索酒店和住宿",
     "golf": {
-      "findCourse": "搜索球场、城市、国家…",
       "loading": "正在加载球场…",
       "none": "暂无可预订的球场。",
-      "noMatch": "没有与“{query}”匹配的球场。",
-      "allCourses": "全部球场 →",
-      "courses": "球场",
-      "whereWePlay": "可打球的地方",
-      "courseCount": "{count}个球场",
-      "closeMatches": "与“{query}”相近的结果"
+      "allCourses": "全部球场 →"
     },
     "steps": {
       "navLabel": "搜索步骤",
@@ -2476,10 +2465,7 @@
       "oneWayNote": "仅去程航班",
       "roundTripNote": "往返，含返程日期",
       "pickBothDates": "请选择出发和返程日期。",
-      "pickReturnDate": "请选择返程日期",
-      "course": "球场",
-      "askCourse": "您想在哪里打球？",
-      "searchTeeTimes": "查找开球时间"
+      "pickReturnDate": "请选择返程日期"
     },
     "lounges": {
       "lead": "贵宾室",

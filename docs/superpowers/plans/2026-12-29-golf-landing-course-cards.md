@@ -1002,6 +1002,21 @@ In `landing-journey-keys.test.ts`, the end of `SEARCH_BAR` becomes:
 
 This drops `'landing.search.searchingGolf'` and the `search.prose` line.
 
+The cards also show strings written for the course list and `common`. Add them to the end of `REUSED`, so the test checks they are translated:
+
+```ts
+    // Golf's course cards, in the course list's own words.
+    'golf.title',
+    'golf.allCountries',
+    'golf.filterLabel',
+    'golf.seeAll',
+    'golf.count',
+    'golf.countIn',
+    'golf.indoor',
+    'common.scrollLeft',
+    'common.scrollRight',
+```
+
 - [ ] **Step 3: Remove the keys from the four languages**
 
 Run from the worktree root:
@@ -1031,7 +1046,7 @@ for (const lang of ["en", "ja", "ko", "zh"]) {
 git diff --stat -- src/locales/*.json
 ```
 
-Expected: four files changed, about 12 deletions each, and nothing else in the diff (`git diff -- src/locales/en.json` shows only removed lines).
+Expected: four files changed, 17 lines out and 3 back in each. The 3 are keys that lose their trailing comma because the key after them went (in English `landing.search.whosComing`, `search.golf.allCourses` and `search.steps.pickReturnDate`). Nothing else changes.
 
 - [ ] **Step 4: The translators' notes**
 

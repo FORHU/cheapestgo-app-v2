@@ -429,25 +429,18 @@ the first golf slice (2026-11-04).
 
 ## Golf on the landing page, and the golf pages in the v2 design
 
-The search stage's Golf face (its heading and its "Tee off at … on … for …" sentence, with the course
-panel, the calendar and the player count), and the catalogue's count line. Written by Claude for
-the design pass of 2026-11-04. The sentence pieces follow the stays sentence's pattern in each
-language (a label, then the token), not English word order.
+The search stage's Golf face (its heading, and its course cards' loading, empty and "All courses"
+lines), and the catalogue's count line. Written by Claude for the design pass of 2026-11-04; the
+course cards replaced the golf sentence and search on 2026-12-29.
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
 | `landing.journey.stages.golf.titleLead` | Or | 또는 | または、 | 或者 |
 | `landing.journey.stages.golf.titleRest` | tee off. | 티오프하세요. | ティーオフ。 | 去开球。 |
 | `landing.journey.stages.golf.caption` | Real tee times at courses we work with, priced per player. | 제휴 골프장의 실제 티타임을 1인 기준 요금으로 보여드립니다. | 提携ゴルフ場のリアルなティータイムを、1人あたりの料金で。 | 合作球场的真实开球时间，按每位球员计价。 |
-| `landing.search.searchingGolf` | Finding tee times… | 티타임 찾는 중… | ティータイムを検索中… | 正在查找开球时间… |
-| `search.prose.teeOffAt` | Tee off at | 골프장 | ゴルフ場 | 球场 |
-| `search.prose.theCourse` | the course | 원하는 골프장 | お好きなゴルフ場 | 心仪的球场 |
-| `search.golf.findCourse` | Search courses, cities, countries… | 골프장, 도시, 국가 검색… | ゴルフ場・都市・国を検索… | 搜索球场、城市、国家… |
 | `search.golf.loading` | Loading courses… | 골프장을 불러오는 중… | ゴルフ場を読み込み中… | 正在加载球场… |
 | `search.golf.none` | No courses are open for booking yet. | 아직 예약 가능한 골프장이 없습니다. | 予約できるゴルフ場はまだありません。 | 暂无可预订的球场。 |
-| `search.golf.noMatch` | No course matches “{query}”. | “{query}”와 일치하는 골프장이 없습니다. | 「{query}」に一致するゴルフ場はありません。 | 没有与“{query}”匹配的球场。 |
 | `search.golf.allCourses` | All courses → | 전체 골프장 → | すべてのゴルフ場 → | 全部球场 → |
-| `search.golf.courses` | Courses | 골프장 | ゴルフ場 | 球场 |
 | `golf.count` | {count, plural, one {# course} other {# courses}} | 골프장 {count}곳 | ゴルフ場 {count}件 | {count} 个球场 |
 | `golf.countIn` | {count, plural, one {# course} other {# courses}} in {country} | {country}의 골프장 {count}곳 | {country}のゴルフ場 {count}件 | {country}的 {count} 个球场 |
 | `golf.back` | Back | 뒤로 | 戻る | 返回 |
@@ -1252,18 +1245,6 @@ The results page asks for the outbound, then the return; the landing search asks
 | `search.steps.pickBothDates` | Pick your departure and return dates. | 가는 날과 오는 날을 선택하세요. | 出発日と復路の日付を選択してください。 | 请选择出发和返程日期。 |
 | `search.steps.pickReturnDate` | pick your return date | 오는 날을 선택하세요 | 復路の日付を選択してください | 请选择返程日期 |
 
-## Golf search, one question at a time — 2026-12-28
-
-The landing page's golf search asks which course, in the step-by-step style Stays and Flights use.
-Since 2026-12-29 it asks nothing more: the day and players are picked on Deemples. Written by
-Claude.
-
-| Key | English | 한국어 | 日本語 | 中文 |
-|-----|---------|--------|--------|------|
-| `search.steps.course` | Course | 골프장 | ゴルフ場 | 球场 |
-| `search.steps.askCourse` | Where do you want to play? | 어디서 라운드하시겠어요? | どこでプレーしますか？ | 您想在哪里打球？ |
-| `search.steps.searchTeeTimes` | Find tee times | 티타임 찾기 | ティータイムを探す | 查找开球时间 |
-
 ## Golf tee times: days without times, and asking for one — 2026-12-28
 
 The course page greys out days with no tee times, offers the next day that has some, and lets a
@@ -1289,7 +1270,6 @@ FAQ and "good to know" are worded with care for money and cancellation, so revie
 ## Golf trip cards, course search by place, tee-time box (2026-12-28)
 
 Written by Claude in ko/ja/zh; please check: `golf.trip.lead`, `golf.trip.hotelCta`, `golf.trip.flightCta`,
-`search.golf.whereWePlay`, `search.golf.courseCount`, `search.golf.closeMatches`,
 `golf.teeTimes.period.morning|afternoon|twilight`, `golf.teeTimes.timesCount`, `golf.teeTimes.lowest`,
 `golf.teeTimes.freeCancelBy`.
 

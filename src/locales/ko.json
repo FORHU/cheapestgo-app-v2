@@ -1223,8 +1223,7 @@
       "go": "출발",
       "searchingStays": "호텔 검색 중…",
       "searchingFlights": "항공편 검색 중…",
-      "whosComing": "누가 묵으시나요?",
-      "searchingGolf": "티타임 찾는 중…"
+      "whosComing": "누가 묵으시나요?"
     },
     "journey": {
       "hero": {
@@ -2414,10 +2413,6 @@
     "chatWithCheap": "Cheap와 채팅",
     "chatPlaceholder": "무엇이든 물어보세요 — 항공, 호텔, 여행 계획...",
     "hotels": "호텔",
-    "prose": {
-      "teeOffAt": "골프장",
-      "theCourse": "원하는 골프장"
-    },
     "popularAirports": "인기 공항",
     "noAirportsMatch": "“{query}”와(과) 일치하는 공항이 없습니다",
     "oneWay": "편도",
@@ -2429,15 +2424,9 @@
     "openInteractiveMap": "대화형 지도 열기",
     "metaTitle": "호텔·숙소 검색",
     "golf": {
-      "findCourse": "골프장, 도시, 국가 검색…",
       "loading": "골프장을 불러오는 중…",
       "none": "아직 예약 가능한 골프장이 없습니다.",
-      "noMatch": "“{query}”와 일치하는 골프장이 없습니다.",
-      "allCourses": "전체 골프장 →",
-      "courses": "골프장",
-      "whereWePlay": "라운드 가능한 곳",
-      "courseCount": "골프장 {count}곳",
-      "closeMatches": "“{query}”와 비슷한 결과"
+      "allCourses": "전체 골프장 →"
     },
     "steps": {
       "navLabel": "검색 단계",
@@ -2476,10 +2465,7 @@
       "oneWayNote": "가는 항공편만",
       "roundTripNote": "왕복, 돌아오는 날짜까지",
       "pickBothDates": "가는 날과 오는 날을 선택하세요.",
-      "pickReturnDate": "오는 날을 선택하세요",
-      "course": "골프장",
-      "askCourse": "어디서 라운드하시겠어요?",
-      "searchTeeTimes": "티타임 찾기"
+      "pickReturnDate": "오는 날을 선택하세요"
     },
     "lounges": {
       "lead": "라운지",

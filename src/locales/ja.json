@@ -1223,8 +1223,7 @@
       "go": "出発",
       "searchingStays": "ホテルを検索中…",
       "searchingFlights": "フライトを検索中…",
-      "whosComing": "ご宿泊者はどなたですか？",
-      "searchingGolf": "ティータイムを検索中…"
+      "whosComing": "ご宿泊者はどなたですか？"
     },
     "journey": {
       "hero": {
@@ -2414,10 +2413,6 @@
     "chatWithCheap": "Cheapとチャット",
     "chatPlaceholder": "何でも聞いてください — 航空券、ホテル、旅行の計画...",
     "hotels": "ホテル",
-    "prose": {
-      "teeOffAt": "ゴルフ場",
-      "theCourse": "お好きなゴルフ場"
-    },
     "popularAirports": "人気の空港",
     "noAirportsMatch": "「{query}」に一致する空港はありません",
     "oneWay": "片道",
@@ -2429,15 +2424,9 @@
     "openInteractiveMap": "地図を操作する",
     "metaTitle": "ホテル・宿泊先の検索",
     "golf": {
-      "findCourse": "ゴルフ場・都市・国を検索…",
       "loading": "ゴルフ場を読み込み中…",
       "none": "予約できるゴルフ場はまだありません。",
-      "noMatch": "「{query}」に一致するゴルフ場はありません。",
-      "allCourses": "すべてのゴルフ場 →",
-      "courses": "ゴルフ場",
-      "whereWePlay": "プレーできる場所",
-      "courseCount": "{count}コース",
-      "closeMatches": "「{query}」に近い結果"
+      "allCourses": "すべてのゴルフ場 →"
     },
     "steps": {
       "navLabel": "検索ステップ",
@@ -2476,10 +2465,7 @@
       "oneWayNote": "行きの便のみ",
       "roundTripNote": "往復、帰りの日付も選択",
       "pickBothDates": "出発日と復路の日付を選択してください。",
-      "pickReturnDate": "復路の日付を選択してください",
-      "course": "ゴルフ場",
-      "askCourse": "どこでプレーしますか？",
-      "searchTeeTimes": "ティータイムを探す"
+      "pickReturnDate": "復路の日付を選択してください"
     },
     "lounges": {
       "lead": "ラウンジ",
