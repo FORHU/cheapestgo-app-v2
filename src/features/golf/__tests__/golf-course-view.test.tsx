@@ -14,6 +14,7 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(
 vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
     useRouter: () => router,
+    getPathname: ({ href }: { href: string }) => href,
 }));
 // The hero's corner controls are the app's own and tested where they live.
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: vi.fn() }) }));
@@ -148,6 +149,8 @@ describe('GolfCourseView', () => {
         expect(screen.queryByText(/ holes$/)).toBeNull();
         expect(screen.queryByText(en.golf.aboutTitle)).toBeNull();
         expect(screen.getByText('Tee times and booking by Deemples.')).toBeInTheDocument();
+        // Booked on the partner's site, so there is a way there before the times have come.
+        expect(screen.getByRole('link', { name: /^Book on Deemples/ })).toBeInTheDocument();
     });
 });
 
