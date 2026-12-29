@@ -4,6 +4,7 @@ import type { GolfCourse } from '@/features/golf/types';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { GolfCourseView } from '@/features/golf/components/golf-course-view';
+import { courseShown } from '@/features/golf/lib/partner';
 import { teeTimeSelection } from '@/features/golf/lib/selection';
 import { hreflangAlternates } from '@/shared/lib/seo';
 
@@ -22,7 +23,9 @@ const lookUp = cache(async (slug: string): Promise<GolfCourse | 'missing' | null
         if (res.status === 404) return 'missing';
         if (!res.ok) return null;
         const body = await res.json() as { data?: GolfCourse };
-        return body.data?.slug === slug ? body.data : null;
+        if (body.data?.slug !== slug) return null;
+        // One of our own courses while ours are kept and not shown (ADR-0010) is as missing as one never published.
+        return courseShown(body.data) ? body.data : 'missing';
     } catch {
         return null;
     }

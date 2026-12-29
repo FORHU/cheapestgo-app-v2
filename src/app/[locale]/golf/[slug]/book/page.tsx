@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { GolfBookView } from '@/features/golf/components/golf-book-view';
+import { ownGolfVisible } from '@/shared/lib/features';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('golf.booking');
@@ -19,6 +20,8 @@ export default async function GolfBookPage({ params, searchParams }: {
     params: Promise<{ slug: string }>;
     searchParams: Promise<Query>;
 }) {
+    // Our own booking is kept and not shown (ADR-0010): golf is booked on Deemples' site.
+    if (!ownGolfVisible()) notFound();
     const [{ slug }, query] = await Promise.all([params, searchParams]);
     const teeTime = typeof query.teeTime === 'string' ? query.teeTime.trim() : '';
     if (!UUID.test(teeTime)) notFound();
