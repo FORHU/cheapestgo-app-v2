@@ -3,37 +3,19 @@
 import React, { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
-import { BRAND } from '@/shared/lib/palette';
 import { formatCurrency } from '@/shared/lib/format';
-import {
-    CalendarGrid, FILL, GRADIENT_TEXT, GoPill, NotePanel, PROSE, SearchMiniIcon, Slot, Token, fmtDate, leadingMark, startOfDay, useProseWidth,
-} from '@/features/search/components/prose-parts';
+import { GRADIENT_TEXT, GoPill, NotePanel, PROSE, SearchMiniIcon, Slot, Token, useProseWidth } from '@/features/search/components/prose-parts';
+import { trackReferralLinkClicked } from '@/features/referrals/lib/analytics';
+import { partnerRedirectPath } from '@/features/referrals/lib/partners';
 import { GOLF_FACE, rememberGolfSearch } from '@/features/golf/lib/last-search';
 import { coursePlace } from '@/features/golf/lib/place';
 import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
 import type { GolfCourse } from '@/features/golf/types';
 
-type Panel = 'course' | 'date' | 'players' | null;
+type Panel = 'course' | null;
 
-/** The tee-time picker's party sizes, so the sentence never asks for a party the course page cannot price. */
-const MIN_PLAYERS = 1;
-const MAX_PLAYERS = 4;
 /** How many matching courses the panel lists at once. */
 const LISTED = 8;
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** The calendar's own day, as the course page's address names one. Never through UTC, which moves
- *  a midnight east of Greenwich back a day. */
-const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-/** The last day a course lists tee times on: today and the `bookingWindowDays - 1` after it, as api-v2
- *  generates them (api-v2 `lib/golf/rules.ts`, `listingRange`). */
-export function lastBookableDay(course: GolfCourse, today = new Date()): Date {
-    const d = startOfDay(today);
-    d.setDate(d.getDate() + course.bookingWindowDays - 1);
-    return d;
-}
 
 const SECTION_LABEL: React.CSSProperties = {
     fontSize: '11px', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase',
@@ -41,9 +23,11 @@ const SECTION_LABEL: React.CSSProperties = {
 };
 
 /**
- * Golf's search sentence, in the landing page's search bar: "Tee off at [course], on [date], for
- * [players]." GO opens the course page with its tee-time picker on that day for that party; with
- * no date the course page answers its first day with a tee time.
+ * Golf's search sentence, in the landing page's search bar: "Tee off at [course]." (spec
+ * 2026-12-29-golf-deemples-only §4). GO on a partner's course sends the golfer straight to it on the
+ * partner's site, through our redirect page in the same tab, and counts the click; the partner's site
+ * cannot take a day or a party from a link, so the sentence asks for neither. GO on one of our own
+ * courses, listed only where our own golf is shown (ADR-0010), opens its page, where both are picked.
  *
  * The bar draws the tabs above it and declares the keyframes its tokens use; everything else golf
  * asks is here. `courses` comes from whoever mounts the bar (the landing page's Golf face, which
@@ -64,8 +48,6 @@ export function GolfSentence({
     const courses = given === undefined ? fetched : given;
 
     const [slug, setSlug] = useState<string | null>(null);
-    const [date, setDate] = useState<Date | null>(null);
-    const [players, setPlayers] = useState(2);
     const [panel, setPanel] = useState<Panel>(null);
     const [query, setQuery] = useState('');
     const [searching, startSearch] = useTransition();
@@ -74,10 +56,8 @@ export function GolfSentence({
 
     const proseRef = useRef<HTMLDivElement>(null);
     const shakeT = useRef<ReturnType<typeof setTimeout>>();
-    const advanceT = useRef<ReturnType<typeof setTimeout>>();
 
     const course = courses?.find((c) => c.slug === slug) ?? null;
-    const lastDay = course ? lastBookableDay(course) : null;
 
     // A press anywhere outside the sentence closes its panel; the hint stops nagging after a while.
     useEffect(() => {
@@ -91,16 +71,14 @@ export function GolfSentence({
         const hintT = setTimeout(() => setHint(false), 6000);
         return () => {
             document.removeEventListener('mousedown', close);
-            [shakeT, advanceT].forEach((r) => clearTimeout(r.current));
+            clearTimeout(shakeT.current);
             clearTimeout(hintT);
         };
     }, []);
 
-    // A pick from outside fills the token without opening the next panel: the pills sit under GO,
-    // and a calendar opening over them would hide the button the visitor reaches for.
+    // A pick from outside (the course pills under GO) fills the token.
     useEffect(() => {
         if (!coursePick) return;
-        clearTimeout(advanceT.current);
         setSlug(coursePick.slug);
         setQuery('');
         setPanel(null);
@@ -110,12 +88,6 @@ export function GolfSentence({
         onCourseChange?.(course?.slug ?? null);
     }, [course?.slug, onCourseChange]);
 
-    // A day the newly chosen course does not reach yet is let go rather than sent to be clamped.
-    useEffect(() => {
-        if (!lastDay) return;
-        setDate((d) => (d && d > lastDay ? null : d));
-    }, [lastDay?.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
-
     const open = useCallback((name: Exclude<Panel, null>) => (e: React.MouseEvent) => {
         e.stopPropagation();
         setPanel((p) => (p === name ? null : name));
@@ -123,16 +95,9 @@ export function GolfSentence({
     }, []);
 
     const pickCourse = (c: GolfCourse) => {
-        clearTimeout(advanceT.current);
         setSlug(c.slug);
         setQuery('');
-        setPanel('date');
-    };
-
-    const pickDay = (d: Date) => {
-        setDate(d);
-        clearTimeout(advanceT.current);
-        advanceT.current = setTimeout(() => setPanel('players'), 450);
+        setPanel(null);
     };
 
     const go = (e: React.MouseEvent) => {
@@ -146,21 +111,25 @@ export function GolfSentence({
         }
         if (searching) return;
         setPanel(null);
-        const qs = new URLSearchParams();
-        if (date) qs.set('date', isoDay(date));
-        qs.set('players', String(players));
         rememberGolfSearch(GOLF_FACE);
-        startSearch(() => router.push(`/golf/${course.slug}?${qs.toString()}`));
+        const partner = course.partner;
+        if (partner) {
+            trackReferralLinkClicked({
+                partner:   partner.id,
+                category:  'golf_tee_time',
+                placement: 'golf_search',
+                city:      course.city || null,
+                checkIn:   null,
+                checkOut:  null,
+            });
+            startSearch(() => router.push(partnerRedirectPath(partner.id, partner.bookUrl, 'golf_search')));
+            return;
+        }
+        startSearch(() => router.push(`/golf/${course.slug}`));
     };
 
     const courseValue = course ? course.name : tAll('search.prose.theCourse');
-    const dateValue = date ? fmtDate(date) : tAll('search.prose.firstOpenDay');
-    const playersValue = tAll('search.prose.players', { count: players });
-    const width = useProseWidth(proseRef, [courseValue, dateValue, playersValue]);
-
-    // Each connective's leading comma rides in the slot before it, so it never starts a line.
-    const [dayMark, dayLead] = leadingMark(tAll('search.prose.onDay'));
-    const [playersMark, playersLead] = leadingMark(tAll('search.prose.forPlayers'));
+    const width = useProseWidth(proseRef, [courseValue]);
 
     return (
         <>
@@ -170,59 +139,10 @@ export function GolfSentence({
 
                 <Slot>
                     <Token filled={!!course} hint={hint} order={0} onClick={open('course')}>{courseValue}</Token>
-                    {dayMark}
+                    {'.'}
                     {panel === 'course' && (
                         <NotePanel>
                             <CoursePanel courses={courses} query={query} onQueryChange={setQuery} onPick={pickCourse} />
-                        </NotePanel>
-                    )}
-                </Slot>
-
-                {dayLead}
-
-                <Slot>
-                    <Token filled={!!date} hint={hint} order={1} onClick={open('date')}>{dateValue}</Token>
-                    {playersMark}
-                    {panel === 'date' && (
-                        <NotePanel width="min(400px,92vw)" extra={{ textAlign: 'left', maxHeight: 'none' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', gap: '12px' }}>
-                                <div style={{ fontWeight: 700, fontSize: '16px', fontFamily: 'var(--font-sans)' }}>{tAll('search.golf.whenPlay')}</div>
-                                {date && (
-                                    <button
-                                        style={{ border: 'none', ...GRADIENT_TEXT, fontWeight: 700, fontSize: '13px', cursor: 'pointer', fontFamily: 'var(--font-sans)' }}
-                                        onClick={(e) => { e.stopPropagation(); setDate(null); }}
-                                    >{tAll('search.clear')}</button>
-                                )}
-                            </div>
-                            <CalendarGrid checkIn={date} checkOut={null} onSelect={pickDay} accent={FILL} maxDate={lastDay} />
-                            <div style={{ marginTop: '12px', fontSize: '12px', fontWeight: 600, color: 'rgba(241,245,249,0.6)', textAlign: 'center' }}>
-                                {tAll('search.golf.anyDayNote')}
-                            </div>
-                        </NotePanel>
-                    )}
-                </Slot>
-
-                {playersLead}
-
-                <Slot>
-                    <Token filled hint={false} order={2} onClick={open('players')}>{playersValue}</Token>
-                    {'.'}
-                    {panel === 'players' && (
-                        <NotePanel width="280px" extra={{ maxHeight: 'none' }}>
-                            <div style={{ fontWeight: 700, fontSize: '15px', fontFamily: 'var(--font-sans)', marginBottom: '18px' }}>
-                                {tAll('search.golf.howMany')}
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                <div>
-                                    <div style={{ fontWeight: 600, fontSize: '13px', color: '#f1f5f9' }}>{tAll('golf.teeTimes.players')}</div>
-                                    <div style={{ fontSize: '11px', color: 'rgba(241,245,249,0.45)' }}>{MIN_PLAYERS}–{MAX_PLAYERS}</div>
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                    <Stepper label="−" aria={tAll('search.golf.fewer')} disabled={players <= MIN_PLAYERS} onClick={() => setPlayers((n) => Math.max(MIN_PLAYERS, n - 1))} />
-                                    <div style={{ fontSize: '18px', fontWeight: 800, minWidth: '20px', textAlign: 'center', fontFamily: 'var(--font-sans)', color: '#f1f5f9' }}>{players}</div>
-                                    <Stepper label="+" aria={tAll('search.golf.more')} disabled={players >= MAX_PLAYERS} onClick={() => setPlayers((n) => Math.min(MAX_PLAYERS, n + 1))} />
-                                </div>
-                            </div>
                         </NotePanel>
                     )}
                 </Slot>
@@ -237,22 +157,6 @@ export function GolfSentence({
                 searchingLabel={tAll('landing.search.searchingGolf')}
             />
         </>
-    );
-}
-
-/** The travellers panel's round − / + button. */
-function Stepper({ label, aria, disabled, onClick }: { label: string; aria: string; disabled: boolean; onClick: () => void }) {
-    return (
-        <button
-            aria-label={aria}
-            onClick={(e) => { e.stopPropagation(); onClick(); }}
-            disabled={disabled}
-            style={{
-                width: 'var(--imm-step,36px)', height: 'var(--imm-step,36px)', borderRadius: '50%', border: 'none', background: FILL, boxShadow: BRAND.gradientShadow,
-                fontSize: '18px', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.3 : 1,
-            }}
-        >{label}</button>
     );
 }
 
