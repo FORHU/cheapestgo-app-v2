@@ -37,21 +37,30 @@ export function countryCodeOf(country: string): string | null {
     return null;
 }
 
+/** At most this many places are asked about, one request each. */
+const MAX_CANDIDATES = 5;
+
+/** "Pathum Thani 12000" → "Pathum Thani", "81100 Johor Bahru" → "Johor Bahru": a postcode is no place. */
+const withoutPostcode = (part: string) => part.replace(/\b\d{4,6}\b/g, ' ').replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+
 /**
  * The places to try, in order: the course's city, then each part of its address after the city
- * (larger areas, nearest first). The street before the city is not a place to stay in.
+ * (larger areas, nearest first), then `town`, the main town of the area around it. The street before
+ * the city is not a place to stay in, a postcode is dropped, and only the first few are kept.
  */
-export function stayCandidates(city: string, address: string | null | undefined): string[] {
-    const parts = (address ?? '').split(',').map((p) => p.trim()).filter(Boolean);
-    const at = parts.findIndex((p) => p.toLowerCase() === city.trim().toLowerCase());
+export function stayCandidates(city: string, address: string | null | undefined, town?: string | null): string[] {
+    const parts = (address ?? '').split(/[,\n]/).map((p) => withoutPostcode(p.trim())).filter(Boolean);
+    const at = city.trim() ? parts.findIndex((p) => p.toLowerCase() === city.trim().toLowerCase()) : -1;
     const after = at >= 0 ? parts.slice(at + 1) : parts.slice(1);
     const seen = new Set<string>();
-    return [city, ...after].map((p) => p.trim()).filter((p) => {
+    const unique = [city, ...after].map((p) => p.trim()).filter((p) => {
         const key = p.toLowerCase();
-        if (!p || seen.has(key)) return false;
+        if (!p || /\d/.test(p) || seen.has(key)) return false;
         seen.add(key);
         return true;
-    });
+    }).slice(0, town ? MAX_CANDIDATES - 1 : MAX_CANDIDATES);
+    if (town && !seen.has(town.trim().toLowerCase())) unique.push(town.trim());
+    return unique;
 }
 
 /** How many hotels our catalogue holds for a place; 0 when the count cannot be had. */
@@ -68,25 +77,28 @@ async function hotelCount(city: string, countryCode: string | null, signal: Abor
 
 /** The first candidate with hotels, asked one at a time so a hit costs one request. */
 export async function findHotelStay(
-    city: string, country: string, address: string | null | undefined, signal: AbortSignal,
+    city: string, country: string, address: string | null | undefined, signal: AbortSignal, town?: string | null,
 ): Promise<HotelStay | null> {
     const countryCode = countryCodeOf(country);
-    for (const [i, place] of stayCandidates(city, address).entries()) {
+    for (const [i, place] of stayCandidates(city, address, town).entries()) {
         if (signal.aborted) return null;
-        if (await hotelCount(place, countryCode, signal) > 0) return { city: place, countryCode, nearby: i > 0 };
+        if (await hotelCount(place, countryCode, signal) > 0) return { city: place, countryCode, nearby: i > 0 || place.toLowerCase() !== city.trim().toLowerCase() };
     }
     return null;
 }
 
-/** `undefined` while it is being asked, `null` when nowhere near the course has hotels. */
-export function useHotelStay(city: string, country: string, address?: string | null): HotelStay | null | undefined {
+/**
+ * `undefined` while it is being asked, `null` when nowhere near the course has hotels. `town` is the
+ * main town of the area around the course, tried last: a course with no city of its own still has one.
+ */
+export function useHotelStay(city: string, country: string, address?: string | null, town?: string | null): HotelStay | null | undefined {
     const [stay, setStay] = useState<HotelStay | null | undefined>(undefined);
     useEffect(() => {
         setStay(undefined);
-        if (!city) { setStay(null); return; }
+        if (!city && !town) { setStay(null); return; }
         const ctl = new AbortController();
-        findHotelStay(city, country, address, ctl.signal).then((s) => { if (!ctl.signal.aborted) setStay(s); });
+        findHotelStay(city, country, address, ctl.signal, town).then((s) => { if (!ctl.signal.aborted) setStay(s); });
         return () => ctl.abort();
-    }, [city, country, address]);
+    }, [city, country, address, town]);
     return stay;
 }

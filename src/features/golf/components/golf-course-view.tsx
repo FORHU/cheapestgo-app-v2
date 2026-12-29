@@ -147,7 +147,7 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
                                 </aside>
                             )}
                         </div>
-                        <GolfTripExtras city={c.city} country={c.country} address={c.address} date={trip.date} players={trip.players} photo={c.imageUrls[0]} />
+                        <GolfTripExtras city={c.city} country={c.country} address={c.address} date={trip.date} players={trip.players} photo={c.imageUrls[0]} partner={!!c.partner} />
                     </div>
 
                     {c.amenities.length > 0 && (
