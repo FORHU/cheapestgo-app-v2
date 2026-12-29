@@ -170,7 +170,7 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
 
                     <Reveal><CoursePhotos course={c} /></Reveal>
 
-                    <Reveal><CourseGoodToKnow /></Reveal>
+                    <Reveal><CourseGoodToKnow course={c} /></Reveal>
 
                     {c.address && (
                         <Reveal>

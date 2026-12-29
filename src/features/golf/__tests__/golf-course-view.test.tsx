@@ -151,6 +151,9 @@ describe('GolfCourseView', () => {
         expect(screen.getByText('Tee times and booking by Deemples.')).toBeInTheDocument();
         // Booked on the partner's site, so there is a way there before the times have come.
         expect(screen.getByRole('link', { name: /^Book on Deemples/ })).toBeInTheDocument();
+        // Nothing about how our own booking charges, cancels or takes extras.
+        expect(screen.queryByRole('heading', { name: en.golf.faq.title })).toBeNull();
+        expect(screen.queryByText(en.golf.goodToKnow.reference)).toBeNull();
     });
 });
 
