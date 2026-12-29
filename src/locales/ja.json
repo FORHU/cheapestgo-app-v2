@@ -2435,11 +2435,6 @@
       "noMatch": "「{query}」に一致するゴルフ場はありません。",
       "allCourses": "すべてのゴルフ場 →",
       "courses": "ゴルフ場",
-      "whenPlay": "いつプレーしますか？",
-      "anyDayNote": "空欄のままにすると、ティータイムのある最短の日を表示します。",
-      "howMany": "何名でプレーしますか？",
-      "fewer": "人数を減らす",
-      "more": "人数を増やす",
       "whereWePlay": "プレーできる場所",
       "courseCount": "{count}コース",
       "closeMatches": "「{query}」に近い結果"
@@ -2484,7 +2479,6 @@
       "pickReturnDate": "復路の日付を選択してください",
       "course": "ゴルフ場",
       "askCourse": "どこでプレーしますか？",
-      "nextPlayers": "次へ：人数",
       "searchTeeTimes": "ティータイムを探す"
     },
     "lounges": {

@@ -2435,11 +2435,6 @@
       "noMatch": "No course matches “{query}”.",
       "allCourses": "All courses →",
       "courses": "Courses",
-      "whenPlay": "When do you want to play?",
-      "anyDayNote": "Leave it open and the course shows its first day with a tee time.",
-      "howMany": "How many players?",
-      "fewer": "Fewer players",
-      "more": "More players",
       "whereWePlay": "Where you can play",
       "courseCount": "{count, plural, one {# course} other {# courses}}",
       "closeMatches": "Close matches for “{query}”"
@@ -2484,7 +2479,6 @@
       "pickReturnDate": "pick your return date",
       "course": "Course",
       "askCourse": "Where do you want to play?",
-      "nextPlayers": "Next: players",
       "searchTeeTimes": "Find tee times"
     },
     "lounges": {

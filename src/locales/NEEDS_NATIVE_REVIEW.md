@@ -448,11 +448,6 @@ language (a label, then the token), not English word order.
 | `search.golf.noMatch` | No course matches “{query}”. | “{query}”와 일치하는 골프장이 없습니다. | 「{query}」に一致するゴルフ場はありません。 | 没有与“{query}”匹配的球场。 |
 | `search.golf.allCourses` | All courses → | 전체 골프장 → | すべてのゴルフ場 → | 全部球场 → |
 | `search.golf.courses` | Courses | 골프장 | ゴルフ場 | 球场 |
-| `search.golf.whenPlay` | When do you want to play? | 언제 라운드하시겠어요? | いつプレーしますか？ | 您想哪天打球？ |
-| `search.golf.anyDayNote` | Leave it open and the course shows its first day with a tee time. | 비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다. | 空欄のままにすると、ティータイムのある最短の日を表示します。 | 留空则显示最早有开球时间的日期。 |
-| `search.golf.howMany` | How many players? | 몇 분이 라운드하시나요? | 何名でプレーしますか？ | 几位球员？ |
-| `search.golf.fewer` | Fewer players | 인원 줄이기 | 人数を減らす | 减少人数 |
-| `search.golf.more` | More players | 인원 늘리기 | 人数を増やす | 增加人数 |
 | `golf.count` | {count, plural, one {# course} other {# courses}} | 골프장 {count}곳 | ゴルフ場 {count}件 | {count} 个球场 |
 | `golf.countIn` | {count, plural, one {# course} other {# courses}} in {country} | {country}의 골프장 {count}곳 | {country}のゴルフ場 {count}件 | {country}的 {count} 个球场 |
 | `golf.back` | Back | 뒤로 | 戻る | 返回 |
@@ -1259,14 +1254,14 @@ The results page asks for the outbound, then the return; the landing search asks
 
 ## Golf search, one question at a time — 2026-12-28
 
-The landing page's golf search asks which course, then which day, then how many players, as Stays
-and Flights do. Written by Claude.
+The landing page's golf search asks which course, in the step-by-step style Stays and Flights use.
+Since 2026-12-29 it asks nothing more: the day and players are picked on Deemples. Written by
+Claude.
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
 | `search.steps.course` | Course | 골프장 | ゴルフ場 | 球场 |
 | `search.steps.askCourse` | Where do you want to play? | 어디서 라운드하시겠어요? | どこでプレーしますか？ | 您想在哪里打球？ |
-| `search.steps.nextPlayers` | Next: players | 다음: 인원 | 次へ：人数 | 下一步：人数 |
 | `search.steps.searchTeeTimes` | Find tee times | 티타임 찾기 | ティータイムを探す | 查找开球时间 |
 
 ## Golf tee times: days without times, and asking for one — 2026-12-28

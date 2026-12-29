@@ -2435,11 +2435,6 @@
       "noMatch": "没有与“{query}”匹配的球场。",
       "allCourses": "全部球场 →",
       "courses": "球场",
-      "whenPlay": "您想哪天打球？",
-      "anyDayNote": "留空则显示最早有开球时间的日期。",
-      "howMany": "几位球员？",
-      "fewer": "减少人数",
-      "more": "增加人数",
       "whereWePlay": "可打球的地方",
       "courseCount": "{count}个球场",
       "closeMatches": "与“{query}”相近的结果"
@@ -2484,7 +2479,6 @@
       "pickReturnDate": "请选择返程日期",
       "course": "球场",
       "askCourse": "您想在哪里打球？",
-      "nextPlayers": "下一步：人数",
       "searchTeeTimes": "查找开球时间"
     },
     "lounges": {

@@ -1,6 +1,8 @@
 /**
- * Golf in the landing search, asked as Stays and Flights are: which course, then which day, then how
- * many players. The last step opens the course page's tee-time picker on that day for that party.
+ * Golf in the landing search (spec 2026-12-29-golf-deemples-only §4): it asks only which course. GO
+ * sends a partner course's golfer straight to the partner, through our redirect page, and opens one
+ * of our own courses' page, where the day and party are picked. The partner's site cannot take
+ * either from a link, so the search asks for neither.
  */
 import React from 'react';
 import { screen, waitFor } from '@testing-library/react';
@@ -11,7 +13,6 @@ import { useSearchStore } from '@/shared/stores/search.store';
 import { formatCurrency } from '@/shared/lib/format';
 import type { GolfCourse } from '@/features/golf/types';
 import { GOLF_FACE, lastGolfSearch } from '@/features/golf/lib/last-search';
-import { lastBookableDay } from '@/features/golf/lib/booking-window';
 
 const push = vi.hoisted(() => vi.fn());
 const api = vi.hoisted(() => ({ fetchGolfCatalogue: vi.fn() }));
@@ -31,41 +32,57 @@ const course = (over: Partial<GolfCourse> = {}): GolfCourse => ({
     scheduleCount: 1, bookable: true, ...over,
 });
 const sky = course({ id: '2', slug: 'sky72', name: 'Sky72', city: 'Incheon', country: 'South Korea', greenFeeFrom: null, bookingWindowDays: 5 });
+const BOOK_URL = 'https://deemples.com/my/course/palm-ridge-golf-club';
+const palm = course({
+    id: '3', slug: 'palm-ridge-golf-club', name: 'Palm Ridge', city: 'Kuala Lumpur', country: 'Malaysia',
+    partner: { id: 'deemples', name: 'Deemples', bookUrl: BOOK_URL },
+});
 
-const NEXT_DATES = 'Next: dates';
-const NEXT_PLAYERS = 'Next: players';
 const FIND = 'Find tee times';
+const ASK = 'Where do you want to play?';
 
 beforeEach(() => {
     push.mockReset();
     api.fetchGolfCatalogue.mockReset();
     sessionStorage.clear();
+    window.dataLayer = [];
     useSearchStore.setState({ userCurrency: 'KRW' });
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 10, 9, 0));
 });
 afterEach(() => vi.useRealTimers());
 
-describe('golf — course, then when, then players', () => {
+describe('golf — the course, then straight to it', () => {
     it('asks for the course first, with the courses as tiles and the way to the rest', () => {
         renderWithIntl(<StepSearch mode="golf" courses={[course(), sky]} />);
-        expect(screen.getByRole('heading', { name: 'Where do you want to play?' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: ASK })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Wack Wack/ })).toHaveTextContent(`from ${formatCurrency(120000, 'KRW')}`);
         expect(screen.getByRole('button', { name: /Sky72/ })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'All courses →' })).toHaveAttribute('href', '/golf');
     });
 
-    it('will not move on without a course', async () => {
+    it('asks nothing after the course: no day, no players', () => {
+        renderWithIntl(<StepSearch mode="golf" courses={[course()]} />);
+        expect(screen.getByRole('button', { name: FIND })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Next: dates' })).toBeNull();
+        // The steps along the top name only the course.
+        expect(screen.getByRole('button', { name: /Course/ })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /When/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: /Who/ })).toBeNull();
+    });
+
+    it('will not go anywhere without a course', async () => {
         const user = userEvent.setup();
         renderWithIntl(<StepSearch mode="golf" courses={[course()]} />);
-        await user.click(screen.getByRole('button', { name: NEXT_DATES }));
-        expect(screen.getByRole('heading', { name: 'Where do you want to play?' })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: FIND }));
+        expect(screen.getByRole('heading', { name: ASK })).toBeInTheDocument();
+        expect(push).not.toHaveBeenCalled();
     });
 
     it('narrows the courses as the visitor types, and says when none match', async () => {
         const user = userEvent.setup();
         renderWithIntl(<StepSearch mode="golf" courses={[course(), sky]} />);
-        const field = screen.getByRole('combobox', { name: 'Where do you want to play?' });
+        const field = screen.getByRole('combobox', { name: ASK });
 
         await user.type(field, 'korea');
         expect(screen.getByRole('option', { name: /Sky72/ })).toBeInTheDocument();
@@ -95,56 +112,31 @@ describe('golf — course, then when, then players', () => {
         expect(screen.getByRole('option', { name: /Sky72/ })).toBeInTheDocument();
     });
 
-    it('opens a picked course for the party, and lets the course choose its first day', async () => {
+    it("sends a partner course's golfer straight to the partner, through our redirect page, and counts the click", async () => {
+        const user = userEvent.setup();
+        renderWithIntl(<StepSearch mode="golf" courses={[palm, course()]} />);
+
+        await user.click(screen.getByRole('button', { name: /Palm Ridge/ }));
+        await user.click(screen.getByRole('button', { name: FIND }));
+
+        expect(push).toHaveBeenCalledWith(`/go/deemples?to=${encodeURIComponent(BOOK_URL)}&from=golf_search`);
+        expect(window.dataLayer).toEqual([{
+            event: 'referral_link_clicked', referral_partner: 'deemples', category: 'golf_tee_time', placement: 'golf_search',
+            city: 'Kuala Lumpur',
+        }]);
+        expect(lastGolfSearch()).toBe(GOLF_FACE);
+    });
+
+    it("opens one of our own courses' page, where the day and party are picked", async () => {
         const user = userEvent.setup();
         renderWithIntl(<StepSearch mode="golf" courses={[course(), sky]} />);
 
         await user.click(screen.getByRole('button', { name: /Wack Wack/ }));
-        await user.click(screen.getByRole('button', { name: NEXT_DATES }));
-        expect(screen.getByRole('heading', { name: 'When do you want to play?' })).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: NEXT_PLAYERS }));
         await user.click(screen.getByRole('button', { name: FIND }));
 
-        expect(push).toHaveBeenCalledWith('/golf/wack-wack?players=2');
+        expect(push).toHaveBeenCalledWith('/golf/wack-wack');
+        expect(window.dataLayer).toEqual([]);
         expect(lastGolfSearch()).toBe(GOLF_FACE);
-    });
-
-    it('puts a picked day and party size in the address, as the calendar shows the day', async () => {
-        const user = userEvent.setup();
-        renderWithIntl(<StepSearch mode="golf" courses={[course()]} />);
-
-        await user.type(screen.getByRole('combobox', { name: 'Where do you want to play?' }), 'wack');
-        await user.click(screen.getByRole('option', { name: /Wack Wack/ }));
-        await user.click(screen.getByRole('button', { name: NEXT_DATES }));
-        await user.click(screen.getByText('20'));
-        await user.click(screen.getByRole('button', { name: NEXT_PLAYERS }));
-        await user.click(screen.getByRole('button', { name: 'More players' }));
-        await user.click(screen.getByRole('button', { name: FIND }));
-
-        expect(push).toHaveBeenCalledWith('/golf/wack-wack?date=2026-11-20&players=3');
-    });
-
-    it('keeps the party to what the course page can price: one to four', async () => {
-        const user = userEvent.setup();
-        renderWithIntl(<StepSearch mode="golf" courses={[course()]} />);
-        await user.click(screen.getByRole('button', { name: /Wack Wack/ }));
-        await user.click(screen.getByRole('button', { name: NEXT_DATES }));
-        await user.click(screen.getByRole('button', { name: NEXT_PLAYERS }));
-
-        await user.click(screen.getByRole('button', { name: 'Fewer players' }));
-        expect(screen.getByRole('button', { name: 'Fewer players' })).toBeDisabled();
-        for (let i = 0; i < 4; i++) await user.click(screen.getByRole('button', { name: 'More players' }));
-        expect(screen.getByRole('button', { name: 'More players' })).toBeDisabled();
-    });
-
-    it('stops the calendar at the last day the course lists', async () => {
-        const user = userEvent.setup();
-        renderWithIntl(<StepSearch mode="golf" courses={[sky]} />);
-        await user.click(screen.getByRole('button', { name: /Sky72/ }));
-        await user.click(screen.getByRole('button', { name: NEXT_DATES }));
-        // Today is the 10th and the window five days: the 14th is the last day it lists.
-        expect(screen.getByText('14')).not.toHaveAttribute('aria-disabled');
-        expect(screen.getByText('15')).toHaveAttribute('aria-disabled', 'true');
     });
 
     it('asks for the catalogue itself, in the visitor\'s currency, when it was not handed one', async () => {
@@ -160,12 +152,5 @@ describe('golf — course, then when, then players', () => {
         unmount();
         renderWithIntl(<StepSearch mode="golf" courses={[]} />);
         expect(screen.getByText('No courses are open for booking yet.')).toBeInTheDocument();
-    });
-});
-
-describe('lastBookableDay', () => {
-    it('is today and the window\'s other days after it, as api-v2 lists them', () => {
-        const last = lastBookableDay(course({ bookingWindowDays: 60 }), new Date(2026, 10, 5, 9));
-        expect([last.getFullYear(), last.getMonth(), last.getDate()]).toEqual([2027, 0, 3]);
     });
 });

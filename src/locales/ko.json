@@ -2435,11 +2435,6 @@
       "noMatch": "“{query}”와 일치하는 골프장이 없습니다.",
       "allCourses": "전체 골프장 →",
       "courses": "골프장",
-      "whenPlay": "언제 라운드하시겠어요?",
-      "anyDayNote": "비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다.",
-      "howMany": "몇 분이 라운드하시나요?",
-      "fewer": "인원 줄이기",
-      "more": "인원 늘리기",
       "whereWePlay": "라운드 가능한 곳",
       "courseCount": "골프장 {count}곳",
       "closeMatches": "“{query}”와 비슷한 결과"
@@ -2484,7 +2479,6 @@
       "pickReturnDate": "오는 날을 선택하세요",
       "course": "골프장",
       "askCourse": "어디서 라운드하시겠어요?",
-      "nextPlayers": "다음: 인원",
       "searchTeeTimes": "티타임 찾기"
     },
     "lounges": {
