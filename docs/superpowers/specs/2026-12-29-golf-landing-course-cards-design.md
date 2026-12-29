@@ -62,11 +62,12 @@ the Golf tab.
 - **`StepSearch` asks for Stays and Flights only.** Its golf mode goes: the `course` step, the golf GO
   (the hand-off to Deemples, its `referral_link_clicked` event and placement), the `courses` prop and
   the imports only golf used.
-- **Deleted:** `golf-course-step.tsx` and `matchCourses` in `course-match.ts` (nothing else searches
-  courses), with their tests. `countriesWithCourses` stays: the chips use it.
+- **Deleted:** `golf-course-step.tsx` and `course-match.ts` (nothing else searches courses), with
+  their tests. `countriesWithCourses`, which the chips use, moves to `place.ts` beside `coursePlace`.
 - **`Journey`**: `GolfSurface` still hands the bar its catalogue; only its comment changes.
-- **Referrals:** `golf_search` leaves `REFERRAL_PLACEMENTS`, since nothing sends it any more. An old
-  `/go/deemples?…&from=golf_search` link still opens Deemples, without `utm_content`.
+- **Referrals:** `golf_search` leaves `REFERRAL_PLACEMENTS`, since nothing sends it any more, and so
+  does `partnerRedirectPath`, which only the golf GO used. An old `/go/deemples?…&from=golf_search`
+  link still opens Deemples, without `utm_content`.
 - **Look:** the hero's glass, as the search it replaces: white type on the photograph, `BRAND` tokens,
   inline styles where `golf-course-step.tsx` used them. Cards about 208 × 148 px on a desktop and
   168 × 128 px on a phone, settled in the browser.
