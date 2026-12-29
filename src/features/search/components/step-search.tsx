@@ -16,12 +16,6 @@ import { isoDate } from '@/features/landing/lib/links';
 import { nightsBetween } from '@/shared/lib/stay';
 import { BRAND } from '@/shared/lib/palette';
 import { CalendarGrid, FILL, fmtDate } from './prose-parts';
-import { GolfCourseStep } from '@/features/golf/components/golf-course-step';
-import { GOLF_FACE, rememberGolfSearch } from '@/features/golf/lib/last-search';
-import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
-import type { GolfCourse } from '@/features/golf/types';
-import { trackReferralLinkClicked } from '@/features/referrals/lib/analytics';
-import { partnerRedirectPath } from '@/features/referrals/lib/partners';
 
 /**
  * The landing search, one question at a time — Claude Design's "Search Step by Step" (stays)
@@ -33,19 +27,13 @@ import { partnerRedirectPath } from '@/features/referrals/lib/partners';
  * searched from last time, or the one for the page's language — so that step is a single tap.
  * Every step after the first has a Back button under it, to the step before, answers kept.
  *
- * Golf asks only which course (spec 2026-12-29-golf-deemples-only §4). GO on a partner's course
- * sends the golfer straight to it on the partner's site, through our redirect page in the same
- * tab, and counts the click: the partner's site cannot take a day or a party from a link, so
- * neither is asked. GO on one of our own courses, listed only where our own golf is shown
- * (ADR-0010), opens its page, where both are picked.
- *
  * Dates are optional, as they were in the sentence: both results pages pick dates when given
  * none, and say so. Days go into the URL as the local calendar has them (`isoDate`), never
  * through `toISOString`, which in Manila turns 12 December into the 11th.
  */
 
-export type StepMode = 'stays' | 'flights' | 'golf';
-type StepId = 'trip' | 'where' | 'from' | 'to' | 'course' | 'when' | 'who';
+export type StepMode = 'stays' | 'flights';
+type StepId = 'trip' | 'where' | 'from' | 'to' | 'when' | 'who';
 type TripType = 'oneway' | 'roundtrip';
 
 /** A city offered as a picture tile before anything is typed. */
@@ -62,7 +50,6 @@ export interface StayPick {
 const STEPS: Record<StepMode, StepId[]> = {
     stays:   ['where', 'when', 'who'],
     flights: ['trip', 'from', 'to', 'when', 'who'],
-    golf:    ['course'],
 };
 
 /** How many rows a list holds.
@@ -129,11 +116,9 @@ function useStepNamesFit(ref: React.RefObject<HTMLOListElement | null>): boolean
     return fits;
 }
 
-export function StepSearch({ mode, picks = [], courses: givenCourses }: {
+export function StepSearch({ mode, picks = [] }: {
     mode: StepMode;
     picks?: StayPick[];
-    /** Golf's catalogue, from whoever mounts the search; left out, golf asks for it itself. */
-    courses?: GolfCourse[] | null;
 }) {
     const tAll = useTranslations();
     const t = useTranslations('search.steps');
@@ -160,12 +145,6 @@ export function StepSearch({ mode, picks = [], courses: givenCourses }: {
     const [checkOut, setCheckOut] = useState<Date | null>(null);
     const [adults, setAdults] = useState(2);
     const [children, setChildren] = useState(0);
-
-    // ── Golf ─────────────────────────────────────────────────────────────────
-    const fetchedCourses = useGolfCourses(mode === 'golf' && givenCourses === undefined);
-    const courses = givenCourses === undefined ? fetchedCourses : givenCourses;
-    const [courseSlug, setCourseSlug] = useState<string | null>(null);
-    const course = courses?.find((c) => c.slug === courseSlug) ?? null;
 
     // The airport searched from last time, once the browser's store is readable. After mount, so
     // the server and the first client render agree; and never over a choice already made here.
@@ -345,7 +324,6 @@ export function StepSearch({ mode, picks = [], courses: givenCourses }: {
 
     const answered = (id: StepId): boolean =>
         id === 'trip' ? !!tripType
-        : id === 'course' ? !!course
         : id === 'where' ? !!stay : id === 'from' ? !!origin : id === 'to' ? !!destination
         // Without its return a round trip is searched, and sold, as one way.
         : id === 'when' ? !(mode === 'flights' && tripType === 'roundtrip') || (!!checkIn && !!checkOut)
@@ -398,29 +376,12 @@ export function StepSearch({ mode, picks = [], courses: givenCourses }: {
             params.set('infants', '0');
             if (tripType === 'roundtrip' && checkOut) params.set('return', isoDate(checkOut));
             href = `/flights/search?${params}`;
-        } else if (mode === 'golf' && course) {
-            rememberGolfSearch(GOLF_FACE);
-            const partner = course.partner;
-            if (partner) {
-                trackReferralLinkClicked({
-                    partner:   partner.id,
-                    category:  'golf_tee_time',
-                    placement: 'golf_search',
-                    city:      course.city || null,
-                    checkIn:   null,
-                    checkOut:  null,
-                });
-                startSearch(() => router.push(partnerRedirectPath(partner.id, partner.bookUrl, 'golf_search')));
-                return;
-            }
-            startSearch(() => router.push(`/golf/${course.slug}`));
-            return;
         } else {
             return;
         }
         setIsSearching(mode === 'flights' || stay?.type !== 'hotel');
         startSearch(() => router.push(href));
-    }, [searching, mode, stay, origin, destination, tripType, checkIn, checkOut, adults, children, router, course,
+    }, [searching, mode, stay, origin, destination, tripType, checkIn, checkOut, adults, children, router,
         setDestination, setDates, setTravelers, setIsSearching, addRecentSearch, setSearchMode, setFlightSegment]);
 
     const next = async () => {
@@ -479,7 +440,6 @@ export function StepSearch({ mode, picks = [], courses: givenCourses }: {
     const question = {
         trip:  t('askTrip'),
         where: t('askStay'),
-        course: t('askCourse'),
         from:  t('askFrom'),
         to:    t('askTo'),
         when:  mode === 'flights' ? tAll('search.whenFlying') : t('askStayDates'),
@@ -489,20 +449,18 @@ export function StepSearch({ mode, picks = [], courses: givenCourses }: {
     const nextStep = steps[stepIndex + 1];
     const isLast = !nextStep;
     const nextLabel = isLast
-        ? (mode === 'flights' ? t('searchFlights') : mode === 'golf' ? t('searchTeeTimes') : t('searchStays'))
+        ? (mode === 'flights' ? t('searchFlights') : t('searchStays'))
         : nextStep === 'when' ? t('nextDates')
         : nextStep === 'from' ? t('nextOrigin')
         : nextStep === 'to' ? t('nextDestination')
         : mode === 'flights' ? t('nextTravellers') : t('nextGuests');
-    const searchingLabel = mode === 'flights' ? tAll('landing.search.searchingFlights')
-        : mode === 'golf' ? tAll('landing.search.searchingGolf') : tAll('landing.search.searchingStays');
+    const searchingLabel = mode === 'flights' ? tAll('landing.search.searchingFlights') : tAll('landing.search.searchingStays');
 
     const tripLabel = (tt: TripType) => (tt === 'oneway' ? tAll('search.oneWay') : tAll('search.roundTrip'));
     const pickedName = isPlaceStep ? answerOf(step) : '';
     const enterHint = isPlaceStep && showTyped && options.length > 0;
     const hint = (() => {
         if (step === 'trip') return tripType ? t('selected', { name: tripLabel(tripType) }) : null;
-        if (step === 'course') return course ? t('selected', { name: course.name }) : null;
         if (isPlaceStep) {
             if (enterHint) return mode === 'flights' ? t('enterHintAirport') : t('enterHintPlace');
             return pickedName ? t('selected', { name: pickedName }) : null;
@@ -572,7 +530,7 @@ export function StepSearch({ mode, picks = [], courses: givenCourses }: {
                 /* The smallest phones (320px): one name and four numbers ran 16px past the row's edge. */
                 @media (max-width:359.98px) { .ss-root { --ss-step-gap:6px; --ss-step-line:8px } }
                 /* Below the desktop layout, and on any touch screen (a tablet on its side), the main button is the whole width of the field above it, on
-                   every step, as golf's GO is (the bar sets --imm-go-w). It used to be as wide as its
+                   every step, as the lounge sentence's GO is (the bar sets --imm-go-w). It used to be as wide as its
                    label, so it changed size from step to step, and moved right once Back appeared beside
                    it. Back and the line saying what is chosen share the row under it, which is kept
                    whether or not either is showing, so nothing below jumps when one turns up. */
@@ -854,18 +812,6 @@ export function StepSearch({ mode, picks = [], courses: givenCourses }: {
                             </div>
                         )}
                     </>
-                )}
-
-                {/* ── Which course ── */}
-                {step === 'course' && (
-                    <GolfCourseStep
-                        courses={courses}
-                        chosen={course}
-                        question={question}
-                        shake={shake}
-                        onPick={(c) => setCourseSlug(c.slug)}
-                        onNext={() => void next()}
-                    />
                 )}
 
                 {/* ── When ── */}

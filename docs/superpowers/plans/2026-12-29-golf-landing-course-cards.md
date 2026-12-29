@@ -721,7 +721,7 @@ git commit -m "feat(golf): the landing page's Golf tab shows course cards instea
 ### Task 4: The step search asks for Stays and Flights only
 
 **Files:**
-- Modify: `src/features/search/components/step-search.tsx`
+- Modify: `src/features/search/components/step-search.tsx`, `src/features/landing/journey/Journey.tsx` (a comment)
 - Delete: `src/features/search/components/__tests__/step-search-golf.test.tsx`, `src/features/golf/components/golf-course-step.tsx`
 
 - [ ] **Step 1: Delete the golf step and its tests**
@@ -819,6 +819,16 @@ In the render, delete the course step block:
 
 In the style block's comment that says "every step, as golf's GO is (the bar sets --imm-go-w)", change "golf's GO" to "the lounge sentence's GO".
 
+In `src/features/landing/journey/Journey.tsx`, the comment above `function GolfSurface` names the file this task deletes. Replace it:
+
+```tsx
+/**
+ * Golf's course cards (`golf-course-cards.tsx`): a chip per country over one sideways row of
+ * courses, as Stays offers cities as tiles. The catalogue is asked for here, once, when the Golf
+ * face is first shown, since this mounts with it.
+ */
+```
+
 - [ ] **Step 3: Check that nothing still reaches for the golf step**
 
 Run: `grep -rn "golf-course-step\|GolfCourseStep\|StepSearch mode=\"golf\"\|givenCourses" src`
@@ -835,7 +845,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git commit -m "refactor(search): the step search asks for Stays and Flights only; golf's course step goes" -- src/features/search/components/step-search.tsx src/features/search/components/__tests__/step-search-golf.test.tsx src/features/golf/components/golf-course-step.tsx
+git commit -m "refactor(search): the step search asks for Stays and Flights only; golf's course step goes" -- src/features/search/components/step-search.tsx src/features/search/components/__tests__/step-search-golf.test.tsx src/features/golf/components/golf-course-step.tsx src/features/landing/journey/Journey.tsx
 ```
 
 ### Task 5: `countriesWithCourses` moves to `place.ts`; the course matcher goes
@@ -1055,7 +1065,7 @@ git commit -m "chore(locales): drop the strings only the golf search read, in al
 ### Task 8: The words around it
 
 **Files:**
-- Modify: `docs/adr/0010-golf-is-deemples-only.md`, `src/features/landing/journey/Journey.tsx`, `src/features/landing/journey/Journey.i18n.test.tsx`, `src/features/golf/lib/use-golf-courses.ts`
+- Modify: `docs/adr/0010-golf-is-deemples-only.md`, `src/features/landing/journey/Journey.i18n.test.tsx`, `src/features/golf/lib/use-golf-courses.ts`
 
 - [ ] **Step 1: ADR-0010**
 
@@ -1070,17 +1080,7 @@ Replace the first bullet under "## What a golfer sees instead":
 
 In the paragraph after the bullets, change "If Deemples adds that, the search can ask for a day and a party again and pass them on." to "If Deemples adds that, the course page can pass on the day and party it shows."
 
-- [ ] **Step 2: Journey**
-
-In `Journey.tsx`, replace the comment above `function GolfSurface`:
-
-```tsx
-/**
- * Golf's course cards (`golf-course-cards.tsx`): a chip per country over one sideways row of
- * courses, as Stays offers cities as tiles. The catalogue is asked for here, once, when the Golf
- * face is first shown, since this mounts with it.
- */
-```
+- [ ] **Step 2: The Journey's test name**
 
 In `Journey.i18n.test.tsx`, rename the test "draws nothing under the search: the courses are the search's own first step, as Stays' cities are" to "draws nothing under the bar: the course cards are the bar's own, as Stays' city tiles are". The body stays.
 
@@ -1106,7 +1106,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git commit -m "docs(golf): ADR-0010 and the comments say the Golf tab shows course cards" -- docs/adr/0010-golf-is-deemples-only.md src/features/landing/journey/Journey.tsx src/features/landing/journey/Journey.i18n.test.tsx src/features/golf/lib/use-golf-courses.ts
+git commit -m "docs(golf): ADR-0010 and the comments say the Golf tab shows course cards" -- docs/adr/0010-golf-is-deemples-only.md src/features/landing/journey/Journey.i18n.test.tsx src/features/golf/lib/use-golf-courses.ts
 ```
 
 ### Task 9: Everything, checked
