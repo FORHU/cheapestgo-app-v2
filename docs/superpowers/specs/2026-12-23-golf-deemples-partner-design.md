@@ -245,7 +245,7 @@ Plus `allInPerPlayer`, `currency` and `partner` (§6.10).
 
 **No fee.** We add no service fee or markup. This is Deemples' price.
 
-**Self-check.** If the cheapest per-player price of a day, in the course's currency, differs from that day's price in the available-dates answer, log it. This changes nothing on the page. It tells us early if we have read Deemples' pricing wrong.
+**Self-check.** If the dearest per-player price of a day, in the course's currency, differs from that day's price in the available-dates answer, log it. (The sandbox showed on 2026-12-29 that Deemples prices a day at its dearest tee time: 18 holes over 9, a morning rate over a cheaper afternoon. Its course list's price is the cheapest.) This changes nothing on the page. It tells us early if we have read Deemples' pricing wrong.
 
 A tee time we cannot price (no tiers) is dropped, with a logged reason.
 
