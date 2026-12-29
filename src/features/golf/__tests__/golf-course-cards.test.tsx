@@ -38,12 +38,23 @@ const row = () => screen.getByRole('list', { name: 'Golf courses' });
 const cards = () => within(row()).getAllByRole('link');
 const chips = () => within(screen.getByRole('group', { name: 'Filter by country' })).getAllByRole('button');
 
+/** jsdom has no element scrolling: each call to `scrollTo`, with the first card in the row as it was made. */
+let scrolledTo: { to: unknown; first: string | null }[] = [];
+
 beforeEach(() => {
     api.fetchGolfCatalogue.mockReset();
     sessionStorage.clear();
     useSearchStore.setState({ userCurrency: 'USD' });
+    scrolledTo = [];
+    Object.defineProperty(Element.prototype, 'scrollTo', {
+        configurable: true, writable: true,
+        value(this: Element, to: unknown) { scrolledTo.push({ to, first: this.querySelector('a')?.getAttribute('href') ?? null }); },
+    });
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+    vi.restoreAllMocks();
+    delete (Element.prototype as { scrollTo?: unknown }).scrollTo;
+});
 
 describe('GolfCourseCards — the cards', () => {
     it('shows each course as a card that opens our page for it, with its place and fee', () => {
@@ -123,11 +134,13 @@ describe('GolfCourseCards — countries', () => {
         expect(cards().map((a) => a.getAttribute('href'))).toEqual(['/golf/t-0', '/golf/t-1']);
     });
 
-    it('puts the row back at its first card when another country is chosen', async () => {
+    it("puts the row back at its first card at once, when the chosen country's cards are in it", async () => {
         renderWithIntl(<GolfCourseCards courses={catalogue} />);
-        Object.defineProperty(row(), 'scrollLeft', { configurable: true, writable: true, value: 300 });
+        expect(scrolledTo).toEqual([]);
         await userEvent.setup().click(screen.getByRole('button', { name: 'Malaysia' }));
-        expect(row().scrollLeft).toBe(0);
+        // Moved before they are drawn, the row would move the old country's cards; moved smoothly, the
+        // new country's cards would run past from wherever it was.
+        expect(scrolledTo).toEqual([{ to: { left: 0, behavior: 'instant' }, first: '/golf/m-0' }]);
     });
 
     it('offers no chips when every course is in one country', () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
@@ -16,6 +16,9 @@ import type { GolfCourse } from '@/features/golf/types';
 export const ROW = 12;
 /** Cards drawn while the catalogue is on its way. */
 const PLACEHOLDERS = 4;
+
+/** A layout effect in the browser; on the server, where React only warns about one, a plain effect. */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /**
  * The card size is a variable so a phone can make it smaller. The two rows hide their scrollbars.
@@ -104,11 +107,15 @@ export function GolfCourseCards({ courses: given }: {
         return () => { el.removeEventListener('scroll', sync); observer.disconnect(); };
         // Another country, or the catalogue arriving, changes how far the row runs.
     }, [sync, shown.length, country]);
-    const choose = (next: string | null) => {
-        setPicked(next);
-        // Another country's row starts at its first card.
-        if (rowRef.current) rowRef.current.scrollLeft = 0;
-    };
+    // Another country's row starts at its first card: put there once that country's cards are drawn,
+    // and at once. Moved before, the row would move the old country's cards; moved smoothly, the new
+    // country's cards would run past from wherever it was.
+    const drawn = useRef(country);
+    useIsomorphicLayoutEffect(() => {
+        if (drawn.current === country) return;
+        drawn.current = country;
+        rowRef.current?.scrollTo({ left: 0, behavior: 'instant' });
+    }, [country]);
     const move = (direction: 1 | -1) => {
         const el = rowRef.current;
         if (!el) return;
@@ -141,7 +148,7 @@ export function GolfCourseCards({ courses: given }: {
             {countries.length > 1 && (
                 <div role="group" aria-label={tAll('golf.filterLabel')} className="gc-chips" style={{ display: 'flex', gap: '8px', overflowX: 'auto', padding: '2px 0' }}>
                     {[null, ...countries.map((c) => c.country)].map((c) => (
-                        <button key={c ?? ''} type="button" className="gc-chip" aria-pressed={c === country} onClick={() => choose(c)} style={chip(c === country)}>
+                        <button key={c ?? ''} type="button" className="gc-chip" aria-pressed={c === country} onClick={() => setPicked(c)} style={chip(c === country)}>
                             {c ?? tAll('golf.allCountries')}
                         </button>
                     ))}

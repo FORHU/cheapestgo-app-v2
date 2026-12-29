@@ -1170,6 +1170,62 @@ On `/`, scroll to the search and open the Golf tab, then check:
 - a card opens `/golf/<slug>`, and the course page's back arrow returns to the landing with the Golf tab up;
 - the console shows nothing new beyond the known 401 from `/auth/me` and Travelpayouts' localhost refusal.
 
+- [ ] **Found in the browser on 2026-12-29: choosing a country left the row where it was**
+
+At the far end of the row, choosing Malaysia changed the cards but left the row at the far end (`scrollLeft` 2272). The chip set `scrollLeft = 0` in its click handler, before the new cards were drawn. The row's `scroll-behavior: smooth` made that a smooth scroll, and the automation browser drew only 2 frames in 500 ms, so a smooth scroll there never moved. Even where it does move, the new country's cards would run past on the way back. The fix puts the row at its start at once, after the new cards are drawn.
+
+The test replaces "puts the row back at its first card when another country is chosen". The test file gets a `scrollTo` stub, since jsdom has none:
+
+```tsx
+/** jsdom has no element scrolling: each call to `scrollTo`, with the first card in the row as it was made. */
+let scrolledTo: { to: unknown; first: string | null }[] = [];
+
+beforeEach(() => {
+    // …as before, then:
+    scrolledTo = [];
+    Object.defineProperty(Element.prototype, 'scrollTo', {
+        configurable: true, writable: true,
+        value(this: Element, to: unknown) { scrolledTo.push({ to, first: this.querySelector('a')?.getAttribute('href') ?? null }); },
+    });
+});
+afterEach(() => {
+    vi.restoreAllMocks();
+    delete (Element.prototype as { scrollTo?: unknown }).scrollTo;
+});
+```
+
+```tsx
+    it("puts the row back at its first card at once, when the chosen country's cards are in it", async () => {
+        renderWithIntl(<GolfCourseCards courses={catalogue} />);
+        expect(scrolledTo).toEqual([]);
+        await userEvent.setup().click(screen.getByRole('button', { name: 'Malaysia' }));
+        // Moved before they are drawn, the row would move the old country's cards; moved smoothly, the
+        // new country's cards would run past from wherever it was.
+        expect(scrolledTo).toEqual([{ to: { left: 0, behavior: 'instant' }, first: '/golf/m-0' }]);
+    });
+```
+
+It failed with `expected [] to deeply equal [ { to: { left: +0, …(1) }, …(1) } ]`. Then, in the component, `choose` goes and the chips call `setPicked(c)`. The reset is a layout effect (`useIsomorphicLayoutEffect`, as in `step-search.tsx`, imported with `useLayoutEffect`):
+
+```tsx
+/** A layout effect in the browser; on the server, where React only warns about one, a plain effect. */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+```
+
+```tsx
+    // Another country's row starts at its first card: put there once that country's cards are drawn,
+    // and at once. Moved before, the row would move the old country's cards; moved smoothly, the new
+    // country's cards would run past from wherever it was.
+    const drawn = useRef(country);
+    useIsomorphicLayoutEffect(() => {
+        if (drawn.current === country) return;
+        drawn.current = country;
+        rowRef.current?.scrollTo({ left: 0, behavior: 'instant' });
+    }, [country]);
+```
+
+In the browser after the fix: at the far end, Malaysia puts the row at 0 with its first course first, and so does All countries. Pressing the chip already chosen leaves the row where it is.
+
 - [ ] **Step 3: At 390 × 844**
 
 Check:
