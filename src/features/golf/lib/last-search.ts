@@ -1,5 +1,6 @@
 /**
- * Where a course page's back arrow goes: the golf search that led there.
+ * Where a course page's back arrow goes: the list of courses that led there, the course list or the
+ * landing page's Golf tab.
  *
  * Not the browser's history, which cannot say: someone who went on to the checkout and came back
  * has the checkout behind them, and "back" put them on it, again and again. Nor `document.referrer`,
@@ -11,7 +12,7 @@
 const KEY = 'golfSearch';
 const CATALOGUE = '/golf';
 
-/** The landing page's search on its Golf face. `Journey` docks there when it opens on this address. */
+/** The landing page's Golf tab, with its course cards. `Journey` docks there when it opens on this address. */
 export const GOLF_FACE = '/?search=golf';
 
 export const isGolfFace = (search: string) => new URLSearchParams(search).get('search') === 'golf';

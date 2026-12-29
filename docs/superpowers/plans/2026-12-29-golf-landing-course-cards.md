@@ -1074,7 +1074,7 @@ git commit -m "chore(locales): drop the strings only the golf search read, in al
 ### Task 8: The words around it
 
 **Files:**
-- Modify: `docs/adr/0010-golf-is-deemples-only.md`, `src/features/landing/journey/Journey.i18n.test.tsx`, `src/features/golf/lib/use-golf-courses.ts`
+- Modify: `docs/adr/0010-golf-is-deemples-only.md`, `src/features/landing/journey/Journey.i18n.test.tsx`, `src/features/golf/lib/use-golf-courses.ts`, `src/features/golf/lib/last-search.ts`
 
 - [ ] **Step 1: ADR-0010**
 
@@ -1087,7 +1087,9 @@ Replace the first bullet under "## What a golfer sees instead":
   Deemples through `/go/deemples`, credited as `golf_search`; that placement is retired.
 ```
 
-In the paragraph after the bullets, change "If Deemples adds that, the search can ask for a day and a party again and pass them on." to "If Deemples adds that, the course page can pass on the day and party it shows."
+In the third bullet, change "If Deemples adds that, the search can ask for a day and a party again and pass them on." to "If Deemples adds that, the course page can pass on the day and party it shows."
+
+In the list of what shows Deemples' courses only, change "the course list, the golf search, the landing page's golf face and the tee-time suggestion" to "the course list, the landing page's course cards and the tee-time suggestion".
 
 - [ ] **Step 2: The Journey's test name**
 
@@ -1107,6 +1109,8 @@ Its comment becomes:
  */
 ```
 
+In `src/features/golf/lib/last-search.ts`, the opening line becomes "Where a course page's back arrow goes: the list of courses that led there, the course list or the landing page's Golf tab.", and `GOLF_FACE`'s comment becomes "The landing page's Golf tab, with its course cards. `Journey` docks there when it opens on this address."
+
 - [ ] **Step 4: Run the landing tests**
 
 Run: `TZ=UTC npx vitest run src/features/landing src/features/golf`
@@ -1115,7 +1119,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git commit -m "docs(golf): ADR-0010 and the comments say the Golf tab shows course cards" -- docs/adr/0010-golf-is-deemples-only.md src/features/landing/journey/Journey.i18n.test.tsx src/features/golf/lib/use-golf-courses.ts
+git commit -m "docs(golf): ADR-0010 and the comments say the Golf tab shows course cards" -- docs/adr/0010-golf-is-deemples-only.md src/features/landing/journey/Journey.i18n.test.tsx src/features/golf/lib/use-golf-courses.ts src/features/golf/lib/last-search.ts
 ```
 
 ### Task 9: Everything, checked

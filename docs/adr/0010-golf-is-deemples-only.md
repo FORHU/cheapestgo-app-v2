@@ -10,8 +10,8 @@ and paid with us. **It stays in the code and is not shown.** `ownGolfVisible()` 
 `shared/lib/features.ts` reads `NEXT_PUBLIC_SHOW_OWN_GOLF` and is false unless a deployment sets
 it to `true`. While it is false:
 
-- the course list, the golf search, the landing page's golf face and the tee-time suggestion
-  after a flight booking list Deemples' courses only (`fetchGolfCatalogue`);
+- the course list, the landing page's course cards and the tee-time suggestion after a flight
+  booking list Deemples' courses only (`fetchGolfCatalogue`);
 - one of our own course pages, our booking form and a booking's page answer as not found;
 - My Bookings has no Golf tab and does not ask for golf bookings;
 - AirangGo hides golf entirely (`golfVisible()`): Deemples' courses are CheapestGo's only
@@ -36,13 +36,15 @@ on purpose.
 
 ## What a golfer sees instead
 
-- **The golf search asks only for the course.** GO sends the golfer to the course's page on
-  Deemples, through `/go/deemples` in the same tab, credited as `golf_search`.
+- **The landing page's Golf tab shows the courses as cards** (since 2026-12-29: spec
+  `2026-12-29-golf-landing-course-cards-design.md`). A card opens the course's page on our site.
+  Before that it was a search that asked only for the course, whose GO went to the course on
+  Deemples through `/go/deemples`, credited as `golf_search`; that placement is retired.
 - **A Deemples course page shows its tee times and prices, but none can be picked**, and always
   offers Book on Deemples, credited as `course_page`.
 - Deemples' site does not read a date or a party from a link (checked on its sandbox on
-  2026-12-29), so our links carry the course only. If Deemples adds that, the search can ask for
-  a day and a party again and pass them on.
+  2026-12-29), so our links carry the course only. If Deemples adds that, the course page can
+  pass on the day and party it shows.
 
 The mobile app is unchanged. Its golf is hidden on release builds (ADR-0009), and ADR-0008's
 list of screens that mobile must match does not include golf.

@@ -261,7 +261,7 @@ describe('Journey golf face', () => {
         await waitFor(() => expect(bar.props.golfCourses).toEqual([course]));
     });
 
-    it('draws nothing under the search: the courses are the search\'s own first step, as Stays\' cities are', async () => {
+    it('draws nothing under the bar: the course cards are the bar\'s own, as Stays\' city tiles are', async () => {
         golfApi.fetchGolfCatalogue.mockResolvedValue({ courses: [course, ...more], countries: [] });
         await toGolf();
         await waitFor(() => expect(bar.props.golfCourses).toHaveLength(5));
