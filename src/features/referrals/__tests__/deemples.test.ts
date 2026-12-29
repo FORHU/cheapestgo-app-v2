@@ -19,6 +19,10 @@ describe('withDeemplesTags', () => {
         expect(url.searchParams.get('date')).toBe('2026-12-24');
     });
 
+    it("credits the golf search by Deemples' utm_content", () => {
+        expect(new URL(withDeemplesTags(COURSE, 'golf_search')).searchParams.get('utm_content')).toBe('golf_search');
+    });
+
     it('leaves out the content tag when it is not known where the link was clicked', () => {
         const url = new URL(withDeemplesTags(COURSE));
         expect(url.searchParams.has('utm_content')).toBe(false);

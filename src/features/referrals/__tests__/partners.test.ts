@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { REFERRAL_PARTNERS, isReferralPartner, isReferralPlacement, partnerLink, partnerRedirectHref } from '../lib/partners';
+import { REFERRAL_PARTNERS, isReferralPartner, isReferralPlacement, partnerLink, partnerRedirectHref, partnerRedirectPath } from '../lib/partners';
 
 /**
  * Our redirect page (`/go/[partner]`) opens what its `to` says, so it must open only the partner's
@@ -159,5 +159,18 @@ describe('Deemples links', () => {
 
     it('knows the course page as a placement', () => {
         expect(isReferralPlacement('course_page')).toBe(true);
+    });
+});
+
+describe('the golf search as a placement', () => {
+    it('is one', () => {
+        expect(isReferralPlacement('golf_search')).toBe(true);
+    });
+
+    it("is carried on our redirect page's path for the app's own router, which adds the locale itself", () => {
+        const course = 'https://deemples.com/my/course/palm-ridge';
+        expect(partnerRedirectPath('deemples', course, 'golf_search'))
+            .toBe(`/go/deemples?to=${encodeURIComponent(course)}&from=golf_search`);
+        expect(partnerRedirectPath('deemples', course)).toBe(`/go/deemples?to=${encodeURIComponent(course)}`);
     });
 });
