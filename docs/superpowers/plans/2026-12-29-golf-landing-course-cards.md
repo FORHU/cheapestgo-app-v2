@@ -939,13 +939,7 @@ describe('the golf search, retired', () => {
 
 Remove `partnerRedirectPath` from that file's import from `../lib/partners`.
 
-In `deemples.test.ts`, replace the test "credits the golf search by Deemples' utm_content" with:
-
-```ts
-    it("credits the course page by Deemples' utm_content", () => {
-        expect(new URL(withDeemplesTags(COURSE, 'course_page')).searchParams.get('utm_content')).toBe('course_page');
-    });
-```
+In `deemples.test.ts`, delete the test "credits the golf search by Deemples' utm_content". The file's first test already credits the course page.
 
 - [ ] **Step 2: Run them and watch the first fail**
 

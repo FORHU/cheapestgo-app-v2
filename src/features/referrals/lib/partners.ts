@@ -63,7 +63,7 @@ export const isReferralPartner = (value: string): value is ReferralPartnerId =>
     Object.prototype.hasOwnProperty.call(REFERRAL_PARTNERS, value);
 
 /** Where on our pages a referral link was clicked: api-v2 files the click under a sub id for it. */
-export const REFERRAL_PLACEMENTS = ['map_menu', 'list_section', 'course_page', 'golf_search'] as const;
+export const REFERRAL_PLACEMENTS = ['map_menu', 'list_section', 'course_page'] as const;
 export type ReferralPlacement = (typeof REFERRAL_PLACEMENTS)[number];
 
 export const isReferralPlacement = (value: unknown): value is ReferralPlacement =>
@@ -98,9 +98,4 @@ export function partnerRedirectHref(
     partner: ReferralPartnerId, deepLink: string, locale: Locale, placement?: ReferralPlacement,
 ): string {
     return `${getPathname({ href: `/go/${partner}`, locale })}?${redirectQuery(deepLink, placement)}`;
-}
-
-/** The same page for the app's own router (`useRouter` from `@/i18n/navigation`), which adds the locale itself. */
-export function partnerRedirectPath(partner: ReferralPartnerId, deepLink: string, placement?: ReferralPlacement): string {
-    return `/go/${partner}?${redirectQuery(deepLink, placement)}`;
 }
