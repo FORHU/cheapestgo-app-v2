@@ -2352,7 +2352,6 @@
     "freeCancel": "무료 취소",
     "recent": "최근",
     "trending": "지금 인기",
-    "clear": "지우기",
     "cityAirportPlaceholder": "도시, 공항 검색…",
     "viewStay": "숙소 보기",
     "hotelsPlaceholder": "호텔 검색",
@@ -2362,11 +2361,7 @@
     "hotels": "호텔",
     "prose": {
       "teeOffAt": "골프장",
-      "onDay": ", 날짜 ",
-      "forPlayers": ", 인원 ",
-      "theCourse": "원하는 골프장",
-      "firstOpenDay": "가장 빠른 날",
-      "players": "{count}명"
+      "theCourse": "원하는 골프장"
     },
     "popularAirports": "인기 공항",
     "noAirportsMatch": "“{query}”와(과) 일치하는 공항이 없습니다",
@@ -2384,12 +2379,7 @@
       "none": "아직 예약 가능한 골프장이 없습니다.",
       "noMatch": "“{query}”와 일치하는 골프장이 없습니다.",
       "allCourses": "전체 골프장 →",
-      "courses": "골프장",
-      "whenPlay": "언제 라운드하시겠어요?",
-      "anyDayNote": "비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다.",
-      "howMany": "몇 분이 라운드하시나요?",
-      "fewer": "인원 줄이기",
-      "more": "인원 늘리기"
+      "courses": "골프장"
     },
     "steps": {
       "navLabel": "검색 단계",
@@ -3302,12 +3292,6 @@
       "partner": {
         "minPlayers": "최소 {count}명",
         "priceNote": "{partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있습니다.",
-        "groups": "1인당: {groups}",
-        "payAtCourse": "골프장 현장 결제: {items}",
-        "sharedBy": "{count}명 공동 부담",
-        "total": "{count}명 합계",
-        "charges": "{partner} 청구 금액: {amount}",
-        "repick": "{partner}에서 이 시간을 다시 선택한 뒤 {currency}(으)로 결제합니다.",
         "book": "{partner}에서 예약",
         "newTab": "(새 탭에서 열림)",
         "bookNote": "티타임 선택과 결제는 {partner}에서 진행됩니다."

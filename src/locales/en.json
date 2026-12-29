@@ -2352,7 +2352,6 @@
     "freeCancel": "Free cancel",
     "recent": "Recent",
     "trending": "Trending right now",
-    "clear": "Clear",
     "cityAirportPlaceholder": "Search cities, airports…",
     "viewStay": "View Stay",
     "hotelsPlaceholder": "Search for hotels",
@@ -2362,11 +2361,7 @@
     "hotels": "Hotels",
     "prose": {
       "teeOffAt": "Tee off at",
-      "onDay": ", on ",
-      "forPlayers": ", for ",
-      "theCourse": "the course",
-      "firstOpenDay": "the first open day",
-      "players": "{count, plural, one {# player} other {# players}}"
+      "theCourse": "the course"
     },
     "popularAirports": "Popular airports",
     "noAirportsMatch": "No airports match “{query}”",
@@ -2384,12 +2379,7 @@
       "none": "No courses are open for booking yet.",
       "noMatch": "No course matches “{query}”.",
       "allCourses": "All courses →",
-      "courses": "Courses",
-      "whenPlay": "When do you want to play?",
-      "anyDayNote": "Leave it open and the course shows its first day with a tee time.",
-      "howMany": "How many players?",
-      "fewer": "Fewer players",
-      "more": "More players"
+      "courses": "Courses"
     },
     "steps": {
       "navLabel": "Search steps",
@@ -3302,12 +3292,6 @@
       "partner": {
         "minPlayers": "{count, plural, one {# player minimum} other {# players minimum}}",
         "priceNote": "Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more.",
-        "groups": "Per player: {groups}",
-        "payAtCourse": "Paid at the course: {items}",
-        "sharedBy": "shared by {count}",
-        "total": "Total for {count, plural, one {# player} other {# players}}",
-        "charges": "{partner} charges {amount}",
-        "repick": "You'll pick this time again on {partner} and pay there, in {currency}.",
         "book": "Book on {partner}",
         "newTab": "(opens in a new tab)",
         "bookNote": "You'll pick your tee time and pay on {partner}."

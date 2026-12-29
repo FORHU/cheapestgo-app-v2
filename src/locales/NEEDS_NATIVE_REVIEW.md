@@ -441,22 +441,13 @@ language (a label, then the token), not English word order.
 | `landing.journey.stages.golf.caption` | Real tee times at courses we work with, priced per player. | 제휴 골프장의 실제 티타임을 1인 기준 요금으로 보여드립니다. | 提携ゴルフ場のリアルなティータイムを、1人あたりの料金で。 | 合作球场的真实开球时间，按每位球员计价。 |
 | `landing.search.searchingGolf` | Finding tee times… | 티타임 찾는 중… | ティータイムを検索中… | 正在查找开球时间… |
 | `search.prose.teeOffAt` | Tee off at | 골프장 | ゴルフ場 | 球场 |
-| `search.prose.onDay` | , on  | , 날짜  | 、日付  | ，日期  |
-| `search.prose.forPlayers` | , for  | , 인원  | 、人数  | ，人数  |
 | `search.prose.theCourse` | the course | 원하는 골프장 | お好きなゴルフ場 | 心仪的球场 |
-| `search.prose.firstOpenDay` | the first open day | 가장 빠른 날 | 最短の空き日 | 最早可订日 |
-| `search.prose.players` | {count, plural, one {# player} other {# players}} | {count}명 | {count}人 | {count} 人 |
 | `search.golf.findCourse` | Search courses, cities, countries… | 골프장, 도시, 국가 검색… | ゴルフ場・都市・国を検索… | 搜索球场、城市、国家… |
 | `search.golf.loading` | Loading courses… | 골프장을 불러오는 중… | ゴルフ場を読み込み中… | 正在加载球场… |
 | `search.golf.none` | No courses are open for booking yet. | 아직 예약 가능한 골프장이 없습니다. | 予約できるゴルフ場はまだありません。 | 暂无可预订的球场。 |
 | `search.golf.noMatch` | No course matches “{query}”. | “{query}”와 일치하는 골프장이 없습니다. | 「{query}」に一致するゴルフ場はありません。 | 没有与“{query}”匹配的球场。 |
 | `search.golf.allCourses` | All courses → | 전체 골프장 → | すべてのゴルフ場 → | 全部球场 → |
 | `search.golf.courses` | Courses | 골프장 | ゴルフ場 | 球场 |
-| `search.golf.whenPlay` | When do you want to play? | 언제 라운드하시겠어요? | いつプレーしますか？ | 您想哪天打球？ |
-| `search.golf.anyDayNote` | Leave it open and the course shows its first day with a tee time. | 비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다. | 空欄のままにすると、ティータイムのある最短の日を表示します。 | 留空则显示最早有开球时间的日期。 |
-| `search.golf.howMany` | How many players? | 몇 분이 라운드하시나요? | 何名でプレーしますか？ | 几位球员？ |
-| `search.golf.fewer` | Fewer players | 인원 줄이기 | 人数を減らす | 减少人数 |
-| `search.golf.more` | More players | 인원 늘리기 | 人数を増やす | 增加人数 |
 | `golf.count` | {count, plural, one {# course} other {# courses}} | 골프장 {count}곳 | ゴルフ場 {count}件 | {count} 个球场 |
 | `golf.countIn` | {count, plural, one {# course} other {# courses}} in {country} | {country}의 골프장 {count}곳 | {country}のゴルフ場 {count}件 | {country}的 {count} 个球场 |
 | `golf.back` | Back | 뒤로 | 戻る | 返回 |
@@ -598,12 +589,6 @@ Visitor THB 4,100.00". Written by Claude (2026-12-23).
 | `golf.byPartner` | Tee times and booking by {partner}. | 티타임과 예약은 {partner}에서 제공합니다. | ティータイムと予約は{partner}が提供しています。 | 开球时间和预订由 {partner} 提供。 |
 | `golf.teeTimes.partner.minPlayers` | {count} players minimum | 최소 {count}명 | {count}名から | 至少 {count} 人 |
 | `golf.teeTimes.partner.priceNote` | Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more. | {partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있습니다. | {partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があります。 | 按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些。 |
-| `golf.teeTimes.partner.groups` | Per player: {groups} | 1인당: {groups} | 1名あたり：{groups} | 每人：{groups} |
-| `golf.teeTimes.partner.payAtCourse` | Paid at the course: {items} | 골프장 현장 결제: {items} | ゴルフ場で現地払い：{items} | 在球场现场支付：{items} |
-| `golf.teeTimes.partner.sharedBy` | shared by {count} | {count}명 공동 부담 | {count}名で分担 | {count} 人分摊 |
-| `golf.teeTimes.partner.total` | Total for {count} players | {count}명 합계 | {count}名の合計 | {count} 人合计 |
-| `golf.teeTimes.partner.charges` | {partner} charges {amount} | {partner} 청구 금액: {amount} | {partner}での請求額：{amount} | {partner} 收费：{amount} |
-| `golf.teeTimes.partner.repick` | You'll pick this time again on {partner} and pay there, in {currency}. | {partner}에서 이 시간을 다시 선택한 뒤 {currency}(으)로 결제합니다. | {partner}でこの時間をもう一度選び、{currency}でお支払いいただきます。 | 您需要在 {partner} 上再次选择这个时间，并以 {currency} 付款。 |
 | `golf.teeTimes.partner.book` | Book on {partner} | {partner}에서 예약 | {partner}で予約 | 在 {partner} 预订 |
 | `golf.teeTimes.partner.newTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
 | `golf.teeTimes.partner.bookNote` | You'll pick your tee time and pay on {partner}. | 티타임 선택과 결제는 {partner}에서 진행됩니다. | ティータイムの選択とお支払いは{partner}で行います。 | 您将在 {partner} 选择开球时间并付款。 |

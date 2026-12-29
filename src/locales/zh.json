@@ -2352,7 +2352,6 @@
     "freeCancel": "免费取消",
     "recent": "最近",
     "trending": "当下热门",
-    "clear": "清除",
     "cityAirportPlaceholder": "搜索城市、机场…",
     "viewStay": "查看住宿",
     "hotelsPlaceholder": "搜索酒店",
@@ -2362,11 +2361,7 @@
     "hotels": "酒店",
     "prose": {
       "teeOffAt": "球场",
-      "onDay": "，日期 ",
-      "forPlayers": "，人数 ",
-      "theCourse": "心仪的球场",
-      "firstOpenDay": "最早可订日",
-      "players": "{count} 人"
+      "theCourse": "心仪的球场"
     },
     "popularAirports": "热门机场",
     "noAirportsMatch": "没有与“{query}”匹配的机场",
@@ -2384,12 +2379,7 @@
       "none": "暂无可预订的球场。",
       "noMatch": "没有与“{query}”匹配的球场。",
       "allCourses": "全部球场 →",
-      "courses": "球场",
-      "whenPlay": "您想哪天打球？",
-      "anyDayNote": "留空则显示最早有开球时间的日期。",
-      "howMany": "几位球员？",
-      "fewer": "减少人数",
-      "more": "增加人数"
+      "courses": "球场"
     },
     "steps": {
       "navLabel": "搜索步骤",
@@ -3302,12 +3292,6 @@
       "partner": {
         "minPlayers": "至少 {count} 人",
         "priceNote": "按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些。",
-        "groups": "每人：{groups}",
-        "payAtCourse": "在球场现场支付：{items}",
-        "sharedBy": "{count} 人分摊",
-        "total": "{count} 人合计",
-        "charges": "{partner} 收费：{amount}",
-        "repick": "您需要在 {partner} 上再次选择这个时间，并以 {currency} 付款。",
         "book": "在 {partner} 预订",
         "newTab": "（在新标签页中打开）",
         "bookNote": "您将在 {partner} 选择开球时间并付款。"

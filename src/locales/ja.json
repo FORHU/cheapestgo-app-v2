@@ -2352,7 +2352,6 @@
     "freeCancel": "無料キャンセル",
     "recent": "最近",
     "trending": "今の人気",
-    "clear": "クリア",
     "cityAirportPlaceholder": "都市・空港を検索…",
     "viewStay": "宿泊先を見る",
     "hotelsPlaceholder": "ホテルを検索",
@@ -2362,11 +2361,7 @@
     "hotels": "ホテル",
     "prose": {
       "teeOffAt": "ゴルフ場",
-      "onDay": "、日付 ",
-      "forPlayers": "、人数 ",
-      "theCourse": "お好きなゴルフ場",
-      "firstOpenDay": "最短の空き日",
-      "players": "{count}人"
+      "theCourse": "お好きなゴルフ場"
     },
     "popularAirports": "人気の空港",
     "noAirportsMatch": "「{query}」に一致する空港はありません",
@@ -2384,12 +2379,7 @@
       "none": "予約できるゴルフ場はまだありません。",
       "noMatch": "「{query}」に一致するゴルフ場はありません。",
       "allCourses": "すべてのゴルフ場 →",
-      "courses": "ゴルフ場",
-      "whenPlay": "いつプレーしますか？",
-      "anyDayNote": "空欄のままにすると、ティータイムのある最短の日を表示します。",
-      "howMany": "何名でプレーしますか？",
-      "fewer": "人数を減らす",
-      "more": "人数を増やす"
+      "courses": "ゴルフ場"
     },
     "steps": {
       "navLabel": "検索ステップ",
@@ -3302,12 +3292,6 @@
       "partner": {
         "minPlayers": "{count}名から",
         "priceNote": "{partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があります。",
-        "groups": "1名あたり：{groups}",
-        "payAtCourse": "ゴルフ場で現地払い：{items}",
-        "sharedBy": "{count}名で分担",
-        "total": "{count}名の合計",
-        "charges": "{partner}での請求額：{amount}",
-        "repick": "{partner}でこの時間をもう一度選び、{currency}でお支払いいただきます。",
         "book": "{partner}で予約",
         "newTab": "（新しいタブで開きます）",
         "bookNote": "ティータイムの選択とお支払いは{partner}で行います。"

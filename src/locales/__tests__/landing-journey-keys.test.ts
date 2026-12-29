@@ -43,10 +43,10 @@ const SEARCH_BAR = [
     'landing.search.searchingFlights',
     'landing.search.whosComing',
     ...leaves(read(en, 'search.steps'), 'search.steps'),
-    // Golf's sentence, its panels, and the strip under it.
+    // Golf's sentence, its course panel, and the strip under it.
     'landing.search.searchingGolf',
     ...leaves(read(en, 'search.golf'), 'search.golf'),
-    ...['teeOffAt', 'onDay', 'forPlayers', 'theCourse', 'firstOpenDay', 'players'].map((k) => `search.prose.${k}`),
+    ...['teeOffAt', 'theCourse'].map((k) => `search.prose.${k}`),
 ];
 
 const JOURNEY = [...leaves(read(en, 'landing.journey'), 'landing.journey'), ...SEARCH_BAR];
@@ -56,8 +56,6 @@ const REUSED = [
     'landing.search.searchMode.stays',
     'landing.search.searchMode.flights',
     'landing.search.searchMode.golf',
-    'golf.teeTimes.players',
-    'search.clear',
     'landing.search.adults',
     'landing.search.children',
     'checkout.flight.whosFlying',
