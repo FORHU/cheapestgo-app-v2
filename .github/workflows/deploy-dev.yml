@@ -270,6 +270,9 @@ jobs:
             # the landing's stage faces and the search bar's tabs, so a runtime value would
             # arrive after the bundle was built with the default baked in.
             NEXT_PUBLIC_SHOW_GOLF=${{ vars.NEXT_PUBLIC_SHOW_GOLF }}
+            # Our own golf courses and booking (ADR-0010): kept in the code, hidden unless this is
+            # `true`. Golf is sold through Deemples, so leave it unset.
+            NEXT_PUBLIC_SHOW_OWN_GOLF=${{ vars.NEXT_PUBLIC_SHOW_OWN_GOLF }}
             # LoungePair's airport lounges under the flight results. `true` shows them; unset hides
             # them. api-v2 for the same environment needs LOUNGE_PROVIDER=loungepair, or there are none.
             NEXT_PUBLIC_SHOW_LOUNGES=${{ vars.NEXT_PUBLIC_SHOW_LOUNGES }}

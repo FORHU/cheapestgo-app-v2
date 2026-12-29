@@ -1,6 +1,7 @@
 # Golf is built, and not sold in production
 
-**Status:** accepted · 2026-12-01
+**Status:** accepted · 2026-12-01 · amended by [ADR-0010](0010-golf-is-deemples-only.md): golf is
+sold through Deemples, and our own courses and booking are kept and not shown
 
 Golf is finished. Courses, a course page, a booking form, a booking's own page, the admin
 screens behind them and the tee-time suggestion after a stay all exist and all work. It is not

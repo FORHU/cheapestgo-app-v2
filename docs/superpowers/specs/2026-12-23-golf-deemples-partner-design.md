@@ -1,5 +1,7 @@
 # Golf: Deemples partner courses (affiliate, "Option B")
 
+> **Superseded in part (2026-12-29):** golf is Deemples-only and our own booking is kept and hidden. The golf search asks only for the course and goes straight to Deemples, and a Deemples course's tee times are shown, not picked. See `2026-12-29-golf-deemples-only-design.md` and ADR-0010.
+
 - **Date:** 2026-12-23
 - **Status:** design agreed in conversation; this spec is awaiting review
 - **Repos:** api-v2 and app-v2

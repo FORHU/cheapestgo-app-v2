@@ -48,7 +48,7 @@ Nothing under `features/golf` that belongs to our own booking is deleted or chan
 
 - **Kept:** photos, details, the day strip, the players picker, and the day's tee times with time, holes (when a day mixes them), spots left and price per player. A time the party is too small for still says "2 players minimum".
 - **Changed:** tee times are shown, not picked. They are no longer buttons, and the address carries `date` and `players` only. An old link's `time=dm-…` is ignored.
-- **One Book on Deemples button**, always shown under the times: for a day with times, a day without (this replaces the dead end where a course with no open days only said "try another date"), and the error state as today. It opens `/go/deemples?…&from=course_page` in a new tab, as today. Under it: "You'll pick your tee time and pay on Deemples, in {currency}."
+- **One Book on Deemples button**, always shown under the times: for a day with times, a day without (this replaces the dead end where a course with no open days only said "try another date"), and the error state as today. It opens `/go/deemples?…&from=course_page` in a new tab, as today. Under it: "You'll pick your tee time and pay on Deemples." No currency: a course's currency is the visitor's display currency when api-v2 could convert its prices, and with no time picked there is no other source of Deemples' own.
 - **Removed:** the picked time's summary (`PartnerOfferSummary`: total for the party, "Deemples charges …", paid at the course, price groups, the note) and the "pick a time" hint. api-v2 still sends those details; the app no longer shows them. Deemples shows them before the golfer pays.
 - **Our own course pages (switch on) do not change.**
 
