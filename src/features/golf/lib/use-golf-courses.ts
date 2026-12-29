@@ -6,11 +6,11 @@ import { fetchGolfCatalogue } from '@/features/golf/api/golf.api';
 import type { GolfCourse } from '@/features/golf/types';
 
 /**
- * Every published course, in the viewer's Display Currency, for the landing page's golf search:
+ * Every published course, in the viewer's Display Currency, for the landing page's Golf tab:
  * `null` while asking, `[]` when there are none or api-v2 could not be reached. Asked again when
  * the currency changes; the browser never converts a fee itself (CONTEXT.md, "Display Currency").
  *
- * `enabled: false` asks nothing and answers `null` — for a sentence that was handed its courses.
+ * `enabled: false` asks nothing and answers `null`, for cards that were handed their courses.
  */
 export function useGolfCourses(enabled = true): GolfCourse[] | null {
     const currency = useUserCurrency();

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
 vi.mock('@/shared/lib/http', () => ({ http }));
@@ -17,7 +17,7 @@ describe('golf api', () => {
     });
 
     it('escapes the slug and passes the currency', async () => {
-        http.get.mockResolvedValue({ success: true, data: { slug: 'a b' } });
+        http.get.mockResolvedValue({ success: true, data: { slug: 'a b', partner: { id: 'deemples', name: 'Deemples', bookUrl: 'https://deemples.com/my/course/a-b' } } });
         await fetchGolfCourse('a b', 'PHP');
         expect(http.get).toHaveBeenCalledWith('/golf/courses/a%20b?currency=PHP');
     });
@@ -52,5 +52,36 @@ describe('tee times api', () => {
         expect(http.post).toHaveBeenLastCalledWith('/admin/golf/courses/c1/schedules', { name: 'x' });
         await adminGolfApi.removeSchedule('c1', 's1');
         expect(http.delete).toHaveBeenLastCalledWith('/admin/golf/courses/c1/schedules/s1');
+    });
+});
+
+/** Golf is Deemples-only: our own courses are kept and left out (ADR-0010). */
+describe('the storefront without our own courses', () => {
+    const ours = { slug: 'wack-wack', country: 'Philippines', partner: null };
+    const theirs = { slug: 'palm-ridge', country: 'Malaysia', partner: { id: 'deemples', name: 'Deemples', bookUrl: 'https://deemples.com/my/course/palm-ridge' } };
+    const banyan = { ...theirs, slug: 'banyan', country: 'Thailand' };
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("lists the partner's courses and their countries, asking api-v2 for them all and narrowing here", async () => {
+        http.get.mockResolvedValue({ success: true, data: { courses: [ours, theirs, banyan], countries: ['Malaysia', 'Philippines', 'Thailand'] } });
+        expect(await fetchGolfCatalogue({ country: 'Thailand', currency: 'KRW' })).toEqual({ courses: [banyan], countries: ['Malaysia', 'Thailand'] });
+        expect(http.get).toHaveBeenCalledWith('/golf/courses?currency=KRW');
+    });
+
+    it('lists every course, and lets api-v2 narrow, once our own are shown', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', 'true');
+        http.get.mockResolvedValue({ success: true, data: { courses: [ours], countries: ['Philippines'] } });
+        expect(await fetchGolfCatalogue({ country: 'Philippines' })).toEqual({ courses: [ours], countries: ['Philippines'] });
+        expect(http.get).toHaveBeenCalledWith('/golf/courses?country=Philippines');
+    });
+
+    it('answers one of our own courses as not found, as the course view reads it', async () => {
+        http.get.mockResolvedValue({ success: true, data: ours });
+        await expect(fetchGolfCourse('wack-wack')).rejects.toMatchObject({ status: 404 });
+        http.get.mockResolvedValue({ success: true, data: theirs });
+        await expect(fetchGolfCourse('palm-ridge')).resolves.toEqual(theirs);
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', 'true');
+        http.get.mockResolvedValue({ success: true, data: ours });
+        await expect(fetchGolfCourse('wack-wack')).resolves.toEqual(ours);
     });
 });

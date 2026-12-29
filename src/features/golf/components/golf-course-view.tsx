@@ -16,6 +16,7 @@ import { CourseColumn, CourseHero, Reveal } from '@/features/golf/components/cou
 import { CourseAtAGlance, CourseFaq, CourseGoodToKnow, CourseMapLink, CoursePhotos } from '@/features/golf/components/course-details';
 import { GolfTripExtras } from '@/features/golf/components/golf-trip-extras';
 import { TeeTimePicker, type TeeTimeSelection } from '@/features/golf/components/tee-time-picker';
+import { coursePlace } from '@/features/golf/lib/place';
 import type { GolfCourse } from '@/features/golf/types';
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'error' } | { status: 'ready'; course: GolfCourse };
@@ -99,20 +100,27 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
 
     const c = state.course;
     const text = paragraphs(c.description);
+    // A partner may give neither holes nor par; an indoor venue says so instead.
+    const facts = [
+        c.holes != null ? t('holes', { holes: c.holes }) : null,
+        c.par != null ? t('par', { par: c.par }) : null,
+        c.venue === 'indoor' ? t('indoor') : null,
+    ].filter((fact): fact is string => fact !== null);
 
     return (
         <div className="min-h-screen">
             <FlatGround />
-            <CourseHero course={{ name: c.name, place: `${c.city} · ${c.country}`, images: c.imageUrls }} />
+            <CourseHero course={{ name: c.name, place: coursePlace(c), images: c.imageUrls }} />
 
             <CourseColumn className="pt-[clamp(20px,4vw,40px)] pb-24">
                 <div className="space-y-12">
-                    <Reveal>
-                        <ul className="flex flex-wrap gap-2">
-                            <li className={CHIP}>{t('holes', { holes: c.holes })}</li>
-                            {c.par != null && <li className={CHIP}>{t('par', { par: c.par })}</li>}
-                        </ul>
-                    </Reveal>
+                    {facts.length > 0 && (
+                        <Reveal>
+                            <ul className="flex flex-wrap gap-2">
+                                {facts.map((fact) => <li key={fact} className={CHIP}>{fact}</li>)}
+                            </ul>
+                        </Reveal>
+                    )}
 
                     {/* What a round costs and how booking works, before the tee times. */}
                     <Reveal><CourseAtAGlance course={c} /></Reveal>
@@ -120,20 +128,25 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
                     {/* The booking band near the top, where a golfer who came to book finds it. With tee
                         times it shows real prices, so the "from" guide stays in the facts above. */}
                     <div id="tee-times" className="scroll-mt-24 space-y-6">
-                        {c.bookable ? (
-                            <TeeTimePicker course={c} initial={initial} onSelection={onSelection} />
-                        ) : (
-                            <aside className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6 dark:bg-slate-900">
-                                {c.greenFeeFrom != null && (
-                                    <div>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('fromLabel')}</p>
-                                        <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{formatCurrency(c.greenFeeFrom, c.currency)}</p>
-                                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('guidePrice')}</p>
-                                    </div>
-                                )}
-                                <div className="w-full sm:w-80"><AskTeeTimesButton /></div>
-                            </aside>
-                        )}
+                        <div>
+                            {c.partner && (
+                                <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">{t('byPartner', { partner: c.partner.name })}</p>
+                            )}
+                            {c.bookable ? (
+                                <TeeTimePicker course={c} initial={initial} onSelection={onSelection} />
+                            ) : (
+                                <aside className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6 dark:bg-slate-900">
+                                    {c.greenFeeFrom != null && (
+                                        <div>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">{t('fromLabel')}</p>
+                                            <p className="text-2xl font-bold text-slate-900 dark:text-slate-50">{formatCurrency(c.greenFeeFrom, c.currency)}</p>
+                                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('guidePrice')}</p>
+                                        </div>
+                                    )}
+                                    <div className="w-full sm:w-80"><AskTeeTimesButton /></div>
+                                </aside>
+                            )}
+                        </div>
                         <GolfTripExtras city={c.city} country={c.country} address={c.address} date={trip.date} players={trip.players} photo={c.imageUrls[0]} />
                     </div>
 
@@ -157,7 +170,7 @@ export function GolfCourseView({ slug, initial, initialCourse }: {
 
                     <Reveal><CoursePhotos course={c} /></Reveal>
 
-                    <Reveal><CourseGoodToKnow /></Reveal>
+                    <Reveal><CourseGoodToKnow course={c} /></Reveal>
 
                     {c.address && (
                         <Reveal>

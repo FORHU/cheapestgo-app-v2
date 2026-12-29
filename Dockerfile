@@ -45,6 +45,9 @@ ARG NEXT_PUBLIC_STAFF_HOST
 # unset, which is production — hides it. A build arg because `golfVisible()` decides the
 # landing's stage faces and the search bar's tabs at module scope.
 ARG NEXT_PUBLIC_SHOW_GOLF
+# Our own golf courses and booking, kept in the code and not shown (ADR-0010): `true` shows them;
+# anything else, including unset, hides them, in every environment. Golf is sold through Deemples.
+ARG NEXT_PUBLIC_SHOW_OWN_GOLF
 # Airport lounges under the flight results: `true` shows them, anything else, including unset, hides
 # them. A build arg because the section runs in the browser (`loungesVisible()`), where Next inlines it.
 ARG NEXT_PUBLIC_SHOW_LOUNGES

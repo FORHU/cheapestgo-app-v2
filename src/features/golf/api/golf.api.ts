@@ -1,4 +1,6 @@
 import { http } from '@/shared/lib/http';
+import { ownGolfVisible } from '@/shared/lib/features';
+import { courseShown, partnerCatalogue } from '@/features/golf/lib/partner';
 import type {
     AdminGolfBooking, AdminGolfBookingPage, AdminGolfPage, GolfBooking, GolfBookingList, GolfCatalogue, GolfCourse,
     GolfCourseDraft, GolfCourseStatus, GolfExtraChoice, GolfExtraOffer, ScheduleDraft, StartedGolfBooking, TeeTimeDay,
@@ -17,14 +19,25 @@ const query = (params: Record<string, string | undefined>) => {
     return s ? `?${s}` : '';
 };
 
-/** The storefront's list: published courses, and the countries it can be narrowed to. */
+/**
+ * The storefront's list: published courses, and the countries it can be narrowed to. While our own
+ * golf is hidden (ADR-0010) it is the partner's courses alone, with their countries; api-v2's
+ * countries include ours, so the whole list is asked for and narrowed here.
+ */
 export async function fetchGolfCatalogue(opts: { country?: string; currency?: string } = {}): Promise<GolfCatalogue> {
-    return (await http.get<Envelope<GolfCatalogue>>(`/golf/courses${query(opts)}`)).data;
+    if (ownGolfVisible()) return (await http.get<Envelope<GolfCatalogue>>(`/golf/courses${query(opts)}`)).data;
+    const all = (await http.get<Envelope<GolfCatalogue>>(`/golf/courses${query({ currency: opts.currency })}`)).data;
+    return partnerCatalogue(all, opts.country);
 }
 
-/** One published course. Rejects with `status: 404` for a slug a customer may not see. */
+/**
+ * One published course. Rejects with `status: 404` for a slug a customer may not see, which includes
+ * one of our own courses while ours are hidden (ADR-0010).
+ */
 export async function fetchGolfCourse(slug: string, currency?: string): Promise<GolfCourse> {
-    return (await http.get<Envelope<GolfCourse>>(`/golf/courses/${encodeURIComponent(slug)}${query({ currency })}`)).data;
+    const course = (await http.get<Envelope<GolfCourse>>(`/golf/courses/${encodeURIComponent(slug)}${query({ currency })}`)).data;
+    if (!courseShown(course)) throw Object.assign(new Error('Golf course not found'), { status: 404 });
+    return course;
 }
 
 /**

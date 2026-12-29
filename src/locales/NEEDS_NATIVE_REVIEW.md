@@ -429,34 +429,18 @@ the first golf slice (2026-11-04).
 
 ## Golf on the landing page, and the golf pages in the v2 design
 
-The search stage's Golf face (its heading and its "Tee off at … on … for …" sentence, with the course
-panel, the calendar and the player count), and the catalogue's count line. Written by Claude for
-the design pass of 2026-11-04. The sentence pieces follow the stays sentence's pattern in each
-language (a label, then the token), not English word order.
+The search stage's Golf face (its heading, and its course cards' loading, empty and "All courses"
+lines), and the catalogue's count line. Written by Claude for the design pass of 2026-11-04; the
+course cards replaced the golf sentence and search on 2026-12-29.
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
 | `landing.journey.stages.golf.titleLead` | Or | 또는 | または、 | 或者 |
 | `landing.journey.stages.golf.titleRest` | tee off. | 티오프하세요. | ティーオフ。 | 去开球。 |
 | `landing.journey.stages.golf.caption` | Real tee times at courses we work with, priced per player. | 제휴 골프장의 실제 티타임을 1인 기준 요금으로 보여드립니다. | 提携ゴルフ場のリアルなティータイムを、1人あたりの料金で。 | 合作球场的真实开球时间，按每位球员计价。 |
-| `landing.search.searchingGolf` | Finding tee times… | 티타임 찾는 중… | ティータイムを検索中… | 正在查找开球时间… |
-| `search.prose.teeOffAt` | Tee off at | 골프장 | ゴルフ場 | 球场 |
-| `search.prose.onDay` | , on  | , 날짜  | 、日付  | ，日期  |
-| `search.prose.forPlayers` | , for  | , 인원  | 、人数  | ，人数  |
-| `search.prose.theCourse` | the course | 원하는 골프장 | お好きなゴルフ場 | 心仪的球场 |
-| `search.prose.firstOpenDay` | the first open day | 가장 빠른 날 | 最短の空き日 | 最早可订日 |
-| `search.prose.players` | {count, plural, one {# player} other {# players}} | {count}명 | {count}人 | {count} 人 |
-| `search.golf.findCourse` | Search courses, cities, countries… | 골프장, 도시, 국가 검색… | ゴルフ場・都市・国を検索… | 搜索球场、城市、国家… |
 | `search.golf.loading` | Loading courses… | 골프장을 불러오는 중… | ゴルフ場を読み込み中… | 正在加载球场… |
 | `search.golf.none` | No courses are open for booking yet. | 아직 예약 가능한 골프장이 없습니다. | 予約できるゴルフ場はまだありません。 | 暂无可预订的球场。 |
-| `search.golf.noMatch` | No course matches “{query}”. | “{query}”와 일치하는 골프장이 없습니다. | 「{query}」に一致するゴルフ場はありません。 | 没有与“{query}”匹配的球场。 |
 | `search.golf.allCourses` | All courses → | 전체 골프장 → | すべてのゴルフ場 → | 全部球场 → |
-| `search.golf.courses` | Courses | 골프장 | ゴルフ場 | 球场 |
-| `search.golf.whenPlay` | When do you want to play? | 언제 라운드하시겠어요? | いつプレーしますか？ | 您想哪天打球？ |
-| `search.golf.anyDayNote` | Leave it open and the course shows its first day with a tee time. | 비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다. | 空欄のままにすると、ティータイムのある最短の日を表示します。 | 留空则显示最早有开球时间的日期。 |
-| `search.golf.howMany` | How many players? | 몇 분이 라운드하시나요? | 何名でプレーしますか？ | 几位球员？ |
-| `search.golf.fewer` | Fewer players | 인원 줄이기 | 人数を減らす | 减少人数 |
-| `search.golf.more` | More players | 인원 늘리기 | 人数を増やす | 增加人数 |
 | `golf.count` | {count, plural, one {# course} other {# courses}} | 골프장 {count}곳 | ゴルフ場 {count}件 | {count} 个球场 |
 | `golf.countIn` | {count, plural, one {# course} other {# courses}} in {country} | {country}의 골프장 {count}곳 | {country}のゴルフ場 {count}件 | {country}的 {count} 个球场 |
 | `golf.back` | Back | 뒤로 | 戻る | 返回 |
@@ -582,6 +566,25 @@ v1; these did not. Written by Claude (2026-11-04).
 | `golf.booking.extraRemove` | Remove one: {name} | {name} 빼기 | {name}を減らす | 减少{name} |
 | `golf.booking.extraNames.lessons` | Golf lesson | 골프 레슨 | ゴルフレッスン | 高尔夫课程 |
 | `golf.booking.extraNames.range_balls` | Bucket of range balls | 연습볼 바구니 | 練習ボール(カゴ) | 练习球(每筐) |
+
+## golf — partner courses (Deemples)
+
+Shown on a partner's golf course, whose tee times are Deemples': the golfer books and pays on
+deemples.com (spec 2026-12-23-golf-deemples-partner). `{partner}` is the partner's name
+(Deemples), `{price}` a price with its currency (MYR 230.00), `{count}` a number of players.
+Written by Claude (2026-12-23; `onePrice` 2026-12-29).
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `golf.indoor` | Indoor golf | 실내 골프 | インドアゴルフ | 室内高尔夫 |
+| `golf.teeTimesFrom` | Tee times from {partner} | {partner} 제공 티타임 | {partner}のティータイム | 开球时间由 {partner} 提供 |
+| `golf.byPartner` | Tee times and booking by {partner}. | 티타임과 예약은 {partner}에서 제공합니다. | ティータイムと予約は{partner}が提供しています。 | 开球时间和预订由 {partner} 提供。 |
+| `golf.teeTimes.partner.minPlayers` | {count} players minimum | 최소 {count}명 | {count}名から | 至少 {count} 人 |
+| `golf.teeTimes.partner.priceNote` | Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more. | {partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있습니다. | {partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があります。 | 按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些。 |
+| `golf.teeTimes.partner.onePrice` | {price} per player as {partner} charges it, required extras included. Same price at every time. | {partner}에서 받는 1인당 {price}이며 필수 추가 요금이 포함되어 있습니다. 모든 시간대 같은 가격입니다. | {partner}が請求する1名あたり{price}です（必須の追加料金込み）。どの時間も同じ料金です。 | 按 {partner} 的收费计算，每人{price}，已含必选附加费用。所有时段同价。 |
+| `golf.teeTimes.partner.book` | Book on {partner} | {partner}에서 예약 | {partner}で予約 | 在 {partner} 预订 |
+| `golf.teeTimes.partner.newTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
+| `golf.teeTimes.partner.bookNote` | You'll pick your tee time and pay on {partner}. | 티타임 선택과 결제는 {partner}에서 진행됩니다. | ティータイムの選択とお支払いは{partner}で行います。 | 您将在 {partner} 选择开球时间并付款。 |
 
 ## Flight checkout — a flight already booked that day
 
@@ -1242,18 +1245,6 @@ The results page asks for the outbound, then the return; the landing search asks
 | `search.steps.pickBothDates` | Pick your departure and return dates. | 가는 날과 오는 날을 선택하세요. | 出発日と復路の日付を選択してください。 | 请选择出发和返程日期。 |
 | `search.steps.pickReturnDate` | pick your return date | 오는 날을 선택하세요 | 復路の日付を選択してください | 请选择返程日期 |
 
-## Golf search, one question at a time — 2026-12-28
-
-The landing page's golf search asks which course, then which day, then how many players, as Stays
-and Flights do. Written by Claude.
-
-| Key | English | 한국어 | 日本語 | 中文 |
-|-----|---------|--------|--------|------|
-| `search.steps.course` | Course | 골프장 | ゴルフ場 | 球场 |
-| `search.steps.askCourse` | Where do you want to play? | 어디서 라운드하시겠어요? | どこでプレーしますか？ | 您想在哪里打球？ |
-| `search.steps.nextPlayers` | Next: players | 다음: 인원 | 次へ：人数 | 下一步：人数 |
-| `search.steps.searchTeeTimes` | Find tee times | 티타임 찾기 | ティータイムを探す | 查找开球时间 |
-
 ## Golf tee times: days without times, and asking for one — 2026-12-28
 
 The course page greys out days with no tee times, offers the next day that has some, and lets a
@@ -1279,7 +1270,6 @@ FAQ and "good to know" are worded with care for money and cancellation, so revie
 ## Golf trip cards, course search by place, tee-time box (2026-12-28)
 
 Written by Claude in ko/ja/zh; please check: `golf.trip.lead`, `golf.trip.hotelCta`, `golf.trip.flightCta`,
-`search.golf.whereWePlay`, `search.golf.courseCount`, `search.golf.closeMatches`,
 `golf.teeTimes.period.morning|afternoon|twilight`, `golf.teeTimes.timesCount`, `golf.teeTimes.lowest`,
 `golf.teeTimes.freeCancelBy`.
 

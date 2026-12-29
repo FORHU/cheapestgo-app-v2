@@ -5,6 +5,7 @@ import React, { useState, useCallback } from 'react';
 import { BRAND } from '@/shared/lib/palette';
 import type { GolfCourse } from '@/features/golf/types';
 import { LoungeSentence } from '@/features/referrals/components/lounge-sentence';
+import { GolfCourseCards } from '@/features/golf/components/golf-course-cards';
 import { StepSearch, type StayPick } from './step-search';
 import { golfVisible, loungesVisible } from '@/shared/lib/features';
 
@@ -28,11 +29,12 @@ function modes(): Mode[] {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 /**
- * The landing search: a row of tabs, and under them the search for the tab that is on.
+ * The landing search: a row of tabs, and under them what the tab that is on offers.
  *
- * Stays, Flights and Golf ask one question at a time (`step-search.tsx`), where they used to be a
- * fill-in-the-blank sentence. Lounges is still a sentence (`lounge-sentence.tsx`), built from the
- * pieces in `prose-parts.tsx`; the keyframes and rules those pieces use are declared here, once.
+ * Stays and Flights ask one question at a time (`step-search.tsx`), where they used to be a
+ * fill-in-the-blank sentence. Golf shows its courses as cards (`golf-course-cards.tsx`): a card opens
+ * the course's page. Lounges is still a sentence (`lounge-sentence.tsx`), built from the pieces in
+ * `prose-parts.tsx`; the keyframes and rules those pieces use are declared here, once.
  */
 export function ImmersiveSearchBar({
     defaultMode = 'stays',
@@ -43,9 +45,9 @@ export function ImmersiveSearchBar({
     /** The cities Stays offers as picture tiles before anything is typed. */
     stayPicks?: StayPick[];
     /**
-     * Golf's courses, for its first step: `null` while loading, `[]` for none. Left out, the golf
-     * search asks for them itself — the case for a bar switched to Golf in place, which nobody
-     * handed a catalogue.
+     * Golf's courses, for its cards: `null` while loading, `[]` for none. Left out, the cards ask
+     * for them themselves — the case for a bar switched to Golf in place, which nobody handed a
+     * catalogue.
      */
     golfCourses?: GolfCourse[] | null;
     /**
@@ -115,8 +117,8 @@ export function ImmersiveSearchBar({
                 @media (max-width:389.98px) {
                   .imm-bar { --imm-tab-pad:9px 13px; }
                 }
-                /* Below the desktop layout, and on any touch screen, golf's GO is the column's full
-                   width, capped where the Stays and Flights field and button are, so the main button
+                /* Below the desktop layout, and on any touch screen, the lounge sentence's GO is the column's
+                   full width, capped where the Stays and Flights field and button are, so the main button
                    is one size on every tab (step-search.tsx, same queries). */
                 @media (max-width:1023.98px), (pointer:coarse) {
                   .imm-bar { --imm-go-w:100%; --imm-go-max:640px; }
@@ -163,7 +165,9 @@ export function ImmersiveSearchBar({
                             ))}
                         </div>
 
-                        {mode === 'lounges' ? (
+                        {mode === 'golf' ? (
+                            <GolfCourseCards courses={golfCourses} />
+                        ) : mode === 'lounges' ? (
                             <LoungeSentence />
                         ) : (
                             // Keyed by mode: a tab switched in place starts its own search afresh.
@@ -171,7 +175,6 @@ export function ImmersiveSearchBar({
                                 key={mode}
                                 mode={mode}
                                 picks={mode === 'stays' ? stayPicks : undefined}
-                                courses={mode === 'golf' ? golfCourses : undefined}
                             />
                         )}
                     </div>

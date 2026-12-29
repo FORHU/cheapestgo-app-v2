@@ -465,9 +465,9 @@ function StaysSurface({
 }
 
 /**
- * The golf search, asked as Stays and Flights are: one question at a time, its first offering courses
- * as picture tiles (`golf-course-step.tsx`), as Stays offers cities. The catalogue is asked for here,
- * once, when the Golf face is first shown, since this mounts with it.
+ * Golf's course cards (`golf-course-cards.tsx`): a chip per country over one sideways row of
+ * courses, as Stays offers cities as tiles. The catalogue is asked for here, once, when the Golf
+ * face is first shown, since this mounts with it.
  */
 function GolfSurface({ onModeSelect }: { onModeSelect?: (mode: SearchMode) => void }) {
     const courses = useGolfCourses();

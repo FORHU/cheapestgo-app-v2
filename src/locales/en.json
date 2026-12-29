@@ -1223,8 +1223,7 @@
       "go": "GO",
       "searchingStays": "Searching hotels…",
       "searchingFlights": "Searching flights…",
-      "whosComing": "Who's coming?",
-      "searchingGolf": "Finding tee times…"
+      "whosComing": "Who's coming?"
     },
     "journey": {
       "hero": {
@@ -2407,7 +2406,6 @@
     "freeCancel": "Free cancel",
     "recent": "Recent",
     "trending": "Trending right now",
-    "clear": "Clear",
     "cityAirportPlaceholder": "Search cities, airports…",
     "viewStay": "View Stay",
     "hotelsPlaceholder": "Search for hotels",
@@ -2415,14 +2413,6 @@
     "chatWithCheap": "Chat with Cheap",
     "chatPlaceholder": "Ask anything — flights, hotels, trip planning...",
     "hotels": "Hotels",
-    "prose": {
-      "teeOffAt": "Tee off at",
-      "onDay": ", on ",
-      "forPlayers": ", for ",
-      "theCourse": "the course",
-      "firstOpenDay": "the first open day",
-      "players": "{count, plural, one {# player} other {# players}}"
-    },
     "popularAirports": "Popular airports",
     "noAirportsMatch": "No airports match “{query}”",
     "oneWay": "One-way",
@@ -2434,20 +2424,9 @@
     "openInteractiveMap": "Explore interactive map",
     "metaTitle": "Search hotels and stays",
     "golf": {
-      "findCourse": "Search courses, cities, countries…",
       "loading": "Loading courses…",
       "none": "No courses are open for booking yet.",
-      "noMatch": "No course matches “{query}”.",
-      "allCourses": "All courses →",
-      "courses": "Courses",
-      "whenPlay": "When do you want to play?",
-      "anyDayNote": "Leave it open and the course shows its first day with a tee time.",
-      "howMany": "How many players?",
-      "fewer": "Fewer players",
-      "more": "More players",
-      "whereWePlay": "Where you can play",
-      "courseCount": "{count, plural, one {# course} other {# courses}}",
-      "closeMatches": "Close matches for “{query}”"
+      "allCourses": "All courses →"
     },
     "steps": {
       "navLabel": "Search steps",
@@ -2486,11 +2465,7 @@
       "oneWayNote": "Just the flight there",
       "roundTripNote": "There and back, with a return date",
       "pickBothDates": "Pick your departure and return dates.",
-      "pickReturnDate": "pick your return date",
-      "course": "Course",
-      "askCourse": "Where do you want to play?",
-      "nextPlayers": "Next: players",
-      "searchTeeTimes": "Find tee times"
+      "pickReturnDate": "pick your return date"
     },
     "lounges": {
       "lead": "Lounges",
@@ -3343,6 +3318,9 @@
     "allCountries": "All countries",
     "filterLabel": "Filter by country",
     "holes": "{holes} holes",
+    "indoor": "Indoor golf",
+    "teeTimesFrom": "Tee times from {partner}",
+    "byPartner": "Tee times and booking by {partner}.",
     "par": "Par {par}",
     "greenFeesFrom": "Green fees from {price}",
     "fromLabel": "Green fees from",
@@ -3408,6 +3386,14 @@
       "requestDraft": "Hi! I'd like to play {course} on {date} for {count, plural, one {# player} other {# players}}. Can you find me a tee time?",
       "anyDay": "any day that suits",
       "book": "Book",
+      "partner": {
+        "minPlayers": "{count, plural, one {# player minimum} other {# players minimum}}",
+        "priceNote": "Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more.",
+        "onePrice": "{price} per player as {partner} charges it, required extras included. Same price at every time.",
+        "book": "Book on {partner}",
+        "newTab": "(opens in a new tab)",
+        "bookNote": "You'll pick your tee time and pay on {partner}."
+      },
       "period": {
         "morning": "Morning",
         "afternoon": "Afternoon",

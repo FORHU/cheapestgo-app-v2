@@ -43,10 +43,8 @@ const SEARCH_BAR = [
     'landing.search.searchingFlights',
     'landing.search.whosComing',
     ...leaves(read(en, 'search.steps'), 'search.steps'),
-    // Golf's sentence, its panels, and the strip under it.
-    'landing.search.searchingGolf',
+    // Golf's course cards: their loading and empty lines and the way to the whole list.
     ...leaves(read(en, 'search.golf'), 'search.golf'),
-    ...['teeOffAt', 'onDay', 'forPlayers', 'theCourse', 'firstOpenDay', 'players'].map((k) => `search.prose.${k}`),
 ];
 
 const JOURNEY = [...leaves(read(en, 'landing.journey'), 'landing.journey'), ...SEARCH_BAR];
@@ -56,8 +54,6 @@ const REUSED = [
     'landing.search.searchMode.stays',
     'landing.search.searchMode.flights',
     'landing.search.searchMode.golf',
-    'golf.teeTimes.players',
-    'search.clear',
     'landing.search.adults',
     'landing.search.children',
     'checkout.flight.whosFlying',
@@ -69,6 +65,16 @@ const REUSED = [
     'search.noAirportsMatch',
     'checkout.datePicker.previousMonth',
     'checkout.datePicker.nextMonth',
+    // Golf's course cards, in the course list's own words.
+    'golf.title',
+    'golf.allCountries',
+    'golf.filterLabel',
+    'golf.seeAll',
+    'golf.count',
+    'golf.countIn',
+    'golf.indoor',
+    'common.scrollLeft',
+    'common.scrollRight',
 ];
 
 /** The same word in every language: a unit, not a sentence. */

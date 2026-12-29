@@ -1223,8 +1223,7 @@
       "go": "출발",
       "searchingStays": "호텔 검색 중…",
       "searchingFlights": "항공편 검색 중…",
-      "whosComing": "누가 묵으시나요?",
-      "searchingGolf": "티타임 찾는 중…"
+      "whosComing": "누가 묵으시나요?"
     },
     "journey": {
       "hero": {
@@ -2407,7 +2406,6 @@
     "freeCancel": "무료 취소",
     "recent": "최근",
     "trending": "지금 인기",
-    "clear": "지우기",
     "cityAirportPlaceholder": "도시, 공항 검색…",
     "viewStay": "숙소 보기",
     "hotelsPlaceholder": "호텔 검색",
@@ -2415,14 +2413,6 @@
     "chatWithCheap": "Cheap와 채팅",
     "chatPlaceholder": "무엇이든 물어보세요 — 항공, 호텔, 여행 계획...",
     "hotels": "호텔",
-    "prose": {
-      "teeOffAt": "골프장",
-      "onDay": ", 날짜 ",
-      "forPlayers": ", 인원 ",
-      "theCourse": "원하는 골프장",
-      "firstOpenDay": "가장 빠른 날",
-      "players": "{count}명"
-    },
     "popularAirports": "인기 공항",
     "noAirportsMatch": "“{query}”와(과) 일치하는 공항이 없습니다",
     "oneWay": "편도",
@@ -2434,20 +2424,9 @@
     "openInteractiveMap": "대화형 지도 열기",
     "metaTitle": "호텔·숙소 검색",
     "golf": {
-      "findCourse": "골프장, 도시, 국가 검색…",
       "loading": "골프장을 불러오는 중…",
       "none": "아직 예약 가능한 골프장이 없습니다.",
-      "noMatch": "“{query}”와 일치하는 골프장이 없습니다.",
-      "allCourses": "전체 골프장 →",
-      "courses": "골프장",
-      "whenPlay": "언제 라운드하시겠어요?",
-      "anyDayNote": "비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다.",
-      "howMany": "몇 분이 라운드하시나요?",
-      "fewer": "인원 줄이기",
-      "more": "인원 늘리기",
-      "whereWePlay": "라운드 가능한 곳",
-      "courseCount": "골프장 {count}곳",
-      "closeMatches": "“{query}”와 비슷한 결과"
+      "allCourses": "전체 골프장 →"
     },
     "steps": {
       "navLabel": "검색 단계",
@@ -2486,11 +2465,7 @@
       "oneWayNote": "가는 항공편만",
       "roundTripNote": "왕복, 돌아오는 날짜까지",
       "pickBothDates": "가는 날과 오는 날을 선택하세요.",
-      "pickReturnDate": "오는 날을 선택하세요",
-      "course": "골프장",
-      "askCourse": "어디서 라운드하시겠어요?",
-      "nextPlayers": "다음: 인원",
-      "searchTeeTimes": "티타임 찾기"
+      "pickReturnDate": "오는 날을 선택하세요"
     },
     "lounges": {
       "lead": "라운지",
@@ -3343,6 +3318,9 @@
     "allCountries": "전체 국가",
     "filterLabel": "국가별 보기",
     "holes": "{holes}홀",
+    "indoor": "실내 골프",
+    "teeTimesFrom": "{partner} 제공 티타임",
+    "byPartner": "티타임과 예약은 {partner}에서 제공합니다.",
     "par": "파 {par}",
     "greenFeesFrom": "그린피 {price}부터",
     "fromLabel": "그린피 최저",
@@ -3408,6 +3386,14 @@
       "requestDraft": "안녕하세요! {date}에 {course}에서 {count}명이 라운드하고 싶습니다. 티타임을 찾아주실 수 있나요?",
       "anyDay": "가능한 날",
       "book": "예약",
+      "partner": {
+        "minPlayers": "최소 {count}명",
+        "priceNote": "{partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있습니다.",
+        "onePrice": "{partner}에서 받는 1인당 {price}이며 필수 추가 요금이 포함되어 있습니다. 모든 시간대 같은 가격입니다.",
+        "book": "{partner}에서 예약",
+        "newTab": "(새 탭에서 열림)",
+        "bookNote": "티타임 선택과 결제는 {partner}에서 진행됩니다."
+      },
       "period": {
         "morning": "오전",
         "afternoon": "오후",

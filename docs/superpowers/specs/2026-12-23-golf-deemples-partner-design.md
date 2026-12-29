@@ -1,5 +1,7 @@
 # Golf: Deemples partner courses (affiliate, "Option B")
 
+> **Superseded in part (2026-12-29):** golf is Deemples-only and our own booking is kept and hidden. The golf search asks only for the course and goes straight to Deemples, and a Deemples course's tee times are shown, not picked. See `2026-12-29-golf-deemples-only-design.md` and ADR-0010.
+
 - **Date:** 2026-12-23
 - **Status:** design agreed in conversation; this spec is awaiting review
 - **Repos:** api-v2 and app-v2
@@ -245,7 +247,7 @@ Plus `allInPerPlayer`, `currency` and `partner` (§6.10).
 
 **No fee.** We add no service fee or markup. This is Deemples' price.
 
-**Self-check.** If the cheapest per-player price of a day, in the course's currency, differs from that day's price in the available-dates answer, log it. This changes nothing on the page. It tells us early if we have read Deemples' pricing wrong.
+**Self-check.** If a day's price in the available-dates answer is over twice the dearest per-player price of that day's tee times, or under half the cheapest (in the course's currency), log it. An exact match cannot be asked for: the sandbox showed on 2026-12-29 that Deemples prices a day from its own rate card, not always at one of its tee times (163 for a day of 163 and 102; 145 for 155, 145 and 100; 130 for 110 and 85). A price that far off means a misread number or currency. Its course list's price is the course's cheapest. This changes nothing on the page. It tells us early if we have read Deemples' pricing wrong.
 
 A tee time we cannot price (no tiers) is dropped, with a logged reason.
 

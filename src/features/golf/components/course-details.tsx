@@ -12,7 +12,8 @@ import type { GolfCourse } from '@/features/golf/types';
  * booking works, the photographs, what to know before the day, the way there, and the questions a
  * golfer asks before paying. Everything said about this course is read off it (its fee, its free
  * cancellation, its booking window, its address); the rest is how our golf booking works
- * (api-v2 CONTEXT.md, "Golf Booking"), or general advice and said to be.
+ * (api-v2 CONTEXT.md, "Golf Booking"), or general advice and said to be. A partner's course,
+ * booked on the partner's site, is told none of how our own booking works.
  */
 
 const CARD = 'rounded-2xl bg-white p-4 shadow-sm sm:p-5 dark:bg-slate-900';
@@ -25,15 +26,20 @@ function useFreeCancel(hours: number): string | null {
     return hours % 24 === 0 ? t('freeCancelDays', { count: hours / 24 }) : t('freeCancelHours', { count: hours });
 }
 
-/** Four facts near the top: the guide fee, free cancellation, how far ahead, and when the card is charged. */
+/**
+ * Four facts near the top: the guide fee, free cancellation, how far ahead, and when the card is
+ * charged. A partner's course says only its fee: the rest is how our own booking works, and the
+ * partner's site sets its own (spec 2026-12-29-golf-deemples-only §5).
+ */
 export function CourseAtAGlance({ course: c }: { course: GolfCourse }) {
     const t = useTranslations('golf');
     const freeCancel = useFreeCancel(c.freeCancelHours);
+    const ours = !c.partner;
     const items = [
         c.greenFeeFrom != null && { icon: Tag, title: `${t('fromLabel')} ${formatCurrency(c.greenFeeFrom, c.currency)}`, line: t('glance.perPlayer') },
-        freeCancel && { icon: RotateCcw, title: freeCancel, line: t('glance.freeCancelLine') },
-        c.bookable && { icon: CalendarRange, title: t('glance.window', { count: c.bookingWindowDays }), line: t('glance.windowLine') },
-        c.bookable && { icon: CreditCard, title: t('glance.charged'), line: t('glance.chargedLine') },
+        ours && freeCancel && { icon: RotateCcw, title: freeCancel, line: t('glance.freeCancelLine') },
+        ours && c.bookable && { icon: CalendarRange, title: t('glance.window', { count: c.bookingWindowDays }), line: t('glance.windowLine') },
+        ours && c.bookable && { icon: CreditCard, title: t('glance.charged'), line: t('glance.chargedLine') },
     ].filter(Boolean) as { icon: typeof Tag; title: string; line: string }[];
     if (items.length === 0) return null;
 
@@ -73,10 +79,13 @@ export function CoursePhotos({ course: c }: { course: GolfCourse }) {
     );
 }
 
-/** What to know before the day: general advice, said to be, and how extras are added. */
-export function CourseGoodToKnow() {
+/**
+ * What to know before the day: general advice, said to be, and how extras are added. A partner's
+ * course keeps to the general advice: its extras and booking reference are the partner's.
+ */
+export function CourseGoodToKnow({ course: c }: { course: GolfCourse }) {
     const t = useTranslations('golf.goodToKnow');
-    const items = ['arrive', 'dress', 'extras', 'reference'] as const;
+    const items = c.partner ? (['arrive', 'dress'] as const) : (['arrive', 'dress', 'extras', 'reference'] as const);
     return (
         <section aria-labelledby="course-good-to-know">
             <h2 id="course-good-to-know" className={HEADING}>{t('title')}</h2>
@@ -110,9 +119,13 @@ export function CourseMapLink({ course: c }: { course: GolfCourse }) {
     );
 }
 
-/** The questions asked before paying, answered by how our golf booking works. */
+/**
+ * The questions asked before paying, answered by how our golf booking works. Left out on a
+ * partner's course, which is booked, charged and changed on the partner's site.
+ */
 export function CourseFaq({ course: c }: { course: GolfCourse }) {
     const t = useTranslations('golf.faq');
+    if (c.partner) return null;
     const freeCancel = c.freeCancelHours > 0;
     const items: { q: string; a: string }[] = [
         { q: t('chargedQ'), a: t('chargedA') },

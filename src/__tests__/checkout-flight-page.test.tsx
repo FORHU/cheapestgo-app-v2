@@ -831,6 +831,8 @@ describe('after the card', () => {
             description: '', holes: 18, par: 72, greenFeeFrom: null, currency: 'JPY', imageUrls: [], amenities: [],
             status: 'published', createdAt: '', updatedAt: '', timezone: 'Asia/Tokyo', bookingWindowDays: 30,
             scheduleCount: 1, bookable: true,
+            // Golf is Deemples-only (ADR-0010): the suggestion after a stay is one of its courses.
+            partner: { id: 'deemples', name: 'Deemples', bookUrl: 'https://deemples.com/my/course/tokyo-hills' },
         };
         get.mockImplementation(async (path: string) => {
             if (path.split('?')[0] === '/flights/offers/off_1') return roundTrip;

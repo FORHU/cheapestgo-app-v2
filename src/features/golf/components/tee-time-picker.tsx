@@ -9,8 +9,10 @@ import { cn } from '@/shared/lib/cn';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { fetchTeeTimeQuote, fetchTeeTimes } from '@/features/golf/api/golf.api';
 import { AskTeeTimesButton } from '@/features/golf/components/ask-tee-times-button';
+import { BookOnPartner } from '@/features/golf/components/partner-booking';
 import { eachDay } from '@/features/golf/lib/calendar';
 import { clockTime, money, teeTimeLabels } from '@/features/golf/lib/format';
+import { fits, minPlayers, mixedHoles, partnerWindow } from '@/features/golf/lib/partner';
 import { groupByPeriod, lowestPriced } from '@/features/golf/lib/tee-time-periods';
 import type { GolfCourse, TeeTimeDay, TeeTimeOffer, TeeTimeQuote } from '@/features/golf/types';
 
@@ -31,6 +33,8 @@ const PERIOD_ICON = { morning: Sunrise, afternoon: Sun, twilight: Moon } as cons
 /** A chosen party size, day or time: the brand's gradient, as every chosen control on v2 is. */
 const CHOSEN = 'border-transparent bg-linear-to-r from-blue-600 to-cyan-500 text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.6)]';
 const IDLE = 'border-slate-200 text-slate-800 hover:border-slate-400 dark:border-white/10 dark:text-slate-100 dark:hover:border-white/30';
+/** A partner's tee time: shown, not picked (spec 2026-12-29-golf-deemples-only §5), so it has no hover. */
+const STILL = 'border-slate-200 text-slate-800 dark:border-white/10 dark:text-slate-100';
 
 /** A date on the course's clock, which must not move with the visitor's zone; hence UTC. */
 const utcDate = (date: string) => {
@@ -86,6 +90,12 @@ function SideScroller({ children, focusKey, prevLabel, nextLabel }: {
  * from multiplying the per-player figure, which rounding would put a unit out. The picked day, party
  * and time live in the address, so a link can be shared and a visitor sent to sign in comes back to
  * the same choice.
+ *
+ * A partner's course (api-v2 CONTEXT.md, "Partner Course"; spec 2026-12-29-golf-deemples-only §5) is
+ * booked and paid on the partner's site, where the golfer picks the time: here its days and tee times
+ * are shown with their prices, closed days and times the party cannot have greyed, and nothing is
+ * picked, quoted or asked of our team. One "Book on {partner}" stands where the picked round would,
+ * whatever the day holds, or if it did not load.
  */
 export function TeeTimePicker({ course, initial = {}, onSelection }: {
     course: GolfCourse;
@@ -97,11 +107,14 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
     const locale = useLocale();
     const router = useRouter();
     const currency = useUserCurrency();
+    const partner = course.partner ?? null;
+    const isPartner = partner !== null;
 
     const [players, setPlayers] = useState(initial.players ?? 2);
     // Undefined until the visitor picks one: api-v2 then answers its first day with a tee time.
     const [date, setDate] = useState<string | undefined>(initial.date);
-    const [picked, setPicked] = useState<string | undefined>(initial.time);
+    // A partner's tee time is not picked here, so a link's `time` means nothing on its course.
+    const [picked, setPicked] = useState<string | undefined>(isPartner ? undefined : initial.time);
     const [state, setState] = useState<State>({ status: 'loading' });
     const [quote, setQuote] = useState<Quote>({ status: 'none' });
     const [attempt, setAttempt] = useState(0);
@@ -124,16 +137,22 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                 setState({ status: 'ready', day });
                 setRange({ first: day.firstDate, last: day.lastDate });
                 setOpenDates(day.openDates ?? null);
-                // A picked time that is no longer listed (taken, or another day), or too small for
-                // this party, is let go.
+                // A picked time that is no longer listed (taken, or another day), or that this party
+                // no longer fits (too few spots, or under a partner's minimum), is let go.
                 setPicked((id) => {
                     const offer = id ? day.teeTimes.find((tt) => tt.id === id) : undefined;
-                    return offer && offer.spotsLeft >= players ? id : undefined;
+                    return offer && fits(offer, players) ? id : undefined;
                 });
             })
-            .catch(() => { if (!cancelled) setState({ status: 'error' }); });
+            .catch(() => {
+                if (cancelled) return;
+                setState({ status: 'error' });
+                // With nothing back from the partner, its days are still known: every day of its window,
+                // so the golfer can try another (spec §9).
+                if (isPartner) setRange((r) => r ?? partnerWindow(course.timezone, course.bookingWindowDays, new Date()));
+            });
         return () => { cancelled = true; };
-    }, [course.slug, date, players, currency, attempt]);
+    }, [course.slug, course.timezone, course.bookingWindowDays, isPartner, date, players, currency, attempt]);
 
     const day = state.status === 'ready' ? state.day : null;
     const shownDate = day?.date ?? date;
@@ -155,16 +174,17 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
         router.replace(`/golf/${course.slug}?${qs.toString()}`, { scroll: false });
     }, [day, players, picked]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // The exact total for the time picked, from the figures checkout will charge.
+    // The exact total for the time picked, from the figures checkout will charge. A partner's tee
+    // time is not ours to quote: its price came with it.
     useEffect(() => {
-        if (!picked) { setQuote({ status: 'none' }); return; }
+        if (!picked || isPartner) { setQuote({ status: 'none' }); return; }
         let cancelled = false;
         setQuote({ status: 'loading' });
         fetchTeeTimeQuote(picked, { players, currency })
             .then((q) => { if (!cancelled) setQuote({ status: 'ready', quote: q }); })
             .catch(() => { if (!cancelled) setQuote({ status: 'gone' }); });
         return () => { cancelled = true; };
-    }, [picked, players, currency]);
+    }, [picked, players, currency, isPartner]);
 
     const dateLocale = locale === 'en' ? 'en-GB' : locale;
     const formats = useMemo(() => ({
@@ -193,25 +213,32 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
     });
     const pickedOffer = day?.teeTimes.find((tt) => tt.id === picked);
     /** The cheapest bookable time of each part of the day, marked so the bargain is easy to see. */
-    const cheapest = useMemo(() => lowestPriced(day?.teeTimes ?? [], players), [day, players]);
+    const cheapest = useMemo(() => lowestPriced((day?.teeTimes ?? []).filter((o) => fits(o, players)), players), [day, players]);
     /** When the picked round can still be cancelled for a full refund, on the course's clock. */
     const cancelBy = quote.status === 'ready' && quote.quote.freeCancelUntil && new Date(quote.quote.freeCancelUntil) > new Date()
         ? teeTimeLabels(quote.quote.freeCancelUntil, quote.quote.timezone, locale)
         : null;
     const hasTimes = !!day && day.teeTimes.length > 0;
+    // A partner's day with 9- and 18-hole tee times names each one's holes.
+    const showHoles = !!day && mixedHoles(day.teeTimes);
     // The lines above the times stay up while they reload, so the row under them does not jump.
     const showIntro = hasTimes || (range !== null && state.status === 'loading');
     /** The one price per player when every bookable time costs the same: shown once, not on each time. */
     const commonPrice = useMemo(() => {
-        const bookable = (day?.teeTimes ?? []).filter((o) => o.allInPerPlayer != null && o.spotsLeft >= players);
+        const bookable = (day?.teeTimes ?? []).filter((o) => o.allInPerPlayer != null && fits(o, players));
         const first = bookable[0];
         return first && bookable.every((o) => o.allInPerPlayer === first.allInPerPlayer && o.currency === first.currency) ? first : null;
     }, [day, players]);
 
-    /** What the times area says above the times: the one price, or that each time has its own. */
-    const priceLine = commonPrice
-        ? t('teeTimes.onePrice', { price: price(commonPrice), count: players })
-        : t('teeTimes.priceNote', { count: players });
+    /** What the times area says above the times: the one price, or that each time has its own. A
+        partner's price is the partner's, with the extras it requires. */
+    const priceLine = partner
+        ? commonPrice
+            ? t('teeTimes.partner.onePrice', { price: price(commonPrice), partner: partner.name })
+            : t('teeTimes.partner.priceNote', { partner: partner.name })
+        : commonPrice
+            ? t('teeTimes.onePrice', { price: price(commonPrice), count: players })
+            : t('teeTimes.priceNote', { count: players });
 
     const summaryText = pickedOffer && shownDate
         ? t('teeTimes.summary', {
@@ -313,11 +340,14 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                                 )}
                             </div>
                             {/* Nothing listed to fit: the team can still ask the course, as it does for a course
-                                with no tee times online. The chat opens with the course, day and party filled in. */}
-                            <div className="w-full sm:w-80">
-                                <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-200">{t('teeTimes.requestLead')}</p>
-                                <AskTeeTimesButton draft={requestDraft} label={t('teeTimes.request')} />
-                            </div>
+                                with no tee times online. The chat opens with the course, day and party filled in.
+                                Not on a partner's course, whose times only the partner has. */}
+                            {!partner && (
+                                <div className="w-full sm:w-80">
+                                    <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-200">{t('teeTimes.requestLead')}</p>
+                                    <AskTeeTimesButton draft={requestDraft} label={t('teeTimes.request')} />
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -337,10 +367,52 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                                         <div className="flex flex-wrap gap-2">
                                             {offers.map((offer) => {
                                                 const chosen = offer.id === picked;
-                                                // Too few spots for this party, or no price to charge: shown, not bookable.
-                                                const unavailable = offer.spotsLeft < players || offer.allInPerPlayer == null;
+                                                const under = players < minPlayers(offer);
+                                                // Too few spots for this party, under a partner's minimum, or no price to charge:
+                                                // shown, not bookable.
+                                                const unavailable = !fits(offer, players) || offer.allInPerPlayer == null;
                                                 const best = !unavailable && cheapest.has(offer.id);
                                                 const few = !unavailable && offer.spotsLeft <= 2;
+                                                const chip = 'relative inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold';
+                                                const body = (
+                                                    <>
+                                                        <span className={cn(isPartner && unavailable && 'line-through')}>{clockTime(offer.localTime, locale)}</span>
+                                                        {showHoles && offer.partner?.holes != null && (
+                                                            <span className={cn('text-xs font-medium', chosen ? 'opacity-90' : 'text-slate-500 dark:text-slate-400')}>
+                                                                {t('holes', { holes: offer.partner.holes })}
+                                                            </span>
+                                                        )}
+                                                        {!commonPrice && offer.allInPerPlayer != null && (
+                                                            <span className={cn('text-xs font-medium', chosen ? 'opacity-90' : best ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400')}>
+                                                                {price(offer)}
+                                                            </span>
+                                                        )}
+                                                        {under && (
+                                                            <span className="text-[11px] font-medium">{t('teeTimes.partner.minPlayers', { count: minPlayers(offer) })}</span>
+                                                        )}
+                                                        {few && (
+                                                            <span className={cn('text-[11px] font-medium', chosen ? 'opacity-90' : 'text-amber-600 dark:text-amber-400')}>
+                                                                {t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
+                                                            </span>
+                                                        )}
+                                                        {best && <span className="sr-only">{t('teeTimes.lowest')}</span>}
+                                                    </>
+                                                );
+                                                // A partner's time is picked on its site: shown here, never picked.
+                                                if (partner) {
+                                                    return (
+                                                        <div
+                                                            key={offer.id}
+                                                            data-key={offer.id}
+                                                            aria-disabled={unavailable || undefined}
+                                                            className={cn(
+                                                                chip, STILL,
+                                                                best && 'border-emerald-400 dark:border-emerald-400/60',
+                                                                unavailable && 'border-dashed font-normal opacity-45',
+                                                            )}
+                                                        >{body}</div>
+                                                    );
+                                                }
                                                 return (
                                                     <button
                                                         key={offer.id}
@@ -350,24 +422,11 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                                                         disabled={unavailable}
                                                         onClick={() => setPicked(chosen ? undefined : offer.id)}
                                                         className={cn(
-                                                            'relative inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition',
+                                                            chip, 'cursor-pointer transition',
                                                             'disabled:cursor-not-allowed disabled:border-dashed disabled:font-normal disabled:opacity-45 disabled:line-through',
                                                             chosen ? CHOSEN : cn(IDLE, best && 'border-emerald-400 dark:border-emerald-400/60'),
                                                         )}
-                                                    >
-                                                        <span>{clockTime(offer.localTime, locale)}</span>
-                                                        {!commonPrice && offer.allInPerPlayer != null && (
-                                                            <span className={cn('text-xs font-medium', chosen ? 'opacity-90' : best ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400')}>
-                                                                {price(offer)}
-                                                            </span>
-                                                        )}
-                                                        {few && (
-                                                            <span className={cn('text-[11px] font-medium', chosen ? 'opacity-90' : 'text-amber-600 dark:text-amber-400')}>
-                                                                {t('teeTimes.spotsLeft', { count: offer.spotsLeft })}
-                                                            </span>
-                                                        )}
-                                                        {best && <span className="sr-only">{t('teeTimes.lowest')}</span>}
-                                                    </button>
+                                                    >{body}</button>
                                                 );
                                             })}
                                         </div>
@@ -379,15 +438,23 @@ export function TeeTimePicker({ course, initial = {}, onSelection }: {
                 </div>
 
                 {/* The choice and the way to book it: beside the times on a wide screen, held at the bottom of
-                    the screen on a phone once a time is picked. */}
+                    the screen on a phone once a time is picked. On a partner's course, the way to its site,
+                    always there, since nothing is picked here. */}
                 <aside
                     aria-label={t('teeTimes.yourRound')}
                     className={cn(
                         'sticky bottom-3 z-10 mt-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-lg backdrop-blur lg:top-24 lg:bottom-auto lg:mt-0 lg:shadow-sm dark:border-white/10 dark:bg-slate-800/95',
-                        !picked && 'hidden lg:block',
+                        !picked && !partner && 'hidden lg:block',
                     )}
                 >
-                    {summaryText ? (
+                    {partner ? (
+                        <>
+                            <BookOnPartner partner={partner} city={course.city} date={shownDate} className="w-full" />
+                            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                                {t('teeTimes.partner.bookNote', { partner: partner.name })}
+                            </p>
+                        </>
+                    ) : summaryText ? (
                         <>
                             <p className="flex items-start gap-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
                                 <CalendarCheck size={16} aria-hidden className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-300" />

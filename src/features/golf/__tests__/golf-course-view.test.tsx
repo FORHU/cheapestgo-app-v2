@@ -14,6 +14,7 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(
 vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
     useRouter: () => router,
+    getPathname: ({ href }: { href: string }) => href,
 }));
 // The hero's corner controls are the app's own and tested where they live.
 vi.mock('@/shared/components/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: vi.fn() }) }));
@@ -131,6 +132,28 @@ describe('GolfCourseView', () => {
         renderWithIntl(<GolfCourseView slug="wack-wack" />);
         await userEvent.setup().click(await screen.findByRole('button', { name: en.golf.retry }));
         expect(await screen.findByRole('heading', { level: 1, name: 'Wack Wack' })).toBeInTheDocument();
+    });
+
+    it("shows a partner's course: its country alone, no holes, Indoor golf, no About, and whose tee times they are", async () => {
+        api.fetchGolfCourse.mockResolvedValue(course({
+            slug: 'swing-lab', name: 'Swing Lab', city: '', country: 'Malaysia', holes: null, par: null, description: '',
+            venue: 'indoor', partner: { id: 'deemples', name: 'Deemples', bookUrl: 'https://site.example/my/course/swing-lab' },
+            timezone: 'Etc/GMT-8', bookable: true,
+        }));
+        // The band's tee times never arrive: this test is about the page around it.
+        api.fetchTeeTimes.mockReturnValue(new Promise(() => {}));
+        renderWithIntl(<GolfCourseView slug="swing-lab" />);
+        await screen.findByRole('heading', { level: 1, name: 'Swing Lab' });
+        expect(screen.getByText('Malaysia')).toBeInTheDocument();
+        expect(screen.getByText('Indoor golf')).toBeInTheDocument();
+        expect(screen.queryByText(/ holes$/)).toBeNull();
+        expect(screen.queryByText(en.golf.aboutTitle)).toBeNull();
+        expect(screen.getByText('Tee times and booking by Deemples.')).toBeInTheDocument();
+        // Booked on the partner's site, so there is a way there before the times have come.
+        expect(screen.getByRole('link', { name: /^Book on Deemples/ })).toBeInTheDocument();
+        // Nothing about how our own booking charges, cancels or takes extras.
+        expect(screen.queryByRole('heading', { name: en.golf.faq.title })).toBeNull();
+        expect(screen.queryByText(en.golf.goodToKnow.reference)).toBeNull();
     });
 });
 

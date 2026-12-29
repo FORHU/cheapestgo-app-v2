@@ -47,7 +47,8 @@ export interface GolfCourse {
     city:         string;
     address:      string | null;
     description:  string;
-    holes:        number;
+    /** Null when a partner does not say: an indoor venue, or a course it lists without them. */
+    holes:        number | null;
     par:          number | null;
     greenFeeFrom: number | null;
     currency:     string;
@@ -65,6 +66,17 @@ export interface GolfCourse {
     scheduleCount: number;
     /** A time zone and at least one schedule: the course has tee times to show. */
     bookable:     boolean;
+    /** `indoor`: a simulator or indoor venue. Absent from an api-v2 that predates partner courses. */
+    venue?:       'course' | 'indoor';
+    /** Whose tee times these are when they are not ours (api-v2 CONTEXT.md, "Partner Course"). */
+    partner?:     CoursePartner | null;
+}
+
+/** The partner that sells a partner course's tee times, and the course's own page on its site. */
+export interface CoursePartner {
+    id:      'deemples';
+    name:    string;
+    bookUrl: string;
 }
 
 /** One tee time on the course page. Priced all-in per player in the visitor's currency; null only without a rate. */
@@ -76,6 +88,25 @@ export interface TeeTimeOffer {
     spotsLeft:      number;
     allInPerPlayer: number | null;
     currency:       string | null;
+    /** A partner's tee time: what the partner charges and needs. Null or absent for ours. */
+    partner?:       PartnerOfferDetails | null;
+}
+
+/** What the course page needs to send a golfer to a partner's tee time (api-v2 golfTeeTimes.service). */
+export interface PartnerOfferDetails {
+    minPlayers:  number;
+    /** Null for a simulator bay. */
+    holes:       number | null;
+    /** The party's total, in the offer's currency. */
+    partyTotal:  number;
+    /** What the partner will charge, in the course's currency. */
+    local:       { currency: string; partyTotal: number };
+    /** Each price group per player, in the offer's currency, when the partner has more than one. */
+    priceGroups: { label: string; perPlayer: number }[];
+    /** Paid at the course on the day, in the course's currency: listed, never added. */
+    payAtCourse: { label: string; amount: number; currency: string; sharedBy: number | null }[];
+    /** The partner's own words, shown as plain text. */
+    note:        string | null;
 }
 
 /** A course-local day of tee times, and the range of days that can be picked. */

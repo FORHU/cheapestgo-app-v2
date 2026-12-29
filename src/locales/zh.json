@@ -1223,8 +1223,7 @@
       "go": "出发",
       "searchingStays": "正在搜索酒店…",
       "searchingFlights": "正在搜索航班…",
-      "whosComing": "谁来入住？",
-      "searchingGolf": "正在查找开球时间…"
+      "whosComing": "谁来入住？"
     },
     "journey": {
       "hero": {
@@ -2407,7 +2406,6 @@
     "freeCancel": "免费取消",
     "recent": "最近",
     "trending": "当下热门",
-    "clear": "清除",
     "cityAirportPlaceholder": "搜索城市、机场…",
     "viewStay": "查看住宿",
     "hotelsPlaceholder": "搜索酒店",
@@ -2415,14 +2413,6 @@
     "chatWithCheap": "与 Cheap 聊天",
     "chatPlaceholder": "有什么都可以问——机票、酒店、行程规划...",
     "hotels": "酒店",
-    "prose": {
-      "teeOffAt": "球场",
-      "onDay": "，日期 ",
-      "forPlayers": "，人数 ",
-      "theCourse": "心仪的球场",
-      "firstOpenDay": "最早可订日",
-      "players": "{count} 人"
-    },
     "popularAirports": "热门机场",
     "noAirportsMatch": "没有与“{query}”匹配的机场",
     "oneWay": "单程",
@@ -2434,20 +2424,9 @@
     "openInteractiveMap": "打开互动地图",
     "metaTitle": "搜索酒店和住宿",
     "golf": {
-      "findCourse": "搜索球场、城市、国家…",
       "loading": "正在加载球场…",
       "none": "暂无可预订的球场。",
-      "noMatch": "没有与“{query}”匹配的球场。",
-      "allCourses": "全部球场 →",
-      "courses": "球场",
-      "whenPlay": "您想哪天打球？",
-      "anyDayNote": "留空则显示最早有开球时间的日期。",
-      "howMany": "几位球员？",
-      "fewer": "减少人数",
-      "more": "增加人数",
-      "whereWePlay": "可打球的地方",
-      "courseCount": "{count}个球场",
-      "closeMatches": "与“{query}”相近的结果"
+      "allCourses": "全部球场 →"
     },
     "steps": {
       "navLabel": "搜索步骤",
@@ -2486,11 +2465,7 @@
       "oneWayNote": "仅去程航班",
       "roundTripNote": "往返，含返程日期",
       "pickBothDates": "请选择出发和返程日期。",
-      "pickReturnDate": "请选择返程日期",
-      "course": "球场",
-      "askCourse": "您想在哪里打球？",
-      "nextPlayers": "下一步：人数",
-      "searchTeeTimes": "查找开球时间"
+      "pickReturnDate": "请选择返程日期"
     },
     "lounges": {
       "lead": "贵宾室",
@@ -3343,6 +3318,9 @@
     "allCountries": "所有国家",
     "filterLabel": "按国家筛选",
     "holes": "{holes} 洞",
+    "indoor": "室内高尔夫",
+    "teeTimesFrom": "开球时间由 {partner} 提供",
+    "byPartner": "开球时间和预订由 {partner} 提供。",
     "par": "标准杆 {par}",
     "greenFeesFrom": "果岭费 {price} 起",
     "fromLabel": "果岭费",
@@ -3408,6 +3386,14 @@
       "requestDraft": "您好！我想在{date}于{course}打球，共{count}人。能帮我找一个开球时间吗？",
       "anyDay": "任意合适的日期",
       "book": "预订",
+      "partner": {
+        "minPlayers": "至少 {count} 人",
+        "priceNote": "按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些。",
+        "onePrice": "按 {partner} 的收费计算，每人{price}，已含必选附加费用。所有时段同价。",
+        "book": "在 {partner} 预订",
+        "newTab": "（在新标签页中打开）",
+        "bookNote": "您将在 {partner} 选择开球时间并付款。"
+      },
       "period": {
         "morning": "上午",
         "afternoon": "下午",

@@ -7,6 +7,7 @@ import { useRouter } from '@/i18n/navigation';
 import { Flag, Luggage, Hotel, Plane, CloudOff, Search, SearchX, X } from 'lucide-react';
 import { http } from '@/shared/lib/http';
 import { cn } from '@/shared/lib/cn';
+import { ownGolfVisible } from '@/shared/lib/features';
 import { StateScreen, stateActionClass, stateSecondaryClass } from '@/shared/components/StateScreen';
 import { BookingCard } from './booking-card';
 import { BookingCardSkeleton, CHIP } from './booking-card-parts';
@@ -178,8 +179,9 @@ export function TripsList() {
         let current = true;
         setIsLoading(true);
         setLoadFailed(false);
-        // On its own, so a golf outage costs the golf rows and never the hotels and flights.
-        fetchMyGolfBookings().then(g => { if (current) setGolf(g); }).catch(() => { if (current) setGolf([]); });
+        // On its own, so a golf outage costs the golf rows and never the hotels and flights; and only
+        // while our own golf is shown (ADR-0010), since golf is otherwise booked on Deemples' site.
+        if (ownGolfVisible()) fetchMyGolfBookings().then(g => { if (current) setGolf(g); }).catch(() => { if (current) setGolf([]); });
         fetchBookings(http)
             .then(b => { if (current) setBookings(b); })
             .catch((err: Error & { status?: number }) => {
@@ -219,6 +221,8 @@ export function TripsList() {
         golf:    foundGolf.length,
     };
     const loading = isLoading || signingIn;
+    // Golf has a tab only while our own golf is shown (ADR-0010).
+    const tabs = ownGolfVisible() ? TABS : TABS.filter(tab => tab.id !== 'golf');
     const showCounts = !loading && !loadFailed;
     // Nothing to search in an account with no bookings.
     const showSearch = loading || loadFailed || bookings.length + golf.length > 0;
@@ -228,7 +232,7 @@ export function TripsList() {
             <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 {/* Tabs */}
                 <div role="group" aria-label={tAll('trips.myTrips')} className="flex flex-wrap gap-1.5 md:gap-2">
-                    {TABS.map(tab => {
+                    {tabs.map(tab => {
                         const active = activeTab === tab.id;
                         return (
                             <button

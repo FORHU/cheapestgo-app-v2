@@ -1,7 +1,8 @@
 /**
- * The landing search bar: its tabs, and under them the search for the tab that is on. Stays,
- * Flights and Golf ask one question at a time (`step-search.tsx`, tested on its own); Lounges is a
- * sentence. The tabs, and how a tab is handed to the Journey, are the bar's.
+ * The landing search bar: its tabs, and under them what the tab that is on offers. Stays and
+ * Flights ask one question at a time (`step-search.tsx`, tested on its own); Golf shows course
+ * cards (`golf-course-cards.tsx`, likewise); Lounges is a sentence. The tabs, and how a tab is
+ * handed to the Journey, are the bar's.
  */
 
 import React from 'react';
@@ -112,18 +113,21 @@ describe('ImmersiveSearchBar — golf', () => {
         expect(onModeSelect).toHaveBeenCalledWith('golf');
     });
 
-    it('opens on golf\'s first step, with the courses it is handed', () => {
+    it("opens on golf's course cards, with the courses it is handed", () => {
         renderWithIntl(<ImmersiveSearchBar defaultMode="golf" golfCourses={[]} />);
-        expect(screen.getByRole('heading', { name: 'Where do you want to play?' })).toBeInTheDocument();
         expect(screen.getByText('No courses are open for booking yet.')).toBeInTheDocument();
+        // Cards, not a search: no course field to type in, and no button to search with.
+        expect(screen.queryByRole('combobox')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Find tee times' })).toBeNull();
         expect(fetchGolfCatalogue).not.toHaveBeenCalled();
     });
 
     it('switched to golf in place, asks for the catalogue itself, since nobody handed it one', async () => {
         renderWithIntl(<ImmersiveSearchBar />);
         await userEvent.setup().click(screen.getByRole('button', { name: 'Golf' }));
-        expect(screen.getByRole('heading', { name: 'Where do you want to play?' })).toBeInTheDocument();
         await waitFor(() => expect(fetchGolfCatalogue).toHaveBeenCalledTimes(1));
+        expect(await screen.findByText('No courses are open for booking yet.')).toBeInTheDocument();
+        expect(screen.queryByRole('combobox')).toBeNull();
     });
 });
 
