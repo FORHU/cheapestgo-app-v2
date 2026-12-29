@@ -145,7 +145,7 @@ describe('GolfBookingView cancelling', () => {
     it('says what comes back on a confirmed booking, to the last unit', async () => {
         const user = await open({ status: 'confirmed' });
         // The deadline on the course's clock: 00:00 UTC is 9:00 AM in Tokyo.
-        expect(screen.getByText('Free cancellation until Wed, 18 Nov 2026 9:00 AM.')).toBeInTheDocument();
+        expect(screen.getByText(/^Free cancellation until Wed, 18 Nov 2026 9:00 AM \(Gotemba time\)/)).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: B.cancelBooking }));
         expect(screen.getByText('You’ll get ₩204,124 back, the whole amount including the service fee.')).toBeInTheDocument();
     });
@@ -161,7 +161,7 @@ describe('GolfBookingView cancelling', () => {
     it('offers support instead once free cancellation has ended, naming the booking', async () => {
         const user = await open({ status: 'confirmed', cancellable: false, freeCancelUntil: '2026-11-01T00:00:00Z' });
         expect(screen.queryByRole('button', { name: B.cancelBooking })).toBeNull();
-        expect(screen.getByText('Free cancellation ended on Sun, 1 Nov 2026 9:00 AM. To change this booking, please talk to us.')).toBeInTheDocument();
+        expect(screen.getByText(/^Free cancellation ended on Sun, 1 Nov 2026 9:00 AM \(Gotemba time\).*To change this booking, please talk to us\.$/)).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: B.contactSupport }));
         expect(useSupportWidget.getState().openRequests).toBe(1);
         expect(useSupportWidget.getState().draft).toContain('CG-ABC123');
@@ -216,5 +216,49 @@ describe('GolfBookingView extras', () => {
         renderWithIntl(<GolfBookingView reference="CG-ABC123" />);
         const link = await screen.findByRole('link', { name: en.golf.booking.finishPaying });
         expect(link.getAttribute('href')).toContain('&extras=cart:2');
+    });
+});
+
+describe('GolfBookingView before the round', () => {
+    it("names the course's clock on every time, and gives the reader's own beside it", async () => {
+        renderWithIntl(<GolfBookingView reference="CG-ABC123" />);
+        const body = await screen.findByText(/We’ll have an answer by/);
+        expect(body).toHaveTextContent('Sat, 7 Nov 2026 9:00 AM (Gotemba time)');
+        // The suite runs on UTC, so the reader's own clock reads midnight.
+        expect(body).toHaveTextContent('Sat, 7 Nov 2026 12:00 AM your time');
+        expect(screen.getByText('9:00 AM · Gotemba time')).toBeInTheDocument();
+    });
+
+    it('shows where the booking stands, where to go, and that the receipt comes once charged', async () => {
+        renderWithIntl(<GolfBookingView reference="CG-ABC123" />);
+        const current = await screen.findByText(B.timeline.courseConfirms);
+        expect(current.closest('li')).toHaveAttribute('aria-current', 'step');
+        expect(screen.getByRole('link', { name: B.where.openMap })).toHaveAttribute('href', expect.stringContaining('google.com/maps/search'));
+        expect(screen.getByText(B.documents.receiptLater)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: B.documents.receipt })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: B.documents.calendar })).not.toBeInTheDocument();
+    });
+
+    it('offers the receipt and the calendar once the course confirmed and the card was charged', async () => {
+        api.fetchGolfBooking.mockResolvedValue(booking({ status: 'confirmed', confirmedAt: '2026-11-06T00:00:00Z', receipt: 'paid' }));
+        const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, blob: async () => new Blob(['%PDF']) });
+        vi.stubGlobal('fetch', fetchMock);
+        URL.createObjectURL = vi.fn(() => 'blob:receipt');
+        URL.revokeObjectURL = vi.fn();
+        const user = userEvent.setup();
+        renderWithIntl(<GolfBookingView reference="CG-ABC123" />);
+        await user.click(await screen.findByRole('button', { name: B.documents.receipt }));
+        expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/golf/bookings/CG-ABC123/receipt'), { credentials: 'include' });
+        expect(screen.getByRole('button', { name: B.documents.calendar })).toBeInTheDocument();
+        expect(screen.queryByText(B.documents.receiptLater)).not.toBeInTheDocument();
+        vi.unstubAllGlobals();
+    });
+
+    it('gives a refunded booking its receipt marked refunded, and no road ahead', async () => {
+        api.fetchGolfBooking.mockResolvedValue(booking({ status: 'cancelled', closeReason: 'cancelled_by_customer', refundAmount: 204124, cancellable: false, receipt: 'refunded' }));
+        renderWithIntl(<GolfBookingView reference="CG-ABC123" />);
+        expect(await screen.findByRole('button', { name: B.documents.receiptRefunded })).toBeInTheDocument();
+        expect(screen.queryByText(B.timeline.title)).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: B.documents.calendar })).not.toBeInTheDocument();
     });
 });

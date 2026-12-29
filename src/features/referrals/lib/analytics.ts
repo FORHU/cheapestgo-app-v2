@@ -9,8 +9,9 @@
  *   referral_menu_opened    the Klook menu on the hotel map's top bar was opened
  *   referral_link_clicked   one of Klook's links was clicked, in that menu or in the section under
  *                           the hotel list
- *   lounge_clicked          a lounge opened on LoungePair, from the flight results, the lounges page,
- *                           the flight confirmation or the booking's page. LoungePair reports one tag per brand, so this is
+ *   lounge_clicked          a lounge opened on LoungePair, from the flight results, the lounges page
+ *                           (from a flight, or from the Lounges tab's search), the flight confirmation
+ *                           or the booking's page. LoungePair reports one tag per brand, so this is
  *                           the only count of which placement sends people there
  */
 export type ReferralEventName =
@@ -65,11 +66,12 @@ export interface ReferralLinkClicked {
 export interface LoungeClicked {
     partner: string;
     /**
-     * Inside a flight result's card (the lounges in its departure terminal), the page that compares
-     * one airport's, the flight confirmation, or the booking's own page under My Trips. Clicks
-     * before 2026-12-22 also came from `flight_results`, a section under the results since removed.
+     * Inside a flight result's card (the lounges in its departure terminal), the lounges page opened
+     * from a flight (`lounges_page`) or from the Lounges tab's own search (`lounge_search`, from
+     * 2026-12-23), the flight confirmation, or the booking's own page under My Trips. Clicks before
+     * 2026-12-22 also came from `flight_results`, a section under the results since removed.
      */
-    placement: 'flight_card' | 'lounges_page' | 'booking_confirmed' | 'trip_page';
+    placement: 'flight_card' | 'lounges_page' | 'lounge_search' | 'booking_confirmed' | 'trip_page';
     /** The airport's IATA code. */
     airport: string;
     /** `outbound`, `arrival` (landing at the destination) or `return`. */

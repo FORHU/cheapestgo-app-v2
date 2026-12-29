@@ -263,7 +263,7 @@ describe('the lounges on the flight cards', () => {
         fireEvent.click(row);
         const compare = await screen.findByRole('link', { name: /compare lounges at manila \(mnl\)/i });
         const href = new URL(compare.getAttribute('href') ?? '', 'https://example.test');
-        expect(href.pathname).toBe('/flights/lounges');
+        expect(href.pathname).toBe('/lounges');
         expect(href.searchParams.get('airport')).toBe('MNL');
         expect(href.searchParams.get('fareGone')).toBeNull();
         expect(href.searchParams.get('origin')).toBe('MNL');

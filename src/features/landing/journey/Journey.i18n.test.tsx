@@ -1,9 +1,8 @@
 import React from 'react';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderWithIntl, withIntl } from '@/shared/testing/renderWithIntl';
 import { GOLF_FACE } from '@/features/golf/lib/last-search';
-import { formatCurrency } from '@/shared/lib/format';
 import { useSearchStore } from '@/shared/stores/search.store';
 import en from '@/locales/en.json';
 import ko from '@/locales/ko.json';
@@ -183,6 +182,54 @@ describe('Journey without motion', () => {
         expect(headings()[0]).toBe(title(J_KO.stages.stays));
         expect(screen.getByText(J_KO.stages.stays.caption)).toBeInTheDocument();
     });
+
+    // Folded in like Flights: the stay search's tabs offer it, so a section of its own would draw
+    // the same switch twice.
+    it('gives Lounges no section of its own', () => {
+        progress.reduced = true;
+        const { container } = renderWithIntl(<Journey />, KO);
+
+        expect(headings()).not.toContain(title(J_KO.stages.lounges));
+        expect(container.querySelector('#stage-lounges')).toBeNull();
+        expect(bar.byMode.lounges).toBeUndefined();
+    });
+
+    it("turns the stay section's heading to Lounges' when its Lounges tab is picked", () => {
+        progress.reduced = true;
+        renderWithIntl(<Journey />, KO);
+
+        act(() => { (bar.byMode.stays.onModeSelect as (m: string) => void)('lounges'); });
+        expect(headings()[0]).toBe(title(J_KO.stages.lounges));
+        expect(screen.getByText(J_KO.stages.lounges.caption)).toBeInTheDocument();
+        expect(bar.byMode.lounges.defaultMode).toBe('lounges');
+    });
+});
+
+describe('Journey lounges face', () => {
+    it("slides in place to lounges, whose bar opens on lounges and hands the tabs back", async () => {
+        progress.journey = STAYS_DOCKED;
+        renderWithIntl(<Journey />);
+
+        act(() => { (bar.props.onModeSelect as (m: string) => void)('lounges'); });
+        // The old face fades out before the new one is put in its place.
+        await screen.findByText(J_EN.stages.lounges.caption);
+
+        const s = J_EN.stages.lounges;
+        expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(`${s.titleLead} ${s.titleRest}`);
+        expect(bar.props.defaultMode).toBe('lounges');
+        expect(bar.props.onModeSelect).toEqual(expect.any(Function));
+    });
+
+    it('is worded in Korean at /ko', async () => {
+        progress.journey = STAYS_DOCKED;
+        renderWithIntl(<Journey />, KO);
+
+        act(() => { (bar.props.onModeSelect as (m: string) => void)('lounges'); });
+        await screen.findByText(J_KO.stages.lounges.caption);
+
+        expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(`${J_KO.stages.lounges.titleLead} ${J_KO.stages.lounges.titleRest}`);
+        expect(screen.queryByText(J_EN.stages.lounges.caption)).not.toBeInTheDocument();
+    });
 });
 
 describe('Journey golf face', () => {
@@ -211,34 +258,14 @@ describe('Journey golf face', () => {
         expect(bar.props.defaultMode).toBe('golf');
         // Asked for by an effect once the face is in, which a loaded machine can run a beat later.
         await waitFor(() => expect(golfApi.fetchGolfCatalogue).toHaveBeenCalledWith({ currency: 'KRW' }));
-        await screen.findByRole('button', { name: /Wack Wack/ });
-        expect(bar.props.golfCourses).toEqual([course]);
+        await waitFor(() => expect(bar.props.golfCourses).toEqual([course]));
     });
 
-    it('names four courses under the search, priced as api-v2 sent them, and the way to the rest', async () => {
+    it('draws nothing under the search: the courses are the search\'s own first step, as Stays\' cities are', async () => {
         golfApi.fetchGolfCatalogue.mockResolvedValue({ courses: [course, ...more], countries: [] });
         await toGolf();
-
-        const wack = await screen.findByRole('button', { name: /Wack Wack/ });
-        expect(within(wack).getByText(`from ${formatCurrency(120000, 'KRW')}`)).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Course D' })).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Course E' })).toBeNull();
-        expect(screen.getByRole('link', { name: en.search.golf.allCourses })).toHaveAttribute('href', '/golf');
-    });
-
-    it('hands a picked course to the sentence, and lights the pill the sentence holds', async () => {
-        golfApi.fetchGolfCatalogue.mockResolvedValue({ courses: [course], countries: [] });
-        await toGolf();
-
-        fireEvent.click(await screen.findByRole('button', { name: /Wack Wack/ }));
-        expect(bar.props.coursePick).toEqual({ slug: 'wack-wack' });
-        act(() => { (bar.props.onCourseChange as (s: string | null) => void)('wack-wack'); });
-        expect(screen.getByRole('button', { name: /Wack Wack/ })).toHaveAttribute('aria-pressed', 'true');
-    });
-
-    it('draws no pills when there are no courses', async () => {
-        await toGolf();
-        await waitFor(() => expect(bar.props.golfCourses).toEqual([]));
+        await waitFor(() => expect(bar.props.golfCourses).toHaveLength(5));
+        expect(screen.queryByRole('button', { name: /Wack Wack/ })).toBeNull();
         expect(screen.queryByRole('link', { name: en.search.golf.allCourses })).toBeNull();
     });
 });

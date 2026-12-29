@@ -5,11 +5,15 @@
  */
 
 import React from 'react';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import ko from '@/locales/ko.json';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const authApi = vi.hoisted(() => ({ login: vi.fn(), register: vi.fn(), logout: vi.fn() }));
+const emailCodeApi = vi.hoisted(() => ({ startSignup: vi.fn() }));
+vi.mock('../lib/email-code', () => ({ emailCodeApi }));
 const http = vi.hoisted(() => ({ post: vi.fn() }));
 const push = vi.hoisted(() => vi.fn());
 vi.mock('../api/auth.api', () => ({ authApi }));
@@ -18,7 +22,7 @@ vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
-import { useLogin, useRegister, useLogout } from './use-auth';
+import { useLogin, useFinishSignup, useStartSignup, useLogout } from './use-auth';
 import { useAuthStore as useLegacyStore } from '@/shared/auth/store';
 import { useAuthStore as useSessionStore } from '@/shared/stores/auth.store';
 
@@ -29,7 +33,9 @@ const apiUser = {
 };
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+    <NextIntlClientProvider locale="ko" messages={ko}>
+        <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+    </NextIntlClientProvider>
 );
 
 describe('auth hooks keep the header store in step', () => {
@@ -78,13 +84,13 @@ describe('auth hooks keep the header store in step', () => {
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Localized invalid credentials'));
     });
 
-    it('signing up reaches it', async () => {
-        authApi.register.mockResolvedValue({ user: apiUser });
-        const { result } = renderHook(() => useRegister(), { wrapper });
+    it('signing up reaches it, once the emailed code made the account', async () => {
+        const { result } = renderHook(() => useFinishSignup(), { wrapper });
 
-        result.current.mutate({ email: 'billy@example.com', password: 'secret123' });
+        act(() => result.current(apiUser as never));
 
-        await waitFor(() => expect(useSessionStore.getState().user).toMatchObject({ id: 'u1' }));
+        expect(useSessionStore.getState().user).toMatchObject({ id: 'u1' });
+        expect(push).toHaveBeenCalledWith('/');
     });
 
     it('signing out clears it', async () => {
@@ -167,5 +173,22 @@ describe('signing in returns to where it was asked from', () => {
         ['an address that does not parse', '//['],
     ])('ignores %s and goes home', async (_label, target) => {
         expect(await signInFrom(`?redirect=${encodeURIComponent(target)}`)).toBe('/');
+    });
+});
+
+describe('what signing up says, in the reader\'s language', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    it('confirms a new account in Korean on the Korean site', async () => {
+        const { result } = renderHook(() => useFinishSignup(), { wrapper });
+        act(() => result.current(apiUser as never));
+        expect(toast.success).toHaveBeenCalledWith('계정이 만들어졌습니다.');
+    });
+
+    it('answers an address that already has an account in Korean, not with the API\'s English', async () => {
+        emailCodeApi.startSignup.mockRejectedValue(Object.assign(new Error('Email already in use'), { code: 'EMAIL_TAKEN' }));
+        const { result } = renderHook(() => useStartSignup(), { wrapper });
+        result.current.mutate({ email: 'billy@example.com', password: 'Secret123', first_name: 'Billy' });
+        await waitFor(() => expect(toast.error).toHaveBeenCalledWith('이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요.'));
     });
 });

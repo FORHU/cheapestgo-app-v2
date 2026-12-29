@@ -1,23 +1,10 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { getTranslations } from 'next-intl/server';
-import { ShoproFirstVisit } from '@/features/shopro/components/shopro-first-visit';
+import { redirect } from 'next/navigation';
 
 /**
- * Where api-v2 sends a SHOPRO member the first time they arrive at AirangGo, to say which
- * AirangGo account is theirs. Rendered per request for the same nonce-CSP reason as /login.
+ * Where api-v2 used to send a SHOPRO member on their first visit, to choose an AirangGo account.
+ * Since 2026-12-28 an account is made for them and they arrive signed in, so nothing waits here;
+ * an old link or a back button lands on the home page instead of a dead end.
  */
-export const dynamic = 'force-dynamic';
-
-export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations('auth.shopro');
-    return { title: t('firstVisitTitle'), robots: { index: false, follow: false } };
-}
-
-export default function ShoproFirstVisitPage() {
-    return (
-        <Suspense>
-            <ShoproFirstVisit />
-        </Suspense>
-    );
+export default function ShoproFirstVisitPage(): never {
+    redirect('/');
 }

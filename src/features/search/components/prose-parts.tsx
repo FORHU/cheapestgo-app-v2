@@ -10,9 +10,9 @@ import { useKeyboardInset } from '@/shared/hooks/useKeyboardInset';
  * The pieces every fill-in-the-blank search sentence on the landing page is made of: the token
  * that opens, the panel it opens, the calendar, and the GO pill under the sentence.
  *
- * Split out of `immersive-search-bar.tsx` when golf got a sentence of its own
- * (`features/golf/components/golf-sentence.tsx`): the two sentences have to look and behave as one
- * bar, and two copies of a token are two copies that drift. The keyframes and hover rules these
+ * Split out of `immersive-search-bar.tsx` when golf got a sentence of its own. Golf now asks one
+ * question at a time (`step-search.tsx`), and Lounges is the sentence left; the calendar here is
+ * shared by both. The keyframes and hover rules these
  * use (`immSb*`, `.imm-token`, `.imm-stamp`, `.imm-note`) are still declared once, by the bar
  * that renders every sentence.
  */

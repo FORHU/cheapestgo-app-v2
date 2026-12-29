@@ -8,9 +8,11 @@ import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { useLogin } from '../hooks/use-auth';
 import { SocialLoginButtons } from './social-login-buttons';
+import { useCarriedReturn } from '../lib/use-carried-return';
 
 export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
     const tAll = useTranslations();
+    const carried = useCarriedReturn();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -24,10 +26,10 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
 
     const validate = () => {
         const e: typeof errors = {};
-        if (!email) e.email = 'Email is required';
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email';
-        if (!password) e.password = 'Password is required';
-        else if (password.length < 8) e.password = 'Password must be at least 8 characters';
+        if (!email) e.email = tAll('auth.emailRequired');
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = tAll('auth.emailInvalid');
+        if (!password) e.password = tAll('auth.passwordRequired');
+        else if (password.length < 8) e.password = tAll('auth.atLeast8');
         setErrors(e);
         return Object.keys(e).length === 0;
     };
@@ -45,7 +47,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
             <Input
                 id="email"
                 type="email"
-                label="Email"
+                label={tAll('auth.signIn.emailLabel')}
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setErrors((prev) => ({ ...prev, email: undefined })); }}
                 placeholder={tAll('auth.signIn.emailPlaceholder')}
@@ -57,7 +59,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
             <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
-                label="Password"
+                label={tAll('auth.password')}
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setErrors((prev) => ({ ...prev, password: undefined })); }}
                 placeholder={tAll('auth.passwordPlaceholder')}
@@ -102,7 +104,7 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
 
             <p className="text-center text-sm text-slate-500 dark:text-slate-400">
                 {tAll('auth.noAccount')}{' '}
-                <Link href="/register"
+                <Link href={`/register${carried}`}
                       className="font-medium text-alabaster-accent hover:underline dark:text-obsidian-accent">
                     {tAll('auth.createOne')}
                 </Link>

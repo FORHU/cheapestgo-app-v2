@@ -56,6 +56,24 @@ describe('the profile circle', () => {
     });
 });
 
+describe('an account with no name and no email (made by SHOPRO sign-in)', () => {
+    it('shows a person icon in the circle, never a question mark', async () => {
+        auth.user = { id: 'u2', email: null, firstName: '', lastName: '' };
+        render(<SignInDropdown />);
+        const circle = (await screen.findByRole('button', { name: 'account' })).firstElementChild as HTMLElement;
+        expect(circle.textContent).not.toContain('?');
+        expect(circle.querySelector('[data-testid="avatar-person"]')).not.toBeNull();
+    });
+
+    it('names the account as a SHOPRO member in the panel, with no empty email line', async () => {
+        auth.user = { id: 'u2', email: null, firstName: '', lastName: '' };
+        render(<SignInDropdown />);
+        const panel = await openPanel();
+        expect(panel.textContent).toContain('account.profile.noEmailName');
+        expect(panel.querySelectorAll('[data-testid="avatar-person"]').length).toBe(1);
+    });
+});
+
 describe('the panel', () => {
     it('is the language and currency menus\' glass when it follows the theme', async () => {
         render(<SignInDropdown />);

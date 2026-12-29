@@ -10,13 +10,22 @@
 // ─── Stay dates, as the summary card prints them ──────────────────────────────
 
 /**
- * `September 4 - 6 2026 (2 nights)` when the stay is within one month,
- * `August 30 - September 2 2026 (3 nights)` when it crosses one.
+ * The stay's dates and length in the site's language, as the summary card prints them:
+ * `January 8 – 10, 2027 (2 nights)` in English, `2027년 1월 8일~10일 (2박)` in Korean.
  *
- * Both dates are read as plain calendar days (`T00:00:00`, no zone) so the
- * label never slips a day against the picker the guest used.
+ * The range comes from `Intl.DateTimeFormat.formatRange`, so each language decides how much
+ * to repeat when the stay crosses a month or a year; the nights come from the caller's
+ * translation (`checkout.nightsCount`), with English as the fallback for a caller that has none.
+ *
+ * Both dates are read as plain calendar days (`T00:00:00`, no zone) so the label never slips
+ * a day against the picker the guest used.
  */
-export function formatStayDates(checkIn: string, checkOut: string): string {
+export function formatStayDates(
+    checkIn: string,
+    checkOut: string,
+    locale = 'en',
+    nightsLabel: (nights: number) => string = (n) => `${n} night${n === 1 ? '' : 's'}`,
+): string {
     if (!checkIn || !checkOut) return '';
 
     const ci = new Date(`${checkIn}T00:00:00`);
@@ -24,13 +33,15 @@ export function formatStayDates(checkIn: string, checkOut: string): string {
     if (Number.isNaN(ci.getTime()) || Number.isNaN(co.getTime())) return '';
 
     const nights = Math.max(1, Math.round((co.getTime() - ci.getTime()) / 86_400_000));
-    const monthCi = ci.toLocaleDateString('en-US', { month: 'long' });
-    const monthCo = co.toLocaleDateString('en-US', { month: 'long' });
+    let format: Intl.DateTimeFormat;
+    try {
+        format = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch {
+        format = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    const range = typeof format.formatRange === 'function' && co > ci
+        ? format.formatRange(ci, co)
+        : `${format.format(ci)} – ${format.format(co)}`;
 
-    const left = `${monthCi} ${ci.getDate()}`;
-    const right = monthCi === monthCo
-        ? `${co.getDate()} ${co.getFullYear()}`
-        : `${monthCo} ${co.getDate()} ${co.getFullYear()}`;
-
-    return `${left} - ${right} (${nights} night${nights === 1 ? '' : 's'})`;
+    return `${range} (${nightsLabel(nights)})`;
 }

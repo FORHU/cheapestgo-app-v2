@@ -42,6 +42,23 @@ describe('GolfBookingsView extras', () => {
     });
 });
 
+describe('GolfBookingsView contact', () => {
+    it('gives the number to call and the other players, so the team can pass them to the course', async () => {
+        api.listBookings.mockResolvedValue(page([booking({ contactPhone: '+63 917 123 4567', playerNames: ['Sam Golfer'] })]));
+        render(<GolfBookingsView />);
+        const phone = await screen.findByRole('link', { name: '+63 917 123 4567' });
+        expect(phone).toHaveAttribute('href', 'tel:+639171234567');
+        expect(screen.getByText('With Sam Golfer')).toBeInTheDocument();
+    });
+
+    it('shows a booking from before the phone was asked for as it was', async () => {
+        render(<GolfBookingsView />);
+        expect(await screen.findByText('Pat Golfer')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /^\+/ })).not.toBeInTheDocument();
+        expect(screen.queryByText(/^With /)).not.toBeInTheDocument();
+    });
+});
+
 describe('GolfBookingsView', () => {
     it('opens on what is waiting, with the charge and what the course asks', async () => {
         render(<GolfBookingsView />);

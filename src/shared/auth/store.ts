@@ -6,7 +6,8 @@ import type { Role } from '@/shared/auth/roles';
 
 interface User {
     id:         string;
-    email:      string;
+    /** Null for an account made by SHOPRO sign-in, which has no email address. */
+    email:      string | null;
     /**
      * `support_agent` is a real role the database and api-v2 both carry, and it was missing
      * here — which is how an Agent came to be typed as impossible in the front end while

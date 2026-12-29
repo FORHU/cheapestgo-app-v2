@@ -94,4 +94,14 @@ describe('ShoproSignInButton', () => {
         await waitFor(() => expect(screen.getByTestId('shopro-sign-in').getAttribute('href'))
             .toBe(`${API}/auth/shopro/start`));
     });
+
+    it('is replaced by a note when the person came to sign in to the account they are linking SHOPRO to', async () => {
+        window.history.replaceState({}, '', '/login?returnTo=%2Faccount%3FconnectShopro%3D1');
+        renderFor('AirangGo');
+        expect(await screen.findByTestId('shopro-linking-note')).toHaveTextContent('sign in to your existing AirangGo account');
+        expect(screen.queryByTestId('shopro-sign-in')).toBeNull();
+        // Google still carries the way back to the linking step.
+        await waitFor(() => expect(new URL(screen.getByRole('link').getAttribute('href')!).searchParams.get('returnTo'))
+            .toBe('/account?connectShopro=1'));
+    });
 });

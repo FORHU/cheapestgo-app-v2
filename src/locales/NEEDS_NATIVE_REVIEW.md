@@ -448,6 +448,11 @@ language (a label, then the token), not English word order.
 | `search.golf.noMatch` | No course matches “{query}”. | “{query}”와 일치하는 골프장이 없습니다. | 「{query}」に一致するゴルフ場はありません。 | 没有与“{query}”匹配的球场。 |
 | `search.golf.allCourses` | All courses → | 전체 골프장 → | すべてのゴルフ場 → | 全部球场 → |
 | `search.golf.courses` | Courses | 골프장 | ゴルフ場 | 球场 |
+| `search.golf.whenPlay` | When do you want to play? | 언제 라운드하시겠어요? | いつプレーしますか？ | 您想哪天打球？ |
+| `search.golf.anyDayNote` | Leave it open and the course shows its first day with a tee time. | 비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다. | 空欄のままにすると、ティータイムのある最短の日を表示します。 | 留空则显示最早有开球时间的日期。 |
+| `search.golf.howMany` | How many players? | 몇 분이 라운드하시나요? | 何名でプレーしますか？ | 几位球员？ |
+| `search.golf.fewer` | Fewer players | 인원 줄이기 | 人数を減らす | 减少人数 |
+| `search.golf.more` | More players | 인원 늘리기 | 人数を増やす | 增加人数 |
 | `golf.count` | {count, plural, one {# course} other {# courses}} | 골프장 {count}곳 | ゴルフ場 {count}件 | {count} 个球场 |
 | `golf.countIn` | {count, plural, one {# course} other {# courses}} in {country} | {country}의 골프장 {count}곳 | {country}のゴルフ場 {count}件 | {country}的 {count} 个球场 |
 | `golf.back` | Back | 뒤로 | 戻る | 返回 |
@@ -578,9 +583,8 @@ v1; these did not. Written by Claude (2026-11-04).
 
 Shown on a partner's golf course, whose tee times are Deemples': the golfer books and pays on
 deemples.com (spec 2026-12-23-golf-deemples-partner). `{partner}` is the partner's name
-(Deemples), `{amount}` a price with its currency, `{currency}` a currency code (MYR), `{items}` a
-list such as "Caddy MYR 90.00 (shared by 2)", `{groups}` one such as "Resident THB 3,700.00 ·
-Visitor THB 4,100.00". Written by Claude (2026-12-23).
+(Deemples), `{price}` a price with its currency (MYR 230.00), `{count}` a number of players.
+Written by Claude (2026-12-23; `onePrice` 2026-12-29).
 
 | Key | English | 한국어 | 日本語 | 中文 |
 |-----|---------|--------|--------|------|
@@ -589,6 +593,7 @@ Visitor THB 4,100.00". Written by Claude (2026-12-23).
 | `golf.byPartner` | Tee times and booking by {partner}. | 티타임과 예약은 {partner}에서 제공합니다. | ティータイムと予約は{partner}が提供しています。 | 开球时间和预订由 {partner} 提供。 |
 | `golf.teeTimes.partner.minPlayers` | {count} players minimum | 최소 {count}명 | {count}名から | 至少 {count} 人 |
 | `golf.teeTimes.partner.priceNote` | Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more. | {partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있습니다. | {partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があります。 | 按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些。 |
+| `golf.teeTimes.partner.onePrice` | {price} per player as {partner} charges it, required extras included. Same price at every time. | {partner}에서 받는 1인당 {price}이며 필수 추가 요금이 포함되어 있습니다. 모든 시간대 같은 가격입니다. | {partner}が請求する1名あたり{price}です（必須の追加料金込み）。どの時間も同じ料金です。 | 按 {partner} 的收费计算，每人{price}，已含必选附加费用。所有时段同价。 |
 | `golf.teeTimes.partner.book` | Book on {partner} | {partner}에서 예약 | {partner}で予約 | 在 {partner} 预订 |
 | `golf.teeTimes.partner.newTab` | (opens in a new tab) | (새 탭에서 열림) | （新しいタブで開きます） | （在新标签页中打开） |
 | `golf.teeTimes.partner.bookNote` | You'll pick your tee time and pay on {partner}. | 티타임 선택과 결제는 {partner}에서 진행됩니다. | ティータイムの選択とお支払いは{partner}で行います。 | 您将在 {partner} 选择开球时间并付款。 |
@@ -1126,6 +1131,49 @@ formatted amount, "$35"; `<big>` only sets the type. `count` and `from` are show
 | `flights.lounges.inCard.beforeSecurity` | Before security | 보안 검색 전 | 保安検査前 | 安检前 |
 | `flights.lounges.inCard.notInFare` | Not part of your fare. Booked and paid on {partner}. Prices are confirmed there. | 항공권 요금에 포함되지 않습니다. 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다. | 航空券の料金には含まれません。ご予約とお支払いは{partner}で行います。料金はそちらで確定します。 | 不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。 |
 
+## Airport lounges — a service of their own (LoungePair)
+
+The Lounges tab on the home page, its sentence and its face, and the `/lounges` page's search bar
+and states, by Claude (2026-12-23). The sentence is read with the joining words around the choices,
+"Lounges [before flying out of] [Manila (MNL)] for [1 person].", so check each language's line read
+together: in Korean "라운지 [출국 전], 공항 [Manila (MNL)], 인원 [1명]." The joining words
+(`atAirport`, `forPeople`) are shown in quotes because their spaces count; English needs only a
+space before the airport. A leading comma rides with the choice before it, so it never starts a
+line. "Pass" is one person's entry to a lounge; `people` counts passes at the adult price.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `landing.search.searchMode.lounges` | Lounges | 라운지 | ラウンジ | 贵宾室 |
+| `landing.journey.stages.lounges.titleLead` | Or | 또는 | または、 | 或者 |
+| `landing.journey.stages.lounges.titleRest` | wait in comfort. | 편안하게 기다리세요. | ゆったり待つ。 | 舒适候机。 |
+| `landing.journey.stages.lounges.caption` | Lounge, spa and sleep-pod passes at the airport, priced per person and booked on LoungePair. | 공항 라운지, 스파, 수면 캡슐 이용권을 1인 기준 요금으로 보여드립니다. 예약은 LoungePair에서 진행됩니다. | 空港のラウンジ、スパ、仮眠カプセルの利用券を1名あたりの料金で。ご予約はLoungePairで。 | 机场贵宾室、水疗和睡眠舱通行券，按每人计价，在 LoungePair 预订。 |
+| `search.lounges.lead` | Lounges | 라운지 | ラウンジ | 贵宾室 |
+| `search.lounges.wayOut` | before flying out of | 출국 전 | 出発前 | 出发前 |
+| `search.lounges.wayIn` | after landing at | 도착 후 | 到着後 | 抵达后 |
+| `search.lounges.atAirport` | " " | ", 공항 " | "、空港 " | "，机场 " |
+| `search.lounges.forPeople` | " for " | ", 인원 " | "、人数 " | "，人数 " |
+| `search.lounges.people` | {count, plural, one {# person} other {# people}} | {count}명 | {count}人 | {count} 人 |
+| `search.lounges.wayQuestion` | Flying out or just landed? | 출국 전인가요, 도착 후인가요? | 出発前ですか、到着後ですか？ | 出发前还是抵达后？ |
+| `search.lounges.flyingOut` | Flying out | 출국 전 | 出発前 | 出发前 |
+| `search.lounges.justLanded` | Just landed | 도착 후 | 到着後 | 抵达后 |
+| `search.lounges.flyingOutNote` | Lounges you can use before your flight | 항공편 출발 전에 이용할 수 있는 라운지 | フライト出発前に利用できるラウンジ | 航班起飞前可使用的贵宾室 |
+| `search.lounges.justLandedNote` | Lounges you can use after you land | 도착 후에 이용할 수 있는 라운지 | 到着後に利用できるラウンジ | 抵达后可使用的贵宾室 |
+| `search.lounges.airport` | Airport | 공항 | 空港 | 机场 |
+| `search.lounges.howMany` | How many people? | 몇 명인가요? | 何名様ですか？ | 几位？ |
+| `search.lounges.peopleLabel` | People | 인원 | 人数 | 人数 |
+| `search.lounges.peopleNote` | Each at the adult price | 1인당 성인 요금 기준 | 1名あたり大人料金 | 均按成人价格计算 |
+| `search.lounges.fewer` | Fewer people | 인원 줄이기 | 人数を減らす | 减少人数 |
+| `search.lounges.more` | More people | 인원 늘리기 | 人数を増やす | 增加人数 |
+| `search.lounges.searching` | Finding lounges… | 라운지를 찾는 중… | ラウンジを検索中… | 正在查找贵宾室… |
+| `flights.lounges.page.searchBar` | Lounge search | 라운지 검색 | ラウンジ検索 | 贵宾室搜索 |
+| `flights.lounges.page.pickBody` | Pick an airport to see its lounges. | 공항을 선택하면 라운지를 보여드립니다. | 空港を選ぶとラウンジが表示されます。 | 选择机场即可查看其贵宾室。 |
+| `flights.lounges.page.pickAirport` | Pick an airport | 공항 선택 | 空港を選ぶ | 选择机场 |
+| `flights.lounges.page.changeAirport` | Change airport | 공항 변경 | 空港を変更 | 更换机场 |
+| `flights.lounges.page.noneBodySearch` | We couldn't find lounge passes at this airport. Try again, or pick another airport. | 이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 다른 공항을 선택하세요. | この空港のラウンジ利用券が見つかりませんでした。もう一度お試しいただくか、別の空港をお選びください。 | 未能找到该机场的贵宾室通行券。请重试，或选择其他机场。 |
+| `flights.lounges.page.terminalTipLanded` | Check which terminal you land at before you buy a pass. | 이용권을 구매하기 전에 도착 터미널을 확인하세요. | 利用券を購入する前に、到着ターミナルをご確認ください。 | 购买通行券前，请先确认您抵达的航站楼。 |
+| `flights.lounges.serves.international` | International flights only | 국제선 전용 | 国際線専用 | 仅限国际航班 |
+| `flights.lounges.serves.domestic` | Domestic flights only | 국내선 전용 | 国内線専用 | 仅限国内航班 |
+
 ## Partner sign-in — the consent screen
 
 The screen shown the first time someone signs in to a partner site with their account, and
@@ -1192,3 +1240,158 @@ AI 여행 플래너. Check that 에어텔 fits a hotel booking with a flight add
 The "Delete account" part of the account page. Korean uses 회원 탈퇴, the usual term on Korean
 sites for closing an account. Check that the copy says plainly that booking and payment records
 are kept as the law requires and that bookings still go ahead, and that each error reads naturally.
+
+## Flight results — a round trip, one flight at a time — 2026-12-28
+
+The results page asks for the outbound, then the return; the landing search asks for both dates.
+`from` stands on its own line above a price. Written by Claude.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `flights.roundTrip.step` | Step {step} of 2 | 2단계 중 {step}단계 | ステップ {step}/2 | 第 {step} 步，共 2 步 |
+| `flights.roundTrip.chooseOutbound` | Choose your outbound flight | 가는 편을 선택하세요 | 往路の便を選択してください | 选择去程航班 |
+| `flights.roundTrip.chooseReturn` | Choose your return flight | 오는 편을 선택하세요 | 復路の便を選択してください | 选择回程航班 |
+| `flights.roundTrip.from` | From | 최저 | 最安 | 最低 |
+| `flights.roundTrip.priceNote` | Round trip, taxes & fees included | 왕복, 세금 및 수수료 포함 | 往復、税・手数料込み | 往返，含税费 |
+| `flights.roundTrip.change` | Change | 변경 | 変更 | 更改 |
+| `search.steps.pickBothDates` | Pick your departure and return dates. | 가는 날과 오는 날을 선택하세요. | 出発日と復路の日付を選択してください。 | 请选择出发和返程日期。 |
+| `search.steps.pickReturnDate` | pick your return date | 오는 날을 선택하세요 | 復路の日付を選択してください | 请选择返程日期 |
+
+## Golf search, one question at a time — 2026-12-28
+
+The landing page's golf search asks which course, then which day, then how many players, as Stays
+and Flights do. Written by Claude.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `search.steps.course` | Course | 골프장 | ゴルフ場 | 球场 |
+| `search.steps.askCourse` | Where do you want to play? | 어디서 라운드하시겠어요? | どこでプレーしますか？ | 您想在哪里打球？ |
+| `search.steps.nextPlayers` | Next: players | 다음: 인원 | 次へ：人数 | 下一步：人数 |
+| `search.steps.searchTeeTimes` | Find tee times | 티타임 찾기 | ティータイムを探す | 查找开球时间 |
+
+## Golf tee times: days without times, and asking for one — 2026-12-28
+
+The course page greys out days with no tee times, offers the next day that has some, and lets a
+golfer ask the team for a tee time when none fits. Written by Claude.
+
+| Key | English | 한국어 | 日本語 | 中文 |
+|-----|---------|--------|--------|------|
+| `golf.teeTimes.noneListed` | No tee times are listed at this course right now. | 지금은 이 골프장에 예약 가능한 티타임이 없습니다. | 現在、このゴルフ場で予約できるティータイムはありません。 | 该球场目前没有可预订的开球时间。 |
+| `golf.teeTimes.noTimesThatDay` | no tee times | 티타임 없음 | ティータイムなし | 无开球时间 |
+| `golf.teeTimes.nextOpen` | Next tee times: {date} | 다음 티타임: {date} | 次のティータイム：{date} | 下一个开球时间：{date} |
+| `golf.teeTimes.requestLead` | Want another day or time? Our team can ask the course for you. | 다른 날짜나 시간을 원하세요? 저희 팀이 골프장에 대신 문의해 드립니다. | 別の日や時間をご希望ですか？担当チームがゴルフ場に問い合わせます。 | 想要其他日期或时间？我们的团队可以替您联系球场。 |
+| `golf.teeTimes.request` | Request a tee time | 티타임 요청하기 | ティータイムをリクエスト | 申请开球时间 |
+| `golf.teeTimes.requestDraft` | Hi! I'd like to play {course} on {date} for {count} players. Can you find me a tee time? | (see ko.json) | (see ja.json) | (see zh.json) |
+| `golf.teeTimes.anyDay` | any day that suits | 가능한 날 | 都合のよい日 | 任意合适的日期 |
+
+## Golf course page: at a glance, photos, good to know, FAQ, and the rest of the trip — 2026-12-28
+
+New sections on the course page and a hotel and flight offer beside the tee times and on the golf
+booking page. Every key under `golf.glance`, `golf.goodToKnow`, `golf.faq` and `golf.trip`, plus
+`golf.photosTitle`, `golf.photoAlt` and `golf.openMap`, in all four files. Written by Claude; the
+FAQ and "good to know" are worded with care for money and cancellation, so review those first.
+
+## Golf trip cards, course search by place, tee-time box (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.trip.lead`, `golf.trip.hotelCta`, `golf.trip.flightCta`,
+`search.golf.whereWePlay`, `search.golf.courseCount`, `search.golf.closeMatches`,
+`golf.teeTimes.period.morning|afternoon|twilight`, `golf.teeTimes.timesCount`, `golf.teeTimes.lowest`,
+`golf.teeTimes.freeCancelBy`.
+
+## Tee-time box v2 (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.teeTimes.onePrice`, `golf.teeTimes.yourRound`, `golf.teeTimes.freeCancelHours`.
+
+## Photo credits (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `photoCredit.google`, `photoCredit.wikimedia`, `photoCredit.wikimediaNoLicense`.
+
+## Golf hotel card near the course (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.trip.hotelNearby`.
+
+## Golf booking phone and other players (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.booking.phone`, `golf.booking.dialCode`, `golf.booking.phoneHint`,
+`golf.booking.phoneRequired`, `golf.booking.phoneInvalid`, `golf.booking.otherPlayers`, `golf.booking.otherPlayersHint`,
+`golf.booking.playerN`, `golf.booking.otherPlayersLabel`, `golf.booking.phoneLabel`.
+
+## Golf booking page: times, progress, receipt, calendar (2026-12-28)
+
+Written by Claude in ko/ja/zh; please check: `golf.booking.courseTime`, `golf.booking.yourTime`, `golf.booking.supportAsk`, `golf.booking.allBookings`,
+and every key under `golf.booking.timeline`, `golf.booking.where` and `golf.booking.documents` (including `documents.help`).
+
+## SHOPRO members with no email, and "Connect SHOPRO" — 2026-12-28
+
+SHOPRO's Travel button now makes an AirangGo account for a first-time member with no email and no
+form, so the first-visit page and its strings are gone. Added: the account page's SHOPRO section
+(connecting SHOPRO to an account the person already had), the line shown where an email would be,
+and the golf checkout's email field for such an account. Korean was written first and matters
+most; check that 연결 reads naturally for attaching SHOPRO to an account. Written by Claude.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.shopro.connectButton` | Connect SHOPRO | SHOPRO 연결 |
+| `auth.shopro.mergeTitle` | Already have an AirangGo account? | 이미 AirangGo 계정이 있으신가요? |
+| `auth.shopro.mergeButton` | Sign in to my other account | 다른 계정으로 로그인 |
+| `auth.shopro.mergedNotice` | SHOPRO is now connected to this account, and the trips you booked through SHOPRO have moved here. | 이 계정에 SHOPRO가 연결되었고, SHOPRO를 통해 예약한 여행이 이 계정으로 옮겨졌습니다. |
+| `account.profile.noEmail` | No email address. You sign in with SHOPRO, and each booking asks where to send its confirmation. | 등록된 이메일이 없습니다. SHOPRO로 로그인하며, 예약할 때마다 확인서를 받을 이메일을 입력합니다. |
+| `golf.booking.contactEmail` | Email for the confirmation | 예약 확인 이메일 |
+
+The rest (`auth.shopro.connectBody`, `connectedBody`, `connectedNotice`, `mergeBody`,
+`errorConnectSignedOut`, `account.profile.noEmailName`, `golf.booking.contactEmailHint`,
+`contactEmailRequired`, `oauth.signedInAsNoEmail`) are in each locale file.
+
+## Account page tabs and texts, and the guided "Connect SHOPRO" step — 2026-12-28
+
+The account page's tabs, password reset and preferences buttons were English on every site. They
+are now in each locale file under `account.tabs`, `account.profile` and `account.preferences`.
+Currency names in Preferences come from the browser's own list for the reader's language. A
+member signing in to their other account now comes back to a highlighted "last step" with the
+Connect SHOPRO button (`auth.shopro.connectStepTitle`, `connectStepBody`, and a reworded
+`mergeBody`). Korean first; written by Claude.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `account.tabs.preferences` | Preferences | 환경설정 |
+| `account.tabs.saved` | Saved | 저장한 항목 |
+| `account.profile.readOnly` | (read-only) | (수정 불가) |
+| `auth.shopro.connectStepTitle` | Last step: connect SHOPRO to this account | 마지막 단계: 이 계정에 SHOPRO 연결 |
+
+`auth.shopro.linkingNote` replaces "Continue with SHOPRO" on the sign-in and sign-up pages when a
+member comes there to link SHOPRO to the account they already had. The sign-in form's "or", email
+and password labels now use the existing `auth.signIn.orDivider`, `auth.signIn.emailLabel` and
+`auth.password`.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.shopro.linkingNote` | To connect SHOPRO, sign in to your existing AirangGo account with your email or Google. You'll come straight back to finish. | SHOPRO를 연결하려면 기존 AirangGo 계정에 이메일 또는 Google로 로그인하세요. 로그인 후 바로 돌아와 연결을 마칠 수 있습니다. |
+
+### Sign-in, sign-up and password messages that were still English
+
+The pop-up messages after signing in, signing up, signing out and asking for a reset link, the
+"and" in the sign-up terms line, the forgot-password and reset-password confirmations, and the
+dates on saved trips and price alerts. api-v2 words its refusals in English, so the three it
+sends with a code (`EMAIL_TAKEN`, `ACCOUNT_BANNED`, `RATE_LIMITED`) are answered from here.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.toast.accountCreated` | Your account is ready. | 계정이 만들어졌습니다. |
+| `auth.toast.emailTaken` | An account with this email already exists. Sign in instead. | 이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요. |
+| `auth.and` | and | 및 |
+| `auth.resetSentTo` | We sent a password reset link to {email}. … | {email}(으)로 비밀번호 재설정 링크를 보냈습니다. … |
+| `account.savedTrips.subtitle` | Hotels and flights you've saved. | 저장한 호텔과 항공편입니다. |
+
+## Sign-up email code, and confirming an address — 2026-12-28
+
+Sign-up now emails a 6-digit code and makes the account once it is entered (`auth.code.*`). The
+account page offers the same code to accounts made before this (`auth.code.confirm*`), and
+Connect SHOPRO waits for it (`auth.shopro.connectNeedsConfirm`). `auth.signIn.googleUnverified`
+explains a Google sign-in refused because Google has not verified the address.
+
+| Key | English | 한국어 |
+|-----|---------|--------|
+| `auth.code.sentTo` | We sent a 6-digit code to {email}. Enter it to finish creating your account. | {email}(으)로 6자리 코드를 보냈습니다. 코드를 입력하면 가입이 완료됩니다. |
+| `auth.code.confirmBody` | We'll send a 6-digit code to {email}. Confirming keeps your account safe and lets you connect SHOPRO. | {email}(으)로 6자리 코드를 보내드립니다. 이메일을 확인하면 계정을 안전하게 지키고 SHOPRO를 연결할 수 있습니다. |
+| `auth.code.errorInvalid` | That code isn't right. {count} tries left. | 코드가 올바르지 않습니다. {count}번 더 시도할 수 있습니다. |
+| `auth.shopro.connectNeedsConfirm` | Confirm your email address above first, then you can connect SHOPRO. | 먼저 위에서 이메일 주소를 확인하면 SHOPRO를 연결할 수 있습니다. |

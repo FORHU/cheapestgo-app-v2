@@ -42,7 +42,8 @@
       "terms": "By signing in you agree to our {terms} and {privacy}.",
       "termsLink": "Terms",
       "privacyLink": "Privacy",
-      "invalidCredentials": "Those details did not match an account"
+      "invalidCredentials": "Those details did not match an account",
+      "googleUnverified": "Google hasn't verified this Google account's email, so it can't open this account. Sign in with your email and password instead."
     },
     "forgotPasswordQ": "Forgot password?",
     "createOne": "Create one",
@@ -106,26 +107,6 @@
     "shopro": {
       "continue": "Continue with SHOPRO",
       "pitch": "Sign in once with SHOPRO and use AirangGo without another password.",
-      "firstVisitTitle": "Welcome from SHOPRO",
-      "firstVisitSubtitle": "Tell us which {brand} account is yours. You only do this once.",
-      "haveAccountTitle": "I already have a {brand} account",
-      "haveAccountBody": "Sign in to it once, and we'll connect it to SHOPRO. Your trips stay where they are.",
-      "signInToLink": "Sign in to {brand}",
-      "linkSignedIn": "You're signed in as {email}. Connect this account to SHOPRO?",
-      "linkButton": "Connect to SHOPRO",
-      "or": "or",
-      "newTitle": "I'm new to {brand}",
-      "newBody": "SHOPRO doesn't share your email with us. Enter one so we can send your booking confirmations.",
-      "emailLabel": "Email",
-      "sendCode": "Send code",
-      "codeSent": "We sent a 6-digit code to {email}.",
-      "codeLabel": "Verification code",
-      "verify": "Verify and continue",
-      "useAnotherEmail": "Use a different email",
-      "nothingTitle": "Nothing is waiting",
-      "nothingSubtitle": "This page opens after signing in with SHOPRO. The sign-in may have expired.",
-      "startAgain": "Sign in with SHOPRO again",
-      "goHome": "Go to the homepage",
       "reference": "Reference: {ref}",
       "errorDenied": "SHOPRO sign-in was cancelled, so you weren't signed in.",
       "errorState": "That SHOPRO sign-in didn't start in this browser. Please try again.",
@@ -135,15 +116,65 @@
       "errorBanned": "This account can't sign in.",
       "errorStaff": "Staff accounts can't sign in with SHOPRO.",
       "errorGeneral": "Something went wrong. Please try again.",
-      "errorEmailInvalid": "Enter a valid email address.",
-      "errorCodeInvalid": "That code isn't right.",
-      "errorCodeExpired": "That code has expired. Ask for a new one.",
-      "errorTooManyAttempts": "Too many wrong codes. Ask for a new one.",
-      "errorTooManyCodes": "Too many codes were sent. Start again from SHOPRO.",
-      "errorExpired": "This sign-in has expired. Start again from SHOPRO.",
       "errorAlreadyLinked": "This account is already connected to a different SHOPRO account.",
       "errorLinkedElsewhere": "This SHOPRO account is already connected to another AirangGo account.",
-      "errorMailFailed": "We couldn't send the code. Please try again shortly."
+      "mergeTitle": "Already have an AirangGo account?",
+      "mergeBody": "Sign in to that account, and you'll come straight back here to connect SHOPRO to it. Trips you booked here move to that account.",
+      "mergeButton": "Sign in to my other account",
+      "connectBody": "Connect SHOPRO to this account to open AirangGo from SHOPRO's Travel button without signing in again.",
+      "connectButton": "Connect SHOPRO",
+      "connectedBody": "This account is connected to SHOPRO.",
+      "connectedNotice": "SHOPRO is now connected to this account.",
+      "mergedNotice": "SHOPRO is now connected to this account, and the trips you booked through SHOPRO have moved here.",
+      "errorConnectSignedOut": "Sign in first, then connect SHOPRO from your account settings.",
+      "connectStepTitle": "Last step: connect SHOPRO to this account",
+      "connectStepBody": "Press Connect SHOPRO. You'll pass through SHOPRO and come back here, and the trips you booked through SHOPRO will move to this account.",
+      "linkingNote": "To connect SHOPRO, sign in to your existing AirangGo account with your email or Google. You'll come straight back to finish.",
+      "connectNeedsConfirm": "Confirm your email address above first, then you can connect SHOPRO."
+    },
+    "and": "and",
+    "resetSentTo": "We sent a password reset link to <email></email>. Click the link in the email to set a new password.",
+    "notReceived": "Didn't receive it? Check your spam folder or <retry>try again</retry>.",
+    "resetPasswordFailed": "Your password could not be reset. Please try again.",
+    "passwordResetDone": "Your password has been reset and you've been signed out everywhere. Taking you to sign in with the new one…",
+    "toast": {
+      "welcomeBack": "Welcome back!",
+      "signInFailed": "Sign in failed. Please try again.",
+      "accountCreated": "Your account is ready.",
+      "registerFailed": "Your account could not be created. Please try again.",
+      "signedOut": "Signed out.",
+      "signOutFailed": "You could not be signed out. Please try again.",
+      "resetSent": "Reset link sent. Check your inbox.",
+      "resetFailed": "The reset link could not be sent. Please try again.",
+      "emailTaken": "An account with this email already exists. Sign in instead.",
+      "accountBanned": "This account can't sign in.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again."
+    },
+    "code": {
+      "title": "Check your email",
+      "sentTo": "We sent a 6-digit code to <email></email>. Enter it to finish creating your account.",
+      "label": "Code",
+      "confirm": "Confirm",
+      "finishSignup": "Create account",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds}s",
+      "resent": "A new code is on its way.",
+      "changeEmail": "Use a different email",
+      "spam": "Can't find it? Check your spam folder.",
+      "confirmTitle": "Confirm your email address",
+      "confirmBody": "We'll send a 6-digit code to <email></email>. Confirming keeps your account safe and lets you connect SHOPRO.",
+      "sendCode": "Send code",
+      "confirmed": "Your email address is confirmed.",
+      "errorFormat": "Enter the 6 digits from the email.",
+      "errorInvalid": "That code isn’t right. {count, plural, one {# try left} other {# tries left}}.",
+      "errorExpired": "That code has expired. Send a new code.",
+      "errorLocked": "Too many wrong codes. Send a new code.",
+      "errorSignupExpired": "This sign-up has expired. Use a different email or fill in the form again.",
+      "errorTooSoon": "Please wait a minute before asking for another code.",
+      "errorTooMany": "Too many codes were sent to this address. Please try again in an hour.",
+      "errorUnavailable": "We can't send email right now. Please try again later.",
+      "errorTaken": "An account with this email already exists. Sign in instead.",
+      "errorGeneral": "Something went wrong. Please try again."
     }
   },
   "checkout": {
@@ -875,7 +906,13 @@
         "continueOn": "Continue on {partner}",
         "noMatch": "Nothing matches these filters",
         "noneTitle": "No lounges to show right now",
-        "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights."
+        "noneBody": "We could not find lounge passes at this airport. Try again, or go back to your flights.",
+        "searchBar": "Lounge search",
+        "pickBody": "Pick an airport to see its lounges.",
+        "pickAirport": "Pick an airport",
+        "changeAirport": "Change airport",
+        "noneBodySearch": "We couldn't find lounge passes at this airport. Try again, or pick another airport.",
+        "terminalTipLanded": "Check which terminal you land at before you buy a pass."
       },
       "inCard": {
         "count": "{count, plural, one {# lounge} other {# lounges}} in {terminal}",
@@ -884,7 +921,19 @@
         "afterSecurity": "After security",
         "beforeSecurity": "Before security",
         "notInFare": "Not part of your fare. Booked and paid on {partner}. Prices are confirmed there."
+      },
+      "serves": {
+        "international": "International flights only",
+        "domestic": "Domestic flights only"
       }
+    },
+    "roundTrip": {
+      "step": "Step {step} of 2",
+      "chooseOutbound": "Choose your outbound flight",
+      "chooseReturn": "Choose your return flight",
+      "from": "From",
+      "priceNote": "Round trip, taxes & fees included",
+      "change": "Change"
     }
   },
   "footer": {
@@ -1168,7 +1217,8 @@
         "stays": "Stays",
         "flights": "Flights",
         "aiSearch": "AI Search",
-        "golf": "Golf"
+        "golf": "Golf",
+        "lounges": "Lounges"
       },
       "go": "GO",
       "searchingStays": "Searching hotels…",
@@ -1204,6 +1254,11 @@
           "titleLead": "Or",
           "titleRest": "tee off.",
           "caption": "Real tee times at courses we work with, priced per player."
+        },
+        "lounges": {
+          "titleLead": "Or",
+          "titleRest": "wait in comfort.",
+          "caption": "Lounge, spa and sleep-pod passes at the airport, priced per person and booked on LoungePair."
         }
       },
       "strip": {
@@ -2379,7 +2434,15 @@
       "none": "No courses are open for booking yet.",
       "noMatch": "No course matches “{query}”.",
       "allCourses": "All courses →",
-      "courses": "Courses"
+      "courses": "Courses",
+      "whenPlay": "When do you want to play?",
+      "anyDayNote": "Leave it open and the course shows its first day with a tee time.",
+      "howMany": "How many players?",
+      "fewer": "Fewer players",
+      "more": "More players",
+      "whereWePlay": "Where you can play",
+      "courseCount": "{count, plural, one {# course} other {# courses}}",
+      "closeMatches": "Close matches for “{query}”"
     },
     "steps": {
       "navLabel": "Search steps",
@@ -2416,7 +2479,33 @@
       "fewerChildren": "Fewer children",
       "moreChildren": "More children",
       "oneWayNote": "Just the flight there",
-      "roundTripNote": "There and back, with a return date"
+      "roundTripNote": "There and back, with a return date",
+      "pickBothDates": "Pick your departure and return dates.",
+      "pickReturnDate": "pick your return date",
+      "course": "Course",
+      "askCourse": "Where do you want to play?",
+      "nextPlayers": "Next: players",
+      "searchTeeTimes": "Find tee times"
+    },
+    "lounges": {
+      "lead": "Lounges",
+      "wayOut": "before flying out of",
+      "wayIn": "after landing at",
+      "atAirport": " ",
+      "forPeople": " for ",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "wayQuestion": "Flying out or just landed?",
+      "flyingOut": "Flying out",
+      "justLanded": "Just landed",
+      "flyingOutNote": "Lounges you can use before your flight",
+      "justLandedNote": "Lounges you can use after you land",
+      "airport": "Airport",
+      "howMany": "How many people?",
+      "peopleLabel": "People",
+      "peopleNote": "Each at the adult price",
+      "fewer": "Fewer people",
+      "more": "More people",
+      "searching": "Finding lounges…"
     }
   },
   "seo": {
@@ -3003,7 +3092,11 @@
       "language": "Language",
       "notifications": "Notifications",
       "emailNotifications": "Email notifications",
-      "emailNotificationsHint": "Booking confirmations, price alerts, and trip reminders"
+      "emailNotificationsHint": "Booking confirmations, price alerts, and trip reminders",
+      "save": "Save preferences",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveFailed": "Your preferences could not be saved. Please try again."
     },
     "priceAlerts": {
       "title": "Price Alerts",
@@ -3011,19 +3104,30 @@
       "emptyTitle": "No price alerts",
       "emptyBody": "Set up alerts from the search results page to track prices.",
       "alertAt": "Alert at",
-      "delete": "Delete alert"
+      "delete": "Delete alert",
+      "created": "Created {date}"
     },
     "profile": {
       "title": "Profile",
       "subtitle": "Your personal account information.",
       "admin": "Admin",
       "displayName": "Display name",
-      "password": "Password"
+      "password": "Password",
+      "noEmailName": "SHOPRO member",
+      "noEmail": "No email address. You sign in with SHOPRO, and each booking asks where to send its confirmation.",
+      "readOnly": "(read-only)",
+      "passwordHint": "We'll send a password reset link to your email.",
+      "changePassword": "Change password",
+      "sending": "Sending…",
+      "resetSent": "Reset link sent to {email}",
+      "resetFailed": "The reset link could not be sent. Please try again."
     },
     "savedTrips": {
       "title": "Saved Trips",
       "hint": "Tap the heart icon on any hotel or flight to save it here.",
-      "remove": "Remove from saved"
+      "remove": "Remove from saved",
+      "subtitle": "Hotels and flights you've saved.",
+      "savedOn": "Saved {date}"
     },
     "deleteAccount": {
       "title": "Delete account",
@@ -3043,6 +3147,12 @@
         "staff": "Staff accounts are removed by an administrator.",
         "generic": "Your account could not be deleted. Please try again."
       }
+    },
+    "tabs": {
+      "profile": "Profile",
+      "preferences": "Preferences",
+      "saved": "Saved",
+      "alerts": "Alerts"
     }
   },
   "map": {
@@ -3288,14 +3398,33 @@
       "chargedAfter": "Your card is only charged once the course confirms.",
       "total": "Total",
       "justGone": "That time has just gone. Please pick another.",
+      "noneListed": "No tee times are listed at this course right now.",
+      "noTimesThatDay": "no tee times",
+      "nextOpen": "Next tee times: {date}",
+      "requestLead": "Want another day or time? Our team can ask the course for you.",
+      "request": "Request a tee time",
+      "requestDraft": "Hi! I'd like to play {course} on {date} for {count, plural, one {# player} other {# players}}. Can you find me a tee time?",
+      "anyDay": "any day that suits",
       "book": "Book",
       "partner": {
         "minPlayers": "{count, plural, one {# player minimum} other {# players minimum}}",
         "priceNote": "Price per player as {partner} charges it, required extras included. An odd-sized party may pay a little more.",
+        "onePrice": "{price} per player as {partner} charges it, required extras included. Same price at every time.",
         "book": "Book on {partner}",
         "newTab": "(opens in a new tab)",
         "bookNote": "You'll pick your tee time and pay on {partner}."
-      }
+      },
+      "period": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "twilight": "Twilight"
+      },
+      "timesCount": "{count, plural, one {# time} other {# times}}",
+      "lowest": "Lowest",
+      "freeCancelBy": "Free cancellation until {date}, {time}",
+      "onePrice": "{price} per player, all in, for {count, plural, one {# player} other {# players}}. Same price at every time.",
+      "yourRound": "Your round",
+      "freeCancelHours": "Free cancellation up to {count, plural, one {# hour} other {# hours}} before your tee time."
     },
     "count": "{count, plural, one {# course} other {# courses}}",
     "countIn": "{count, plural, one {# course} other {# courses}} in {country}",
@@ -3396,7 +3525,95 @@
       "keepBooking": "Keep my booking",
       "cancelling": "Cancelling…",
       "cancelFailed": "We couldn’t cancel this just now, and nothing has changed. Please try again.",
-      "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement."
+      "refunded": "We’ve refunded {amount}. It can take 5–10 business days to appear on your statement.",
+      "phone": "Mobile number",
+      "dialCode": "Country code",
+      "phoneHint": "For the course and our team to reach you about this tee time.",
+      "phoneRequired": "Please enter a mobile number.",
+      "phoneInvalid": "Please enter a phone number of 6 to 15 digits.",
+      "otherPlayers": "Other players",
+      "otherPlayersHint": "Optional. Some courses ask for every name on their sheet.",
+      "playerN": "Player {n}",
+      "otherPlayersLabel": "Other players",
+      "phoneLabel": "Phone",
+      "courseTime": "{city} time",
+      "yourTime": "{at} your time",
+      "supportAsk": "Hi! I have a question about my golf booking {reference}.",
+      "timeline": {
+        "title": "Where your booking is",
+        "authorised": "Card authorised",
+        "courseConfirms": "Course confirms",
+        "charged": "Card charged",
+        "teeOff": "Tee off",
+        "state": {
+          "done": "done",
+          "current": "now",
+          "upcoming": "to come"
+        }
+      },
+      "where": {
+        "title": "Where to go",
+        "openMap": "Open in Google Maps"
+      },
+      "documents": {
+        "title": "Receipt and help",
+        "receipt": "Download receipt",
+        "receiptRefunded": "Download receipt (refunded)",
+        "receiptLoading": "Preparing receipt…",
+        "receiptError": "We couldn’t download your receipt. Please try again.",
+        "receiptLater": "Your receipt will be here once the course confirms and your card is charged.",
+        "calendar": "Add to calendar",
+        "help": "Ask us a question"
+      },
+      "allBookings": "All your bookings",
+      "contactEmail": "Email for the confirmation",
+      "contactEmailHint": "We'll send the booking confirmation here.",
+      "contactEmailRequired": "Enter an email address for the booking confirmation."
+    },
+    "photosTitle": "Photos",
+    "photoAlt": "{name}, photo {n}",
+    "openMap": "Open in Google Maps",
+    "glance": {
+      "perPlayer": "A guide per player; tee times show the exact price.",
+      "freeCancelDays": "Free cancellation up to {count, plural, one {# day} other {# days}} before",
+      "freeCancelHours": "Free cancellation up to {count, plural, one {# hour} other {# hours}} before",
+      "freeCancelLine": "Cancel online before then for a full refund.",
+      "window": "Tee times up to {count} days ahead",
+      "windowLine": "Pick a day, then a time for your group.",
+      "charged": "Charged only once the course confirms",
+      "chargedLine": "Within 48 hours at most. If it can't take you, the hold is released."
+    },
+    "goodToKnow": {
+      "title": "Good to know",
+      "arrive": "Arrive about 30 minutes before your tee time to check in and warm up.",
+      "dress": "Most courses ask for a collared shirt and golf shoes, and no denim. Check with the course if you're unsure.",
+      "extras": "Caddies, carts and club hire can be added when you book, where the course offers them.",
+      "reference": "Bring your booking reference. The course has the lead player's name on its sheet."
+    },
+    "faq": {
+      "title": "Questions before you book",
+      "chargedQ": "When is my card charged?",
+      "chargedA": "Your card is authorised when you book, and charged only once the course confirms your tee time, within 48 hours at most. If the course can't take you, the hold is released and you're not charged.",
+      "cancelQ": "Can I cancel?",
+      "cancelA": "Yes, free of charge up to {hours, plural, one {# hour} other {# hours}} before your tee time, from your booking's page. After that, talk to us in the support chat.",
+      "cancelNoneA": "Talk to us in the support chat and we'll ask the course for you.",
+      "groupQ": "Can more than four of us play?",
+      "groupA": "A tee time takes up to four players. For a bigger group, book two tee times one after the other, or ask our team in the support chat.",
+      "changeQ": "Can I change the day or time?",
+      "changeA": "Cancel while it's still free and book the new time, or ask our team in the support chat to change it for you."
+    },
+    "trip": {
+      "title": "Make it a golf trip",
+      "hotel": "Stay near {city}",
+      "hotelDates": "{dates}, the night before and after your round",
+      "hotelLine": "Hotels close to the course",
+      "flight": "Fly to {airport}",
+      "flightDates": "From {origin}, {dates}",
+      "flightLine": "From {origin}",
+      "lead": "Everything for the round, in one place.",
+      "hotelCta": "See hotels",
+      "flightCta": "See flights",
+      "hotelNearby": "Stay in {city}, near the course"
     }
   },
   "oauth": {
@@ -3417,7 +3634,8 @@
     "failed": "That could not be completed. Please try again.",
     "invalidTitle": "Nothing to approve",
     "invalidSubtitle": "This page opens during sign-in from a partner site. There is no request waiting right now.",
-    "goHome": "Go to the homepage"
+    "goHome": "Go to the homepage",
+    "signedInAsNoEmail": "your SHOPRO account"
   },
   "seoGuide": {
     "faqTitle": "Frequently asked questions",
@@ -3538,5 +3756,10 @@
     "maldives": "Maldives",
     "sydney": "Sydney",
     "melbourne": "Melbourne"
+  },
+  "photoCredit": {
+    "google": "Photo: {name} · Google Maps",
+    "wikimedia": "Photo: {name}, {license} · Wikimedia Commons",
+    "wikimediaNoLicense": "Photo: {name} · Wikimedia Commons"
   }
 }

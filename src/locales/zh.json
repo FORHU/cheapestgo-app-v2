@@ -42,7 +42,8 @@
       "terms": "登录即表示您同意我们的{terms}和{privacy}。",
       "termsLink": "服务条款",
       "privacyLink": "隐私政策",
-      "invalidCredentials": "找不到与这些信息匹配的账户"
+      "invalidCredentials": "找不到与这些信息匹配的账户",
+      "googleUnverified": "该 Google 账户的邮箱未经 Google 验证,无法打开此账户。请使用邮箱和密码登录。"
     },
     "forgotPasswordQ": "忘记密码？",
     "createOne": "创建账户",
@@ -106,26 +107,6 @@
     "shopro": {
       "continue": "使用 SHOPRO 继续",
       "pitch": "使用 SHOPRO 登录一次，无需另设密码即可使用 AirangGo。",
-      "firstVisitTitle": "欢迎从 SHOPRO 来到这里",
-      "firstVisitSubtitle": "请告诉我们哪个 {brand} 账户是您的。只需操作一次。",
-      "haveAccountTitle": "我已有 {brand} 账户",
-      "haveAccountBody": "登录一次，我们会将其与 SHOPRO 关联。您的行程保持不变。",
-      "signInToLink": "登录 {brand}",
-      "linkSignedIn": "您已以 {email} 登录。要将此账户与 SHOPRO 关联吗？",
-      "linkButton": "关联 SHOPRO",
-      "or": "或",
-      "newTitle": "我是 {brand} 新用户",
-      "newBody": "SHOPRO 不会与我们共享您的电子邮件。请输入用于接收预订确认的电子邮件。",
-      "emailLabel": "电子邮件",
-      "sendCode": "发送验证码",
-      "codeSent": "我们已向 {email} 发送了 6 位验证码。",
-      "codeLabel": "验证码",
-      "verify": "验证并继续",
-      "useAnotherEmail": "使用其他电子邮件",
-      "nothingTitle": "没有待处理的登录",
-      "nothingSubtitle": "此页面在使用 SHOPRO 登录后打开。登录可能已过期。",
-      "startAgain": "重新使用 SHOPRO 登录",
-      "goHome": "返回首页",
       "reference": "参考编号：{ref}",
       "errorDenied": "SHOPRO 登录已取消，您尚未登录。",
       "errorState": "该 SHOPRO 登录不是在此浏览器中发起的。请重试。",
@@ -135,15 +116,65 @@
       "errorBanned": "此账户无法登录。",
       "errorStaff": "员工账户不能使用 SHOPRO 登录。",
       "errorGeneral": "出现问题。请重试。",
-      "errorEmailInvalid": "请输入有效的电子邮件地址。",
-      "errorCodeInvalid": "验证码不正确。",
-      "errorCodeExpired": "验证码已过期。请重新获取。",
-      "errorTooManyAttempts": "错误次数过多。请重新获取验证码。",
-      "errorTooManyCodes": "发送验证码次数过多。请从 SHOPRO 重新开始。",
-      "errorExpired": "登录已过期。请从 SHOPRO 重新开始。",
       "errorAlreadyLinked": "此账户已关联其他 SHOPRO 账户。",
       "errorLinkedElsewhere": "此 SHOPRO 账户已关联其他 AirangGo 账户。",
-      "errorMailFailed": "无法发送验证码。请稍后重试。"
+      "mergeTitle": "已经有AirangGo账户？",
+      "mergeBody": "登录该账户后，您会直接回到此页面连接SHOPRO。在此预订的行程会转移到该账户。",
+      "mergeButton": "登录我的其他账户",
+      "connectBody": "将SHOPRO连接到此账户后，可从SHOPRO的旅行按钮直接打开AirangGo，无需再次登录。",
+      "connectButton": "连接SHOPRO",
+      "connectedBody": "此账户已连接SHOPRO。",
+      "connectedNotice": "SHOPRO已连接到此账户。",
+      "mergedNotice": "SHOPRO已连接到此账户，您通过SHOPRO预订的行程已转移到这里。",
+      "errorConnectSignedOut": "请先登录，然后在账户设置中连接SHOPRO。",
+      "connectStepTitle": "最后一步：将SHOPRO连接到此账户",
+      "connectStepBody": "请点击“连接SHOPRO”。您将经过SHOPRO后回到此页面，通过SHOPRO预订的行程会转移到此账户。",
+      "linkingNote": "要连接SHOPRO，请使用邮箱或Google登录您现有的AirangGo账户。登录后会直接返回完成连接。",
+      "connectNeedsConfirm": "请先在上方确认邮箱地址,然后即可关联 SHOPRO。"
+    },
+    "and": "和",
+    "resetSentTo": "我们已向 <email></email> 发送密码重置链接。请点击邮件中的链接设置新密码。",
+    "notReceived": "没有收到?请检查垃圾邮件文件夹,或<retry>重试</retry>。",
+    "resetPasswordFailed": "无法重置密码,请重试。",
+    "passwordResetDone": "密码已重置,所有设备均已退出登录。正在前往使用新密码登录…",
+    "toast": {
+      "welcomeBack": "欢迎回来!",
+      "signInFailed": "登录失败,请重试。",
+      "accountCreated": "账户已创建。",
+      "registerFailed": "无法创建账户,请重试。",
+      "signedOut": "已退出登录。",
+      "signOutFailed": "无法退出登录,请重试。",
+      "resetSent": "重置链接已发送,请查收邮件。",
+      "resetFailed": "无法发送重置链接,请重试。",
+      "emailTaken": "该邮箱已注册账户,请直接登录。",
+      "accountBanned": "此账户无法登录。",
+      "rateLimited": "尝试次数过多,请稍后再试。"
+    },
+    "code": {
+      "title": "请查收邮件",
+      "sentTo": "我们已向 <email></email> 发送 6 位验证码。输入验证码即可完成注册。",
+      "label": "验证码",
+      "confirm": "确认",
+      "finishSignup": "创建账户",
+      "resend": "发送新验证码",
+      "resendIn": "{seconds} 秒后可发送新验证码",
+      "resent": "新验证码已发送。",
+      "changeEmail": "使用其他邮箱",
+      "spam": "没有收到?请检查垃圾邮件文件夹。",
+      "confirmTitle": "请确认您的邮箱地址",
+      "confirmBody": "我们将向 <email></email> 发送 6 位验证码。确认邮箱可保护您的账户,并可关联 SHOPRO。",
+      "sendCode": "发送验证码",
+      "confirmed": "您的邮箱地址已确认。",
+      "errorFormat": "请输入邮件中的 6 位数字。",
+      "errorInvalid": "验证码不正确。还可以尝试 {count} 次。",
+      "errorExpired": "验证码已过期,请发送新验证码。",
+      "errorLocked": "输入错误次数过多,请发送新验证码。",
+      "errorSignupExpired": "此注册已过期。请使用其他邮箱或重新填写表单。",
+      "errorTooSoon": "请稍等片刻再请求新验证码。",
+      "errorTooMany": "发送到该地址的验证码过多,请一小时后再试。",
+      "errorUnavailable": "目前无法发送邮件,请稍后再试。",
+      "errorTaken": "该邮箱已注册账户,请直接登录。",
+      "errorGeneral": "出现问题,请重试。"
     }
   },
   "checkout": {
@@ -875,7 +906,13 @@
         "continueOn": "继续前往 {partner}",
         "noMatch": "没有符合筛选条件的结果",
         "noneTitle": "暂时没有可显示的贵宾室",
-        "noneBody": "未能找到该机场的贵宾室通行券。请重试，或返回航班。"
+        "noneBody": "未能找到该机场的贵宾室通行券。请重试，或返回航班。",
+        "searchBar": "贵宾室搜索",
+        "pickBody": "选择机场即可查看其贵宾室。",
+        "pickAirport": "选择机场",
+        "changeAirport": "更换机场",
+        "noneBodySearch": "未能找到该机场的贵宾室通行券。请重试，或选择其他机场。",
+        "terminalTipLanded": "购买通行券前，请先确认您抵达的航站楼。"
       },
       "inCard": {
         "count": "{terminal}有 {count} 间贵宾室",
@@ -884,7 +921,19 @@
         "afterSecurity": "安检后",
         "beforeSecurity": "安检前",
         "notInFare": "不含在机票价格中。在 {partner} 完成预订和付款，价格以该网站确认为准。"
+      },
+      "serves": {
+        "international": "仅限国际航班",
+        "domestic": "仅限国内航班"
       }
+    },
+    "roundTrip": {
+      "step": "第 {step} 步，共 2 步",
+      "chooseOutbound": "选择去程航班",
+      "chooseReturn": "选择回程航班",
+      "from": "最低",
+      "priceNote": "往返，含税费",
+      "change": "更改"
     }
   },
   "footer": {
@@ -1168,7 +1217,8 @@
         "stays": "住宿",
         "flights": "航班",
         "aiSearch": "AI 搜索",
-        "golf": "高尔夫"
+        "golf": "高尔夫",
+        "lounges": "贵宾室"
       },
       "go": "出发",
       "searchingStays": "正在搜索酒店…",
@@ -1204,6 +1254,11 @@
           "titleLead": "或者",
           "titleRest": "去开球。",
           "caption": "合作球场的真实开球时间，按每位球员计价。"
+        },
+        "lounges": {
+          "titleLead": "或者",
+          "titleRest": "舒适候机。",
+          "caption": "机场贵宾室、水疗和睡眠舱通行券，按每人计价，在 LoungePair 预订。"
         }
       },
       "strip": {
@@ -2379,7 +2434,15 @@
       "none": "暂无可预订的球场。",
       "noMatch": "没有与“{query}”匹配的球场。",
       "allCourses": "全部球场 →",
-      "courses": "球场"
+      "courses": "球场",
+      "whenPlay": "您想哪天打球？",
+      "anyDayNote": "留空则显示最早有开球时间的日期。",
+      "howMany": "几位球员？",
+      "fewer": "减少人数",
+      "more": "增加人数",
+      "whereWePlay": "可打球的地方",
+      "courseCount": "{count}个球场",
+      "closeMatches": "与“{query}”相近的结果"
     },
     "steps": {
       "navLabel": "搜索步骤",
@@ -2416,7 +2479,33 @@
       "fewerChildren": "减少儿童",
       "moreChildren": "增加儿童",
       "oneWayNote": "仅去程航班",
-      "roundTripNote": "往返，含返程日期"
+      "roundTripNote": "往返，含返程日期",
+      "pickBothDates": "请选择出发和返程日期。",
+      "pickReturnDate": "请选择返程日期",
+      "course": "球场",
+      "askCourse": "您想在哪里打球？",
+      "nextPlayers": "下一步：人数",
+      "searchTeeTimes": "查找开球时间"
+    },
+    "lounges": {
+      "lead": "贵宾室",
+      "wayOut": "出发前",
+      "wayIn": "抵达后",
+      "atAirport": "，机场 ",
+      "forPeople": "，人数 ",
+      "people": "{count} 人",
+      "wayQuestion": "出发前还是抵达后？",
+      "flyingOut": "出发前",
+      "justLanded": "抵达后",
+      "flyingOutNote": "航班起飞前可使用的贵宾室",
+      "justLandedNote": "抵达后可使用的贵宾室",
+      "airport": "机场",
+      "howMany": "几位？",
+      "peopleLabel": "人数",
+      "peopleNote": "均按成人价格计算",
+      "fewer": "减少人数",
+      "more": "增加人数",
+      "searching": "正在查找贵宾室…"
     }
   },
   "seo": {
@@ -3003,7 +3092,11 @@
       "language": "语言",
       "notifications": "通知",
       "emailNotifications": "邮件通知",
-      "emailNotificationsHint": "预订确认、价格提醒和行程提醒"
+      "emailNotificationsHint": "预订确认、价格提醒和行程提醒",
+      "save": "保存偏好设置",
+      "saving": "保存中…",
+      "saved": "已保存",
+      "saveFailed": "无法保存偏好设置，请重试。"
     },
     "priceAlerts": {
       "title": "价格提醒",
@@ -3011,19 +3104,30 @@
       "emptyTitle": "暂无价格提醒",
       "emptyBody": "在搜索结果页面设置提醒以追踪价格。",
       "alertAt": "提醒价格",
-      "delete": "删除提醒"
+      "delete": "删除提醒",
+      "created": "创建于 {date}"
     },
     "profile": {
       "title": "个人资料",
       "subtitle": "您的个人账户信息。",
       "admin": "管理员",
       "displayName": "显示名称",
-      "password": "密码"
+      "password": "密码",
+      "noEmailName": "SHOPRO会员",
+      "noEmail": "未登记邮箱。您通过SHOPRO登录，每次预订时会询问确认邮件的发送地址。",
+      "readOnly": "（不可修改）",
+      "passwordHint": "我们会将密码重置链接发送到您的邮箱。",
+      "changePassword": "修改密码",
+      "sending": "发送中…",
+      "resetSent": "已将重置链接发送至 {email}",
+      "resetFailed": "无法发送重置链接，请重试。"
     },
     "savedTrips": {
       "title": "收藏的行程",
       "hint": "点击任意酒店或航班上的爱心图标即可收藏到这里。",
-      "remove": "从收藏中移除"
+      "remove": "从收藏中移除",
+      "subtitle": "您保存的酒店和航班。",
+      "savedOn": "保存于 {date}"
     },
     "deleteAccount": {
       "title": "删除账户",
@@ -3043,6 +3147,12 @@
         "staff": "员工账户由管理员删除。",
         "generic": "无法删除账户，请重试。"
       }
+    },
+    "tabs": {
+      "profile": "个人资料",
+      "preferences": "偏好设置",
+      "saved": "已保存",
+      "alerts": "提醒"
     }
   },
   "map": {
@@ -3288,14 +3398,33 @@
       "chargedAfter": "球场确认后才会从您的银行卡扣款。",
       "total": "合计",
       "justGone": "该时间刚刚被订走，请选择其他时间。",
+      "noneListed": "该球场目前没有可预订的开球时间。",
+      "noTimesThatDay": "无开球时间",
+      "nextOpen": "下一个开球时间：{date}",
+      "requestLead": "想要其他日期或时间？我们的团队可以替您联系球场。",
+      "request": "申请开球时间",
+      "requestDraft": "您好！我想在{date}于{course}打球，共{count}人。能帮我找一个开球时间吗？",
+      "anyDay": "任意合适的日期",
       "book": "预订",
       "partner": {
         "minPlayers": "至少 {count} 人",
         "priceNote": "按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些。",
+        "onePrice": "按 {partner} 的收费计算，每人{price}，已含必选附加费用。所有时段同价。",
         "book": "在 {partner} 预订",
         "newTab": "（在新标签页中打开）",
         "bookNote": "您将在 {partner} 选择开球时间并付款。"
-      }
+      },
+      "period": {
+        "morning": "上午",
+        "afternoon": "下午",
+        "twilight": "黄昏"
+      },
+      "timesCount": "{count}个时段",
+      "lowest": "最低价",
+      "freeCancelBy": "{date} {time}前可免费取消",
+      "onePrice": "{count}人时每人{price}（全包价），所有时段同价。",
+      "yourRound": "您的预订",
+      "freeCancelHours": "开球前{count}小时可免费取消。"
     },
     "count": "{count} 个球场",
     "countIn": "{country}的 {count} 个球场",
@@ -3396,7 +3525,95 @@
       "keepBooking": "保留预订",
       "cancelling": "正在取消…",
       "cancelFailed": "暂时无法取消，预订没有任何变化。请重试。",
-      "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。"
+      "refunded": "我们已退款 {amount}。可能需要 5–10 个工作日才会显示在您的账单上。",
+      "phone": "手机号码",
+      "dialCode": "国家/地区代码",
+      "phoneHint": "用于球场和我们的团队就此开球时间联系您。",
+      "phoneRequired": "请输入手机号码。",
+      "phoneInvalid": "请输入6至15位的电话号码。",
+      "otherPlayers": "其他球员",
+      "otherPlayersHint": "选填。部分球场需要每位球员的姓名。",
+      "playerN": "球员 {n}",
+      "otherPlayersLabel": "其他球员",
+      "phoneLabel": "电话",
+      "courseTime": "{city}时间",
+      "yourTime": "您的时间 {at}",
+      "supportAsk": "您好！我想咨询高尔夫预订 {reference}。",
+      "timeline": {
+        "title": "预订进度",
+        "authorised": "银行卡已授权",
+        "courseConfirms": "球场确认",
+        "charged": "银行卡扣款",
+        "teeOff": "开球",
+        "state": {
+          "done": "已完成",
+          "current": "当前",
+          "upcoming": "待进行"
+        }
+      },
+      "where": {
+        "title": "前往球场",
+        "openMap": "在 Google 地图中打开"
+      },
+      "documents": {
+        "title": "收据与帮助",
+        "receipt": "下载收据",
+        "receiptRefunded": "下载收据（已退款）",
+        "receiptLoading": "正在准备收据…",
+        "receiptError": "无法下载收据，请重试。",
+        "receiptLater": "球场确认并扣款后，可在此下载收据。",
+        "calendar": "添加到日历",
+        "help": "向我们咨询"
+      },
+      "allBookings": "我的全部预订",
+      "contactEmail": "接收确认的邮箱",
+      "contactEmailHint": "我们会将预订确认发送到此邮箱。",
+      "contactEmailRequired": "请输入接收预订确认的邮箱地址。"
+    },
+    "photosTitle": "照片",
+    "photoAlt": "{name}，照片 {n}",
+    "openMap": "在 Google 地图中打开",
+    "glance": {
+      "perPlayer": "每人参考价，准确价格以开球时间为准。",
+      "freeCancelDays": "提前 {count} 天可免费取消",
+      "freeCancelHours": "提前 {count} 小时可免费取消",
+      "freeCancelLine": "在此之前在线取消可全额退款。",
+      "window": "可预订最多 {count} 天后的开球时间",
+      "windowLine": "先选日期，再为您的团队选时间。",
+      "charged": "球场确认后才扣款",
+      "chargedLine": "最迟 48 小时内确认。如无法安排，预授权将被释放。"
+    },
+    "goodToKnow": {
+      "title": "注意事项",
+      "arrive": "请在开球前约 30 分钟到达，办理登记并热身。",
+      "dress": "大多数球场要求穿有领上衣和高尔夫球鞋，不可穿牛仔裤。如不确定，请向球场确认。",
+      "extras": "如球场提供，可在预订时加选球童、球车和球杆租赁。",
+      "reference": "请携带预订编号。球场名单上登记的是主要球员的姓名。"
+    },
+    "faq": {
+      "title": "预订前常见问题",
+      "chargedQ": "什么时候扣款？",
+      "chargedA": "预订时会预授权您的银行卡，球场确认开球时间后才会扣款，最迟 48 小时内确认。如球场无法安排，预授权将被释放，不会扣款。",
+      "cancelQ": "可以取消吗？",
+      "cancelA": "可以，开球前 {hours} 小时内都可在预订页面免费取消。之后请通过客服聊天联系我们。",
+      "cancelNoneA": "请通过客服聊天联系我们，我们会替您询问球场。",
+      "groupQ": "超过四人可以一起打吗？",
+      "groupA": "一个开球时间最多四人。人数更多时，可预订前后相连的两个开球时间，或通过客服聊天联系我们。",
+      "changeQ": "可以更改日期或时间吗？",
+      "changeA": "可在免费取消期内取消并重新预订，或通过客服聊天请我们帮您更改。"
+    },
+    "trip": {
+      "title": "安排一次高尔夫之旅",
+      "hotel": "住在{city}附近",
+      "hotelDates": "{dates}，打球前一晚和后一天",
+      "hotelLine": "球场附近的酒店",
+      "flight": "飞往{airport}",
+      "flightDates": "从{origin}出发，{dates}",
+      "flightLine": "从{origin}出发",
+      "lead": "打球所需，一站搞定。",
+      "hotelCta": "查看酒店",
+      "flightCta": "查看航班",
+      "hotelNearby": "入住球场附近的{city}"
     }
   },
   "oauth": {
@@ -3417,7 +3634,8 @@
     "failed": "无法完成，请重试。",
     "invalidTitle": "没有需要批准的请求",
     "invalidSubtitle": "此页面会在您从合作网站登录时打开。目前没有待处理的请求。",
-    "goHome": "返回首页"
+    "goHome": "返回首页",
+    "signedInAsNoEmail": "SHOPRO账户"
   },
   "seoGuide": {
     "faqTitle": "常见问题",
@@ -3538,5 +3756,10 @@
     "maldives": "马尔代夫",
     "sydney": "悉尼",
     "melbourne": "墨尔本"
+  },
+  "photoCredit": {
+    "google": "照片：{name} · Google 地图",
+    "wikimedia": "照片：{name}，{license} · Wikimedia Commons",
+    "wikimediaNoLicense": "照片：{name} · Wikimedia Commons"
   }
 }

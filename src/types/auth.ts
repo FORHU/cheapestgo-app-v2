@@ -1,6 +1,7 @@
 export interface User {
     id:         string;
-    email:      string;
+    /** Null for an account made by SHOPRO sign-in, which has no email address. */
+    email:      string | null;
     firstName:  string;
     lastName:   string;
     avatar?:    string;

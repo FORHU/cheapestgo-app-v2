@@ -69,18 +69,33 @@ describe('TeeTimePicker on a partner course', () => {
     it('greys the days the partner has no tee times on', async () => {
         renderWithIntl(<TeeTimePicker course={course} />);
         await slot(/^8:50/);
-        expect(screen.getByRole('button', { name: '25 December 2026' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: '25 December 2026, no tee times' })).toBeDisabled();
         expect(screen.getByRole('button', { name: '26 December 2026' })).toBeEnabled();
     });
 
-    it('shows the times with their prices, and lets none be picked', async () => {
+    it('shows the one price once when every time shares it, and lets none be picked', async () => {
         renderWithIntl(<TeeTimePicker course={course} />);
-        expect(within(await slot(/^8:50/)).getByText('MYR 230.00')).toBeInTheDocument();
+        expect(within(await slot(/^8:50/)).queryByText('MYR 230.00')).toBeNull();
+        expect(screen.getByText(/^MYR 230.00 per player as Deemples charges it/)).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^8:50/ })).toBeNull();
         expect(screen.queryByText(en.golf.teeTimes.pickHint)).toBeNull();
-        expect(screen.getByText(/^Price per player as Deemples charges it/)).toBeInTheDocument();
         expect(screen.queryByText(/Total for/)).toBeNull();
         expect(api.fetchTeeTimeQuote).not.toHaveBeenCalled();
+    });
+
+    it('puts the price on each time when prices differ', async () => {
+        answer([offer(), offer({ id: 'dm-102', localTime: '09:00', startsAt: '2026-12-24T01:00:00Z', allInPerPlayer: 250 })]);
+        renderWithIntl(<TeeTimePicker course={course} />);
+        expect(within(await slot(/^8:50/)).getByText('MYR 230.00')).toBeInTheDocument();
+        expect(within(await slot(/^9:00/)).getByText('MYR 250.00')).toBeInTheDocument();
+        expect(screen.getByText(/^Price per player as Deemples charges it/)).toBeInTheDocument();
+    });
+
+    it('says nothing of our own free cancellation or charging, which Deemples sets', async () => {
+        renderWithIntl(<TeeTimePicker course={course} />);
+        await slot(/^8:50/);
+        expect(screen.queryByText(/Free cancellation/)).toBeNull();
+        expect(screen.queryByText(en.golf.teeTimes.chargedAfter)).toBeNull();
     });
 
     it('marks a time the party is too small for, and says the minimum', async () => {
@@ -124,11 +139,14 @@ describe('TeeTimePicker on a partner course', () => {
         await waitFor(() => expect(nav.replace).toHaveBeenLastCalledWith('/golf/palm-ridge-golf-club?date=2026-12-24&players=3', { scroll: false }));
     });
 
-    it("offers the partner's site on a day without tee times", async () => {
+    it("offers the partner's site and its next day with tee times on a day without, and no request to our team", async () => {
         answer([]);
         renderWithIntl(<TeeTimePicker course={course} />);
         expect(await screen.findByText(en.golf.teeTimes.none)).toBeInTheDocument();
         expect(book()[0]).toHaveAttribute('href', BOOK_HREF);
+        expect(screen.getByRole('button', { name: /^Next tee times: Sat 26 Dec/ })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: en.golf.teeTimes.request })).toBeNull();
+        expect(screen.queryByText(en.golf.teeTimes.requestLead)).toBeNull();
     });
 
     it("still offers the partner's site, once, when its tee times do not load", async () => {

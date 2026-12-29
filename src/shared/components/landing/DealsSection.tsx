@@ -10,6 +10,7 @@ import { type Deal } from '@/shared/types';
 import { useDragScroll } from '@/shared/hooks/useDragScroll';
 import { useTranslations } from 'next-intl';
 import { env } from '@/shared/lib/env';
+import { PhotoCredit } from '@/shared/components/photos/photo-credit';
 
 // ── IATA lookups ──────────────────────────────────────────────────────────────
 const AIRPORT_CITIES: Record<string, string> = {
@@ -144,6 +145,8 @@ const DealCardImpl: React.FC<DealCardProps> = ({ deal, index, variant = 'carouse
                 priority={index === 0} loading={index === 0 ? undefined : 'lazy'} />
             : <div className="absolute inset-0 bg-linear-to-br from-blue-900 to-slate-900" />
           }
+          {/* Who took a photo api-v2 found, as its source's terms ask; nothing for the deal's own. */}
+          <PhotoCredit src={imageUrl} className="bottom-auto top-11 right-2.5" />
 
           {/* Gradient overlay */}
           <div className="absolute inset-0 bg-linear-to-b from-black/5 via-transparent to-black/75" />

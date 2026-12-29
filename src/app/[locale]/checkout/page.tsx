@@ -1,5 +1,6 @@
 'use client';
 
+import { useBrandProfile } from '@/shared/components/BrandProvider';
 import React, { useState, useCallback, useEffect, useId, useMemo, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
@@ -40,6 +41,7 @@ import { nightsBetween } from '@/shared/lib/stay';
 import { ACCENT_FILL, DANGER, checkoutPalette, type Palette } from '@/features/checkout/lib/palette';
 import { FIELD_RADIUS, stripeAppearance } from '@/features/checkout/lib/stripe-appearance';
 import { BRAND } from '@/shared/lib/palette';
+import { DIAL_CODES } from '@/features/checkout/lib/dial-codes';
 
 // ─── Stripe singleton ─────────────────────────────────────────────────────────
 
@@ -82,37 +84,6 @@ interface PassengerInfo {
 }
 
 
-/**
- * The dial codes the phone control offers. A short curated list rather than
- * every country on earth — the Philippines first because that is where most of
- * the traffic is, then the markets the rest of it comes from.
- */
-const DIAL_CODES: { code: string; dial: string; flag: string; name: string }[] = [
-    { code: 'PH', dial: '+63',  flag: '🇵🇭', name: 'Philippines' },
-    { code: 'US', dial: '+1',   flag: '🇺🇸', name: 'United States' },
-    { code: 'GB', dial: '+44',  flag: '🇬🇧', name: 'United Kingdom' },
-    { code: 'AU', dial: '+61',  flag: '🇦🇺', name: 'Australia' },
-    { code: 'CA', dial: '+1',   flag: '🇨🇦', name: 'Canada' },
-    { code: 'SG', dial: '+65',  flag: '🇸🇬', name: 'Singapore' },
-    { code: 'MY', dial: '+60',  flag: '🇲🇾', name: 'Malaysia' },
-    { code: 'ID', dial: '+62',  flag: '🇮🇩', name: 'Indonesia' },
-    { code: 'TH', dial: '+66',  flag: '🇹🇭', name: 'Thailand' },
-    { code: 'VN', dial: '+84',  flag: '🇻🇳', name: 'Vietnam' },
-    { code: 'JP', dial: '+81',  flag: '🇯🇵', name: 'Japan' },
-    { code: 'KR', dial: '+82',  flag: '🇰🇷', name: 'South Korea' },
-    { code: 'CN', dial: '+86',  flag: '🇨🇳', name: 'China' },
-    { code: 'HK', dial: '+852', flag: '🇭🇰', name: 'Hong Kong' },
-    { code: 'TW', dial: '+886', flag: '🇹🇼', name: 'Taiwan' },
-    { code: 'IN', dial: '+91',  flag: '🇮🇳', name: 'India' },
-    { code: 'AE', dial: '+971', flag: '🇦🇪', name: 'United Arab Emirates' },
-    { code: 'SA', dial: '+966', flag: '🇸🇦', name: 'Saudi Arabia' },
-    { code: 'DE', dial: '+49',  flag: '🇩🇪', name: 'Germany' },
-    { code: 'FR', dial: '+33',  flag: '🇫🇷', name: 'France' },
-    { code: 'ES', dial: '+34',  flag: '🇪🇸', name: 'Spain' },
-    { code: 'IT', dial: '+39',  flag: '🇮🇹', name: 'Italy' },
-    { code: 'NL', dial: '+31',  flag: '🇳🇱', name: 'Netherlands' },
-    { code: 'NZ', dial: '+64',  flag: '🇳🇿', name: 'New Zealand' },
-];
 
 /**
  * The example person in every name field on the booking forms — flight passengers, the lead
@@ -577,8 +548,10 @@ function CheckoutContent() {
      *  show, in place of the fare the link carried. */
     const [held, setHeld] = useState<{ amount: number; currency: string; fare: number; serviceFee: number } | null>(null);
 
+    // The phone boxes start on the brand's own country: Korea for AirangGo, the Philippines for CheapestGo.
+    const { defaultDialCode } = useBrandProfile();
     // Hotel guest form — passenger 1 is the booking holder
-    const [guest, setGuest]             = useState<GuestInfo>({ firstName: '', lastName: '', email: '', phone: '', phoneCode: '+63' });
+    const [guest, setGuest]             = useState<GuestInfo>({ firstName: '', lastName: '', email: '', phone: '', phoneCode: defaultDialCode });
 
     // Hotel co-guests — passenger 2..N, name only
     const [coGuests, setCoGuests]           = useState<HotelGuestForm['coGuests']>(() =>
@@ -608,12 +581,14 @@ function CheckoutContent() {
         ];
     });
     /** The lead traveller's dial code. Without it the API reads a national number as Korean. */
-    const [contactPhoneCode, setContactPhoneCode] = useState('+63');
+    const [contactPhoneCode, setContactPhoneCode] = useState(defaultDialCode);
     const [passengerErrors, setPassengerErrors] = useState<Record<string, string>>({});
 
     // Pre-fill from logged-in user
     useEffect(() => {
-        if (user?.email)      setGuest(g => ({ ...g, email:     g.email     || user.email }));
+        // An account made by SHOPRO sign-in has no email: the field stays empty and is asked for.
+        const email = user?.email;
+        if (email)            setGuest(g => ({ ...g, email:     g.email     || email }));
         if (user?.first_name) setGuest(g => ({ ...g, firstName: g.firstName || (user.first_name ?? '') }));
         if (user?.last_name)  setGuest(g => ({ ...g, lastName:  g.lastName  || (user.last_name  ?? '') }));
     }, [user]);
@@ -1181,7 +1156,7 @@ function CheckoutContent() {
 
                                 <div style={{ display: 'grid', gap: 8 }}>
                                     {[
-                                        { label: t('summary.dates'),  value: formatStayDates(checkIn, checkOut) },
+                                        { label: t('summary.dates'),  value: formatStayDates(checkIn, checkOut, locale, (count) => t('nightsCount', { count })) },
                                         { label: t('summary.guests'), value: t('guestsCount', { count: adults + children }) },
                                         { label: t('summary.room'),   value: roomName },
                                     ].filter(r => r.value).map(r => (

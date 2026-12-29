@@ -9,8 +9,15 @@
 
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { SocialLoginButtons } from './social-login-buttons';
+import { NextIntlClientProvider } from 'next-intl';
+import { SocialLoginButtons as Buttons } from './social-login-buttons';
 import { env } from '@/shared/lib/env';
+import en from '@/locales/en.json';
+
+/** The divider's "or" is translated, so the buttons need the messages. */
+const SocialLoginButtons = (props: { label: string }) => (
+    <NextIntlClientProvider locale="en" messages={en}><Buttons {...props} /></NextIntlClientProvider>
+);
 
 /** The component reads the validated env module, not `process.env`, so this asserts the same. */
 const API = env.NEXT_PUBLIC_API_URL;

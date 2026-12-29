@@ -57,12 +57,28 @@ beforeEach(() => {
 const time = (label: string) => screen.findByRole('button', { name: new RegExp(`^${label}`) });
 
 describe('TeeTimePicker', () => {
-    it("asks for the visitor's currency and two players, and shows each time with its spots and price", async () => {
+    it("asks for the visitor's currency and two players, and shows one price once when every time shares it", async () => {
         renderWithIntl(<TeeTimePicker course={course} />);
         const t1 = await time('7:30');
-        expect(within(t1).getByText('3 left')).toBeInTheDocument();
-        expect(within(t1).getByText('₩121,243')).toBeInTheDocument();
+        expect(within(t1).queryByText('₩121,243')).toBeNull();
+        expect(within(t1).queryByText('3 left')).toBeNull();
         expect(api.fetchTeeTimes).toHaveBeenCalledWith('wack-wack', { date: undefined, players: 2, currency: 'KRW' });
+        expect(screen.getByText('₩121,243 per player, all in, for 2 players. Same price at every time.')).toBeInTheDocument();
+    });
+
+    it('puts the price on each time when prices differ, and warns where two spots or fewer are left', async () => {
+        api.fetchTeeTimes.mockResolvedValue(day({
+            teeTimes: [
+                { id: 'a', startsAt: '', localTime: '07:30', spotsLeft: 2, allInPerPlayer: 100, currency: 'USD' },
+                { id: 'b', startsAt: '', localTime: '09:00', spotsLeft: 4, allInPerPlayer: 120, currency: 'USD' },
+            ],
+        }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        const a = await time('7:30');
+        expect(within(a).getByText('$100.00')).toBeInTheDocument();
+        expect(within(a).getByText('2 left')).toBeInTheDocument();
+        expect(within(await time('9:00')).getByText('$120.00')).toBeInTheDocument();
+        expect(within(await time('9:00')).queryByText('4 left')).toBeNull();
         expect(screen.getByText(/All-in price per player for 2 players/)).toBeInTheDocument();
     });
 
@@ -184,5 +200,59 @@ describe('TeeTimePicker', () => {
         renderWithIntl(<TeeTimePicker course={course} />);
         await user.click(await screen.findByRole('button', { name: en.golf.retry }));
         expect(await time('7:30')).toBeInTheDocument();
+    });
+
+    it('greys out the days with no tee times, and leaves the others to pick', async () => {
+        api.fetchTeeTimes.mockImplementation(async (_slug: string, opts: { date?: string; players: number }) =>
+            day({ date: opts.date ?? '2026-11-15', players: opts.players, openDates: ['2026-11-15', '2026-11-17'] }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        await time('7:30');
+        expect(screen.getByRole('button', { name: '16 November 2026, no tee times' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: '17 November 2026' })).toBeEnabled();
+    });
+
+    it('on a day with none, offers the next day that has some, and a request to the team', async () => {
+        const user = userEvent.setup();
+        api.fetchTeeTimes.mockImplementation(async (_slug: string, opts: { date?: string; players: number }) =>
+            day({ date: opts.date ?? '2026-11-15', players: opts.players, openDates: ['2026-11-20'], teeTimes: opts.date === '2026-11-20' ? day().teeTimes : [] }));
+        renderWithIntl(<TeeTimePicker course={course} initial={{ date: '2026-11-15' }} />);
+
+        expect(await screen.findByText(en.golf.teeTimes.none)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: en.golf.teeTimes.request })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /Next tee times: Fri 20 Nov/ }));
+        await waitFor(() => expect(api.fetchTeeTimes).toHaveBeenLastCalledWith('wack-wack', { date: '2026-11-20', players: 2, currency: 'KRW' }));
+        expect(await time('7:30')).toBeInTheDocument();
+    });
+
+    it('says when no tee times are listed at all, and still offers the request', async () => {
+        api.fetchTeeTimes.mockResolvedValue(day({ openDates: [], teeTimes: [] }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        expect(await screen.findByText(en.golf.teeTimes.noneListed)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Next tee times/ })).toBeNull();
+        expect(screen.getByRole('button', { name: en.golf.teeTimes.request })).toBeInTheDocument();
+    });
+
+    it('groups the times by part of the day and marks the cheapest', async () => {
+        api.fetchTeeTimes.mockResolvedValue(day({
+            teeTimes: [
+                { id: 'm1', startsAt: '', localTime: '07:30', spotsLeft: 4, allInPerPlayer: 100, currency: 'USD' },
+                { id: 'a1', startsAt: '', localTime: '13:30', spotsLeft: 4, allInPerPlayer: 90, currency: 'USD' },
+                { id: 'e1', startsAt: '', localTime: '16:30', spotsLeft: 4, allInPerPlayer: 70, currency: 'USD' },
+            ],
+        }));
+        renderWithIntl(<TeeTimePicker course={course} />);
+        const twilight = await screen.findByRole('group', { name: 'Twilight' });
+        expect(screen.getByRole('group', { name: 'Morning' })).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Afternoon' })).toBeInTheDocument();
+        expect(within(twilight).getByText('Lowest')).toBeInTheDocument();
+        expect(screen.getAllByText('Lowest')).toHaveLength(1);
+    });
+
+    it('shows, once a time is picked, until when it can be cancelled for free', async () => {
+        const user = userEvent.setup();
+        api.fetchTeeTimeQuote.mockResolvedValue({ ...quote, freeCancelUntil: '2099-11-13T00:00:00Z' });
+        renderWithIntl(<TeeTimePicker course={course} />);
+        await user.click(await time('7:30'));
+        expect(await screen.findByText(/^Free cancellation until Fri, 13 Nov 2099, 8:00/)).toBeInTheDocument();
     });
 });

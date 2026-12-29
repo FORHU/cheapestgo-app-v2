@@ -42,7 +42,8 @@
       "terms": "로그인 시 {terms} 및 {privacy}에 동의하게 됩니다.",
       "termsLink": "이용약관",
       "privacyLink": "개인정보처리방침",
-      "invalidCredentials": "입력하신 정보와 일치하는 계정을 찾을 수 없습니다"
+      "invalidCredentials": "입력하신 정보와 일치하는 계정을 찾을 수 없습니다",
+      "googleUnverified": "Google이 이 Google 계정의 이메일을 인증하지 않아 이 계정을 열 수 없습니다. 이메일과 비밀번호로 로그인해 주세요."
     },
     "forgotPasswordQ": "비밀번호를 잊으셨나요?",
     "createOne": "계정 만들기",
@@ -106,26 +107,6 @@
     "shopro": {
       "continue": "SHOPRO로 계속하기",
       "pitch": "SHOPRO로 한 번 로그인하면 비밀번호 없이 AirangGo를 이용할 수 있어요.",
-      "firstVisitTitle": "SHOPRO에서 오신 것을 환영해요",
-      "firstVisitSubtitle": "어떤 {brand} 계정을 사용할지 알려주세요. 처음 한 번만 하면 돼요.",
-      "haveAccountTitle": "이미 {brand} 계정이 있어요",
-      "haveAccountBody": "한 번 로그인하면 SHOPRO와 연결해 드려요. 예약 내역은 그대로 유지돼요.",
-      "signInToLink": "{brand} 로그인",
-      "linkSignedIn": "{email} 계정으로 로그인되어 있어요. 이 계정을 SHOPRO와 연결할까요?",
-      "linkButton": "SHOPRO와 연결하기",
-      "or": "또는",
-      "newTitle": "{brand}는 처음이에요",
-      "newBody": "SHOPRO는 이메일을 공유하지 않아요. 예약 확인 메일을 받을 이메일을 입력해 주세요.",
-      "emailLabel": "이메일",
-      "sendCode": "인증 코드 받기",
-      "codeSent": "{email}(으)로 6자리 코드를 보냈어요.",
-      "codeLabel": "인증 코드",
-      "verify": "인증하고 계속하기",
-      "useAnotherEmail": "다른 이메일 사용하기",
-      "nothingTitle": "진행 중인 로그인이 없어요",
-      "nothingSubtitle": "이 페이지는 SHOPRO 로그인 후에 열려요. 로그인 시간이 만료되었을 수 있어요.",
-      "startAgain": "SHOPRO로 다시 로그인하기",
-      "goHome": "홈으로 가기",
       "reference": "참조 번호: {ref}",
       "errorDenied": "SHOPRO 로그인이 취소되어 로그인되지 않았어요.",
       "errorState": "이 브라우저에서 시작한 SHOPRO 로그인이 아니에요. 다시 시도해 주세요.",
@@ -135,15 +116,65 @@
       "errorBanned": "이 계정으로는 로그인할 수 없어요.",
       "errorStaff": "직원 계정은 SHOPRO로 로그인할 수 없어요.",
       "errorGeneral": "문제가 발생했어요. 다시 시도해 주세요.",
-      "errorEmailInvalid": "올바른 이메일 주소를 입력해 주세요.",
-      "errorCodeInvalid": "인증 코드가 올바르지 않아요.",
-      "errorCodeExpired": "인증 코드가 만료되었어요. 새 코드를 받아 주세요.",
-      "errorTooManyAttempts": "잘못된 코드를 너무 많이 입력했어요. 새 코드를 받아 주세요.",
-      "errorTooManyCodes": "코드를 너무 많이 요청했어요. SHOPRO에서 다시 시작해 주세요.",
-      "errorExpired": "로그인 시간이 만료되었어요. SHOPRO에서 다시 시작해 주세요.",
       "errorAlreadyLinked": "이 계정은 이미 다른 SHOPRO 계정과 연결되어 있어요.",
       "errorLinkedElsewhere": "이 SHOPRO 계정은 이미 다른 AirangGo 계정과 연결되어 있어요.",
-      "errorMailFailed": "코드를 보내지 못했어요. 잠시 후 다시 시도해 주세요."
+      "mergeTitle": "이미 AirangGo 계정이 있으신가요?",
+      "mergeBody": "그 계정으로 로그인하면 바로 이 화면으로 돌아와 SHOPRO를 연결할 수 있습니다. 이 계정에서 예약한 여행은 그 계정으로 옮겨집니다.",
+      "mergeButton": "다른 계정으로 로그인",
+      "connectBody": "이 계정에 SHOPRO를 연결하면 SHOPRO의 여행 버튼으로 다시 로그인하지 않고 AirangGo를 열 수 있습니다.",
+      "connectButton": "SHOPRO 연결",
+      "connectedBody": "이 계정은 SHOPRO와 연결되어 있습니다.",
+      "connectedNotice": "이 계정에 SHOPRO가 연결되었습니다.",
+      "mergedNotice": "이 계정에 SHOPRO가 연결되었고, SHOPRO를 통해 예약한 여행이 이 계정으로 옮겨졌습니다.",
+      "errorConnectSignedOut": "먼저 로그인한 뒤 계정 설정에서 SHOPRO를 연결해 주세요.",
+      "connectStepTitle": "마지막 단계: 이 계정에 SHOPRO 연결",
+      "connectStepBody": "SHOPRO 연결을 누르세요. SHOPRO를 거쳐 이 화면으로 돌아오며, SHOPRO를 통해 예약한 여행이 이 계정으로 옮겨집니다.",
+      "linkingNote": "SHOPRO를 연결하려면 기존 AirangGo 계정에 이메일 또는 Google로 로그인하세요. 로그인 후 바로 돌아와 연결을 마칠 수 있습니다.",
+      "connectNeedsConfirm": "먼저 위에서 이메일 주소를 확인하면 SHOPRO를 연결할 수 있습니다."
+    },
+    "and": "및",
+    "resetSentTo": "<email></email>(으)로 비밀번호 재설정 링크를 보냈습니다. 이메일의 링크를 눌러 새 비밀번호를 설정하세요.",
+    "notReceived": "받지 못하셨나요? 스팸함을 확인하거나 <retry>다시 시도</retry>하세요.",
+    "resetPasswordFailed": "비밀번호를 재설정하지 못했습니다. 다시 시도해 주세요.",
+    "passwordResetDone": "비밀번호가 재설정되었고 모든 기기에서 로그아웃되었습니다. 새 비밀번호로 로그인하는 화면으로 이동합니다…",
+    "toast": {
+      "welcomeBack": "다시 오신 것을 환영합니다!",
+      "signInFailed": "로그인하지 못했습니다. 다시 시도해 주세요.",
+      "accountCreated": "계정이 만들어졌습니다.",
+      "registerFailed": "계정을 만들지 못했습니다. 다시 시도해 주세요.",
+      "signedOut": "로그아웃되었습니다.",
+      "signOutFailed": "로그아웃하지 못했습니다. 다시 시도해 주세요.",
+      "resetSent": "재설정 링크를 보냈습니다. 받은편지함을 확인하세요.",
+      "resetFailed": "재설정 링크를 보내지 못했습니다. 다시 시도해 주세요.",
+      "emailTaken": "이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요.",
+      "accountBanned": "이 계정으로는 로그인할 수 없습니다.",
+      "rateLimited": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요."
+    },
+    "code": {
+      "title": "이메일을 확인하세요",
+      "sentTo": "<email></email>(으)로 6자리 코드를 보냈습니다. 코드를 입력하면 가입이 완료됩니다.",
+      "label": "코드",
+      "confirm": "확인",
+      "finishSignup": "계정 만들기",
+      "resend": "새 코드 보내기",
+      "resendIn": "{seconds}초 후 새 코드 보내기",
+      "resent": "새 코드를 보냈습니다.",
+      "changeEmail": "다른 이메일 사용",
+      "spam": "메일이 보이지 않으면 스팸함을 확인하세요.",
+      "confirmTitle": "이메일 주소를 확인하세요",
+      "confirmBody": "<email></email>(으)로 6자리 코드를 보내드립니다. 이메일을 확인하면 계정을 안전하게 지키고 SHOPRO를 연결할 수 있습니다.",
+      "sendCode": "코드 보내기",
+      "confirmed": "이메일 주소가 확인되었습니다.",
+      "errorFormat": "이메일에 있는 6자리 숫자를 입력하세요.",
+      "errorInvalid": "코드가 올바르지 않습니다. {count}번 더 시도할 수 있습니다.",
+      "errorExpired": "코드가 만료되었습니다. 새 코드를 받으세요.",
+      "errorLocked": "잘못된 코드를 너무 많이 입력했습니다. 새 코드를 받으세요.",
+      "errorSignupExpired": "가입 요청이 만료되었습니다. 다른 이메일을 사용하거나 양식을 다시 작성하세요.",
+      "errorTooSoon": "잠시 후 다시 코드를 요청해 주세요.",
+      "errorTooMany": "이 주소로 코드를 너무 많이 보냈습니다. 1시간 후 다시 시도해 주세요.",
+      "errorUnavailable": "지금은 이메일을 보낼 수 없습니다. 잠시 후 다시 시도해 주세요.",
+      "errorTaken": "이 이메일로 가입된 계정이 이미 있습니다. 로그인해 주세요.",
+      "errorGeneral": "문제가 발생했습니다. 다시 시도해 주세요."
     }
   },
   "checkout": {
@@ -875,7 +906,13 @@
         "continueOn": "{partner}에서 계속",
         "noMatch": "조건에 맞는 결과가 없습니다",
         "noneTitle": "지금 표시할 라운지가 없습니다",
-        "noneBody": "이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 항공편으로 돌아가세요."
+        "noneBody": "이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 항공편으로 돌아가세요.",
+        "searchBar": "라운지 검색",
+        "pickBody": "공항을 선택하면 라운지를 보여드립니다.",
+        "pickAirport": "공항 선택",
+        "changeAirport": "공항 변경",
+        "noneBodySearch": "이 공항의 라운지 이용권을 찾지 못했습니다. 다시 시도하거나 다른 공항을 선택하세요.",
+        "terminalTipLanded": "이용권을 구매하기 전에 도착 터미널을 확인하세요."
       },
       "inCard": {
         "count": "{terminal} 라운지 {count}곳",
@@ -884,7 +921,19 @@
         "afterSecurity": "보안 검색 후",
         "beforeSecurity": "보안 검색 전",
         "notInFare": "항공권 요금에 포함되지 않습니다. 예약과 결제는 {partner}에서 진행되며, 요금은 해당 사이트에서 확정됩니다."
+      },
+      "serves": {
+        "international": "국제선 전용",
+        "domestic": "국내선 전용"
       }
+    },
+    "roundTrip": {
+      "step": "2단계 중 {step}단계",
+      "chooseOutbound": "가는 편을 선택하세요",
+      "chooseReturn": "오는 편을 선택하세요",
+      "from": "최저",
+      "priceNote": "왕복, 세금 및 수수료 포함",
+      "change": "변경"
     }
   },
   "footer": {
@@ -1168,7 +1217,8 @@
         "stays": "숙소",
         "flights": "항공편",
         "aiSearch": "AI 검색",
-        "golf": "골프"
+        "golf": "골프",
+        "lounges": "라운지"
       },
       "go": "출발",
       "searchingStays": "호텔 검색 중…",
@@ -1204,6 +1254,11 @@
           "titleLead": "또는",
           "titleRest": "티오프하세요.",
           "caption": "제휴 골프장의 실제 티타임을 1인 기준 요금으로 보여드립니다."
+        },
+        "lounges": {
+          "titleLead": "또는",
+          "titleRest": "편안하게 기다리세요.",
+          "caption": "공항 라운지, 스파, 수면 캡슐 이용권을 1인 기준 요금으로 보여드립니다. 예약은 LoungePair에서 진행됩니다."
         }
       },
       "strip": {
@@ -2379,7 +2434,15 @@
       "none": "아직 예약 가능한 골프장이 없습니다.",
       "noMatch": "“{query}”와 일치하는 골프장이 없습니다.",
       "allCourses": "전체 골프장 →",
-      "courses": "골프장"
+      "courses": "골프장",
+      "whenPlay": "언제 라운드하시겠어요?",
+      "anyDayNote": "비워 두면 티타임이 있는 가장 빠른 날을 보여드립니다.",
+      "howMany": "몇 분이 라운드하시나요?",
+      "fewer": "인원 줄이기",
+      "more": "인원 늘리기",
+      "whereWePlay": "라운드 가능한 곳",
+      "courseCount": "골프장 {count}곳",
+      "closeMatches": "“{query}”와 비슷한 결과"
     },
     "steps": {
       "navLabel": "검색 단계",
@@ -2416,7 +2479,33 @@
       "fewerChildren": "아동 줄이기",
       "moreChildren": "아동 늘리기",
       "oneWayNote": "가는 항공편만",
-      "roundTripNote": "왕복, 돌아오는 날짜까지"
+      "roundTripNote": "왕복, 돌아오는 날짜까지",
+      "pickBothDates": "가는 날과 오는 날을 선택하세요.",
+      "pickReturnDate": "오는 날을 선택하세요",
+      "course": "골프장",
+      "askCourse": "어디서 라운드하시겠어요?",
+      "nextPlayers": "다음: 인원",
+      "searchTeeTimes": "티타임 찾기"
+    },
+    "lounges": {
+      "lead": "라운지",
+      "wayOut": "출국 전",
+      "wayIn": "도착 후",
+      "atAirport": ", 공항 ",
+      "forPeople": ", 인원 ",
+      "people": "{count}명",
+      "wayQuestion": "출국 전인가요, 도착 후인가요?",
+      "flyingOut": "출국 전",
+      "justLanded": "도착 후",
+      "flyingOutNote": "항공편 출발 전에 이용할 수 있는 라운지",
+      "justLandedNote": "도착 후에 이용할 수 있는 라운지",
+      "airport": "공항",
+      "howMany": "몇 명인가요?",
+      "peopleLabel": "인원",
+      "peopleNote": "1인당 성인 요금 기준",
+      "fewer": "인원 줄이기",
+      "more": "인원 늘리기",
+      "searching": "라운지를 찾는 중…"
     }
   },
   "seo": {
@@ -3003,7 +3092,11 @@
       "language": "언어",
       "notifications": "알림",
       "emailNotifications": "이메일 알림",
-      "emailNotificationsHint": "예약 확인, 가격 알림, 여행 리마인더"
+      "emailNotificationsHint": "예약 확인, 가격 알림, 여행 리마인더",
+      "save": "환경설정 저장",
+      "saving": "저장 중…",
+      "saved": "저장됨",
+      "saveFailed": "환경설정을 저장하지 못했습니다. 다시 시도해 주세요."
     },
     "priceAlerts": {
       "title": "가격 알림",
@@ -3011,19 +3104,30 @@
       "emptyTitle": "가격 알림 없음",
       "emptyBody": "검색 결과 페이지에서 알림을 설정해 가격을 추적하세요.",
       "alertAt": "알림 기준",
-      "delete": "알림 삭제"
+      "delete": "알림 삭제",
+      "created": "{date} 생성"
     },
     "profile": {
       "title": "프로필",
       "subtitle": "개인 계정 정보입니다.",
       "admin": "관리자",
       "displayName": "표시 이름",
-      "password": "비밀번호"
+      "password": "비밀번호",
+      "noEmailName": "SHOPRO 회원",
+      "noEmail": "등록된 이메일이 없습니다. SHOPRO로 로그인하며, 예약할 때마다 확인서를 받을 이메일을 입력합니다.",
+      "readOnly": "(수정 불가)",
+      "passwordHint": "이메일로 비밀번호 재설정 링크를 보내드립니다.",
+      "changePassword": "비밀번호 변경",
+      "sending": "보내는 중…",
+      "resetSent": "{email}(으)로 재설정 링크를 보냈습니다",
+      "resetFailed": "재설정 링크를 보내지 못했습니다. 다시 시도해 주세요."
     },
     "savedTrips": {
       "title": "저장한 여행",
       "hint": "호텔이나 항공편의 하트 아이콘을 누르면 여기에 저장됩니다.",
-      "remove": "저장 목록에서 제거"
+      "remove": "저장 목록에서 제거",
+      "subtitle": "저장한 호텔과 항공편입니다.",
+      "savedOn": "{date} 저장"
     },
     "deleteAccount": {
       "title": "회원 탈퇴",
@@ -3043,6 +3147,12 @@
         "staff": "직원 계정은 관리자가 삭제합니다.",
         "generic": "탈퇴를 처리하지 못했습니다. 다시 시도해 주세요."
       }
+    },
+    "tabs": {
+      "profile": "프로필",
+      "preferences": "환경설정",
+      "saved": "저장한 항목",
+      "alerts": "알림"
     }
   },
   "map": {
@@ -3288,14 +3398,33 @@
       "chargedAfter": "골프장이 확정한 후에만 카드가 청구됩니다.",
       "total": "합계",
       "justGone": "방금 마감된 시간입니다. 다른 시간을 선택해 주세요.",
+      "noneListed": "지금은 이 골프장에 예약 가능한 티타임이 없습니다.",
+      "noTimesThatDay": "티타임 없음",
+      "nextOpen": "다음 티타임: {date}",
+      "requestLead": "다른 날짜나 시간을 원하세요? 저희 팀이 골프장에 대신 문의해 드립니다.",
+      "request": "티타임 요청하기",
+      "requestDraft": "안녕하세요! {date}에 {course}에서 {count}명이 라운드하고 싶습니다. 티타임을 찾아주실 수 있나요?",
+      "anyDay": "가능한 날",
       "book": "예약",
       "partner": {
         "minPlayers": "최소 {count}명",
         "priceNote": "{partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있습니다.",
+        "onePrice": "{partner}에서 받는 1인당 {price}이며 필수 추가 요금이 포함되어 있습니다. 모든 시간대 같은 가격입니다.",
         "book": "{partner}에서 예약",
         "newTab": "(새 탭에서 열림)",
         "bookNote": "티타임 선택과 결제는 {partner}에서 진행됩니다."
-      }
+      },
+      "period": {
+        "morning": "오전",
+        "afternoon": "오후",
+        "twilight": "트와일라잇"
+      },
+      "timesCount": "{count}개 시간",
+      "lowest": "최저가",
+      "freeCancelBy": "{date} {time}까지 무료 취소",
+      "onePrice": "{count}명 기준 1인당 {price}(모든 비용 포함). 모든 시간대 같은 가격입니다.",
+      "yourRound": "내 라운드",
+      "freeCancelHours": "티타임 {count}시간 전까지 무료 취소."
     },
     "count": "골프장 {count}곳",
     "countIn": "{country}의 골프장 {count}곳",
@@ -3396,7 +3525,95 @@
       "keepBooking": "예약 유지",
       "cancelling": "취소 중…",
       "cancelFailed": "지금은 취소할 수 없으며 변경된 내용은 없습니다. 다시 시도해 주세요.",
-      "refunded": "{amount}을(를) 환불했습니다. 명세서에 표시되기까지 영업일 기준 5~10일이 걸릴 수 있습니다."
+      "refunded": "{amount}을(를) 환불했습니다. 명세서에 표시되기까지 영업일 기준 5~10일이 걸릴 수 있습니다.",
+      "phone": "휴대폰 번호",
+      "dialCode": "국가 번호",
+      "phoneHint": "이 티타임과 관련해 골프장과 저희 팀이 연락드릴 번호입니다.",
+      "phoneRequired": "휴대폰 번호를 입력해 주세요.",
+      "phoneInvalid": "6~15자리 전화번호를 입력해 주세요.",
+      "otherPlayers": "다른 플레이어",
+      "otherPlayersHint": "선택 사항입니다. 일부 골프장은 모든 플레이어의 이름을 요청합니다.",
+      "playerN": "플레이어 {n}",
+      "otherPlayersLabel": "다른 플레이어",
+      "phoneLabel": "전화번호",
+      "courseTime": "{city} 현지 시각",
+      "yourTime": "내 시간으로 {at}",
+      "supportAsk": "안녕하세요! 골프 예약 {reference}에 대해 문의드립니다.",
+      "timeline": {
+        "title": "예약 진행 상황",
+        "authorised": "카드 승인",
+        "courseConfirms": "골프장 확정",
+        "charged": "카드 결제",
+        "teeOff": "티오프",
+        "state": {
+          "done": "완료",
+          "current": "진행 중",
+          "upcoming": "예정"
+        }
+      },
+      "where": {
+        "title": "찾아가는 길",
+        "openMap": "Google 지도에서 열기"
+      },
+      "documents": {
+        "title": "영수증 및 도움말",
+        "receipt": "영수증 다운로드",
+        "receiptRefunded": "영수증 다운로드(환불됨)",
+        "receiptLoading": "영수증 준비 중…",
+        "receiptError": "영수증을 다운로드하지 못했습니다. 다시 시도해 주세요.",
+        "receiptLater": "골프장이 확정하고 카드가 결제되면 이곳에서 영수증을 받을 수 있습니다.",
+        "calendar": "캘린더에 추가",
+        "help": "문의하기"
+      },
+      "allBookings": "내 예약 전체",
+      "contactEmail": "예약 확인 이메일",
+      "contactEmailHint": "예약 확인서를 이 주소로 보내드립니다.",
+      "contactEmailRequired": "예약 확인서를 받을 이메일 주소를 입력해 주세요."
+    },
+    "photosTitle": "사진",
+    "photoAlt": "{name}, 사진 {n}",
+    "openMap": "Google 지도에서 보기",
+    "glance": {
+      "perPlayer": "1인 기준 참고 요금이며, 정확한 요금은 티타임에서 확인하세요.",
+      "freeCancelDays": "{count}일 전까지 무료 취소",
+      "freeCancelHours": "{count}시간 전까지 무료 취소",
+      "freeCancelLine": "그 전에 온라인으로 취소하면 전액 환불됩니다.",
+      "window": "최대 {count}일 후까지 티타임 예약",
+      "windowLine": "날짜를 고른 뒤 일행에 맞는 시간을 고르세요.",
+      "charged": "골프장이 확정한 뒤에만 결제",
+      "chargedLine": "최대 48시간 이내에 확정됩니다. 불가하면 승인 금액이 해제됩니다."
+    },
+    "goodToKnow": {
+      "title": "알아두세요",
+      "arrive": "체크인과 몸풀기를 위해 티타임 약 30분 전에 도착하세요.",
+      "dress": "대부분의 골프장은 깃이 있는 셔츠와 골프화를 요구하며 청바지는 허용하지 않습니다. 확실하지 않으면 골프장에 확인하세요.",
+      "extras": "캐디, 카트, 클럽 대여는 골프장에서 제공하는 경우 예약할 때 추가할 수 있습니다.",
+      "reference": "예약 번호를 가져오세요. 골프장 명단에는 대표 플레이어 이름이 있습니다."
+    },
+    "faq": {
+      "title": "예약 전 자주 묻는 질문",
+      "chargedQ": "카드는 언제 결제되나요?",
+      "chargedA": "예약 시 카드가 승인되고, 골프장이 티타임을 확정한 뒤에만 결제됩니다. 확정은 최대 48시간 이내입니다. 골프장이 받을 수 없으면 승인 금액이 해제되고 결제되지 않습니다.",
+      "cancelQ": "취소할 수 있나요?",
+      "cancelA": "네, 티타임 {hours}시간 전까지 예약 페이지에서 무료로 취소할 수 있습니다. 그 이후에는 고객지원 채팅으로 문의하세요.",
+      "cancelNoneA": "고객지원 채팅으로 문의하시면 저희가 골프장에 확인해 드립니다.",
+      "groupQ": "4명보다 많이 칠 수 있나요?",
+      "groupA": "티타임 하나에는 최대 4명까지 플레이할 수 있습니다. 더 많은 인원은 연속된 티타임 두 개를 예약하거나 고객지원 채팅으로 문의하세요.",
+      "changeQ": "날짜나 시간을 바꿀 수 있나요?",
+      "changeA": "무료 취소 기간에 취소하고 새 시간을 예약하거나, 고객지원 채팅으로 변경을 요청하세요."
+    },
+    "trip": {
+      "title": "골프 여행으로 만들기",
+      "hotel": "{city} 근처 숙소",
+      "hotelDates": "{dates}, 라운드 전날과 다음 날",
+      "hotelLine": "골프장 근처 호텔",
+      "flight": "{airport}행 항공편",
+      "flightDates": "{origin} 출발, {dates}",
+      "flightLine": "{origin} 출발",
+      "lead": "라운드에 필요한 모든 것을 한곳에서.",
+      "hotelCta": "호텔 보기",
+      "flightCta": "항공편 보기",
+      "hotelNearby": "코스 근처 {city}에서 숙박"
     }
   },
   "oauth": {
@@ -3417,7 +3634,8 @@
     "failed": "완료하지 못했습니다. 다시 시도해 주세요.",
     "invalidTitle": "승인할 요청이 없습니다",
     "invalidSubtitle": "이 페이지는 제휴 사이트에서 로그인할 때 열립니다. 지금은 대기 중인 요청이 없습니다.",
-    "goHome": "홈으로 가기"
+    "goHome": "홈으로 가기",
+    "signedInAsNoEmail": "SHOPRO 계정"
   },
   "seoGuide": {
     "faqTitle": "자주 묻는 질문",
@@ -3538,5 +3756,10 @@
     "maldives": "몰디브",
     "sydney": "시드니",
     "melbourne": "멜버른"
+  },
+  "photoCredit": {
+    "google": "사진: {name} · Google 지도",
+    "wikimedia": "사진: {name}, {license} · Wikimedia Commons",
+    "wikimediaNoLicense": "사진: {name} · Wikimedia Commons"
   }
 }

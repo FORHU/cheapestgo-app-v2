@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { Save, Loader2, CheckCircle } from 'lucide-react';
 import { http } from '@/shared/lib/http';
@@ -20,7 +20,12 @@ const LANGUAGES = [
 
 export function PreferencesSection() {
     const tAll = useTranslations();
+    const locale = useLocale();
     const { theme } = useTheme();
+    // Currency names in the reader's language (원, 미국 달러), not the list's English.
+    const currencyName = (code: string, fallback: string) => {
+        try { return new Intl.DisplayNames([locale], { type: 'currency' }).of(code) ?? fallback; } catch { return fallback; }
+    };
     const [prefs, setPrefs] = useState<UserPreferences>({
         currency: 'USD',
         language: 'en',
@@ -50,7 +55,7 @@ export function PreferencesSection() {
             setSaved(true);
             setTimeout(() => setSaved(false), 3000);
         } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Failed to save preferences.';
+            const msg = err instanceof Error ? err.message : tAll('account.preferences.saveFailed');
             setError(msg);
         } finally {
             setSaving(false);
@@ -84,7 +89,7 @@ export function PreferencesSection() {
                 <SelectField
                     id="pref-currency"
                     value={prefs.currency ?? 'USD'}
-                    options={CURRENCIES.map(c => ({ value: c.code, label: `${c.code} — ${c.label}` }))}
+                    options={CURRENCIES.map(c => ({ value: c.code, label: `${c.code} — ${currencyName(c.code, c.label)}` }))}
                     placeholder="USD"
                     onChange={code => setPrefs(prev => ({ ...prev, currency: code }))}
                     palette={checkoutPalette(theme)}
@@ -162,7 +167,7 @@ export function PreferencesSection() {
                     ? <CheckCircle size={14} />
                     : <Save size={14} />
                 }
-                {saving ? 'Saving…' : saved ? 'Saved!' : 'Save Preferences'}
+                {saving ? tAll('account.preferences.saving') : saved ? tAll('account.preferences.saved') : tAll('account.preferences.save')}
             </button>
         </div>
     );

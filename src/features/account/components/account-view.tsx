@@ -14,11 +14,12 @@ import { cn } from '@/shared/lib/cn';
 
 type TabId = 'profile' | 'preferences' | 'saved' | 'alerts';
 
-const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
-    { id: 'profile',     label: 'Profile',      icon: <User size={15} /> },
-    { id: 'preferences', label: 'Preferences',  icon: <Settings size={15} /> },
-    { id: 'saved',       label: 'Saved',        icon: <Heart size={15} /> },
-    { id: 'alerts',      label: 'Alerts',       icon: <Bell size={15} /> },
+/** Labels are `account.tabs.<id>` in each language. */
+const TABS: { id: TabId; icon: React.ReactNode }[] = [
+    { id: 'profile',     icon: <User size={15} /> },
+    { id: 'preferences', icon: <Settings size={15} /> },
+    { id: 'saved',       icon: <Heart size={15} /> },
+    { id: 'alerts',      icon: <Bell size={15} /> },
 ];
 
 export function AccountView() {
@@ -80,7 +81,7 @@ export function AccountView() {
                             )}
                         >
                             {tab.icon}
-                            {tab.label}
+                            {tAll(`account.tabs.${tab.id}`)}
                             {activeTab === tab.id && (
                                 <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400" />
                             )}

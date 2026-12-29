@@ -19,8 +19,8 @@ export function ForgotPasswordForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-        if (!email) { setError('Email is required'); return; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Enter a valid email'); return; }
+        if (!email) { setError(tAll('auth.emailRequired')); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError(tAll('auth.emailInvalid')); return; }
         try {
             await reset.mutateAsync(email);
             setSent(true);
@@ -37,17 +37,21 @@ export function ForgotPasswordForm() {
                 </div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">{tAll('auth.checkInbox')}</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                    We sent a password reset link to{' '}
-                    <strong className="text-slate-700 dark:text-slate-300">{email}</strong>{tAll('auth.clickLinkSuffix')}
+                    {tAll.rich('auth.resetSentTo', {
+                        email: () => <strong className="text-slate-700 dark:text-slate-300">{email}</strong>,
+                    })}
                 </p>
                 <p className="text-xs text-slate-400 dark:text-slate-500">
-                    Didn&apos;t receive it? Check your spam folder or{' '}
-                    <button
-                        onClick={() => setSent(false)}
-                        className="text-alabaster-accent dark:text-obsidian-accent hover:underline"
-                    >
-                        {tAll('auth.tryAgain')}
-                    </button>.
+                    {tAll.rich('auth.notReceived', {
+                        retry: (chunks) => (
+                            <button
+                                onClick={() => setSent(false)}
+                                className="text-alabaster-accent dark:text-obsidian-accent hover:underline"
+                            >
+                                {chunks}
+                            </button>
+                        ),
+                    })}
                 </p>
             </div>
         );
@@ -68,7 +72,7 @@ export function ForgotPasswordForm() {
                 <Input
                     id="reset-email"
                     type="email"
-                    label="Email"
+                    label={tAll('auth.signIn.emailLabel')}
                     value={email}
                     onChange={(e) => { setEmail(e.target.value); setError(''); }}
                     placeholder={tAll('auth.emailPlaceholder')}

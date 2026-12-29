@@ -86,7 +86,7 @@ describe('the link to the page that compares an airport\'s lounges', () => {
 
     it('carries the search, and the airport the flight leaves from', () => {
         const url = new URL(compareLoungesHref(SEARCH, ROUTE, [airport('MNL', 'Manila', 2)], 'MNL')!, 'https://cheapestgo.com');
-        expect(url.pathname).toBe('/flights/lounges');
+        expect(url.pathname).toBe('/lounges');
         expect(Object.fromEntries(url.searchParams)).toEqual({
             origin: 'MNL', destination: 'ICN', departure: '2027-01-12', adults: '2', airport: 'MNL',
         });

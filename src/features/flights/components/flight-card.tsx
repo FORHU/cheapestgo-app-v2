@@ -18,6 +18,7 @@ import { convertForDisplay } from '@/shared/lib/currency';
 import { useLiveRates } from '@/shared/lib/use-live-rates';
 import { cabinTranslationKey, dayOffset, formatDuration, formatTime, groupSegmentsBySlice } from '../lib/flight-utils';
 import type { OfferHighlight } from '../lib/filter-offers';
+import type { FlightLeg } from '../lib/round-trip';
 import { FlightItinerary } from './flight-itinerary';
 import { AirlineBadge, CHIP, RouteLine } from './flight-card-parts';
 
@@ -82,6 +83,11 @@ export interface FlightCardProps {
     onToggleLounges?: () => void;
     /** The page that compares every offer at the airport, linked under the lounges (`compareLoungesHref`). */
     loungesCompareHref?: string | null;
+    /**
+     * Which flight of a round trip `offer` shows (`offerLeg`): its price is the whole trip's, and
+     * on the outbound the lowest there is, since the return is still to choose.
+     */
+    leg?: FlightLeg | null;
 }
 
 /** The badge's colours: the cheapest in the refund line's green, the fastest in the brand's blue. */
@@ -92,7 +98,7 @@ const HIGHLIGHT_TONE: Record<OfferHighlight, string> = {
 
 export function FlightCard({
     offer, adults = 1, className, index = 0, onSelect, isSelected = false, checkingPrice = false, highlight, onReferralClick,
-    lounges, loungesOpen = false, onToggleLounges, loungesCompareHref,
+    lounges, loungesOpen = false, onToggleLounges, loungesCompareHref, leg = null,
 }: FlightCardProps) {
     const tAll = useTranslations();
     const formatFlightDuration = (minutes?: number) => formatDuration(minutes, {
@@ -311,19 +317,23 @@ export function FlightCard({
                 <div className={cn('contents md:flex md:w-[230px] md:shrink-0 md:flex-col md:items-stretch md:justify-between md:gap-3 md:border-l md:p-6', HAIRLINE)}>
                     <div className="col-start-4 row-start-1 flex justify-end">
                         {/* A bare icon on a phone, still 36px to tap; the gradient disc from `md` up. */}
-                        <SaveButton
+                        {/* Not on a return: saved alone, it would read as a one-way home at the trip's price. */}
+                        {leg !== 'return' && <SaveButton
                             {...saveProps}
                             variant="bookmark"
                             className="max-md:-mr-2 max-md:bg-none max-md:text-slate-400 max-md:hover:text-slate-600 max-md:dark:text-white/60 max-md:dark:hover:text-white"
-                        />
+                        />}
                     </div>
                     <div className={cn('col-span-full row-start-4 mt-3 flex items-center justify-between gap-3 border-t pt-3 md:contents', HAIRLINE)}>
                         <div className="min-w-0">
+                            {leg === 'outbound' && <p className={cn('text-[12px] md:text-[13px]', MUTED)}>{tAll('flights.roundTrip.from')}</p>}
                             <p className="whitespace-nowrap">
                                 <span className={cn('text-[20px] font-bold max-md:leading-tight md:text-[26px]', TITLE)}>{money(pricePerPerson, currency)}</span>
                                 <span className={cn('text-[15px] max-md:hidden', MUTED)}> / person</span>
                             </p>
-                            <p className={cn('mt-1 text-[13px] first-letter:uppercase max-md:hidden', MUTED)}>{tAll('flights.card.includesTaxes')}</p>
+                            {leg
+                                ? <p className={cn('text-[11px] md:mt-1 md:text-[13px]', MUTED)}>{tAll('flights.roundTrip.priceNote')}</p>
+                                : <p className={cn('mt-1 text-[13px] first-letter:uppercase max-md:hidden', MUTED)}>{tAll('flights.card.includesTaxes')}</p>}
                             {referral?.referral.recentlyFound && (
                                 <p className={cn('mt-0.5 text-[11px] md:mt-1 md:text-[12px]', MUTED)}>{tAll('flights.referrals.recentlyFound')}</p>
                             )}
@@ -367,7 +377,7 @@ export function FlightCard({
                             {checkingPrice ? tAll('flights.card.checkingPrice') : (
                                 <>
                                     <span className="md:hidden">{tAll('flights.card.select')}</span>
-                                    <span className="max-md:hidden">{tAll('flights.card.selectNow')}</span>
+                                    <span className="max-md:hidden">{tAll(leg === 'outbound' ? 'flights.card.select' : 'flights.card.selectNow')}</span>
                                 </>
                             )}
                         </button>

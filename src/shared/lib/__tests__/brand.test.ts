@@ -197,4 +197,9 @@ describe('brandProfile', () => {
         expect(brandProfile('Wanderlust')).toEqual(brandProfile('CheapestGo'));
         expect(brandProfile(undefined)).toEqual(brandProfile('CheapestGo'));
     });
+
+    it('starts a checkout phone box on Korea for AirangGo and the Philippines for CheapestGo', () => {
+        expect(brandProfile('AirangGo').defaultDialCode).toBe('+82');
+        expect(brandProfile('CheapestGo').defaultDialCode).toBe('+63');
+    });
 });

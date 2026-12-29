@@ -39,15 +39,18 @@ export type LoungesState =
 export function useLounges(airports: LoungeAirport[], route: LoungeRoute | null): LoungesState {
     const departing = airports.filter(a => a.leg !== 'arrival').map(a => a.code);
     const landing = airports.filter(a => a.leg === 'arrival').map(a => a.code);
-    // api-v2 answers where a trip lands only beside where it leaves from, which every page has.
-    const enabled = departing.length > 0 && loungesVisible();
+    // api-v2 answers where a trip lands only beside where it leaves from. A page that asks only where
+    // someone lands (the Lounges tab's "after landing at") asks about the same airports as both: api-v2
+    // fetches an airport once for the two lists, and only the landing answer is read.
+    const asked = departing.length > 0 ? departing : landing;
+    const enabled = asked.length > 0 && loungesVisible();
     const answer = useQuery({
         queryKey: ['lounges', departing, landing, route?.origin, route?.destination],
         queryFn: async () => {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
             try {
-                return await fetchLounges({ airports: departing, arrivals: landing, route }, controller.signal);
+                return await fetchLounges({ airports: asked, arrivals: landing, route }, controller.signal);
             } catch (err) {
                 console.warn('[lounges] airport lounges unavailable', err);
                 throw err;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { courseShown, fits, isOpenDay, minPlayers, mixedHoles, partnerCatalogue, partnerWindow } from '@/features/golf/lib/partner';
+import { courseShown, fits, minPlayers, mixedHoles, partnerCatalogue, partnerWindow } from '@/features/golf/lib/partner';
 import type { GolfCourse, PartnerOfferDetails, TeeTimeOffer } from '@/features/golf/types';
 
 const details = (over: Partial<PartnerOfferDetails> = {}): PartnerOfferDetails => ({
@@ -10,19 +10,6 @@ const details = (over: Partial<PartnerOfferDetails> = {}): PartnerOfferDetails =
 const offer = (over: Partial<TeeTimeOffer> = {}): TeeTimeOffer => ({
     id: 'dm-101', startsAt: '2026-12-24T00:50:00Z', localTime: '08:50', spotsLeft: 4, allInPerPlayer: 230, currency: 'MYR',
     partner: details(), ...over,
-});
-
-describe('isOpenDay', () => {
-    it('is any day when the partner did not say which are open', () => {
-        expect(isOpenDay(null, '2026-12-28')).toBe(true);
-        expect(isOpenDay(undefined, '2026-12-28')).toBe(true);
-    });
-
-    it('is only a listed day when it did', () => {
-        expect(isOpenDay(['2026-12-24'], '2026-12-24')).toBe(true);
-        expect(isOpenDay(['2026-12-24'], '2026-12-28')).toBe(false);
-        expect(isOpenDay([], '2026-12-24')).toBe(false);
-    });
 });
 
 describe('fits', () => {
@@ -49,10 +36,10 @@ describe('mixedHoles', () => {
 });
 
 describe('partnerWindow', () => {
-    it("is every day of the course's window from today on its clock, all open", () => {
+    it("is every day of the course's window, from today on its clock", () => {
         // 20:00 UTC on the 29th is already the 30th at a course eight hours ahead.
         expect(partnerWindow('Etc/GMT-8', 3, new Date('2026-12-29T20:00:00Z')))
-            .toEqual({ first: '2026-12-30', last: '2027-01-01', open: null });
+            .toEqual({ first: '2026-12-30', last: '2027-01-01' });
     });
 
     it('is unknown for a course without a clock', () => {

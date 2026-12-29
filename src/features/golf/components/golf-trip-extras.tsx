@@ -1,0 +1,228 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { ArrowRight, BedDouble, PlaneTakeoff, type LucideIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { useSearchStore } from '@/shared/stores/search.store';
+import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
+import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
+import { env } from '@/shared/lib/env';
+import { useHotelStay } from '@/features/golf/lib/hotel-stay';
+import { PhotoCredit } from '@/shared/components/photos/photo-credit';
+
+/** A plane's wing over the clouds: true of any flight, so it stands in where the airport has no photo. */
+export const FLIGHT_FALLBACK_PHOTO = '/images/hero/wing-bg-960.webp';
+
+/**
+ * A real photo of a named place, found by api-v2 through Google Places (Wikipedia where Google has
+ * none) and served from our own host. A miss answers 404, so the card moves to its next photo rather
+ * than show a grey placeholder as if it were the place.
+ */
+export function placePhotoUrl(query: string): string {
+    return `${env.NEXT_PUBLIC_API_URL}/photos/destination?q=${encodeURIComponent(query)}&fallback=404`;
+}
+
+/** The hotel card's photos, best first: a hotel in the course's own city, then the course itself. */
+export function hotelPhotos(city: string, country: string, coursePhoto?: string | null): string[] {
+    return [placePhotoUrl(`hotel in ${[city, country].filter(Boolean).join(', ')}`), coursePhoto]
+        .filter((p): p is string => !!p);
+}
+
+/** The flight card's photos: the arrival airport itself, by its name where we know it, then a wing. */
+export function flightPhotos(airportName: string | undefined, city: string, country: string): string[] {
+    const place = airportName || `${city} airport`;
+    return [placePhotoUrl([place, country].filter(Boolean).join(', ')), FLIGHT_FALLBACK_PHOTO];
+}
+
+/** "Clark International Airport · Philippines" → "Clark International Airport". */
+const airportNameOf = (a: { subtitle?: string }) => a.subtitle?.split(' · ')[0]?.trim() || undefined;
+
+/**
+ * The first of the photos that loads, else none. Plain <img>: these come from api-v2 and fail by
+ * design when a place has no photo, which next/image's optimiser would turn into a broken frame.
+ */
+function PhotoChain({ photos }: { photos: string[] }) {
+    const [at, setAt] = useState(0);
+    useEffect(() => setAt(0), [photos.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+    const src = photos[at];
+    if (!src) return null;
+    return (
+        <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={src}
+                alt=""
+                loading="lazy"
+                onError={() => setAt((i) => i + 1)}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            {/* Who took it, as Google's terms ask for a Places photo; nothing for our own. */}
+            <PhotoCredit src={src} className="top-2 right-2 bottom-auto" />
+        </>
+    );
+}
+
+/** `YYYY-MM-DD` plus whole days, counted in UTC so neither end moves with the browser's zone. */
+export function plusDays(day: string, days: number): string {
+    const d = new Date(`${day}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+}
+
+/** "Phuket (HKT)" → "HKT". */
+const codeOf = (title: string) => /\(([A-Z]{3})\)$/.exec(title)?.[1];
+
+/**
+ * The hotel search for a round: in the course's city, from the night before the tee time to the day
+ * after it, for the party in one room. Without a day the results page picks the dates, as it does for
+ * a landing search without them.
+ */
+export function golfHotelHref(city: string, date: string | undefined, players: number, countryCode?: string | null): string {
+    const params = new URLSearchParams({ destination: city });
+    if (countryCode) params.set('countryCode', countryCode);
+    if (date) {
+        params.set('checkIn', plusDays(date, -1));
+        params.set('checkOut', plusDays(date, 1));
+    }
+    params.set('adults', String(Math.max(1, players)));
+    params.set('children', '0');
+    params.set('rooms', '1');
+    return `/search?${params.toString()}`;
+}
+
+/** The round-trip flight search from the visitor's airport to the course's, arriving the day before. */
+export function golfFlightHref(origin: string, destination: string, date: string | undefined, players: number): string {
+    const params = new URLSearchParams({ origin, destination });
+    if (date) {
+        params.set('depart', plusDays(date, -1));
+        params.set('return', plusDays(date, 1));
+    }
+    params.set('tripType', 'round-trip');
+    params.set('cabin', 'economy');
+    params.set('adults', String(Math.max(1, players)));
+    params.set('children', '0');
+    params.set('infants', '0');
+    return `/flights/search?${params.toString()}`;
+}
+
+/** A place's country by name: from its code where it has one, else the last part of its subtitle. */
+function countryOf(p: { countryCode?: string; subtitle?: string } | undefined): string | null {
+    if (!p) return null;
+    if (p.countryCode) {
+        try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(p.countryCode) ?? null; } catch { /* fall through */ }
+    }
+    const last = p.subtitle?.split(' · ').pop()?.trim();
+    return last || null;
+}
+
+function TripCard({ href, icon: Icon, photos, title, line, cta }: {
+    href: string; icon: LucideIcon; photos: string[]; title: string; line: string; cta: string;
+}) {
+    return (
+        <Link
+            href={href}
+            className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-lg dark:border-white/10 dark:bg-slate-900 dark:hover:border-blue-400"
+        >
+            <span className="relative block h-36 w-full overflow-hidden bg-gradient-to-br from-blue-600 to-cyan-500 sm:h-40">
+                <PhotoChain photos={photos} />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                <span aria-hidden className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-blue-600 shadow">
+                    <Icon size={16} />
+                </span>
+                <span className="absolute inset-x-4 bottom-3 block text-lg font-bold leading-tight text-white drop-shadow">{title}</span>
+            </span>
+            <span className="flex items-center gap-3 px-4 py-3.5">
+                <span className="min-w-0 flex-1 text-sm text-slate-600 dark:text-slate-300">{line}</span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-blue-700">
+                    {cta}
+                    <ArrowRight size={14} aria-hidden />
+                </span>
+            </span>
+        </Link>
+    );
+}
+
+/**
+ * The rest of a golf trip, beside the tee time: a hotel near the course for the night before and after
+ * the round, and, for a golfer who would fly there, flights to the course's airport. The flight's other
+ * end is the airport the visitor last searched from, else the one for the page's language (as the
+ * landing search starts from it); its card shows only when the course's city has an airport we can
+ * search, in another country, so nobody is offered a flight across town. The other way round of the
+ * flight receipt's "next steps", which offer a hotel and a tee time where a flight lands.
+ */
+export function GolfTripExtras({ city, country, address, date, players, photo }: {
+    city:    string;
+    country: string;
+    /** The course's address: its later parts are where to look for hotels when its own town has none. */
+    address?: string | null;
+    /** The course's cover photo, for the hotel card where the city has none of its own. */
+    photo?:  string | null;
+    /** The tee time's day, on the course's clock, when one is chosen. */
+    date?:   string;
+    players: number;
+}) {
+    const t = useTranslations('golf.trip');
+    const locale = useLocale();
+    const lastOrigin = useSearchStore((s) => s.flightState.flights[0]?.origin ?? null);
+    const origin: { title: string; subtitle?: string; countryCode?: string } = lastOrigin?.title ? lastOrigin : homeAirport(locale);
+    const [airport, setAirport] = useState<DestinationSuggestion | null>(null);
+    // Where we hold hotels near the course; the hotel card waits for it, and is left out without it.
+    const stay = useHotelStay(city, country, address);
+
+    useEffect(() => {
+        if (!city) return;
+        const ctl = new AbortController();
+        autocompleteDestinations(city, 'flights', undefined, ctl.signal).then((found) => {
+            setAirport(found?.find((a) => a.type === 'airport' && (codeOf(a.title) || a.code)) ?? null);
+        });
+        return () => ctl.abort();
+    }, [city]);
+
+    // Airport suggestions name their country only in their subtitle ("… · Thailand"), and a remembered
+    // origin may name it nowhere; a popular airport's own entry does. Where the origin's country cannot
+    // be told, the flight is offered.
+    const originCode = codeOf(origin.title);
+    const originCountry = countryOf(origin) ?? countryOf(POPULAR_AIRPORTS.find((a) => a.code === originCode));
+    const sameCountry = !!originCountry && [country, airport ? countryOf(airport) : null]
+        .some((c) => !!c && c.trim().toLowerCase() === originCountry.toLowerCase());
+    const sameAirport = !!airport && (codeOf(airport.title) ?? airport.code) === originCode;
+    const flight = airport && !sameCountry && !sameAirport ? airport : null;
+
+    const dates = date
+        ? new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' })
+            .formatRange(new Date(`${plusDays(date, -1)}T00:00:00Z`), new Date(`${plusDays(date, 1)}T00:00:00Z`))
+        : null;
+    const originCity = origin.title.replace(/\s*\([A-Z]{3}\)$/, '');
+
+    // Nothing to offer yet, or at all: no heading over an empty row.
+    if (!city || (!stay && !flight)) return null;
+    return (
+        <section aria-labelledby="golf-trip-title">
+            <h2 id="golf-trip-title" className="text-lg font-bold text-slate-900 dark:text-slate-50">{t('title')}</h2>
+            <p className="mb-3 mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t('lead')}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+                {stay && (
+                    <TripCard
+                        href={golfHotelHref(stay.city, date, players, stay.countryCode)}
+                        icon={BedDouble}
+                        photos={hotelPhotos(stay.city, country, stay.nearby ? null : photo)}
+                        cta={t('hotelCta')}
+                        title={stay.nearby ? t('hotelNearby', { city: stay.city }) : t('hotel', { city: stay.city })}
+                        line={dates ? t('hotelDates', { dates }) : t('hotelLine')}
+                    />
+                )}
+                {flight && (
+                    <TripCard
+                        href={golfFlightHref(origin.title, flight.title, date, players)}
+                        icon={PlaneTakeoff}
+                        photos={flightPhotos(airportNameOf(flight), city, country)}
+                        cta={t('flightCta')}
+                        title={t('flight', { airport: flight.title })}
+                        line={dates ? t('flightDates', { origin: originCity, dates }) : t('flightLine', { origin: originCity })}
+                    />
+                )}
+            </div>
+        </section>
+    );
+}

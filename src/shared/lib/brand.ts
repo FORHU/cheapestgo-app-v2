@@ -185,6 +185,12 @@ export interface BrandProfile {
      */
     shoproService: boolean;
     /**
+     * The country code a checkout's phone box starts on: where most of the brand's customers
+     * are. CheapestGo's are mostly in the Philippines, AirangGo's in Korea. The customer can
+     * pick another, and a number that carries its own code keeps it.
+     */
+    defaultDialCode: string;
+    /**
      * The wordmark, as artwork. Every place the page's chrome names the brand — the landing and
      * app headers, the footer, the sign-in screens, the travel documents, the back office — shows
      * it (`BrandLogo`).
@@ -220,6 +226,7 @@ const CHEAPESTGO_PROFILE: BrandProfile = {
     icon:    '/icon-192.png',
     offersLocaleAndCurrency: true,
     shoproService: false,
+    defaultDialCode: '+63',
     wordmark: CHEAPESTGO_WORDMARK,
 };
 
@@ -230,6 +237,7 @@ const AIRANGGO_PROFILE: BrandProfile = {
     icon:    '/Airang_Fav.png',
     offersLocaleAndCurrency: false,
     shoproService: true,
+    defaultDialCode: '+82',
     wordmark: AIRANGGO_WORDMARK,
 };
 

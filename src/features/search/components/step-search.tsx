@@ -3,19 +3,24 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Clock, Hotel, MapPin, PlaneTakeoff, Search } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, Clock, Flag, Hotel, MapPin, PlaneTakeoff, Search } from 'lucide-react';
 import type { Destination } from '@/shared/types';
 import { exactDestination, stayHref } from '../lib/stay-destination';
 import { useRouter } from '@/i18n/navigation';
 import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
-import { POPULAR_AIRPORTS } from '@/features/search/lib/popular-airports';
+import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
 import { useTrendingDestinations } from '@/features/search/hooks/useTrendingDestinations';
 import { excludeOrigin } from '@/features/search/lib/exclude-origin';
 import { isoDate } from '@/features/landing/lib/links';
 import { nightsBetween } from '@/shared/lib/stay';
 import { BRAND } from '@/shared/lib/palette';
 import { CalendarGrid, FILL, fmtDate } from './prose-parts';
+import { GolfCourseStep } from '@/features/golf/components/golf-course-step';
+import { lastBookableDay } from '@/features/golf/lib/booking-window';
+import { GOLF_FACE, rememberGolfSearch } from '@/features/golf/lib/last-search';
+import { useGolfCourses } from '@/features/golf/lib/use-golf-courses';
+import type { GolfCourse } from '@/features/golf/types';
 
 /**
  * The landing search, one question at a time — Claude Design's "Search Step by Step" (stays)
@@ -27,13 +32,17 @@ import { CalendarGrid, FILL, fmtDate } from './prose-parts';
  * searched from last time, or the one for the page's language — so that step is a single tap.
  * Every step after the first has a Back button under it, to the step before, answers kept.
  *
+ * Golf asks which course, then which day, then how many players, and opens the course page's
+ * tee-time picker on that day for that party. Its day is optional too: the course page then
+ * answers its first day with a tee time.
+ *
  * Dates are optional, as they were in the sentence: both results pages pick dates when given
  * none, and say so. Days go into the URL as the local calendar has them (`isoDate`), never
  * through `toISOString`, which in Manila turns 12 December into the 11th.
  */
 
-export type StepMode = 'stays' | 'flights';
-type StepId = 'trip' | 'where' | 'from' | 'to' | 'when' | 'who';
+export type StepMode = 'stays' | 'flights' | 'golf';
+type StepId = 'trip' | 'where' | 'from' | 'to' | 'course' | 'when' | 'who';
 type TripType = 'oneway' | 'roundtrip';
 
 /** A city offered as a picture tile before anything is typed. */
@@ -50,11 +59,17 @@ export interface StayPick {
 const STEPS: Record<StepMode, StepId[]> = {
     stays:   ['where', 'when', 'who'],
     flights: ['trip', 'from', 'to', 'when', 'who'],
+    golf:    ['course', 'when', 'who'],
 };
 
-/** Where a flight leaves from before anyone says otherwise: the airport for the page's language. */
-const HOME_AIRPORT: Record<string, string> = { ko: 'ICN', ja: 'NRT' };
-const DEFAULT_AIRPORT = 'MNL';
+/** The tee-time picker's party sizes, so the search never asks for a party the course page cannot price. */
+const MIN_PLAYERS = 1;
+const MAX_PLAYERS = 4;
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+/** The calendar's own day, as the course page's address names one. Never through UTC. */
+const isoDay = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
 
 /** How many rows a list holds.
  *
@@ -74,10 +89,6 @@ function cityOf(title: string): string {
 /** "Manila (MNL)" → "MNL", or nothing. */
 function codeOf(title: string): string | undefined {
     return /\(([A-Z]{3})\)$/.exec(title)?.[1];
-}
-function homeAirport(locale: string): string {
-    const code = HOME_AIRPORT[locale] ?? DEFAULT_AIRPORT;
-    return POPULAR_AIRPORTS.find((a) => a.code === code)?.title ?? 'Manila (MNL)';
 }
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -124,7 +135,12 @@ function useStepNamesFit(ref: React.RefObject<HTMLOListElement | null>): boolean
     return fits;
 }
 
-export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayPick[] }) {
+export function StepSearch({ mode, picks = [], courses: givenCourses }: {
+    mode: StepMode;
+    picks?: StayPick[];
+    /** Golf's catalogue, from whoever mounts the search; left out, golf asks for it itself. */
+    courses?: GolfCourse[] | null;
+}) {
     const tAll = useTranslations();
     const t = useTranslations('search.steps');
     const locale = useLocale();
@@ -141,7 +157,7 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     // ── Answers ──────────────────────────────────────────────────────────────
     const [stay, setStay] = useState<Destination | null>(null);
-    const [origin, setOrigin] = useState<string>(() => homeAirport(locale));
+    const [origin, setOrigin] = useState<string>(() => homeAirport(locale).title);
     const [originTouched, setOriginTouched] = useState(false);
     const [destination, setDestinationAnswer] = useState<string | null>(null);
     /** Chosen on a flight's first step; nothing is assumed for it. */
@@ -150,6 +166,19 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     const [checkOut, setCheckOut] = useState<Date | null>(null);
     const [adults, setAdults] = useState(2);
     const [children, setChildren] = useState(0);
+
+    // ── Golf ─────────────────────────────────────────────────────────────────
+    const fetchedCourses = useGolfCourses(mode === 'golf' && givenCourses === undefined);
+    const courses = givenCourses === undefined ? fetchedCourses : givenCourses;
+    const [courseSlug, setCourseSlug] = useState<string | null>(null);
+    const course = courses?.find((c) => c.slug === courseSlug) ?? null;
+    const [players, setPlayers] = useState(2);
+    const lastDay = mode === 'golf' && course ? lastBookableDay(course) : null;
+    // A day the newly chosen course does not reach yet is let go rather than sent to be clamped.
+    useEffect(() => {
+        if (!lastDay) return;
+        setCheckIn((d) => (d && d > lastDay ? null : d));
+    }, [lastDay?.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // The airport searched from last time, once the browser's store is readable. After mount, so
     // the server and the first client render agree; and never over a choice already made here.
@@ -329,7 +358,11 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
 
     const answered = (id: StepId): boolean =>
         id === 'trip' ? !!tripType
-        : id === 'where' ? !!stay : id === 'from' ? !!origin : id === 'to' ? !!destination : true;
+        : id === 'course' ? !!course
+        : id === 'where' ? !!stay : id === 'from' ? !!origin : id === 'to' ? !!destination
+        // Without its return a round trip is searched, and sold, as one way.
+        : id === 'when' ? !(mode === 'flights' && tripType === 'roundtrip') || (!!checkIn && !!checkOut)
+        : true;
 
     /** A different kind of trip asks for different dates: one, or a pair. */
     const chooseTrip = useCallback((tt: TripType) => {
@@ -378,12 +411,19 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
             params.set('infants', '0');
             if (tripType === 'roundtrip' && checkOut) params.set('return', isoDate(checkOut));
             href = `/flights/search?${params}`;
+        } else if (mode === 'golf' && course) {
+            const qs = new URLSearchParams();
+            if (checkIn) qs.set('date', isoDay(checkIn));
+            qs.set('players', String(players));
+            rememberGolfSearch(GOLF_FACE);
+            startSearch(() => router.push(`/golf/${course.slug}?${qs.toString()}`));
+            return;
         } else {
             return;
         }
         setIsSearching(mode === 'flights' || stay?.type !== 'hotel');
         startSearch(() => router.push(href));
-    }, [searching, mode, stay, origin, destination, tripType, checkIn, checkOut, adults, children, router,
+    }, [searching, mode, stay, origin, destination, tripType, checkIn, checkOut, adults, children, router, course, players,
         setDestination, setDates, setTravelers, setIsSearching, addRecentSearch, setSearchMode, setFlightSegment]);
 
     const next = async () => {
@@ -411,7 +451,8 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     };
 
     // ── Dates ────────────────────────────────────────────────────────────────
-    const oneWay = mode === 'flights' && tripType === 'oneway';
+    /** One day rather than a pair: a one-way flight, or a round of golf. */
+    const oneWay = (mode === 'flights' && tripType === 'oneway') || mode === 'golf';
     const selectDay = useCallback((d: Date) => {
         if (oneWay) { setCheckIn(d); setCheckOut(null); return; }
         if (!checkIn || checkOut || d.getTime() <= checkIn.getTime()) { setCheckIn(d); setCheckOut(null); return; }
@@ -441,33 +482,38 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
     const question = {
         trip:  t('askTrip'),
         where: t('askStay'),
+        course: t('askCourse'),
         from:  t('askFrom'),
         to:    t('askTo'),
-        when:  mode === 'flights' ? tAll('search.whenFlying') : t('askStayDates'),
-        who:   mode === 'flights' ? tAll('checkout.flight.whosFlying') : tAll('landing.search.whosComing'),
+        when:  mode === 'flights' ? tAll('search.whenFlying') : mode === 'golf' ? tAll('search.golf.whenPlay') : t('askStayDates'),
+        who:   mode === 'flights' ? tAll('checkout.flight.whosFlying') : mode === 'golf' ? tAll('search.golf.howMany') : tAll('landing.search.whosComing'),
     }[step];
 
     const nextStep = steps[stepIndex + 1];
     const isLast = !nextStep;
     const nextLabel = isLast
-        ? (mode === 'flights' ? t('searchFlights') : t('searchStays'))
+        ? (mode === 'flights' ? t('searchFlights') : mode === 'golf' ? t('searchTeeTimes') : t('searchStays'))
         : nextStep === 'when' ? t('nextDates')
         : nextStep === 'from' ? t('nextOrigin')
         : nextStep === 'to' ? t('nextDestination')
-        : mode === 'flights' ? t('nextTravellers') : t('nextGuests');
-    const searchingLabel = mode === 'flights' ? tAll('landing.search.searchingFlights') : tAll('landing.search.searchingStays');
+        : mode === 'flights' ? t('nextTravellers') : mode === 'golf' ? t('nextPlayers') : t('nextGuests');
+    const searchingLabel = mode === 'flights' ? tAll('landing.search.searchingFlights')
+        : mode === 'golf' ? tAll('landing.search.searchingGolf') : tAll('landing.search.searchingStays');
 
     const tripLabel = (tt: TripType) => (tt === 'oneway' ? tAll('search.oneWay') : tAll('search.roundTrip'));
     const pickedName = isPlaceStep ? answerOf(step) : '';
     const enterHint = isPlaceStep && showTyped && options.length > 0;
     const hint = (() => {
         if (step === 'trip') return tripType ? t('selected', { name: tripLabel(tripType) }) : null;
+        if (step === 'course') return course ? t('selected', { name: course.name }) : null;
+        if (step === 'when' && mode === 'golf') return checkIn ? fmtDate(checkIn) : tAll('search.golf.anyDayNote');
         if (isPlaceStep) {
             if (enterHint) return mode === 'flights' ? t('enterHintAirport') : t('enterHintPlace');
             return pickedName ? t('selected', { name: pickedName }) : null;
         }
         if (step === 'when') {
             if (checkIn && checkOut) return `${fmtDate(checkIn)} → ${fmtDate(checkOut)}${nights ? ` · ${tAll('search.nights', { count: nights })}` : ''}`;
+            if (mode === 'flights' && !oneWay) return checkIn ? `${fmtDate(checkIn)} → ${t('pickReturnDate')}` : t('pickBothDates');
             if (checkIn) return oneWay ? fmtDate(checkIn) : `${fmtDate(checkIn)} → ?`;
             return t('datesOptional');
         }
@@ -610,6 +656,12 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                                 {codeOf(destination) && <CodeBadge code={codeOf(destination)!} />}
                             </>
                         )}
+                    </div>
+                )}
+                {mode === 'golf' && step !== 'course' && course && (
+                    <div className="ss-context-later" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '15px', color: 'rgba(255,255,255,.78)' }}>
+                        <Flag size={18} aria-hidden />
+                        <span>{course.name}</span>
                     </div>
                 )}
                 {mode === 'stays' && step !== 'where' && stay && (
@@ -814,6 +866,18 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                     </>
                 )}
 
+                {/* ── Which course ── */}
+                {step === 'course' && (
+                    <GolfCourseStep
+                        courses={courses}
+                        chosen={course}
+                        question={question}
+                        shake={shake}
+                        onPick={(c) => setCourseSlug(c.slug)}
+                        onNext={() => void next()}
+                    />
+                )}
+
                 {/* ── When ── */}
                 {/* ── One way, or round trip ── */}
                 {step === 'trip' && (
@@ -860,15 +924,27 @@ export function StepSearch({ mode, picks = [] }: { mode: StepMode; picks?: StayP
                 )}
 
                 {step === 'when' && (
-                    <div style={{ width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div className={shake ? 'ss-shake' : undefined} style={{ width: '100%', maxWidth: '400px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         <div style={{ borderRadius: '18px', padding: 'var(--ss-cal-pad,16px)', background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))', border: `1px solid ${BRAND.glassBorder}` }}>
-                            <CalendarGrid checkIn={checkIn} checkOut={oneWay ? null : checkOut} onSelect={selectDay} accent={FILL} />
+                            <CalendarGrid checkIn={checkIn} checkOut={oneWay ? null : checkOut} onSelect={selectDay} accent={FILL} maxDate={lastDay} />
                         </div>
                     </div>
                 )}
 
                 {/* ── Who ── */}
-                {step === 'who' && (
+                {step === 'who' && mode === 'golf' && (
+                    <div style={{ width: '100%', maxWidth: '400px', borderRadius: '18px', padding: '8px 18px', background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))', border: `1px solid ${BRAND.glassBorder}` }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
+                            <div style={{ fontWeight: 600, fontSize: '15px' }}>{tAll('golf.teeTimes.players')}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                <Stepper label={tAll('search.golf.fewer')} onClick={() => setPlayers((n) => Math.max(MIN_PLAYERS, n - 1))} disabled={players <= MIN_PLAYERS}>−</Stepper>
+                                <span aria-live="polite" style={{ fontSize: '18px', fontWeight: 800, minWidth: '22px', textAlign: 'center' }}>{players}</span>
+                                <Stepper label={tAll('search.golf.more')} onClick={() => setPlayers((n) => Math.min(MAX_PLAYERS, n + 1))} disabled={players >= MAX_PLAYERS}>+</Stepper>
+                            </div>
+                        </div>
+                    </div>
+                )}
+                {step === 'who' && mode !== 'golf' && (
                     <div style={{ width: '100%', maxWidth: '400px', borderRadius: '18px', padding: '8px 18px', background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))', border: `1px solid ${BRAND.glassBorder}` }}>
                         {[
                             { label: tAll('landing.search.adults'),   sub: '18+',  val: adults,   set: setAdults,   min: 1, max: 16, fewer: t('fewerAdults'),   more: t('moreAdults') },
