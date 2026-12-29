@@ -156,4 +156,23 @@ describe('TeeTimePicker on a partner course', () => {
         expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /^Book on Deemples/ })).toHaveAttribute('href', BOOK_HREF);
     });
+
+    it('offers every day of its window when nothing came back, to try another', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-12-24T02:00:00Z'));
+        try {
+            api.fetchTeeTimes.mockRejectedValue(new Error('503'));
+            const user = userEvent.setup();
+            renderWithIntl(<TeeTimePicker course={{ ...course, bookingWindowDays: 3 }} />);
+            await screen.findByText("Tee times didn't load.");
+            expect(screen.getByRole('button', { name: '24 December 2026' })).toBeEnabled();
+            expect(screen.getByRole('button', { name: '26 December 2026' })).toBeEnabled();
+            expect(screen.queryByRole('button', { name: '27 December 2026' })).toBeNull();
+
+            await user.click(screen.getByRole('button', { name: '26 December 2026' }));
+            await waitFor(() => expect(api.fetchTeeTimes).toHaveBeenLastCalledWith('palm-ridge-golf-club', { date: '2026-12-26', players: 2, currency: 'MYR' }));
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

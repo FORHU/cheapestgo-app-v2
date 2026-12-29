@@ -11,7 +11,7 @@ import { fetchTeeTimeQuote, fetchTeeTimes } from '@/features/golf/api/golf.api';
 import { BookOnPartner, PartnerOfferSummary } from '@/features/golf/components/partner-booking';
 import { eachDay } from '@/features/golf/lib/calendar';
 import { clockTime, money } from '@/features/golf/lib/format';
-import { fits, isOpenDay, minPlayers, mixedHoles } from '@/features/golf/lib/partner';
+import { fits, isOpenDay, minPlayers, mixedHoles, partnerWindow } from '@/features/golf/lib/partner';
 import type { GolfCourse, TeeTimeDay, TeeTimeOffer, TeeTimeQuote } from '@/features/golf/types';
 
 export interface TeeTimeSelection {
@@ -129,9 +129,15 @@ export function TeeTimePicker({ course, initial = {} }: { course: GolfCourse; in
                     return offer && fits(offer, players) ? id : undefined;
                 });
             })
-            .catch(() => { if (!cancelled) setState({ status: 'error' }); });
+            .catch(() => {
+                if (cancelled) return;
+                setState({ status: 'error' });
+                // With nothing back from the partner, its days are still known: every day of its window,
+                // so the golfer can try another (spec §9).
+                if (isPartner) setRange((r) => r ?? partnerWindow(course.timezone, course.bookingWindowDays, new Date()));
+            });
         return () => { cancelled = true; };
-    }, [course.slug, date, players, currency, attempt]);
+    }, [course.slug, course.timezone, course.bookingWindowDays, isPartner, date, players, currency, attempt]);
 
     const day = state.status === 'ready' ? state.day : null;
     const shownDate = day?.date ?? date;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fits, isOpenDay, minPlayers, mixedHoles } from '@/features/golf/lib/partner';
+import { fits, isOpenDay, minPlayers, mixedHoles, partnerWindow } from '@/features/golf/lib/partner';
 import type { PartnerOfferDetails, TeeTimeOffer } from '@/features/golf/types';
 
 const details = (over: Partial<PartnerOfferDetails> = {}): PartnerOfferDetails => ({
@@ -45,5 +45,17 @@ describe('mixedHoles', () => {
         expect(mixedHoles([offer(), offer({ id: 'dm-102', partner: details({ holes: 9 }) })])).toBe(true);
         expect(mixedHoles([offer({ partner: null })])).toBe(false);
         expect(mixedHoles([])).toBe(false);
+    });
+});
+
+describe('partnerWindow', () => {
+    it("is every day of the course's window from today on its clock, all open", () => {
+        // 20:00 UTC on the 29th is already the 30th at a course eight hours ahead.
+        expect(partnerWindow('Etc/GMT-8', 3, new Date('2026-12-29T20:00:00Z')))
+            .toEqual({ first: '2026-12-30', last: '2027-01-01', open: null });
+    });
+
+    it('is unknown for a course without a clock', () => {
+        expect(partnerWindow(null, 3, new Date('2026-12-29T20:00:00Z'))).toBeNull();
     });
 });
