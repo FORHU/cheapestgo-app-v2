@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { flightReferralsVisible, golfVisible, klookVisible, loungesVisible } from '../features';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { flightReferralsVisible, golfVisible, klookVisible, loungesVisible, ownGolfVisible } from '../features';
 
 /**
  * Which deployments sell golf.
@@ -130,5 +130,55 @@ describe.each([
     it('is shown in development and in tests without a word', () => {
         set('test', undefined);
         expect(visible()).toBe(true);
+    });
+});
+
+/**
+ * Our own golf courses and booking: kept in the code, shown nowhere unless a deployment asks (ADR-0010).
+ * Unlike the switches above, local development and tests hide it too: golf is sold through Deemples,
+ * and our own booking was seen in local development and taken for the real thing.
+ */
+describe('whether our own golf is shown', () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('is hidden everywhere that says nothing, local development and tests included', () => {
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', undefined);
+        for (const nodeEnv of ['production', 'development', 'test']) {
+            vi.stubEnv('NODE_ENV', nodeEnv);
+            expect(ownGolfVisible()).toBe(false);
+        }
+    });
+
+    it('is shown only where a deployment says true', () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', 'true');
+        expect(ownGolfVisible()).toBe(true);
+        vi.stubEnv('NODE_ENV', 'development');
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', 'false');
+        expect(ownGolfVisible()).toBe(false);
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', 'yes');
+        expect(ownGolfVisible()).toBe(false);
+    });
+
+    it("hides golf on AirangGo while ours is hidden: Deemples' courses are CheapestGo's only", () => {
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', undefined);
+        vi.stubEnv('NEXT_PUBLIC_SHOW_GOLF', 'true');
+        vi.stubEnv('NEXT_PUBLIC_BRAND_NAME', 'AirangGo');
+        expect(golfVisible()).toBe(false);
+        // Its old name too.
+        vi.stubEnv('NEXT_PUBLIC_BRAND_NAME', 'GeomeeGo');
+        expect(golfVisible()).toBe(false);
+        // CheapestGo keeps it, named or not.
+        vi.stubEnv('NEXT_PUBLIC_BRAND_NAME', 'CheapestGo');
+        expect(golfVisible()).toBe(true);
+        vi.stubEnv('NEXT_PUBLIC_BRAND_NAME', undefined);
+        expect(golfVisible()).toBe(true);
+    });
+
+    it('lets AirangGo sell golf again once our own is shown', () => {
+        vi.stubEnv('NEXT_PUBLIC_SHOW_OWN_GOLF', 'true');
+        vi.stubEnv('NEXT_PUBLIC_SHOW_GOLF', 'true');
+        vi.stubEnv('NEXT_PUBLIC_BRAND_NAME', 'AirangGo');
+        expect(golfVisible()).toBe(true);
     });
 });

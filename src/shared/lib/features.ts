@@ -1,3 +1,5 @@
+import { canonicalBrandName } from '@/shared/lib/brand';
+
 /**
  * Things that are built, and whether this deployment sells them.
  *
@@ -31,10 +33,29 @@
  * as well as the server.
  */
 export function golfVisible(): boolean {
+    // Golf is sold through Deemples, whose courses are CheapestGo's only (api-v2 ADR-0007): with our
+    // own courses hidden too, AirangGo has none to sell (ADR-0010).
+    if (!ownGolfVisible() && canonicalBrandName(process.env.NEXT_PUBLIC_BRAND_NAME) === 'AirangGo') return false;
     const shown = process.env.NEXT_PUBLIC_SHOW_GOLF;
     if (shown === 'true')  return true;
     if (shown === 'false') return false;
     return process.env.NODE_ENV !== 'production';
+}
+
+/**
+ * Our own golf courses and booking: built, kept, and not shown (ADR-0010).
+ *
+ * Golf is sold through Deemples: its golfers pick a tee time and pay on Deemples' site, and we are
+ * paid a share. So our own courses, our booking form, a booking's page and My Bookings' Golf tab
+ * are left out wherever this is false. Nothing is deleted: a deployment that sets
+ * `NEXT_PUBLIC_SHOW_OWN_GOLF=true` has them all back.
+ *
+ * Hidden unless `true` **in every environment**, local development and tests included, unlike the
+ * switches around it: our own booking is not part of the product, and it was seen in local
+ * development and taken for the real thing. Working on it means setting the variable on purpose.
+ */
+export function ownGolfVisible(): boolean {
+    return process.env.NEXT_PUBLIC_SHOW_OWN_GOLF === 'true';
 }
 
 /**
