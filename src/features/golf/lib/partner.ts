@@ -1,5 +1,6 @@
+import { ownGolfVisible } from '@/shared/lib/features';
 import { addDays } from '@/features/golf/lib/calendar';
-import type { TeeTimeOffer } from '@/features/golf/types';
+import type { GolfCatalogue, GolfCourse, TeeTimeOffer } from '@/features/golf/types';
 
 /** Whether a day can be picked: any day in the range when the partner did not say which are open. */
 export const isOpenDay = (openDates: string[] | null | undefined, date: string): boolean =>
@@ -29,4 +30,24 @@ export function partnerWindow(timezone: string | null, windowDays: number, now: 
     );
     const first = `${parts.year}-${parts.month}-${parts.day}`;
     return { first, last: addDays(first, windowDays - 1), open: null };
+}
+
+/**
+ * Whether a customer may see a course: a partner's always; one of ours only while our own golf is
+ * shown (`ownGolfVisible`, ADR-0010). Golf is sold through Deemples, so ours are kept and left out.
+ */
+export const courseShown = (course: Pick<GolfCourse, 'partner'>): boolean =>
+    course.partner != null || ownGolfVisible();
+
+/**
+ * The storefront's catalogue without our own courses: the partner's, narrowed to `country` when one
+ * is asked, and every country the partner's courses are in. api-v2's countries include ours, so the
+ * whole catalogue is asked for and narrowed here.
+ */
+export function partnerCatalogue(catalogue: GolfCatalogue, country?: string): GolfCatalogue {
+    const theirs = catalogue.courses.filter((c) => c.partner != null);
+    return {
+        courses:   country ? theirs.filter((c) => c.country === country) : theirs,
+        countries: [...new Set(theirs.map((c) => c.country))].sort((a, b) => a.localeCompare(b)),
+    };
 }
