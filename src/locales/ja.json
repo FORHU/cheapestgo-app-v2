@@ -3301,7 +3301,7 @@
       "book": "予約",
       "partner": {
         "minPlayers": "{count}名から",
-        "priceNote": "{partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があり、合計に含まれます。",
+        "priceNote": "{partner}が請求する1名あたりの料金です（必須の追加料金込み）。奇数の人数では少し高くなる場合があります。",
         "groups": "1名あたり：{groups}",
         "payAtCourse": "ゴルフ場で現地払い：{items}",
         "sharedBy": "{count}名で分担",
@@ -3309,7 +3309,8 @@
         "charges": "{partner}での請求額：{amount}",
         "repick": "{partner}でこの時間をもう一度選び、{currency}でお支払いいただきます。",
         "book": "{partner}で予約",
-        "newTab": "（新しいタブで開きます）"
+        "newTab": "（新しいタブで開きます）",
+        "bookNote": "ティータイムの選択とお支払いは{partner}で行います。"
       }
     },
     "count": "ゴルフ場 {count}件",

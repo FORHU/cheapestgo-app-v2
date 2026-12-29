@@ -3301,7 +3301,7 @@
       "book": "예약",
       "partner": {
         "minPlayers": "최소 {count}명",
-        "priceNote": "{partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있으며 합계에 반영됩니다.",
+        "priceNote": "{partner}에서 받는 1인당 요금이며 필수 추가 요금이 포함되어 있습니다. 홀수 인원은 요금이 조금 더 붙을 수 있습니다.",
         "groups": "1인당: {groups}",
         "payAtCourse": "골프장 현장 결제: {items}",
         "sharedBy": "{count}명 공동 부담",
@@ -3309,7 +3309,8 @@
         "charges": "{partner} 청구 금액: {amount}",
         "repick": "{partner}에서 이 시간을 다시 선택한 뒤 {currency}(으)로 결제합니다.",
         "book": "{partner}에서 예약",
-        "newTab": "(새 탭에서 열림)"
+        "newTab": "(새 탭에서 열림)",
+        "bookNote": "티타임 선택과 결제는 {partner}에서 진행됩니다."
       }
     },
     "count": "골프장 {count}곳",

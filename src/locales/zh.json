@@ -3301,7 +3301,7 @@
       "book": "预订",
       "partner": {
         "minPlayers": "至少 {count} 人",
-        "priceNote": "按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些，已计入合计。",
+        "priceNote": "按 {partner} 的收费计算的每人价格，已含必选附加费用。单数人数可能会稍贵一些。",
         "groups": "每人：{groups}",
         "payAtCourse": "在球场现场支付：{items}",
         "sharedBy": "{count} 人分摊",
@@ -3309,7 +3309,8 @@
         "charges": "{partner} 收费：{amount}",
         "repick": "您需要在 {partner} 上再次选择这个时间，并以 {currency} 付款。",
         "book": "在 {partner} 预订",
-        "newTab": "（在新标签页中打开）"
+        "newTab": "（在新标签页中打开）",
+        "bookNote": "您将在 {partner} 选择开球时间并付款。"
       }
     },
     "count": "{count} 个球场",
