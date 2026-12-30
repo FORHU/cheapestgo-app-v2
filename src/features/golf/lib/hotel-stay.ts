@@ -9,8 +9,8 @@ import { http } from '@/shared/lib/http';
  * (on staging, Lapu-Lapu, Clark and Phuket among them), and sending a golfer there ends on "No
  * accommodations found". So the card asks api-v2's catalogue count (`/hotels/count`, no supplier
  * call) for the course's city, then for the places its address names after the city, nearest first
- * ("Punta Engaño Road, Lapu-Lapu, Cebu" → Cebu), and offers the first that has hotels. With none, the
- * card is left out rather than lead to an empty page.
+ * ("Punta Engaño Road, Lapu-Lapu, Cebu" → Cebu), and offers the first that has hotels. With none
+ * (`null`), the card falls back to the area's main town, so a golf trip always offers a place to stay.
  */
 export interface HotelStay {
     /** The place the hotel search names. */

@@ -27,6 +27,10 @@ export interface TripPlace {
     airport:     TripAirport | null;
     /** The area's main town, a last place to look for hotels when the course's own town has none. */
     town:        string;
+    /** Where the hotel search names the area: its main town, or the resort area hotels list under. */
+    stay:        string;
+    /** True where the last stretch from the airport is by ferry (Bintan, from Singapore). */
+    ferry:       boolean;
     countryCode: string;
     /** The country's name in English, where it differs from what the course says. */
     country:     string;
@@ -40,6 +44,10 @@ interface Area {
     airport: string | null;
     /** A town that flies elsewhere than the area around it: looked for anywhere, before anything else. */
     first?:  true;
+    /** The name hotels list the area under, where it is not `town` ("Lagoi" for Bintan's resorts). */
+    stay?:   string;
+    /** The airport is across the water, and the trip ends on a ferry. */
+    ferry?:  true;
 }
 
 const AIRPORTS: Record<string, Omit<TripAirport, 'code'>> = {
@@ -132,7 +140,8 @@ const AREAS: Area[] = [
     // Indonesia. Bintan's own airport has few flights; golfers reach it by ferry from Singapore, which
     // is in another country, so no flight is offered rather than one that sends them the wrong way.
     { keys: ['batam'], cc: 'ID', town: 'Batam', airport: 'BTH' },
-    { keys: ['bintan', 'lagoi'], cc: 'ID', town: 'Bintan', airport: null },
+    // No airlines fly into Bintan's resorts: golfers fly to Singapore and take the ferry across.
+    { keys: ['bintan', 'lagoi'], cc: 'ID', town: 'Bintan', airport: 'SIN', ferry: true, stay: 'Lagoi' },
     { keys: ['surabaya', 'jawa timur'], cc: 'ID', town: 'Surabaya', airport: 'SUB' },
 
     // Thailand: the resort islands and the north first, then the provinces around Bangkok.
@@ -147,7 +156,7 @@ const AREAS: Area[] = [
     { keys: ['chanthaburi'], cc: 'TH', town: 'Chanthaburi', airport: 'BKK' },
     {
         keys: ['nakhon ratchasima', 'nakornratchasima', 'nakhonratchasima', 'nakhonrachasrima', 'pak chong', 'pakchong', 'khao yai'],
-        cc: 'TH', town: 'Khao Yai', airport: 'BKK',
+        cc: 'TH', town: 'Khao Yai', airport: 'BKK', stay: 'Pak Chong',
     },
     {
         keys: [
@@ -215,6 +224,8 @@ export function tripPlace(course: { city: string; country: string; address?: str
     return {
         airport:     known && area.airport ? { code: area.airport, ...known } : null,
         town:        area.town,
+        stay:        area.stay ?? area.town,
+        ferry:       !!area.ferry,
         countryCode: area.cc,
         country:     COUNTRY_NAMES[area.cc] ?? course.country,
     };

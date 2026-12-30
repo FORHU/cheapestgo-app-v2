@@ -8,7 +8,7 @@ import { useSearchStore } from '@/shared/stores/search.store';
 import { autocompleteDestinations, type DestinationSuggestion } from '@/features/search/api/destinations.api';
 import { POPULAR_AIRPORTS, homeAirport } from '@/features/search/lib/popular-airports';
 import { env } from '@/shared/lib/env';
-import { useHotelStay } from '@/features/golf/lib/hotel-stay';
+import { countryCodeOf, useHotelStay, type HotelStay } from '@/features/golf/lib/hotel-stay';
 import { airportTitle, tripPlace } from '@/features/golf/lib/trip-place';
 import { PhotoCredit } from '@/shared/components/photos/photo-credit';
 
@@ -169,7 +169,8 @@ function TripCard({ href, icon: Icon, photos, title, line, cta }: {
  * flight receipt's "next steps", which offer a hotel and a tee time where a flight lands.
  *
  * Where the course's town or address names an area we know (`trip-place.ts`), the flight goes to that
- * area's airport and the hotel search tries its main town last; this is how a partner's course with a
+ * area's airport (Singapore and the ferry for Bintan) and the hotel search tries its main town last,
+ * and searches that town even where our catalogue holds nothing near the course; this is how a partner's course with a
  * small town, a province or no town at all still gets both. A partner's course in no area we know is
  * offered no flight, rather than whatever airport its town's name happens to find.
  */
@@ -196,10 +197,15 @@ export function GolfTripExtras({ city, country, address, date, players, photo, p
     const known = place?.airport ?? null;
     const [found, setFound] = useState<DestinationSuggestion | null>(null);
     const airport: DestinationSuggestion | null = known
-        ? { type: 'airport', title: airportTitle(known), subtitle: `${known.name} · ${where}`, code: known.code, countryCode: known.countryCode }
+        ? { type: 'airport', title: airportTitle(known), subtitle: known.name, code: known.code, countryCode: known.countryCode }
         : found;
-    // Where we hold hotels near the course; the hotel card waits for it, and is left out without it.
-    const stay = useHotelStay(city, where, address, place?.town);
+    // Where we hold hotels near the course. Where we hold none (the test sites' small catalogue), the
+    // card still searches the area's main town, so the trip always offers a place to stay.
+    const looked = useHotelStay(city, where, address, place?.stay);
+    const fallbackCity = (place?.stay ?? city).trim();
+    const stay: HotelStay | null | undefined = looked === null && fallbackCity
+        ? { city: fallbackCity, countryCode: place?.countryCode ?? countryCodeOf(where), nearby: fallbackCity.toLowerCase() !== city.trim().toLowerCase() }
+        : looked;
 
     // Only where no known area settles it, and never for a partner's course: its town's name alone
     // can find the wrong airport.
@@ -230,13 +236,18 @@ export function GolfTripExtras({ city, country, address, date, players, photo, p
         : null;
     const originCity = origin.title.replace(/\s*\([A-Z]{3}\)$/, '');
 
-    // Nothing to offer yet, or at all: no heading over an empty row.
-    if (!stay && !flight) return null;
+    // Nothing to offer at all: no heading over an empty row. While the hotel is being looked up, its
+    // card holds its place, so the flight card does not jump when it arrives.
+    if (stay === null && !flight) return null;
+    if (stay === undefined && !flight && !fallbackCity) return null;
     return (
         <section aria-labelledby="golf-trip-title">
             <h2 id="golf-trip-title" className="text-lg font-bold text-slate-900 dark:text-slate-50">{t('title')}</h2>
             <p className="mb-3 mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t('lead')}</p>
             <div className="grid gap-3 sm:grid-cols-2">
+                {stay === undefined && (
+                    <span aria-hidden data-testid="golf-trip-hotel-loading" className="block h-[13.5rem] animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/5 sm:h-[14.75rem]" />
+                )}
                 {stay && (
                     <TripCard
                         href={golfHotelHref(stay.city, date, players, stay.countryCode)}
@@ -251,10 +262,12 @@ export function GolfTripExtras({ city, country, address, date, players, photo, p
                     <TripCard
                         href={golfFlightHref(origin.title, flight.title, date, players)}
                         icon={PlaneTakeoff}
-                        photos={flightPhotos(airportNameOf(flight), city, where)}
+                        photos={flightPhotos(airportNameOf(flight), city, countryOf(flight) ?? where)}
                         cta={t('flightCta')}
                         title={t('flight', { airport: flight.title })}
-                        line={dates ? t('flightDates', { origin: originCity, dates }) : t('flightLine', { origin: originCity })}
+                        line={place?.ferry
+                            ? (dates ? t('flightFerryDates', { origin: originCity, dates, town: place.town }) : t('flightFerryLine', { origin: originCity, town: place.town }))
+                            : (dates ? t('flightDates', { origin: originCity, dates }) : t('flightLine', { origin: originCity }))}
                     />
                 )}
             </div>

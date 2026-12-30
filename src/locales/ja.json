@@ -3590,6 +3590,8 @@
       "flight": "{airport}への航空券",
       "flightDates": "{origin}発、{dates}",
       "flightLine": "{origin}発",
+      "flightFerryDates": "{origin}発、{dates}、その後フェリーで{town}へ",
+      "flightFerryLine": "{origin}発、その後フェリーで{town}へ",
       "lead": "ラウンドに必要なものをまとめて。",
       "hotelCta": "ホテルを見る",
       "flightCta": "航空券を見る",

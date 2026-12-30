@@ -50,10 +50,20 @@ describe('tripPlace', () => {
         expect(code(at('Pekan', 'Malaysia', 'Jalan Padang Polo, 26600 Pekan, Pahang, Malaysia'))).toBe('KUA');
     });
 
-    it('offers no flight to Bintan, which golfers reach by ferry from another country', () => {
+    it('flies to Singapore for Bintan, which golfers reach by ferry, and stays in Lagoi', () => {
         const p = at('Bintan', 'Indonesia', 'Jl. Perigi Raja, Lagoi North Bintan, Kabupaten Bintan, Kepulauan Riau 29152, Indonesia');
-        expect(p?.airport).toBeNull();
+        expect(code(p)).toBe('SIN');
+        expect(p?.ferry).toBe(true);
         expect(p?.town).toBe('Bintan');
+        expect(p?.stay).toBe('Lagoi');
+        expect(p?.countryCode).toBe('ID');
+    });
+
+    it('stays where hotels list the area, which is its main town unless told otherwise', () => {
+        expect(at('Pak Chong', 'Thailand', 'Khanong Phra, Pak Chong District, Nakhon Ratchasima 30130')?.stay).toBe('Pak Chong');
+        const melaka = at('Alor Gajah', 'Malaysia', 'Simpang Ampat, 78000 Alor Gajah, Melaka, Malaysia');
+        expect(melaka?.stay).toBe('Melaka');
+        expect(melaka?.ferry).toBe(false);
     });
 
     it('knows nothing of a place it was not told about, and of another country', () => {
