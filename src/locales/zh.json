@@ -3590,6 +3590,8 @@
       "flight": "飞往{airport}",
       "flightDates": "从{origin}出发，{dates}",
       "flightLine": "从{origin}出发",
+      "flightFerryDates": "从{origin}出发，{dates}，再乘渡轮前往{town}",
+      "flightFerryLine": "从{origin}出发，再乘渡轮前往{town}",
       "lead": "打球所需，一站搞定。",
       "hotelCta": "查看酒店",
       "flightCta": "查看航班",

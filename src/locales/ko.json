@@ -3590,6 +3590,8 @@
       "flight": "{airport}행 항공편",
       "flightDates": "{origin} 출발, {dates}",
       "flightLine": "{origin} 출발",
+      "flightFerryDates": "{origin} 출발, {dates}, 이후 {town}행 페리",
+      "flightFerryLine": "{origin} 출발, 이후 {town}행 페리",
       "lead": "라운드에 필요한 모든 것을 한곳에서.",
       "hotelCta": "호텔 보기",
       "flightCta": "항공편 보기",

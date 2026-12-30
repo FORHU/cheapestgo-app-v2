@@ -101,14 +101,22 @@ describe('where the hotel card sends a golfer', () => {
         expect(http.get).toHaveBeenCalledWith('/hotels/count?city=Lapu-Lapu&cc=PH', expect.anything());
     });
 
-    it('offers no hotel card, and no heading, when nowhere near the course has hotels', async () => {
+    it('still offers a stay in the course town when nowhere near it is in our catalogue', async () => {
         holding({});
         autocompleteDestinations.mockResolvedValue([]);
         renderWithIntl(<GolfTripExtras city="Gotemba" country="Japan" address="Nakabata, Gotemba, Shizuoka" players={2} />);
-        await waitFor(() => expect(http.get).toHaveBeenCalledTimes(2));
-        await new Promise((r) => setTimeout(r, 0));
-        expect(screen.queryByRole('link', { name: /Stay/ })).toBeNull();
-        expect(screen.queryByText('Make it a golf trip')).toBeNull();
+        const card = await screen.findByRole('link', { name: /Stay near Gotemba/ });
+        const qs = new URLSearchParams(card.getAttribute('href')!.split('?')[1]);
+        expect(qs.get('destination')).toBe('Gotemba');
+        expect(qs.get('countryCode')).toBe('JP');
+        expect(screen.getByText('Make it a golf trip')).toBeInTheDocument();
+    });
+
+    it('holds the hotel card\'s place while it looks for hotels', async () => {
+        http.get.mockImplementation(() => new Promise(() => {}));
+        renderWithIntl(<GolfTripExtras partner city="Alor Gajah" country="Malaysia" address="Simpang Ampat, 78000 Alor Gajah, Melaka, Malaysia" players={2} />);
+        expect(await screen.findByTestId('golf-trip-hotel-loading')).toBeInTheDocument();
+        expect(await screen.findByRole('link', { name: /Fly to Kuala Lumpur \(KUL\)/ })).toBeInTheDocument();
     });
 });
 
@@ -203,17 +211,33 @@ describe('a partner course', () => {
     it('in no area we know is offered no flight, and its town is not looked up as an airport', async () => {
         holding({});
         renderWithIntl(<GolfTripExtras partner city="Atlantis" country="Thailand" players={2} />);
-        await waitFor(() => expect(http.get).toHaveBeenCalled());
-        await new Promise((r) => setTimeout(r, 0));
+        expect(await screen.findByRole('link', { name: /Stay near Atlantis/ })).toBeInTheDocument();
         expect(autocompleteDestinations).not.toHaveBeenCalled();
-        expect(screen.queryByText('Make it a golf trip')).toBeNull();
+        expect(screen.queryByRole('link', { name: /Fly to/ })).toBeNull();
     });
 
-    it('offers no hotel card where we hold no hotels near it, and the flight alone', async () => {
+    it('offers both where we hold no hotels near it: the stay goes to the area\'s main town', async () => {
         holding({});
         renderWithIntl(<GolfTripExtras partner city="Alor Gajah" country="Malaysia" address="Simpang Ampat, 78000 Alor Gajah, Melaka, Malaysia" date="2027-01-08" players={2} />);
         expect(await screen.findByRole('link', { name: /Fly to Kuala Lumpur \(KUL\)/ })).toBeInTheDocument();
         await waitFor(() => expect(http.get).toHaveBeenCalledWith('/hotels/count?city=Melaka&cc=MY', expect.anything()));
-        expect(screen.queryByRole('link', { name: /Stay/ })).toBeNull();
+        const hotel = await screen.findByRole('link', { name: /Stay in Melaka, near the course/ });
+        const qs = new URLSearchParams(hotel.getAttribute('href')!.split('?')[1]);
+        expect(qs.get('destination')).toBe('Melaka');
+        expect(qs.get('countryCode')).toBe('MY');
+        expect(qs.get('checkIn')).toBe('2027-01-07');
+    });
+
+    it('on Bintan flies to Singapore, says the ferry is next, and stays in Lagoi', async () => {
+        holding({ Lagoi: 29 });
+        renderWithIntl(
+            <GolfTripExtras partner city="Bintan" country="Indonesia" date="2027-01-08" players={2}
+                address="Jl. Perigi Raja, Lagoi North Bintan, Kabupaten Bintan, Kepulauan Riau 29152, Indonesia" />,
+        );
+        const flight = await screen.findByRole('link', { name: /Fly to Singapore \(SIN\)/ });
+        expect(flight).toHaveTextContent('then the ferry to Bintan');
+        expect(flight).toHaveAttribute('href', expect.stringContaining('destination=Singapore+%28SIN%29'));
+        const hotel = await screen.findByRole('link', { name: /Stay in Lagoi, near the course/ });
+        expect(new URLSearchParams(hotel.getAttribute('href')!.split('?')[1]).get('countryCode')).toBe('ID');
     });
 });

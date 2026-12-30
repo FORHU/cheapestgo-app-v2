@@ -1285,6 +1285,10 @@ Written by Claude in ko/ja/zh; please check: `photoCredit.google`, `photoCredit.
 
 Written by Claude in ko/ja/zh; please check: `golf.trip.hotelNearby`.
 
+## Golf flight to Bintan by way of Singapore (2026-12-30)
+
+Written by Claude in ko/ja/zh; please check: `golf.trip.flightFerryDates`, `golf.trip.flightFerryLine`.
+
 ## Golf booking phone and other players (2026-12-28)
 
 Written by Claude in ko/ja/zh; please check: `golf.booking.phone`, `golf.booking.dialCode`, `golf.booking.phoneHint`,

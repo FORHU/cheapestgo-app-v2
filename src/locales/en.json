@@ -3590,6 +3590,8 @@
       "flight": "Fly to {airport}",
       "flightDates": "From {origin}, {dates}",
       "flightLine": "From {origin}",
+      "flightFerryDates": "From {origin}, {dates}, then the ferry to {town}",
+      "flightFerryLine": "From {origin}, then the ferry to {town}",
       "lead": "Everything for the round, in one place.",
       "hotelCta": "See hotels",
       "flightCta": "See flights",
