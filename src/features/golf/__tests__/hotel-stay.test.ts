@@ -12,6 +12,17 @@ describe('stayCandidates', () => {
         expect(stayCandidates('Seoul', null)).toEqual(['Seoul']);
         expect(stayCandidates('Seoul', 'Ttukseom-ro, Seongdong-gu, Seoul')).toEqual(['Seoul']);
     });
+
+    it('drops postcodes and street numbers, and tries the area\'s main town last', () => {
+        expect(stayCandidates('Alor Gajah', 'Simpang Ampat, 78000 Alor Gajah, Melaka, Malaysia', 'Melaka'))
+            .toEqual(['Alor Gajah', 'Melaka', 'Malaysia']);
+        expect(stayCandidates('', '89/1, Hua Samrong, Plaeng Yao District, Chachoengsao 24190', 'Bangkok'))
+            .toEqual(['Hua Samrong', 'Plaeng Yao District', 'Chachoengsao', 'Bangkok']);
+    });
+
+    it('asks about a few places at most', () => {
+        expect(stayCandidates('A', 'x, A, B, C, D, E, F, G', 'Town')).toEqual(['A', 'B', 'C', 'D', 'Town']);
+    });
 });
 
 describe('countryCodeOf', () => {

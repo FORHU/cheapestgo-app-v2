@@ -21,7 +21,7 @@ vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
 }));
 
-import { FLIGHT_FALLBACK_PHOTO, GolfTripExtras, flightPhotos, golfFlightHref, golfHotelHref, hotelPhotos, placePhotoUrl } from '@/features/golf/components/golf-trip-extras';
+import { FLIGHT_FALLBACK_PHOTO, GolfTripExtras, flightPhotos, golfFlightHref, golfHotelHref, hotelPhotos, placePhotoUrl, tripDates } from '@/features/golf/components/golf-trip-extras';
 
 const hkt = { type: 'airport', title: 'Phuket (HKT)', subtitle: 'Phuket International Airport · Thailand', code: 'HKT', countryCode: '' };
 
@@ -60,7 +60,13 @@ describe('GolfTripExtras', () => {
         expect(await screen.findByRole('link', { name: /Stay near Phuket/ })).toHaveAttribute('href', expect.stringContaining('checkIn=2026-12-31'));
         const flight = await screen.findByRole('link', { name: /Fly to Phuket \(HKT\)/ });
         expect(flight).toHaveAttribute('href', expect.stringContaining('destination=Phuket+%28HKT%29'));
-        expect(autocompleteDestinations).toHaveBeenCalledWith('Phuket', 'flights', undefined, expect.anything());
+        // Phuket is an area we know, so its airport is not looked up by name.
+        expect(autocompleteDestinations).not.toHaveBeenCalled();
+    });
+
+    it('looks a town we do not know up by name, for one of our own courses', async () => {
+        renderWithIntl(<GolfTripExtras city="Kutchan" country="Japan" players={2} />);
+        await waitFor(() => expect(autocompleteDestinations).toHaveBeenCalledWith('Kutchan', 'flights', undefined, expect.anything()));
     });
 
     it('offers no flight to a course in the visitor\'s own country', async () => {
@@ -136,5 +142,78 @@ describe('trip card photos', () => {
         renderWithIntl(<GolfTripExtras city="Phuket" country="Thailand" date="2027-01-01" players={2} photo={null} />);
         expect(await screen.findByText('See hotels')).toBeInTheDocument();
         await waitFor(() => expect(screen.getByText('See flights')).toBeInTheDocument());
+    });
+});
+
+describe('tripDates', () => {
+    it('arrives the day before the round and leaves the day after', () => {
+        expect(tripDates('2027-01-08', '2026-12-29')).toEqual({ from: '2027-01-07', to: '2027-01-09' });
+    });
+
+    it('never starts the trip on a day already gone', () => {
+        // A round tomorrow: arriving today, not yesterday.
+        expect(tripDates('2026-12-30', '2026-12-30')).toEqual({ from: '2026-12-30', to: '2026-12-31' });
+        expect(tripDates('2026-12-31', '2026-12-31')).toEqual({ from: '2026-12-31', to: '2027-01-01' });
+        expect(tripDates('2026-12-30', '2026-12-29')).toEqual({ from: '2026-12-29', to: '2026-12-31' });
+    });
+
+    it('starts the flight and the stay today for a round today', () => {
+        const flight = new URLSearchParams(golfFlightHref('Manila (MNL)', 'Phuket (HKT)', '2026-12-29', 2, '2026-12-29').split('?')[1]);
+        expect(flight.get('depart')).toBe('2026-12-29');
+        expect(flight.get('return')).toBe('2026-12-30');
+        const hotel = new URLSearchParams(golfHotelHref('Phuket', '2026-12-29', 2, 'TH', '2026-12-29').split('?')[1]);
+        expect(hotel.get('checkIn')).toBe('2026-12-29');
+        expect(hotel.get('checkOut')).toBe('2026-12-30');
+    });
+});
+
+describe('a partner course', () => {
+    it('with only a province for a town flies to the airport that serves it', async () => {
+        holding({ Bangkok: 30 });
+        renderWithIntl(
+            <GolfTripExtras partner city="Pathumthani" country="Thailand" date="2027-01-08" players={2}
+                address="99 Moo2 Tiwanon Road, Bang Kadi, Sub-District, Muang Pathum Thani District, Pathum Thani 12000" />,
+        );
+        const flight = await screen.findByRole('link', { name: /Fly to Bangkok \(BKK\)/ });
+        expect(flight).toHaveAttribute('href', expect.stringContaining('destination=Bangkok+%28BKK%29'));
+        const hotel = await screen.findByRole('link', { name: /Stay in Bangkok, near the course/ });
+        expect(new URLSearchParams(hotel.getAttribute('href')!.split('?')[1]).get('countryCode')).toBe('TH');
+        expect(autocompleteDestinations).not.toHaveBeenCalled();
+    });
+
+    it('with no town at all still gets both, from its address', async () => {
+        holding({ Bangkok: 30 });
+        renderWithIntl(<GolfTripExtras partner city="" country="Thailand" address="89/1, Hua Samrong, Plaeng Yao District, Chachoengsao 24190" date="2027-01-08" players={2} />);
+        expect(await screen.findByRole('link', { name: /Fly to Bangkok \(BKK\)/ })).toBeInTheDocument();
+        expect(await screen.findByRole('link', { name: /Stay in Bangkok, near the course/ })).toBeInTheDocument();
+    });
+
+    it('filed under Malaysia but on Batam flies to Batam and stays in Indonesia', async () => {
+        holding({ Batam: 5 });
+        renderWithIntl(
+            <GolfTripExtras partner city="Batam" country="Malaysia" date="2027-01-08" players={2}
+                address="Jl. Diponegoro No.24, Tj. Riau, Kec. Sekupang, Kota Batam, Kepulauan Riau 29425, Indonesia" />,
+        );
+        expect(await screen.findByRole('link', { name: /Fly to Batam \(BTH\)/ })).toBeInTheDocument();
+        const hotel = await screen.findByRole('link', { name: /Stay near Batam/ });
+        expect(new URLSearchParams(hotel.getAttribute('href')!.split('?')[1]).get('countryCode')).toBe('ID');
+        expect(http.get).toHaveBeenCalledWith('/hotels/count?city=Batam&cc=ID', expect.anything());
+    });
+
+    it('in no area we know is offered no flight, and its town is not looked up as an airport', async () => {
+        holding({});
+        renderWithIntl(<GolfTripExtras partner city="Atlantis" country="Thailand" players={2} />);
+        await waitFor(() => expect(http.get).toHaveBeenCalled());
+        await new Promise((r) => setTimeout(r, 0));
+        expect(autocompleteDestinations).not.toHaveBeenCalled();
+        expect(screen.queryByText('Make it a golf trip')).toBeNull();
+    });
+
+    it('offers no hotel card where we hold no hotels near it, and the flight alone', async () => {
+        holding({});
+        renderWithIntl(<GolfTripExtras partner city="Alor Gajah" country="Malaysia" address="Simpang Ampat, 78000 Alor Gajah, Melaka, Malaysia" date="2027-01-08" players={2} />);
+        expect(await screen.findByRole('link', { name: /Fly to Kuala Lumpur \(KUL\)/ })).toBeInTheDocument();
+        await waitFor(() => expect(http.get).toHaveBeenCalledWith('/hotels/count?city=Melaka&cc=MY', expect.anything()));
+        expect(screen.queryByRole('link', { name: /Stay/ })).toBeNull();
     });
 });
