@@ -1,8 +1,8 @@
 /**
- * Whether the header invites a visitor to choose a language and a currency.
+ * Which languages a brand's header offers, and whether it offers a currency.
  *
- * AirangGo sells to Korea in won. Its header carried a "KR" menu and a "KRW" menu, offered to
- * people who are in Korea paying in won — two controls spent agreeing with the visitor.
+ * AirangGo sells to Korea in won, so it does not ask for a currency. It opens in Korean and can be
+ * read in English.
  *
  * What is asserted here is the brand rule, not the look: this governs four separate bars
  * (landing, app, hotel search, flight search) and one of them quietly keeping its selectors
@@ -48,12 +48,14 @@ import { LandingHeader } from './landing-header';
 beforeEach(() => { brand.name = 'CheapestGo'; });
 
 describe('the brand rule itself', () => {
-    it('CheapestGo sells in several countries and currencies, so it asks', () => {
-        expect(brandProfile('CheapestGo').offersLocaleAndCurrency).toBe(true);
+    it('CheapestGo sells in several countries and currencies, so it asks for both', () => {
+        expect(brandProfile('CheapestGo').languages).toEqual(['en', 'ko', 'ja', 'zh']);
+        expect(brandProfile('CheapestGo').offersCurrency).toBe(true);
     });
 
-    it('AirangGo sells to one, so it does not', () => {
-        expect(brandProfile('AirangGo').offersLocaleAndCurrency).toBe(false);
+    it('AirangGo is in Korean first and English, in won only', () => {
+        expect(brandProfile('AirangGo').languages).toEqual(['ko', 'en']);
+        expect(brandProfile('AirangGo').offersCurrency).toBe(false);
     });
 
     /**
@@ -62,12 +64,13 @@ describe('the brand rule itself', () => {
      * apply to the very deployment it was written for.
      */
     it('applies under the pre-rebrand name too', () => {
-        expect(brandProfile('GeomeeGo').offersLocaleAndCurrency).toBe(false);
+        expect(brandProfile('GeomeeGo').languages).toEqual(['ko', 'en']);
+        expect(brandProfile('GeomeeGo').offersCurrency).toBe(false);
     });
 
     /** A brand nobody has heard of keeps the controls, as every brand did before this existed. */
     it('leaves an unknown brand asking', () => {
-        expect(brandProfile('SomethingElse').offersLocaleAndCurrency).toBe(true);
+        expect(brandProfile('SomethingElse').offersCurrency).toBe(true);
     });
 });
 
@@ -79,16 +82,16 @@ describe('the landing header', () => {
         expect(screen.getByText('currency-selector')).toBeInTheDocument();
     });
 
-    it('offers neither on AirangGo', () => {
+    it('offers the language and not the currency on AirangGo', () => {
         brand.name = 'AirangGo';
 
         renderWithIntl(<LandingHeader />);
 
-        expect(screen.queryByText('locale-selector')).not.toBeInTheDocument();
+        expect(screen.getByText('locale-selector')).toBeInTheDocument();
         expect(screen.queryByText('currency-selector')).not.toBeInTheDocument();
     });
 
-    /** The rest of the header is untouched — this removes two controls, not a row. */
+    /** The rest of the header is untouched — this removes a control, not a row. */
     it('keeps the rest of the header on AirangGo', () => {
         brand.name = 'AirangGo';
 

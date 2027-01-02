@@ -67,7 +67,7 @@ _Avoid_: procedural geometry — the reference design's own primitives are what 
 rules out.
 
 ## Locale Segment
-Every visitor-facing page lives under `app/[locale]`, so the language is part of the URL: `/ko/property/123`. English is unprefixed. The locale is never read from a cookie — a cookie that outranked the prefix would make a link someone shares render in the recipient's language rather than the sender's. `/admin` sits outside the segment: it is staff-facing and English-only.
+Every visitor-facing page lives under `app/[locale]`, so the language is part of the URL: `/ko/property/123`. English is unprefixed. The locale is never read from a cookie — a cookie that outranked the prefix would make a link someone shares render in the recipient's language rather than the sender's. AirangGo is the exception (ADR-0011): its pages carry no prefix, open in Korean, and switch to English by a cookie the language menu writes. `/admin` sits outside the segment: it is staff-facing and English-only.
 _Avoid_: `next/link` and `next/navigation` for `Link`, `useRouter`, `usePathname` or `redirect` — those come from `@/i18n/navigation` and carry the prefix. `useSearchParams`, `useParams` and `notFound` are not locale-aware and stay on `next/navigation`.
 
 ## Support Agent

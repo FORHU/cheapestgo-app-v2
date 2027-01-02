@@ -9,21 +9,23 @@ import { cn } from '@/shared/lib/cn';
 import { SELECTOR_TONES, type SelectorChrome, type SelectorVariant } from '@/shared/components/common/selector-tone';
 import { FlagIcon, type FlagCode } from '@/shared/components/common/FlagIcon';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import type { Locale } from '@/i18n/routing';
+import { prefixlessLocale, type Locale } from '@/i18n/routing';
+import { useBrandProfile } from '@/shared/components/BrandProvider';
 import { switchLocale } from '@/i18n/localeTransition';
 
 /**
- * Menu order and labels follow the design: flag on the left, the two-letter
- * label on the right. The labels name the country the language is shown for
+ * How the menu draws each language; which ones it offers, and in what order, is the brand's
+ * (`BrandProfile.languages`). Labels follow the design: flag on the left, the two-letter
+ * label on the right. They name the country the language is shown for
  * (KR, JP, CN); `code` is the BCP-47 language subtag, which is what the URL and
  * `src/i18n/request.ts` use — Chinese is `zh`, not the country code `cn`.
  */
-const LOCALES = [
-    { code: 'en', label: 'EN', flag: 'US' },
-    { code: 'ko', label: 'KR', flag: 'KR' },
-    { code: 'ja', label: 'JP', flag: 'JP' },
-    { code: 'zh', label: 'CN', flag: 'CN' },
-] as const satisfies ReadonlyArray<{ code: Locale; label: string; flag: FlagCode }>;
+const LOCALES: Record<Locale, { label: string; flag: FlagCode }> = {
+    en: { label: 'EN', flag: 'US' },
+    ko: { label: 'KR', flag: 'KR' },
+    ja: { label: 'JP', flag: 'JP' },
+    zh: { label: 'CN', flag: 'CN' },
+};
 
 /**
  * The language on screen, and how to change it — for this menu and for the phone's settings
@@ -48,7 +50,13 @@ export function useLocaleSwitch() {
         // rather than `push`: switching language is not a place in history.
         //
         // `switchLocale` wraps it in a cross-fade where the browser supports one.
-        switchLocale(next, () => router.replace(pathname + window.location.search, { locale: next }));
+        switchLocale(next, () => {
+            router.replace(pathname + window.location.search, { locale: next });
+            // On AirangGo the address is the same in both languages and the pick is a cookie,
+            // which `replace` has just written (see `LANGUAGE_COOKIE`). So the browser is holding
+            // this page, and any it has fetched ahead, in the old language: have them fetched again.
+            if (prefixlessLocale) router.refresh();
+        });
     };
 
     return { locale, select };
@@ -78,6 +86,7 @@ export function LocaleSelector({ variant = 'default', chrome, iconOnly = false }
     const [hovered, setHovered] = useState<string | null>(null);
     const ref = useRef<HTMLDivElement>(null);
     const { locale, select } = useLocaleSwitch();
+    const { languages } = useBrandProfile();
 
     useEffect(() => {
         setMounted(true);
@@ -98,7 +107,7 @@ export function LocaleSelector({ variant = 'default', chrome, iconOnly = false }
 
     if (!mounted) return null;
 
-    const current = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
+    const current = LOCALES[locale];
 
     return (
         <div className="relative shrink-0" ref={ref}>
@@ -154,24 +163,24 @@ export function LocaleSelector({ variant = 'default', chrome, iconOnly = false }
                         )}
                         style={chrome ? { background: chrome.menu, border: `1px solid ${chrome.border}`, boxShadow: chrome.shadow } : undefined}
                     >
-                        {LOCALES.map((loc) => (
-                            <li key={loc.code} role="option" aria-selected={locale === loc.code}>
+                        {languages.map((code) => (
+                            <li key={code} role="option" aria-selected={locale === code}>
                                 <button
                                     type="button"
-                                    onClick={() => handleLocaleSelect(loc.code)}
-                                    onMouseEnter={chrome ? () => setHovered(loc.code) : undefined}
+                                    onClick={() => handleLocaleSelect(code)}
+                                    onMouseEnter={chrome ? () => setHovered(code) : undefined}
                                     onMouseLeave={chrome ? () => setHovered(null) : undefined}
                                     className={cn(
                                         "flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide transition-colors cursor-pointer",
-                                        !chrome && tone.item(locale === loc.code)
+                                        !chrome && tone.item(locale === code)
                                     )}
                                     style={chrome ? {
-                                        background: locale === loc.code || hovered === loc.code ? chrome.hover : 'transparent',
+                                        background: locale === code || hovered === code ? chrome.hover : 'transparent',
                                         color: chrome.text,
                                     } : undefined}
                                 >
-                                    <FlagIcon code={loc.flag} className={chrome ? undefined : tone.flagRing} />
-                                    <span>{loc.label}</span>
+                                    <FlagIcon code={LOCALES[code].flag} className={chrome ? undefined : tone.flagRing} />
+                                    <span>{LOCALES[code].label}</span>
                                 </button>
                             </li>
                         ))}

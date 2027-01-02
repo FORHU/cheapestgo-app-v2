@@ -1,5 +1,5 @@
 import { getRequestConfig } from 'next-intl/server';
-import { routing, isLocale } from './routing';
+import { routing, isLocale, prefixlessLanguage, prefixlessLocaleFor } from './routing';
 import { applyBrand } from './applyBrand';
 import { getBrandName } from '@/shared/lib/brand.server';
 
@@ -28,13 +28,17 @@ function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial
 export default getRequestConfig(async ({ requestLocale }) => {
     // Priority: brand lock > the [locale] route segment > default.
     //
-    // The brand lock is how GeomeeGo is served in Korean only (ADR-0005). There
-    // is deliberately no cookie in this chain: a cookie that outranked the URL
-    // would make a shared /ko/... link render in the recipient's language.
+    // The brand lock is how AirangGo opens in Korean (ADR-0005). It has one other
+    // language, English, for a visitor who picked it: the middleware reads that pick
+    // and routes the request to the `en` segment, so it arrives here as the segment
+    // like any other (see `LANGUAGE_COOKIE`).
     const locked = process.env.NEXT_PUBLIC_LOCALE;
+    const own = prefixlessLocaleFor(locked);
 
     let locale: string;
-    if (locked && isLocale(locked)) {
+    if (own) {
+        locale = prefixlessLanguage(own, await requestLocale);
+    } else if (locked && isLocale(locked)) {
         locale = locked;
     } else {
         const fromSegment = await requestLocale;

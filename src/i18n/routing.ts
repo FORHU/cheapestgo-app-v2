@@ -36,9 +36,12 @@ export function isLocale(value: string): value is Locale {
 /**
  * The language this build is locked to when it is not the default one — `ko` on AirangGo — or null.
  *
- * Such a build serves its one language at the root, unprefixed: that is the address its canonical
+ * Such a build serves that language at the root, unprefixed: that is the address its canonical
  * tags and sitemap name (`src/shared/lib/seo.ts`). Read from `NEXT_PUBLIC_LOCALE`, which is inlined
  * at build time, so the server and the browser agree on it.
+ *
+ * It also serves English, to a visitor who picks it from the language menu, at the same addresses:
+ * see `LANGUAGE_COOKIE`.
  *
  * A build locked to the default language (`en`) needs nothing: English is unprefixed already.
  */
@@ -50,6 +53,29 @@ export function prefixlessLocaleFor(locked: string | undefined): Locale | null {
 export const prefixlessLocale = prefixlessLocaleFor(process.env.NEXT_PUBLIC_LOCALE);
 
 /**
+ * Where a prefixless build (AirangGo) remembers the language a visitor picked, for a year.
+ *
+ * A cookie there, not a prefix. Each page keeps the one address Google and every old link have for
+ * it, a crawler — which holds no cookie — always gets Korean, and a sign-in, a payment or an email
+ * that comes back to an unprefixed address comes back in the visitor's language.
+ *
+ * Not next-intl's own `NEXT_LOCALE`: its middleware wrote `en` into that one for every Korean
+ * browser that visited while the build was Korean only, so reading it would show those visitors
+ * English they never asked for.
+ */
+export const LANGUAGE_COOKIE = 'site_language';
+const LANGUAGE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+/**
+ * The language a prefixless build serves for what that cookie holds: English if it was picked, and
+ * the build's own for anything else. What the browser asks for (`Accept-Language`) never counts:
+ * AirangGo opens in Korean for everyone, until they say otherwise.
+ */
+export function prefixlessLanguage(own: Locale, picked: string | undefined): Locale {
+    return picked === DEFAULT_LOCALE ? DEFAULT_LOCALE : own;
+}
+
+/**
  * The routing that links and the locale middleware follow.
  *
  * The same as `routing`, except on a prefixless build, where nothing carries a prefix. next-intl's
@@ -59,16 +85,18 @@ export const prefixlessLocale = prefixlessLocaleFor(process.env.NEXT_PUBLIC_LOCA
  * `never` makes the links agree with the page, and makes the locale middleware send a prefixed
  * address on to the unprefixed one.
  *
- * Locale detection is off there too: the build speaks one language whatever the browser or a
- * cookie asks for, and detecting one would only send a Korean browser back to `/ko`.
+ * Locale detection is off there too: next-intl's would follow the browser's language. The
+ * middleware reads the visitor's own pick instead and passes it here as `language`, which with
+ * detection off is the language every page is served in.
  */
-export function linkRoutingFor(locked: string | undefined) {
-    const prefixless = prefixlessLocaleFor(locked) !== null;
+export function linkRoutingFor(locked: string | undefined, language?: Locale) {
+    const own = prefixlessLocaleFor(locked);
     return defineRouting({
         locales:         LOCALES,
-        defaultLocale:   DEFAULT_LOCALE,
-        localePrefix:    prefixless ? 'never' : 'as-needed',
-        localeDetection: !prefixless,
+        defaultLocale:   own ? language ?? own : DEFAULT_LOCALE,
+        localePrefix:    own ? 'never' : 'as-needed',
+        localeDetection: !own,
+        localeCookie:    own ? { name: LANGUAGE_COOKIE, maxAge: LANGUAGE_COOKIE_MAX_AGE } : true,
         alternateLinks:  false,
     });
 }

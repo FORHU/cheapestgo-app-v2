@@ -6,6 +6,7 @@ import en from '@/locales/en.json';
 import { finishNavigation } from '@/i18n/navigationProgress';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useSearchStore } from '@/shared/stores/search.store';
+import { BrandProvider } from '@/shared/components/BrandProvider';
 import { MobileBottomNav, NAV_SKIN } from '../MobileBottomNav';
 
 /**
@@ -94,6 +95,17 @@ describe('the settings sheet', () => {
         expect(within(language).getByRole('button', { name: '한국어' })).toHaveAttribute('aria-pressed', 'false');
         expect(within(currency).getByRole('button', { name: /USD/ })).toHaveAttribute('aria-pressed', 'true');
         expect(within(theme).getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('offers AirangGo\'s two languages there, and all four on CheapestGo', () => {
+        const names = () => within(within(openSettings()).getByRole('group', { name: 'Language' }))
+            .getAllByRole('button').map((b) => b.textContent);
+        const view = render(ui());
+        expect(names()).toEqual(['English', '한국어', '日本語', '中文']);
+        view.unmount();
+
+        render(<BrandProvider name="AirangGo">{ui()}</BrandProvider>);
+        expect(names()).toEqual(['한국어', 'English']);
     });
 
     it('changes language as the header\'s menu does, keeping the page', () => {

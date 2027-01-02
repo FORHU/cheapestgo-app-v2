@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { linkRouting, prefixlessLocaleFor, routing } from '@/i18n/routing';
+import { LANGUAGE_COOKIE, linkRouting, linkRoutingFor, prefixlessLanguage, prefixlessLocaleFor, routing } from '@/i18n/routing';
 import {
     BRAND_PREVIEW_COOKIE,
     BRAND_PREVIEW_PARAM,
@@ -15,6 +15,16 @@ import { newNonce, staffSecurityHeaders } from '@/shared/lib/staffSecurityHeader
 // `linkRouting`, not `routing`: on a build locked to Korean it serves every page unprefixed and sends
 // a prefixed address on to the unprefixed one, as the links and canonical tags there expect.
 const intlMiddleware = createMiddleware(linkRouting);
+
+// The same build's other language, for a visitor who picked English (`LANGUAGE_COOKIE`).
+const englishMiddleware = createMiddleware(linkRoutingFor(process.env.NEXT_PUBLIC_LOCALE, 'en'));
+
+/** The page in the language this visitor reads it in. */
+function localeResponse(request: NextRequest): NextResponse {
+    const own = prefixlessLocaleFor(process.env.NEXT_PUBLIC_LOCALE);
+    const english = own !== null && prefixlessLanguage(own, request.cookies.get(LANGUAGE_COOKIE)?.value) === 'en';
+    return english ? englishMiddleware(request) : intlMiddleware(request);
+}
 
 // api-v2 issues a JWT in this cookie (ADR-0017). v1 guarded on Lucia's
 // `cg-session`, which v2 no longer has.
@@ -81,8 +91,8 @@ function brandPreviewResponse(request: NextRequest): NextResponse | null {
 
     clean.pathname = withoutLocalePrefix(clean.pathname);
     const response = NextResponse.redirect(clean);
-    // On `/`, where next-intl sets it: a delete on any other path leaves the visitor's copy.
-    response.cookies.delete({ name: LOCALE_COOKIE, path: '/' });
+    // On `/`, where both are set: a delete on any other path leaves the visitor's copy.
+    for (const name of [LOCALE_COOKIE, LANGUAGE_COOKIE]) response.cookies.delete({ name, path: '/' });
 
     if (reset) {
         response.cookies.delete(BRAND_PREVIEW_COOKIE);
@@ -102,8 +112,8 @@ function brandPreviewResponse(request: NextRequest): NextResponse | null {
 
 /**
  * On a build locked to a language other than English (production AirangGo), a prefixed page —
- * `/ko/flights`, and `/ja/flights`, which renders the same Korean — is sent permanently to the
- * unprefixed one, the address its canonical tag and the sitemap name.
+ * `/ko/flights`, `/ja/flights` — is sent permanently to the unprefixed one, the address its canonical
+ * tag and the sitemap name, and which is served in the visitor's own language.
  *
  * Every AirangGo link used to carry `/ko`, so that is the address Google and visitors have been
  * given. Permanent (308) so a search engine moves what it learned about the old address onto the
@@ -250,7 +260,7 @@ export default function middleware(request: NextRequest) {
     if (staff) {
         return done(intlMiddleware(new NextRequest(request.url, { headers: staff.requestHeaders })));
     }
-    return intlMiddleware(request);
+    return localeResponse(request);
 }
 
 export const config = {

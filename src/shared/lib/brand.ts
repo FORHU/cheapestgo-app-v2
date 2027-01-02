@@ -9,6 +9,8 @@
  * exactly one place.
  */
 
+import type { Locale } from '@/i18n/routing';
+
 /**
  * Brand names that have changed, mapped to what they are called now.
  *
@@ -166,20 +168,22 @@ export interface BrandProfile {
     /** The square mark structured data names as the logo. */
     icon:    string;
     /**
-     * Whether the chrome offers a language and currency to pick from.
+     * The languages the chrome offers, in the menus' order.
      *
-     * A brand serving one audience in one currency spends two controls in its header saying
-     * so, and every visitor it has already agrees with both. AirangGo is Korean, priced in
-     * won, and its header read "KR" and "KRW" to people who are in Korea paying in won.
+     * AirangGo's are Korean, which it opens in, and English (Clyde, 2027-01-02): people who do not
+     * read Korean were left with the browser's translation of it.
+     */
+    languages: readonly Locale[];
+    /**
+     * Whether the chrome offers a currency to pick from.
      *
-     * This hides the controls, and deliberately nothing else. The app still routes all four
-     * locales and `/en`, `/ja` and `/zh` still answer on this brand's domain — a visitor who
-     * wants English can still be sent an English link, and a search engine still sees the
-     * alternates. What goes is the invitation to choose, not the choice.
+     * A brand serving one audience in one currency spends a control in its header saying so, and
+     * every visitor it has already agrees. AirangGo is priced in won, and its header read "KRW"
+     * to people who are in Korea paying in won.
      *
      * Turn it back on here, in one place, if the brand ever sells outside Korea.
      */
-    offersLocaleAndCurrency: boolean;
+    offersCurrency: boolean;
     /**
      * Whether the brand is a SHOPRO service. SHOPRO, a Korean platform, links its users to
      * AirangGo, and they should see that they are still with SHOPRO when they arrive. So the
@@ -233,7 +237,8 @@ const CHEAPESTGO_PROFILE: BrandProfile = {
     favicon: '/Fav_Icon_Light.png',
     logo:    CHEAPESTGO_WORDMARK.light,
     icon:    '/icon-192.png',
-    offersLocaleAndCurrency: true,
+    languages: ['en', 'ko', 'ja', 'zh'],
+    offersCurrency: true,
     shoproService: false,
     accent: 'blue',
     defaultDialCode: '+63',
@@ -245,7 +250,8 @@ const AIRANGGO_PROFILE: BrandProfile = {
     favicon: '/Airang_Fav.png',
     logo:    AIRANGGO_WORDMARK.light,
     icon:    '/Airang_Fav.png',
-    offersLocaleAndCurrency: false,
+    languages: ['ko', 'en'],
+    offersCurrency: false,
     shoproService: true,
     accent: 'shopro',
     defaultDialCode: '+82',

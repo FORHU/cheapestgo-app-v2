@@ -5,7 +5,8 @@ import createMiddleware from 'next-intl/middleware';
 import { linkRoutingFor, prefixlessLocaleFor, routing } from '../routing';
 
 /**
- * AirangGo's build is locked to Korean and serves it at the root: its canonical tags and sitemap
+ * AirangGo's build is locked to Korean and serves it at the root (English too, once picked: see
+ * middleware.airanggoLanguage.test.ts): its canonical tags and sitemap
  * name `/flights`, never `/ko/flights`. These pin that the routing its links and locale middleware
  * follow agrees, and that CheapestGo's stays as it was.
  *
