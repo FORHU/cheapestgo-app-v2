@@ -21,6 +21,7 @@ vi.mock('@/i18n/navigation', () => ({
     Link: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a>,
 }));
 
+import { buttonVariants } from '@/shared/components/ui/button';
 import { FLIGHT_FALLBACK_PHOTO, GolfTripExtras, flightPhotos, golfFlightHref, golfHotelHref, hotelPhotos, placePhotoUrl, tripDates } from '@/features/golf/components/golf-trip-extras';
 
 const hkt = { type: 'airport', title: 'Phuket (HKT)', subtitle: 'Phuket International Airport · Thailand', code: 'HKT', countryCode: '' };
@@ -153,6 +154,15 @@ describe('trip card photos', () => {
         renderWithIntl(<GolfTripExtras city="Phuket" country="Thailand" date="2027-01-01" players={2} photo={null} />);
         expect(await screen.findByText('See hotels')).toBeInTheDocument();
         await waitFor(() => expect(screen.getByText('See flights')).toBeInTheDocument());
+    });
+
+    it('draws each call to action as the site\'s own brand button', async () => {
+        renderWithIntl(<GolfTripExtras city="Phuket" country="Thailand" date="2027-01-01" players={2} photo={null} />);
+        const brand = buttonVariants({ variant: 'brand' }).split(' ').filter((c) => c.startsWith('bg-') || c.startsWith('from-') || c.startsWith('to-'));
+        expect(brand.length).toBeGreaterThan(0);
+        for (const cta of [await screen.findByText('See hotels'), await screen.findByText('See flights')]) {
+            for (const c of brand) expect(cta).toHaveClass(c);
+        }
     });
 });
 

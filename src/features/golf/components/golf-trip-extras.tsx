@@ -11,6 +11,8 @@ import { env } from '@/shared/lib/env';
 import { countryCodeOf, useHotelStay, type HotelStay } from '@/features/golf/lib/hotel-stay';
 import { airportTitle, tripPlace } from '@/features/golf/lib/trip-place';
 import { PhotoCredit } from '@/shared/components/photos/photo-credit';
+import { buttonVariants } from '@/shared/components/ui/button';
+import { cn } from '@/shared/lib/cn';
 
 /** A plane's wing over the clouds: true of any flight, so it stands in where the airport has no photo. */
 export const FLIGHT_FALLBACK_PHOTO = '/images/hero/wing-bg-960.webp';
@@ -139,21 +141,22 @@ function TripCard({ href, icon: Icon, photos, title, line, cta }: {
     return (
         <Link
             href={href}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-lg dark:border-white/10 dark:bg-slate-900 dark:hover:border-blue-400"
+            className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-md transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-xl dark:border-white/10 dark:bg-slate-900 dark:hover:border-blue-400"
         >
-            <span className="relative block h-36 w-full overflow-hidden bg-gradient-to-br from-blue-600 to-cyan-500 sm:h-40">
+            <span className="relative block h-48 w-full overflow-hidden bg-gradient-to-br from-blue-600 to-cyan-500 sm:h-56">
                 <PhotoChain photos={photos} />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                <span aria-hidden className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-blue-600 shadow">
-                    <Icon size={16} />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <span aria-hidden className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-blue-600 shadow-md">
+                    <Icon size={20} />
                 </span>
-                <span className="absolute inset-x-4 bottom-3 block text-lg font-bold leading-tight text-white drop-shadow">{title}</span>
+                <span className="absolute inset-x-5 bottom-4 block text-xl font-extrabold leading-tight text-white drop-shadow-md sm:text-2xl">{title}</span>
             </span>
-            <span className="flex items-center gap-3 px-4 py-3.5">
-                <span className="min-w-0 flex-1 text-sm text-slate-600 dark:text-slate-300">{line}</span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-blue-700">
+            <span className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-4">
+                <span className="min-w-0 flex-1 text-base font-medium text-slate-800 dark:text-slate-100">{line}</span>
+                {/* The site's own button, drawn as a span: the whole card is the link. */}
+                <span className={cn(buttonVariants({ variant: 'brand' }), 'w-full shrink-0 group-hover:brightness-110 sm:w-auto')}>
                     {cta}
-                    <ArrowRight size={14} aria-hidden />
+                    <ArrowRight size={16} aria-hidden />
                 </span>
             </span>
         </Link>
@@ -242,11 +245,11 @@ export function GolfTripExtras({ city, country, address, date, players, photo, p
     if (stay === undefined && !flight && !fallbackCity) return null;
     return (
         <section aria-labelledby="golf-trip-title">
-            <h2 id="golf-trip-title" className="text-lg font-bold text-slate-900 dark:text-slate-50">{t('title')}</h2>
-            <p className="mb-3 mt-0.5 text-sm text-slate-500 dark:text-slate-400">{t('lead')}</p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <h2 id="golf-trip-title" className="text-xl font-bold text-slate-900 dark:text-slate-50 sm:text-2xl">{t('title')}</h2>
+            <p className="mb-4 mt-1 text-base text-slate-600 dark:text-slate-300">{t('lead')}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
                 {stay === undefined && (
-                    <span aria-hidden data-testid="golf-trip-hotel-loading" className="block h-[13.5rem] animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/5 sm:h-[14.75rem]" />
+                    <span aria-hidden data-testid="golf-trip-hotel-loading" className="block h-[19.5rem] animate-pulse rounded-3xl bg-slate-200/70 dark:bg-white/5 sm:h-[18.75rem]" />
                 )}
                 {stay && (
                     <TripCard
