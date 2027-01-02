@@ -41,7 +41,7 @@ createServer(async (req, res) => {
     if (path.endsWith('/hotels/prebook')) return send(200, { success: true, data: { prebookId: 'pb1', boardCode: 'BB', display: { currency: 'USD', subtotal: 300, taxes: 30, total: 330, serviceFee: 0, chargedTotal: 330, converted: false } } });
     if (path === '/hotels/count') return send(200, { count: 120 });
     if (path === '/bookings') return send(200, { success: true, data: bookings });
-    if (path === '/exchange-rates') return send(200, { success: true, rates: { USD: 1, KRW: 1400, PHP: 58, EUR: .9, JPY: 150 } });
+    if (path === '/exchange-rates') return send(200, { success: true, rates: { USD: 1, KRW: .00071, PHP: .0172, EUR: 1.11, JPY: .0066 } });
     if (path === '/hotels/deals' || path === '/flights/deals') return send(200, { deals: [] });
     if (path === '/hotels/trending') return send(200, []);
     console.log('unanswered', req.method, path);

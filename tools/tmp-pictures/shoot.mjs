@@ -15,7 +15,8 @@ const PAGES = [
     ['checkout-flight', `/checkout?${flight}`, { full: true }], ['checkout-hotel', `/checkout?${hotel}`, { full: true }],
     ['account', '/account', { auth: true }], ['trips', '/trips', { auth: true }], ['help', '/help'], ['about', '/about'],
 ];
-const ONLY = ['hotel-results', 'property', 'checkout-flight', 'flight-results'];
+for (const y of [700, 1400, 2100, 2800, 3500]) PAGES.push([`property-at-${y}`, `/property/h1?${stay}`, { at: y }]);
+const ONLY = ['hotel-results', 'flight-results', 'trips', ...PAGES.map(([n]) => n).filter((n) => n.startsWith('property-at'))];
 const VIEWS = [['desktop', 1440, 900], ['phone', 390, 844]];
 const paint = () => {
     const out = [];
@@ -48,7 +49,8 @@ await Promise.all([0, 1, 2, 3].map(async () => {
             page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|CORS|net::/.test(m.text())) log.push(`${key} console ${m.text().slice(0, 200)}`); });
             try {
                 await page.goto(`http://localhost:${port}${path}`, { waitUntil: 'load', timeout: 30000 });
-                await page.waitForTimeout(8000);
+                await page.waitForTimeout(5000);
+                if (opts.at) { await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), opts.at); await page.waitForTimeout(2000); }
                 if (opts.full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 300) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 500)); } scrollTo({ top: 0, behavior: 'instant' }); }); await page.waitForTimeout(1500); }
                 mkdirSync(`${OUT}/${when}`, { recursive: true });
                 await page.screenshot({ path: `${OUT}/${when}/${name}-${theme}-${view}.png`, fullPage: Boolean(opts.full), animations: 'disabled', caret: 'hide' });
