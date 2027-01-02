@@ -4,10 +4,10 @@
  *
  * Two shapes of deployment, decided by `NEXT_PUBLIC_LOCALE`:
  *
- * - **Locked** (AirangGo sets `ko`). It serves exactly one language, at the root, with no URL
- *   prefix. A prefix does not switch language there — `airanggo.com/ja/about` renders Korean —
- *   so every canonical is unprefixed, which folds those prefixed URLs onto the real one rather
- *   than letting them stand as separate pages.
+ * - **Locked** (AirangGo sets `ko`). It serves its language at the root, with no URL prefix, and a
+ *   prefixed address redirects there. So every canonical is unprefixed. A visitor can switch it to
+ *   English, which a cookie remembers and no crawler ever holds (`LANGUAGE_COOKIE` in
+ *   `src/i18n/routing.ts`), so to a search engine it is a site in one language.
  * - **Unlocked** (CheapestGo). English at the root, `PREFIXED_LOCALES` under a prefix.
  *
  * Both domains declare the same `hreflang` set: all four languages, each at its own home in

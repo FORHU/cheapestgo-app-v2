@@ -112,8 +112,8 @@ export function SearchTopBar({
 }: SearchTopBarProps) {
     const tAll = useTranslations();
     const { chrome, rest, lit } = barStyles(tone);
-    // A brand selling in one country and one currency does not offer either as a choice.
-    const offersChoice = brandProfile(useBrandName()).offersLocaleAndCurrency;
+    // A brand selling in one currency does not offer it as a choice.
+    const { offersCurrency } = brandProfile(useBrandName());
 
     return (
         <div
@@ -220,9 +220,9 @@ export function SearchTopBar({
                     on a bar of glyphs and the only two controls with a
                     different silhouette. The value each one holds is in its
                     `aria-label` for anyone not reading the glyph. */}
-                {showRegionControls && offersChoice && (
+                {showRegionControls && (
                     <>
-                        <CurrencySelector chrome={chrome} iconOnly />
+                        {offersCurrency && <CurrencySelector chrome={chrome} iconOnly />}
                         <LocaleSelector chrome={chrome} iconOnly />
                     </>
                 )}

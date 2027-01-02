@@ -40,8 +40,8 @@ export function FlightSearchTopBar({
 }) {
     const tAll = useTranslations();
     const { chrome, rest } = barStyles(tone);
-    // A brand selling in one country and one currency does not offer either as a choice.
-    const offersChoice = brandProfile(useBrandName()).offersLocaleAndCurrency;
+    // A brand selling in one currency does not offer it as a choice.
+    const { offersCurrency } = brandProfile(useBrandName());
 
     return (
         <div
@@ -83,12 +83,8 @@ export function FlightSearchTopBar({
             <div className="flex basis-full items-center gap-1.5 md:gap-2 lg:ml-auto lg:basis-auto lg:shrink-0">
                 {filters && <BarFiltersButton tone={tone} barBackground={barBackground} {...filters} />}
                 <span aria-hidden="true" className="flex-1 lg:hidden" />
-                {offersChoice && (
-                    <>
-                        <CurrencySelector chrome={chrome} iconOnly />
-                        <LocaleSelector chrome={chrome} iconOnly />
-                    </>
-                )}
+                {offersCurrency && <CurrencySelector chrome={chrome} iconOnly />}
+                <LocaleSelector chrome={chrome} iconOnly />
                 <BarThemeButton tone={tone} theme={theme} onToggle={onToggleTheme} />
                 <BarAccountButton tone={tone} />
             </div>

@@ -6,6 +6,7 @@ import { MessageCircle, Moon, Sun } from 'lucide-react';
 import { useSupportWidget } from '@/features/support/lib/supportWidget.store';
 import { cn } from '@/shared/lib/cn';
 import type { Locale } from '@/i18n/routing';
+import { useBrandProfile } from '@/shared/components/BrandProvider';
 import { useAuthStore } from '@/shared/stores/auth.store';
 import { useTheme } from '@/shared/components/ThemeContext';
 import SignInDropdown from '@/shared/auth/SignInDropdown';
@@ -26,12 +27,7 @@ import { CURRENCIES, useCurrencySwitch } from '@/shared/components/common/Curren
  */
 
 /** Each language in itself, as a speaker of it looks for it — not in the language on screen. */
-const LANGUAGES = [
-    { code: 'en', name: 'English' },
-    { code: 'ko', name: '한국어' },
-    { code: 'ja', name: '日本語' },
-    { code: 'zh', name: '中文' },
-] as const satisfies ReadonlyArray<{ code: Locale; name: string }>;
+const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', ko: '한국어', ja: '日本語', zh: '中文' };
 
 const CHIP = 'flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500/40';
 const CHIP_OFF = 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10';
@@ -69,6 +65,7 @@ export function SettingsPanel({ onNavigate }: { onNavigate: () => void }) {
     const user = useAuthStore((s) => s.user);
     const { theme, toggleTheme } = useTheme();
     const { locale, select: selectLocale } = useLocaleSwitch();
+    const { languages } = useBrandProfile();
     const { currency, select: selectCurrency } = useCurrencySwitch();
     const requestSupport = useSupportWidget((s) => s.requestOpen);
 
@@ -92,10 +89,10 @@ export function SettingsPanel({ onNavigate }: { onNavigate: () => void }) {
                 {tAll('nav.support')}
             </button>
 
-            <Choices label={tAll('common.language')} columns="grid-cols-4">
-                {LANGUAGES.map(({ code, name }) => (
+            <Choices label={tAll('common.language')} columns={languages.length > 2 ? 'grid-cols-4' : 'grid-cols-2'}>
+                {languages.map((code) => (
                     <Choice key={code} on={code === locale} onPick={() => selectLocale(code)} lang={code}>
-                        {name}
+                        {LANGUAGE_NAMES[code]}
                     </Choice>
                 ))}
             </Choices>

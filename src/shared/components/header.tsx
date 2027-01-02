@@ -34,7 +34,7 @@ const HeaderContent = () => {
   // The brand being shown, not the one the build was made for: a deployment with the brand
   // preview on can show either.
   const brandName = useBrandName();
-  const { offersLocaleAndCurrency: offersChoice, wordmark: art } = useBrandProfile();
+  const { offersCurrency, wordmark: art } = useBrandProfile();
   const requestSupport = useSupportWidget((s) => s.requestOpen);
 
   useEffect(() => {
@@ -85,14 +85,9 @@ const HeaderContent = () => {
               </button>
             )}
 
-            {/* Language and currency, for a brand that sells in more than one of each.
-                See `offersLocaleAndCurrency`: the locales still route either way. */}
-            {offersChoice && (
-              <>
-                <LocaleSelector />
-                <CurrencySelector className="shrink-0" />
-              </>
-            )}
+            {/* Language, and currency for a brand that sells in more than one (`offersCurrency`). */}
+            <LocaleSelector />
+            {offersCurrency && <CurrencySelector className="shrink-0" />}
 
             {/* Trips — from `sm` only. A phone has Trips in the bottom nav already, and with
                 this row's controls at a thumb's size there was no width left for it beside the

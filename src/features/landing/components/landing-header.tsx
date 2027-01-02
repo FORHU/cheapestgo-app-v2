@@ -35,7 +35,7 @@ import { useBookingsHref } from '@/features/trips/lib/bookings-href';
 function LandingHeaderContent({ tone }: { tone: SelectorVariant }) {
     const tAll = useTranslations();
     const brand = useBrandName();
-    const { offersLocaleAndCurrency: offersChoice, shoproService } = brandProfile(brand);
+    const { offersCurrency, shoproService } = brandProfile(brand);
     const themed = tone === 'default';
     const bookingsHref = useBookingsHref();
 
@@ -85,15 +85,9 @@ function LandingHeaderContent({ tone }: { tone: SelectorVariant }) {
                     >
                         {tAll('nav.bookings')}
                     </Link>
-                    {/* A brand selling to one country in one currency does not ask. See
-                        `offersLocaleAndCurrency` — the locales still route, this is the
-                        invitation to choose, not the choice. */}
-                    {offersChoice && (
-                        <>
-                            <LocaleSelector variant={tone} />
-                            <CurrencySelector variant={tone} />
-                        </>
-                    )}
+                    {/* A brand selling in one currency does not ask which (`offersCurrency`). */}
+                    <LocaleSelector variant={tone} />
+                    {offersCurrency && <CurrencySelector variant={tone} />}
                     {themed && <ThemeSwitch />}
 
                     <div className="ml-1">
