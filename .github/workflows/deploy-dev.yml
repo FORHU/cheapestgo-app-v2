@@ -75,6 +75,17 @@ env:
   ACCOUNT_ID: "617163942417"
   ECR_REPOSITORY: cheapestgo-v2-app
   APP_PORT: "3002"
+  # The most memory one site's container may use. Without a limit a site can take the whole
+  # production box: on 2026-12-31 it ran out of memory and both brands, the API and the staff
+  # desk were unreachable until it was restarted on 2027-01-02. With it, only the site that
+  # outgrows the limit is stopped, and `--restart unless-stopped` starts it again.
+  #
+  # Swap is set to the same number, which means none: a site that swaps slows the whole box
+  # down, the thing this prevents. Node also sizes its heap from the limit. Measured on live on
+  # 2027-01-02, the two sites used 396 and 502 MiB; the ones the kernel killed held about 1.1 GiB.
+  # The limit is per site. Both sites at it, next to everything else on the 4 GB box (about
+  # 1.2 GB), still fit.
+  APP_MEMORY: 1g
 
 jobs:
   deploy:
@@ -84,7 +95,7 @@ jobs:
     # under QEMU is not the answer — Node builds take hours and look hung.
     #
     # dev (forhu-dev-app) is a t4g.large: Graviton, arm64.
-    # production (forhu-prod-cheapestGo) is a t3.micro: Intel, x86_64.
+    # production (forhu-prod-cheapestGo) is a t3.medium with 4 GB: Intel, x86_64.
     #
     # Keep this in step with `platform` in the Resolve target step below. If production
     # ever moves to Graviton, both change together.
@@ -328,7 +339,7 @@ jobs:
             "docker image prune -af || true"
             "docker pull --platform ${{ steps.cfg.outputs.platform }} ${IMAGE}"
             "docker rm -f ${{ steps.cfg.outputs.container }} 2>/dev/null || true"
-            "docker run -d --name ${{ steps.cfg.outputs.container }} --restart unless-stopped --platform ${{ steps.cfg.outputs.platform }} --network ${{ steps.cfg.outputs.network }} --env-file ${{ steps.cfg.outputs.merged_env }} -p 127.0.0.1:${{ steps.cfg.outputs.host_port }}:${{ env.APP_PORT }} ${IMAGE}"
+            "docker run -d --name ${{ steps.cfg.outputs.container }} --restart unless-stopped --memory ${{ env.APP_MEMORY }} --memory-swap ${{ env.APP_MEMORY }} --platform ${{ steps.cfg.outputs.platform }} --network ${{ steps.cfg.outputs.network }} --env-file ${{ steps.cfg.outputs.merged_env }} -p 127.0.0.1:${{ steps.cfg.outputs.host_port }}:${{ env.APP_PORT }} ${IMAGE}"
           )
 
           # jq builds the JSON, so a quote inside any command cannot break it.

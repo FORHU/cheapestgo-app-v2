@@ -78,6 +78,10 @@ ENV NODE_ENV=production \
     PORT=3002 \
     HOSTNAME=0.0.0.0
 
+# glibc gives each busy thread its own memory pool and seldom hands them back, so resizing
+# pictures leaves the process holding hundreds of MB it no longer uses. Two pools are enough.
+ENV MALLOC_ARENA_MAX=2
+
 COPY --from=builder /app/package.json /app/pnpm-lock.yaml ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
