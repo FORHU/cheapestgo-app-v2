@@ -75,7 +75,7 @@ describe('middleware: brand preview', () => {
         // under one brand would otherwise hold the other in it.
         process.env.BRAND_PREVIEW = '1';
         const req = new NextRequest('http://localhost:3002/ja/hotels?brand_preview=airanggo&city=seoul', {
-            headers: { cookie: 'NEXT_LOCALE=ja' },
+            headers: { cookie: 'NEXT_LOCALE=ja; site_language=en' },
         });
         const res = middleware(req);
 
@@ -85,6 +85,8 @@ describe('middleware: brand preview', () => {
         expect(res.cookies.get('NEXT_LOCALE')?.value ?? '').toBe('');
         // Deleted on the path next-intl set it on, or the browser keeps the original.
         expect(res.headers.get('set-cookie')).toMatch(/NEXT_LOCALE=;[^,]*Path=\//i);
+        // A build locked to Korean keeps the pick in its own cookie (ADR-0011).
+        expect(res.headers.get('set-cookie')).toMatch(/site_language=;[^,]*Path=\//i);
     });
 
     it('does the same when the pick is cleared', () => {

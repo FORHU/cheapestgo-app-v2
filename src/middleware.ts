@@ -91,8 +91,8 @@ function brandPreviewResponse(request: NextRequest): NextResponse | null {
 
     clean.pathname = withoutLocalePrefix(clean.pathname);
     const response = NextResponse.redirect(clean);
-    // On `/`, where next-intl sets it: a delete on any other path leaves the visitor's copy.
-    response.cookies.delete({ name: LOCALE_COOKIE, path: '/' });
+    // On `/`, where both are set: a delete on any other path leaves the visitor's copy.
+    for (const name of [LOCALE_COOKIE, LANGUAGE_COOKIE]) response.cookies.delete({ name, path: '/' });
 
     if (reset) {
         response.cookies.delete(BRAND_PREVIEW_COOKIE);
