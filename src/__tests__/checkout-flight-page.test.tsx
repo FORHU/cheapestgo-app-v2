@@ -241,7 +241,7 @@ describe('the page, in the checkout\'s own design', () => {
         expect(field?.getAttribute('style')).not.toMatch(/linear-gradient/);
         // The brand gradient, blue-600 → cyan-500, and the blue halo belong to the focused field.
         const css = Array.from(container.querySelectorAll('style')).map((s) => s.textContent).join('\n');
-        expect(css).toMatch(/\.cg-field:focus,\.cg-phone:focus-within\{[^}]*linear-gradient\(90deg,var\(--brand-from,#2563eb\) 0%,var\(--brand-to,#06b6d4\) 100%\)\) border-box !important;[^}]*box-shadow:0 0 0 4px rgba\(var\(--brand-primary-rgb,59,130,246\),0\.18\)/);
+        expect(css).toMatch(/\.cg-field:focus,\.cg-phone:focus-within\{[^}]*linear-gradient\(90deg, var\(--brand-from,#2563eb\) 0%, var\(--brand-to,#06b6d4\) 100%\)\) border-box !important;[^}]*box-shadow:0 0 0 4px rgba\(var\(--brand-primary-rgb,59,130,246\),0\.18\)/);
     });
 
     it('keeps a field\'s edge and fill when the browser autofills it', () => {

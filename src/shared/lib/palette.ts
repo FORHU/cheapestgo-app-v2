@@ -41,10 +41,10 @@ export const BRAND = {
     glow:          'var(--brand-glow,#22d3ee)',
     /** v1's TravelTypeTabs pill, blue-600 → cyan-500: the brand's one gradient. White
      *  text holds on both ends. */
-    gradient:      `linear-gradient(90deg,${BRAND_STOPS.from} 0%,${BRAND_STOPS.to} 100%)`,
+    gradient:      `linear-gradient(90deg, ${BRAND_STOPS.from} 0%, ${BRAND_STOPS.to} 100%)`,
     /** The gradient as text on a dark ground. CheapestGo's is the same gradient; SHOPRO's purple is
      *  too dark to read there, so AirangGo's is the lavender SHOPRO uses on its own dark ground. */
-    gradientText:  'linear-gradient(90deg,var(--brand-text-from,#2563eb) 0%,var(--brand-text-to,#06b6d4) 100%)',
+    gradientText:  'linear-gradient(90deg, var(--brand-text-from,#2563eb) 0%, var(--brand-text-to,#06b6d4) 100%)',
     /** The gradient's own shadow, for a filled control lifting off the page. */
     gradientShadow: '0 8px 20px -8px rgba(var(--brand-rgb,37,99,235),.6)',
     /** primary at the tint v1 uses for a range or a hover wash. */

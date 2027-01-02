@@ -137,7 +137,7 @@ export const MapPropertyCard = React.memo(function MapPropertyCard({
                     {property.image ? (
                         <Image src={property.image} alt={property.name} fill className="object-cover" sizes="100px" />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center" style={{ background: immersive ? 'rgba(255,255,255,0.04)' : 'linear-gradient(135deg,var(--brand-tint,#dbeafe),#f1f5f9)' }}>
+                        <div className="w-full h-full flex items-center justify-center" style={{ background: immersive ? 'rgba(255,255,255,0.04)' : 'linear-gradient(135deg, var(--brand-tint,#dbeafe), #f1f5f9)' }}>
                             <Building2 className="w-4 h-4" style={{ color: immersive ? IM_DIM : '#94a3b8' }} />
                         </div>
                     )}
