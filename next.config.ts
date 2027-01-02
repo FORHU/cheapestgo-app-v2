@@ -29,9 +29,10 @@ const config: NextConfig = {
         // WebP only. Encoding AVIF takes several times the memory and the time: in a test,
         // resizing 68 of the landing pictures peaked at 1.1 GB with AVIF and under 500 MB without.
         formats: ['image/webp'],
-        // 31 days. The default is 60 seconds, after which the next visitor makes the server
-        // resize the same picture again. Every release starts with an empty cache.
-        minimumCacheTTL: 2678400,
+        // One day. The default is 60 seconds, after which the next visitor makes the server resize
+        // the same picture again. Browsers keep a picture this long too, so one that is replaced
+        // under the same file name can look old for up to a day.
+        minimumCacheTTL: 86400,
         deviceSizes: [320, 480, 640, 750, 828, 1080, 1200, 1920],
         imageSizes: [16, 32, 64, 96, 128, 256, 320],
         localPatterns: [
