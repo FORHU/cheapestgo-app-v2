@@ -51,7 +51,7 @@ const KO = { locale: 'ko', messages: ko };
 const J_EN = en.landing.journey;
 const J_KO = ko.landing.journey;
 
-/** The stage mid-way through its dock: settled, nothing arriving or leaving. */
+/** The stage on its way in: everything is on screen, and its parts are still sliding together. */
 const STAYS_DOCKED = 0.25;
 
 beforeEach(() => {
@@ -130,6 +130,62 @@ describe('Journey stages', () => {
         expect(screen.getByText(s.caption)).toBeInTheDocument();
         expect(screen.queryByText(J_KO.stages.stays.caption)).not.toBeInTheDocument();
         expect(screen.queryByText(J_EN.stages.stays.caption)).not.toBeInTheDocument();
+    });
+});
+
+/**
+ * A browser's page translation replaces each text node with its own translation, so a heading it
+ * should read as a sentence has to be one text node.
+ */
+describe('Journey stage heading, for a browser that translates the page', () => {
+    const heading = () => screen.getByRole('heading', { level: 2 });
+    const textNodes = (root: Node) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const found: Node[] = [];
+        while (walker.nextNode()) found.push(walker.currentNode);
+        return found;
+    };
+    const title = (s: { titleLead: string; titleRest: string }) => `${s.titleLead} ${s.titleRest}`;
+    const docked = JOURNEY_STOPS[1];
+
+    it('is one sentence where the search docks', () => {
+        progress.journey = docked;
+        renderWithIntl(<Journey />, KO);
+        expect(textNodes(heading()).map((n) => n.textContent)).toEqual(['숙소를 찾아보세요.']);
+        expect(heading().querySelector('[translate="no"]')).toBeNull();
+    });
+
+    it('is one sentence on the stacked page', () => {
+        progress.reduced = true;
+        renderWithIntl(<Journey />, KO);
+        expect(textNodes(heading()).map((n) => n.textContent)).toEqual(['숙소를 찾아보세요.']);
+    });
+
+    it('keeps its letters out of the translation while it slides in', () => {
+        progress.journey = STAYS_DOCKED;
+        renderWithIntl(<Journey />, KO);
+        const letters = textNodes(heading());
+        expect(letters.length).toBeGreaterThan(2);
+        for (const letter of letters) expect(letter.parentElement?.closest('[translate="no"]')).not.toBeNull();
+    });
+
+    it('follows the tab on a translated page', async () => {
+        // What Google Translate does to a page: each text node becomes a <font> with the translation.
+        const translate = () => {
+            for (const node of textNodes(heading())) {
+                const font = document.createElement('font');
+                font.textContent = 'translated';
+                (node as ChildNode).replaceWith(font);
+            }
+        };
+        progress.journey = docked;
+        renderWithIntl(<Journey />, KO);
+        translate();
+        expect(heading().textContent).toBe('translated');
+
+        act(() => { (bar.props.onModeSelect as (m: string) => void)('flights'); });
+        await screen.findByText(J_KO.stages.flights.caption);
+        expect(heading().textContent).toBe(title(J_KO.stages.flights));
     });
 });
 

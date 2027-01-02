@@ -271,24 +271,21 @@ function JourneyTrack({ ref, trackPx }: { ref: React.Ref<HTMLDivElement>; trackP
  * `startIndex`/`totalChars` let two calls - a heading's italic lead and its plain rest -
  * share one staggered cascade rather than each restarting its own.
  *
- * Defaults to fully shown (`t = 1`): the reduced-motion page states every heading plainly,
- * and a heading rendered with no `t` at all - nothing here currently does, but nothing
- * should silently blank itself if something someday does - should read, not disappear.
+ * Only for a heading in motion: one at rest is plain text (see `StageHeading`).
  */
 function RevealChars({
     text,
-    t = 1,
+    t,
     startIndex = 0,
     totalChars,
 }: {
     text: string;
-    t?: number;
+    t: number;
     startIndex?: number;
-    totalChars?: number;
+    totalChars: number;
 }) {
-    if (t >= 1) return <>{text}</>;
     const words = text.split(' ');
-    const total = Math.max(1, (totalChars ?? text.replace(/ /g, '').length) - 1);
+    const total = Math.max(1, totalChars - 1);
     let index = startIndex;
     const nodes: React.ReactNode[] = [];
     words.forEach((w, wi) => {
@@ -326,7 +323,20 @@ function drift(shift: number, x: number, y: number): React.CSSProperties | undef
 /** Pixels each part of a stage travels per unit of `shift`. Later lines travel further. */
 const DRIFT = { lead: [64, 70], rest: [-64, 110], caption: [0, 150], surface: [0, 190] } as const;
 
-function StageHeading({ stage, t, shift = 0, docked = false }: {
+/**
+ * A stage's heading and caption.
+ *
+ * The heading is in pieces only while it moves: two halves that drift apart, and a span per
+ * letter. At rest it is one plain sentence, because a browser's page translation reads each piece
+ * on its own: letter by letter, Google turned "숙소를 찾아보세요." into "Sook cow cast find ah
+ * paper count yo.", and in two halves into "accommodation Look it up.". The pieces are marked
+ * `translate="no"`, so a translated page shows the original for the moment it slides in rather
+ * than that.
+ *
+ * On screen the two are the same: `break-keep` breaks a line only between words, as the pieces
+ * do, and with kerning off the docked sentence sits exactly where its separate letters landed.
+ */
+function StageHeading({ stage, t = 1, shift = 0, docked = false }: {
     stage: StageFace;
     t?: number;
     shift?: number;
@@ -342,6 +352,8 @@ function StageHeading({ stage, t, shift = 0, docked = false }: {
     const rest = copy('titleRest');
     const leadChars = lead.replace(/ /g, '').length;
     const totalChars = leadChars + rest.replace(/ /g, '').length;
+    const sentence = `${lead} ${rest}`;
+    const atRest = shift === 0;
     return (
         <div>
             {/* The hero's own treatment — bold, uppercase, tight tracking — rather than
@@ -350,12 +362,18 @@ function StageHeading({ stage, t, shift = 0, docked = false }: {
             {/* 36px from a 375px phone up, as before; narrower than that it shrinks with the
                 screen, so "FIND YOUR STAY." stays one line on a 320px phone. */}
             <h2 className="text-[clamp(1.75rem,9.6vw,2.25rem)] leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-5xl">
-                <span className="inline-block" style={drift(shift, ...DRIFT.lead)}>
-                    <RevealChars text={lead} t={t} totalChars={totalChars} />
-                </span>{' '}
-                <span className="inline-block" style={drift(shift, ...DRIFT.rest)}>
-                    <RevealChars text={rest} t={t} startIndex={leadChars} totalChars={totalChars} />
-                </span>
+                {atRest ? (
+                    <span key={sentence} className={`break-keep ${docked ? '[font-kerning:none]' : ''}`}>{sentence}</span>
+                ) : (
+                    <span translate="no">
+                        <span className="inline-block" style={drift(shift, ...DRIFT.lead)}>
+                            <RevealChars text={lead} t={t} totalChars={totalChars} />
+                        </span>{' '}
+                        <span className="inline-block" style={drift(shift, ...DRIFT.rest)}>
+                            <RevealChars text={rest} t={t} startIndex={leadChars} totalChars={totalChars} />
+                        </span>
+                    </span>
+                )}
             </h2>
             <p
                 className={`mt-3 max-w-md text-sm text-white/65 ${docked ? 'max-lg:[@media(max-height:700px)]:hidden' : ''}`}
