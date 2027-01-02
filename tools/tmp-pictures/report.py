@@ -20,6 +20,11 @@ for f in sorted(glob.glob(f'{d}/before/*.json')):
     px='size' if ia.size!=ib.size else None
     if not px:
         h=ImageChops.difference(ia,ib).convert('L').point(lambda v:255 if v>2 else 0); px=f"{h.histogram()[255]} px, box {h.getbbox()}"
+    k=f.replace('/before/','/control/')
+    if os.path.exists(k):
+        ic=Image.open(k[:-4]+'png').convert('RGB'); ck='size' if ia.size!=ic.size else None
+        if not ck: h=ImageChops.difference(ia,ic).convert('L').point(lambda v:255 if v>2 else 0); ck=f"{h.histogram()[255]} px, box {h.getbbox()}"
+        kk=json.load(open(k)); print('control (old build twice)',n,'| pixels:',ck,'| elements',len(a),len(kk),len(b))
     c=0;ex=[]
     if len(a)==len(b):
         for x,y in zip(a,b):

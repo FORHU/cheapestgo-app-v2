@@ -31,7 +31,7 @@ createServer(async (req, res) => {
     const signedIn = /access_token=/.test(req.headers.cookie ?? '');
     if (path === '/auth/me') return signedIn ? send(200, { user: { id: 'u1', email: 'minji@example.com', role: 'user', firstName: 'Minji', lastName: 'Kim', first_name: 'Minji', last_name: 'Kim', emailVerified: true } }) : send(401, { message: 'no' });
     if (path === '/flights/search') return send(200, { offers });
-    if (path.startsWith('/flights/offers/')) return send(200, { offer: offers[0] });
+    if (path.startsWith('/flights/offers/')) return send(200, offers[0]);
     if (path === '/hotels/search/stream') {
         res.writeHead(200, { ...head, 'content-type': 'text/event-stream' });
         res.write(`data: ${JSON.stringify({ type: 'hotels', data: hotels })}\n\n`);

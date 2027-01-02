@@ -15,6 +15,7 @@ const PAGES = [
     ['checkout-flight', `/checkout?${flight}`, { full: true }], ['checkout-hotel', `/checkout?${hotel}`, { full: true }],
     ['account', '/account', { auth: true }], ['trips', '/trips', { auth: true }], ['help', '/help'], ['about', '/about'],
 ];
+const ONLY = ['hotel-results', 'property', 'checkout-flight', 'flight-results'];
 const VIEWS = [['desktop', 1440, 900], ['phone', 390, 844]];
 const paint = () => {
     const out = [];
@@ -33,11 +34,11 @@ const paint = () => {
 const browser = await chromium.launch({ channel: 'chrome' });
 const log = [];
 const jobs = [];
-for (const theme of ['light', 'dark']) for (const [view, width, height] of VIEWS) for (const [when, port] of [['before', 3101], ['after', 3102]]) jobs.push({ theme, view, width, height, when, port });
+for (const theme of ['light', 'dark']) for (const [view, width, height] of VIEWS) for (const [when, port] of [['before', 3101], ['control', 3101], ['after', 3102]]) jobs.push({ theme, view, width, height, when, port });
 await Promise.all([0, 1, 2, 3].map(async () => {
     for (let job; (job = jobs.shift());) {
         const { theme, view, width, height, when, port } = job;
-        for (const [name, path, opts = {}] of PAGES) {
+        for (const [name, path, opts = {}] of PAGES.filter(([n]) => ONLY.includes(n))) {
             const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', timezoneId: 'Asia/Seoul', locale: BRAND === 'AirangGo' ? 'ko-KR' : 'en-US', isMobile: view === 'phone', hasTouch: view === 'phone' });
             await context.addInitScript((t) => localStorage.setItem('theme', t), theme);
             if (opts.auth) await context.addCookies([{ name: 'access_token', value: 'sample', domain: 'localhost', path: '/' }]);
@@ -47,8 +48,8 @@ await Promise.all([0, 1, 2, 3].map(async () => {
             page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|CORS|net::/.test(m.text())) log.push(`${key} console ${m.text().slice(0, 200)}`); });
             try {
                 await page.goto(`http://localhost:${port}${path}`, { waitUntil: 'load', timeout: 30000 });
-                await page.waitForTimeout(3500);
-                if (opts.full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } scrollTo(0, 0); }); await page.waitForTimeout(400); }
+                await page.waitForTimeout(8000);
+                if (opts.full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 300) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 500)); } scrollTo({ top: 0, behavior: 'instant' }); }); await page.waitForTimeout(1500); }
                 mkdirSync(`${OUT}/${when}`, { recursive: true });
                 await page.screenshot({ path: `${OUT}/${when}/${name}-${theme}-${view}.png`, fullPage: Boolean(opts.full), animations: 'disabled', caret: 'hide' });
                 writeFileSync(`${OUT}/${when}/${name}-${theme}-${view}.json`, JSON.stringify(await page.evaluate(paint)));
