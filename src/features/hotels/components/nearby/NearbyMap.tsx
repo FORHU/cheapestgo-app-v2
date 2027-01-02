@@ -6,7 +6,9 @@ import { Map as MapView, type StandardStyleConfig } from '@/shared/components/ui
 import { NearbyPlaceMarker } from '@/shared/components/map/NearbyPlaceMarker';
 import type { NearbyPlace } from '@/shared/components/map/useMapNearbyPlaces';
 import type { NearbyGem } from '@/features/hotels/hooks/useNearbyGems';
-import { BRAND, BRAND_STOPS } from '@/shared/lib/palette';
+import { useBrandProfile } from '@/shared/components/BrandProvider';
+import { useTheme } from '@/shared/components/ThemeContext';
+import { BRAND, BRAND_STOPS, brandHex } from '@/shared/lib/palette';
 import type { LatLng } from './types';
 
 export interface NearbyMapProps {
@@ -42,6 +44,9 @@ function toPlace(gem: NearbyGem): NearbyPlace {
 export function NearbyMap({
     mapRef, hotel, hotelLabel, places, activeId, onSelect, mapStyle, standardConfig, route, origin, height, bottomInset = 0, children,
 }: NearbyMapProps) {
+    const { theme } = useTheme();
+    // Mapbox draws the route in WebGL, where a CSS variable means nothing.
+    const routeColor = brandHex(useBrandProfile().accent, theme).from;
     const byId = useMemo(() => new globalThis.Map(places.map((g) => [g.id, g])), [places]);
     const handleMarker = useCallback((place: NearbyPlace) => {
         const gem = place.placeId ? byId.get(place.placeId) : undefined;
@@ -80,7 +85,7 @@ export function NearbyMap({
                             id="nearby-route-line"
                             type="line"
                             layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-                            paint={{ 'line-color': BRAND_STOPS.from, 'line-width': 5, 'line-opacity': 0.85 }}
+                            paint={{ 'line-color': routeColor, 'line-width': 5, 'line-opacity': 0.85 }}
                         />
                     </Source>
                 )}

@@ -60,7 +60,7 @@ export function DuplicateFlightModal({
             <span
                 aria-hidden
                 className="flex items-center justify-center rounded-full"
-                style={{ width: 48, height: 48, background: `${ACCENT}1f` }}
+                style={{ width: 48, height: 48, background: BRAND.primaryTint }}
             >
                 <CalendarClock size={24} strokeWidth={1.9} color={ACCENT} />
             </span>

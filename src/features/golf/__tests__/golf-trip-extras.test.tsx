@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { renderWithIntl } from '@/shared/testing/renderWithIntl';
 import { useSearchStore } from '@/shared/stores/search.store';
 
@@ -26,7 +26,10 @@ import { FLIGHT_FALLBACK_PHOTO, GolfTripExtras, flightPhotos, golfFlightHref, go
 
 const hkt = { type: 'airport', title: 'Phuket (HKT)', subtitle: 'Phuket International Airport · Thailand', code: 'HKT', countryCode: '' };
 
+// The rounds below are on fixed days, and a trip never starts in the past, so the day is fixed too.
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-29T04:00:00Z') });
     autocompleteDestinations.mockReset();
     autocompleteDestinations.mockResolvedValue([hkt]);
     http.get.mockReset();

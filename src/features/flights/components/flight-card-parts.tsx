@@ -81,7 +81,7 @@ export function RouteLine({ stops, plane = true }: { stops: number; plane?: bool
                 className={cn(
                     'absolute inset-x-0 top-1/2 h-px -translate-y-1/2',
                     'bg-linear-to-r from-blue-500/40 via-cyan-400/70 to-blue-500/40',
-                    'shadow-[0_0_6px_rgba(37,99,235,0.35)] dark:shadow-[0_0_8px_rgba(34,211,238,0.55)]',
+                    'shadow-[0_0_6px_rgba(var(--brand-rgb,37,99,235),0.35)] dark:shadow-[0_0_8px_rgba(var(--brand-glow-rgb,34,211,238),0.55)]',
                 )}
             />
             {stops > 0 && (
@@ -90,10 +90,10 @@ export function RouteLine({ stops, plane = true }: { stops: number; plane?: bool
             {plane && (
                 <span className="route-flight absolute inset-0">
                     {/* The streak the plane leaves behind it. */}
-                    <span className="absolute top-1/2 right-2 h-[2px] w-2/5 -translate-y-1/2 rounded-full bg-linear-to-r from-transparent to-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+                    <span className="absolute top-1/2 right-2 h-[2px] w-2/5 -translate-y-1/2 rounded-full bg-linear-to-r from-transparent to-cyan-400 shadow-[0_0_8px_rgba(var(--brand-glow-rgb,34,211,238),0.8)]" />
                     <Plane
                         size={14}
-                        className="absolute top-1/2 right-0 -translate-y-1/2 rotate-45 fill-current text-blue-600 drop-shadow-[0_0_4px_rgba(37,99,235,0.7)] dark:text-cyan-300 dark:drop-shadow-[0_0_5px_rgba(34,211,238,0.9)]"
+                        className="absolute top-1/2 right-0 -translate-y-1/2 rotate-45 fill-current text-blue-600 drop-shadow-[0_0_4px_rgba(var(--brand-rgb,37,99,235),0.7)] dark:text-cyan-300 dark:drop-shadow-[0_0_5px_rgba(var(--brand-glow-rgb,34,211,238),0.9)]"
                     />
                 </span>
             )}

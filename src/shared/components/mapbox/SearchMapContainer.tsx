@@ -33,7 +33,8 @@ import type { NearbyPlace } from '@/shared/components/map/useMapNearbyPlaces';
 import type { MapEvent } from 'react-map-gl/mapbox';
 import type { Marker as MapboxMarker } from 'mapbox-gl';
 import { isAbortError } from '@/shared/lib/error';
-import { BRAND, BRAND_STOPS, brandTheme } from '@/shared/lib/palette';
+import { useBrandProfile } from '@/shared/components/BrandProvider';
+import { BRAND, brandHex, brandTheme } from '@/shared/lib/palette';
 
 /**
  * A place on the map, plus where it sits in the entrance stagger.
@@ -200,6 +201,8 @@ export const SearchMapContainer = React.memo(({
     const router = useRouter();
     const targetCurrency = useUserCurrency();
     const { theme } = useTheme();
+    // Mapbox draws the route in WebGL, where a CSS variable means nothing.
+    const routeStops = brandHex(useBrandProfile().accent, theme);
 
     /**
      * The cluster marker renders into its own React root attached to a Mapbox element, which
@@ -1048,7 +1051,7 @@ export const SearchMapContainer = React.memo(({
                             <Source id="poi-route-source" type="geojson" data={poiRouteData} lineMetrics>
                                 <Layer id="poi-route-layer" type="line"
                                     paint={{
-                                        'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, BRAND_STOPS.from, 1, BRAND_STOPS.to],
+                                        'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, routeStops.from, 1, routeStops.to],
                                         'line-width': 3, 'line-opacity': 1,
                                     }} />
                             </Source>
@@ -1133,7 +1136,7 @@ export const SearchMapContainer = React.memo(({
                             style={{
                                 width: 32,
                                 height: 32,
-                                border: '3px solid rgba(59,130,246,0.2)',
+                                border: '3px solid rgba(var(--brand-primary-rgb,59,130,246),0.2)',
                                 borderTopColor: BRAND.primary,
                                 animationDuration: '0.8s',
                             }}

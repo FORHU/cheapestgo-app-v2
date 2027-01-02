@@ -241,7 +241,7 @@ describe('the page, in the checkout\'s own design', () => {
         expect(field?.getAttribute('style')).not.toMatch(/linear-gradient/);
         // The brand gradient, blue-600 → cyan-500, and the blue halo belong to the focused field.
         const css = Array.from(container.querySelectorAll('style')).map((s) => s.textContent).join('\n');
-        expect(css).toMatch(/\.cg-field:focus,\.cg-phone:focus-within\{[^}]*linear-gradient\(90deg,#2563eb 0%,#06b6d4 100%\)\) border-box !important;[^}]*box-shadow:0 0 0 4px rgba\(59,130,246,0\.18\)/);
+        expect(css).toMatch(/\.cg-field:focus,\.cg-phone:focus-within\{[^}]*linear-gradient\(90deg, var\(--brand-from,#2563eb\) 0%, var\(--brand-to,#06b6d4\) 100%\)\) border-box !important;[^}]*box-shadow:0 0 0 4px rgba\(var\(--brand-primary-rgb,59,130,246\),0\.18\)/);
     });
 
     it('keeps a field\'s edge and fill when the browser autofills it', () => {
@@ -250,11 +250,11 @@ describe('the page, in the checkout\'s own design', () => {
         // Border colour and an inset shadow are not touched by that rule, so they put it back.
         const { container } = renderPage();
         const css = Array.from(container.querySelectorAll('style')).map((s) => s.textContent).join('\n');
-        expect(css).toMatch(/\.cg-field:-webkit-autofill[^}]*border-color:var\(--cg-ring,[^)]*\) !important/);
+        expect(css).toMatch(/\.cg-field:-webkit-autofill[^}]*border-color:var\(--cg-ring,var\([^)]*\)\) !important/);
         expect(css).toMatch(/\.cg-field:-webkit-autofill[^}]*box-shadow:0 0 0 1000px #ffffff inset/);
         // The colour it falls back to is the field's own: blue, or red once it is wrong.
         const field = container.querySelector('input.cg-field') as HTMLElement;
-        expect(field.style.getPropertyValue('--cg-ring')).toBe('#3b82f6');
+        expect(field.style.getPropertyValue('--cg-ring')).toBe('var(--brand-primary,#3b82f6)');
         fireEvent.click(screen.getByRole('button', { name: /continue to payment/i }));
         expect((container.querySelector('input.cg-field') as HTMLElement).style.getPropertyValue('--cg-ring')).toBe('#E4685A');
     });

@@ -24,7 +24,7 @@ import { useKeyboardInset } from '@/shared/hooks/useKeyboardInset';
 export const FILL = BRAND.gradient;
 /** The same gradient as text, for the one button that is only a word ("Clear"). */
 export const GRADIENT_TEXT: React.CSSProperties = {
-    background: BRAND.gradient, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+    background: BRAND.gradientText, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
 };
 
 /**
@@ -510,7 +510,7 @@ export function GoPill({ onClick, searching, shake, width, label, searchingLabel
                 color: '#fff', fontFamily: 'var(--font-sans)', fontWeight: 700,
                 cursor: searching ? 'progress' : 'pointer', zIndex: 20,
                 border: 'none',
-                boxShadow: '0 16px 30px -10px rgba(37,99,235,.55)',
+                boxShadow: '0 16px 30px -10px rgba(var(--brand-rgb,37,99,235),.55)',
                 background: FILL,
                 animation,
             }}

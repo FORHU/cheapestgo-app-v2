@@ -15,7 +15,8 @@ import { StateScreen, stateActionClass } from '@/shared/components/StateScreen';
 import { useTheme } from '@/shared/components/ThemeContext';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { env } from '@/shared/lib/env';
-import { BRAND } from '@/shared/lib/palette';
+import type { BrandAccent } from '@/shared/lib/brand';
+import { brandHex } from '@/shared/lib/palette';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { checkoutPalette, DANGER } from '@/features/checkout/lib/palette';
 import { fetchTeeTimeQuote, startGolfBooking } from '@/features/golf/api/golf.api';
@@ -43,8 +44,9 @@ function getStripe() {
 }
 
 /** Stripe's form in the checkout's colours: the iframe takes no CSS of ours, only these. */
-function stripeAppearance(theme: 'light' | 'dark'): Appearance {
+function stripeAppearance(theme: 'light' | 'dark', accent: BrandAccent): Appearance {
     const palette = checkoutPalette(theme);
+    const brand = brandHex(accent, theme);
     return {
         theme: theme === 'dark' ? 'night' : 'stripe',
         variables: {
@@ -58,8 +60,8 @@ function stripeAppearance(theme: 'light' | 'dark'): Appearance {
             fontSizeBase:         '14px',
         },
         rules: {
-            '.Input':       { border: `1.5px solid ${palette.icon}`, boxShadow: 'none', padding: '12px 16px', borderRadius: '999px' },
-            '.Input:focus': { boxShadow: `0 0 0 4px ${BRAND.primaryWash}` },
+            '.Input':       { border: `1.5px solid ${brand.link}`, boxShadow: 'none', padding: '12px 16px', borderRadius: '999px' },
+            '.Input:focus': { boxShadow: `0 0 0 4px ${brand.primaryWash}` },
             '.Label':       { color: palette.text, fontSize: '13px', fontWeight: '400', marginBottom: '8px' },
         },
     };
@@ -98,6 +100,7 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
     const locale = useLocale();
     const router = useRouter();
     const { theme } = useTheme();
+    const { accent, defaultDialCode } = useBrandProfile();
     const currency = useUserCurrency();
     const user = useAuthStore((s) => s.user);
     const checking = useAuthStore((s) => s.isLoading);
@@ -109,7 +112,7 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
     const [leadName, setLeadName] = useState('');
     const [nameTouched, setNameTouched] = useState(false);
     // Korea for AirangGo, the Philippines for CheapestGo (`BrandProfile.defaultDialCode`).
-    const [dialCode, setDialCode] = useState(useBrandProfile().defaultDialCode);
+    const [dialCode, setDialCode] = useState(defaultDialCode);
     const [phone, setPhone] = useState('');
     const [phoneError, setPhoneError] = useState<string | null>(null);
     const [otherNames, setOtherNames] = useState<string[]>([]);
@@ -389,7 +392,7 @@ export function GolfBookView({ slug, teeTimeId, players, date, extras = '' }: { 
                                                 </p>
                                             )}
                                             {/* Keyed on the secret: Elements cannot change its intent once mounted. */}
-                                            <Elements key={started.clientSecret} stripe={getStripe()} options={{ clientSecret: started.clientSecret!, appearance: stripeAppearance(theme) }}>
+                                            <Elements key={started.clientSecret} stripe={getStripe()} options={{ clientSecret: started.clientSecret!, appearance: stripeAppearance(theme, accent) }}>
                                                 <PayForm reference={started.reference} amount={money(started.total, started.currency, locale)} />
                                             </Elements>
                                         </div>

@@ -64,7 +64,7 @@ export function usePaidEstimate(amount: number, currency: string): PaidEstimate 
 
 export function BookingStatusBadge({ label, color }: { label: string; color: string }) {
     return (
-        <span className={cn('inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[12px] font-semibold whitespace-nowrap', color)}>
+        <span className={cn('keep-blue inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[12px] font-semibold whitespace-nowrap', color)}>
             {label}
         </span>
     );

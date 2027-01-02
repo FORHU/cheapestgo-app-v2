@@ -146,6 +146,9 @@ export interface BrandArt {
     height: number;
 }
 
+/** See `BrandProfile.accent`. */
+export type BrandAccent = 'blue' | 'shopro';
+
 /**
  * What a brand looks like outside the page's own markup: its origin, tab icon and share logo.
  *
@@ -184,6 +187,12 @@ export interface BrandProfile {
      * (`shared/config/shopro.ts` has the logo and the link).
      */
     shoproService: boolean;
+    /**
+     * The colour of the brand's buttons, menus and accents. `blue` is the site's own; `shopro` is
+     * SHOPRO's purple, which AirangGo wears so that a SHOPRO member arriving from its Travel menu
+     * does not feel sent to another platform. The values are in `app/brand-shopro.css`.
+     */
+    accent: BrandAccent;
     /**
      * The country code a checkout's phone box starts on: where most of the brand's customers
      * are. CheapestGo's are mostly in the Philippines, AirangGo's in Korea. The customer can
@@ -226,6 +235,7 @@ const CHEAPESTGO_PROFILE: BrandProfile = {
     icon:    '/icon-192.png',
     offersLocaleAndCurrency: true,
     shoproService: false,
+    accent: 'blue',
     defaultDialCode: '+63',
     wordmark: CHEAPESTGO_WORDMARK,
 };
@@ -237,6 +247,7 @@ const AIRANGGO_PROFILE: BrandProfile = {
     icon:    '/Airang_Fav.png',
     offersLocaleAndCurrency: false,
     shoproService: true,
+    accent: 'shopro',
     defaultDialCode: '+82',
     wordmark: AIRANGGO_WORDMARK,
 };

@@ -1,5 +1,6 @@
 import type { Appearance } from '@stripe/stripe-js';
-import { BRAND } from '@/shared/lib/palette';
+import type { BrandAccent } from '@/shared/lib/brand';
+import { brandHex } from '@/shared/lib/palette';
 import { DANGER, type Palette } from './palette';
 
 /** How round a field's corners are: softer than the pill the main action keeps, so a field
@@ -22,8 +23,12 @@ export const TOUCH_SIZING_QUERY = '(max-width: 639px), (pointer: coarse)';
  * `touch` gives it the sizes the details step's fields have on a phone or a touch screen:
  * 16px text (below that, iOS zooms the page in when a field is tapped) in fields about 48px
  * tall, and 14px labels. Without it the card form sat a size smaller than the form before it.
+ *
+ * `accent` is the brand's (`BrandProfile.accent`), for the same reason `touch` is passed: the iframe
+ * reads none of our CSS variables, so the focused field's colour has to arrive as a plain one.
  */
-export function stripeAppearance(palette: Palette, theme: 'light' | 'dark', touch = false): Appearance {
+export function stripeAppearance(palette: Palette, theme: 'light' | 'dark', touch = false, accent: BrandAccent = 'blue'): Appearance {
+    const brand = brandHex(accent, theme);
     return {
         theme: theme === 'dark' ? 'night' : 'stripe',
         variables: {
@@ -50,7 +55,7 @@ export function stripeAppearance(palette: Palette, theme: 'light' | 'dark', touc
             // iframe can come to it.
             '.Input':         { border: `1px solid ${palette.fieldLine}`, boxShadow: 'none', padding: touch ? '14px 16px' : '12px 16px', borderRadius: `${FIELD_RADIUS}px` },
             '.Input:hover':   { borderColor: palette.fieldLineHover },
-            '.Input:focus':   { borderColor: BRAND.primary, boxShadow: `0 0 0 4px ${BRAND.primaryWash}` },
+            '.Input:focus':   { borderColor: brand.primary, boxShadow: `0 0 0 4px ${brand.primaryWash}` },
             '.Label':         { color: palette.text, fontSize: touch ? '14px' : '13px', fontWeight: '500', marginBottom: '8px' },
             '.AccordionItem': { backgroundColor: 'transparent', border: 'none', boxShadow: 'none', paddingTop: '0', paddingLeft: '0', paddingRight: '0' },
             '.Tab':           { border: 'none', boxShadow: 'none' },

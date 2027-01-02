@@ -1,0 +1,134 @@
+/*
+ * AirangGo in SHOPRO's colours.
+ *
+ * SHOPRO's members reach AirangGo from SHOPRO's own Travel menu, so its buttons, menus and accents
+ * wear SHOPRO's purple and the two read as one service. The root layout puts `data-accent="shopro"`
+ * on <html> for a brand whose profile asks for it (`accent` in shared/lib/brand.ts). CheapestGo's
+ * <html> carries no such attribute, so nothing in this file reaches it.
+ *
+ * Nothing else on the site knows about the purple. Tailwind's classes read `--color-blue-600` and
+ * the rest, which are given new values here; inline styles read `shared/lib/palette.ts`, whose
+ * colours are `var(--brand-…, <CheapestGo's own>)`. The few places CSS cannot reach (a Mapbox line,
+ * Stripe's iframe) take `brandHex()` from that file, which must agree with this one:
+ * `brand-shopro.test.ts` checks that it does, and that text stays readable.
+ *
+ * Where the values come from: #7040cf, #f0eafb (light) and #8454da, #392b4c, #d4baff, #d9c3fc (dark)
+ * are SHOPRO's own, read off shopro.co.kr on 2026-12-31. The steps between are mixed to sit with them.
+ *
+ * What stays as it is: anything whose colour says something. Errors, warnings, success and the info
+ * notice never used these steps, and `.keep-blue` holds a booking status at its blue.
+ *
+ * A file of its own rather than a block in globals.css, because the mobile app generates its
+ * tokens from that one (cheapest-go-mobile, tools/sync_design.dart).
+ */
+
+html[data-accent='shopro'] {
+  --color-blue-50: #f0eafb;
+  --color-blue-100: #e5dbf8;
+  --color-blue-200: #d3c2f2;
+  --color-blue-300: #c4a9f5;
+  --color-blue-400: #936fdb;
+  --color-blue-500: #8454da;
+  --color-blue-600: #7040cf;
+  --color-blue-700: #5c31b3;
+  --color-blue-800: #4a2890;
+  --color-blue-900: #3d2370;
+  --color-blue-950: #2d1a52;
+  --color-blue-accent: #936fdb;
+  --color-alabaster-accent: #7040cf;
+  --color-obsidian-accent: #d4baff;
+
+  /* The far end of the brand gradient. SHOPRO's buttons are one flat purple, so both ends match. */
+  --color-cyan-500: #7040cf;
+  --color-cyan-400: #b28cf5;
+  --color-cyan-300: #d4baff;
+
+  /* Links and picks drawn on a dark ground. */
+  --color-sky-300: #e0ccff;
+  --color-sky-400: #d4baff;
+  --color-sky-500: #8454da;
+
+  --color-indigo-500: #8454da;
+  --color-indigo-600: #6537c4;
+  --color-indigo-800: #4a2890;
+
+  /* shared/lib/palette.ts */
+  --brand-from: #7040cf;
+  --brand-to: #7040cf;
+  --brand-primary: #8454da;
+  --brand-primary-strong: #7040cf;
+  --brand-primary-deep: #5c31b3;
+  --brand-accent: #d4baff;
+  --brand-glow: #d9c3fc;
+  --brand-tint: #e5dbf8;
+  --brand-text-from: #d4baff;
+  --brand-text-to: #d4baff;
+  /* The same colours as bare channels, for a shadow or a wash that sets its own alpha. */
+  --brand-rgb: 112, 64, 207;
+  --brand-primary-rgb: 132, 84, 218;
+  --brand-accent-rgb: 212, 186, 255;
+  --brand-glow-rgb: 217, 195, 252;
+
+  --primary: #7040cf;
+  --secondary: #f0eafb;
+  --secondary-foreground: #4a2890;
+  --accent: #8454da;
+  --ring: #936fdb;
+  --chart-1: #7040cf;
+  --chart-2: #8454da;
+  --chart-3: #936fdb;
+  --chart-4: #c4a9f5;
+  --chart-5: #d3c2f2;
+  --sidebar-primary: #7040cf;
+  --sidebar-accent: #f0eafb;
+  --sidebar-accent-foreground: #7040cf;
+  --sidebar-ring: #8454da;
+}
+
+/* The dark theme's fills: SHOPRO lifts its purple a step there, and so does this. Keyed to <html>,
+   not to any `.dark`, because a screen can carry that class in the light theme and its buttons
+   should still match the header's. */
+html[data-accent='shopro'].dark {
+  --color-blue-600: #8454da;
+  --color-blue-700: #7040cf;
+  --color-cyan-500: #8454da;
+
+  --brand-from: #8454da;
+  --brand-to: #8454da;
+  --brand-primary: #9b72e6;
+  --brand-primary-strong: #8454da;
+  --brand-primary-deep: #7040cf;
+  --brand-rgb: 132, 84, 218;
+  --brand-primary-rgb: 155, 114, 230;
+}
+
+/* Text, icons and edges on a dark ground, wherever the `dark:` variant applies. The shadcn tokens
+   are here too: globals.css sets them on `.dark` itself, so a nested one would put the blue back. */
+html[data-accent='shopro'].dark,
+html[data-accent='shopro'] .dark {
+  --color-blue-400: #d4baff;
+  --color-blue-500: #9b72e6;
+
+  --primary: #8454da;
+  --primary-foreground: #ffffff;
+  --accent: #d4baff;
+  --ring: #9b72e6;
+  --chart-1: #8454da;
+  --chart-2: #9b72e6;
+  --chart-3: #c4a9f5;
+  --chart-4: #d3c2f2;
+  --chart-5: #e5dbf8;
+  --sidebar-primary: #8454da;
+  --sidebar-accent-foreground: #d4baff;
+  --sidebar-ring: #9b72e6;
+}
+
+/* A blue that means something rather than naming the brand: a booking's status, a kind of place.
+   Given back its own blues, so "Booked" does not come out in the purple of "Refund pending". */
+html[data-accent='shopro'] .keep-blue {
+  --color-blue-100: #dbeafe;
+  --color-blue-400: #51a2ff;
+  --color-blue-700: #1447e6;
+  --color-blue-900: #1c398e;
+  --color-blue-950: #1e3a8a;
+}

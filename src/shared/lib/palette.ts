@@ -9,10 +9,17 @@
  *
  * Inline-style code reads these; Tailwind code uses the same stops by name
  * (`blue-600`, `cyan-500`, `slate-900`, …) — the stock scale, which is what v1 used too.
+ *
+ * Each interactive colour is a CSS variable with the original as its fallback. Only
+ * `app/brand-shopro.css` sets those variables, and only for AirangGo, so the value written here is
+ * what CheapestGo paints with. They are therefore CSS values, not hex strings: one cannot be given
+ * an alpha by appending two digits, or handed to something that is not CSS. For that, `brandHex`.
  */
+import type { BrandAccent } from '@/shared/lib/brand';
+
 /** The brand gradient's two ends — blue-600 and cyan-500 — for the places a CSS
- *  gradient string cannot go: an SVG stroke, a Mapbox line. */
-export const BRAND_STOPS = { from: '#2563eb', to: '#06b6d4' } as const;
+ *  gradient string cannot go: an SVG stroke. */
+export const BRAND_STOPS = { from: 'var(--brand-from,#2563eb)', to: 'var(--brand-to,#06b6d4)' } as const;
 
 export const BRAND = {
     /** v1 `--color-obsidian` — the darkest ground. */
@@ -22,23 +29,28 @@ export const BRAND = {
     /** slate-900, v1's raised dark surface (its dropdowns, selects and cards). */
     surface:       '#0f172a',
     /** blue-500 — v1 dark `--primary`: a selected date, a switched-on toggle. */
-    primary:       '#3b82f6',
+    primary:       'var(--brand-primary,#3b82f6)',
     /** blue-600 — v1 light `--primary` and every filled button. */
-    primaryStrong: '#2563eb',
+    primaryStrong: 'var(--brand-primary-strong,#2563eb)',
     /** blue-700 — v1's hover and selected state for a blue fill. */
-    primaryDeep:   '#1d4ed8',
+    primaryDeep:   'var(--brand-primary-deep,#1d4ed8)',
     /** blue-400 — v1 dark `--accent`: marks drawn on dark ground, which need to be a
      *  step brighter than `primary` to hold against it. */
-    accent:        '#60a5fa',
+    accent:        'var(--brand-accent,#60a5fa)',
     /** cyan-400 — v1 `--color-obsidian-accent`, the far end of the gradient. */
-    glow:          '#22d3ee',
+    glow:          'var(--brand-glow,#22d3ee)',
     /** v1's TravelTypeTabs pill, blue-600 → cyan-500: the brand's one gradient. White
      *  text holds on both ends. */
-    gradient:      `linear-gradient(90deg,${BRAND_STOPS.from} 0%,${BRAND_STOPS.to} 100%)`,
+    gradient:      `linear-gradient(90deg, ${BRAND_STOPS.from} 0%, ${BRAND_STOPS.to} 100%)`,
+    /** The gradient as text on a dark ground. CheapestGo's is the same gradient; SHOPRO's purple is
+     *  too dark to read there, so AirangGo's is the lavender SHOPRO uses on its own dark ground. */
+    gradientText:  'linear-gradient(90deg, var(--brand-text-from,#2563eb) 0%, var(--brand-text-to,#06b6d4) 100%)',
     /** The gradient's own shadow, for a filled control lifting off the page. */
-    gradientShadow: '0 8px 20px -8px rgba(37,99,235,.6)',
+    gradientShadow: '0 8px 20px -8px rgba(var(--brand-rgb,37,99,235),.6)',
     /** primary at the tint v1 uses for a range or a hover wash. */
-    primaryWash:   'rgba(59,130,246,0.18)',
+    primaryWash:   'rgba(var(--brand-primary-rgb,59,130,246),0.18)',
+    /** primary fainter still: the disc behind an icon. */
+    primaryTint:   'rgba(var(--brand-primary-rgb,59,130,246),0.1216)',
     /** v1 `--color-obsidian-surface` / `-border`: glass over dark imagery. */
     glass:         'rgba(255,255,255,0.05)',
     glassBorder:   'rgba(255,255,255,0.10)',
@@ -47,6 +59,31 @@ export const BRAND = {
      *  `body.flat-ground` in globals.css, which cannot read this file. */
     canvas:        'radial-gradient(120% 80% at 50% 0%,#0f172a 0%,#0b1222 45%,#020617 100%)',
 } as const;
+
+/**
+ * The brand's colours as plain hex, for what cannot read a CSS variable: a Mapbox line, which is
+ * drawn by WebGL, and Stripe's card form, which lives in an iframe of Stripe's. Everything else uses
+ * `BRAND`. `app/brand-shopro.css` holds the same purple, and `brand-shopro.test.ts` keeps them equal.
+ */
+export function brandHex(accent: BrandAccent, theme: 'light' | 'dark') {
+    const dark = theme === 'dark';
+    if (accent === 'shopro') {
+        return {
+            from:        dark ? '#8454da' : '#7040cf',
+            to:          dark ? '#8454da' : '#7040cf',
+            primary:     dark ? '#9b72e6' : '#8454da',
+            primaryWash: dark ? 'rgba(155,114,230,0.18)' : 'rgba(132,84,218,0.18)',
+            link:        dark ? '#d4baff' : '#7040cf',
+        };
+    }
+    return {
+        from:        '#2563eb',
+        to:          '#06b6d4',
+        primary:     '#3b82f6',
+        primaryWash: 'rgba(59,130,246,0.18)',
+        link:        dark ? '#60a5fa' : '#2563eb',
+    };
+}
 
 /**
  * v1's tokens for a themed screen, picked by theme rather than by a `dark:` variant

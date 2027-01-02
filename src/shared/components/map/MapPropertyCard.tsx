@@ -8,6 +8,7 @@ import { formatCurrency } from '@/shared/lib/format';
 import { convertCurrency } from '@/shared/lib/currency';
 import { useUserCurrency } from '@/shared/stores/search.store';
 import { cn } from '@/shared/lib/cn';
+import { BRAND } from '@/shared/lib/palette';
 import type { MappableProperty } from './types';
 
 export interface MapPropertyCardProps {
@@ -46,7 +47,7 @@ function getRatingBadgeColor(rating: number): string {
 
 const STAR_PATH = 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z';
 
-function StarRating({ rating, size = 11, accent = '#3b82f6', emptyColor = '' }: { rating: number; size?: number; accent?: string; emptyColor?: string }) {
+function StarRating({ rating, size = 11, accent = BRAND.primary, emptyColor = '' }: { rating: number; size?: number; accent?: string; emptyColor?: string }) {
     const pct = Math.min(100, Math.max(0, (rating / 10) * 100));
     return (
         <div className="relative inline-flex gap-px">
@@ -100,12 +101,12 @@ export const MapPropertyCard = React.memo(function MapPropertyCard({
         transition: 'background .15s, border-color .15s',
     } : {};
 
-    const badgeBg = immersive ? ACCENT : '#3b82f6';
+    const badgeBg = immersive ? ACCENT : BRAND.primary;
     const priceColor = immersive ? ACCENT : undefined;
     const textColor = immersive ? IM_TEXT : undefined;
     const dimColor = immersive ? IM_DIM : undefined;
     const skeletonBg = immersive ? 'rgba(255,255,255,0.08)' : undefined;
-    const starAccent = immersive ? ACCENT : '#3b82f6';
+    const starAccent = immersive ? ACCENT : BRAND.primary;
     const starEmpty = immersive ? 'rgba(255,255,255,0.15)' : '';
 
     return (
@@ -136,7 +137,7 @@ export const MapPropertyCard = React.memo(function MapPropertyCard({
                     {property.image ? (
                         <Image src={property.image} alt={property.name} fill className="object-cover" sizes="100px" />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center" style={{ background: immersive ? 'rgba(255,255,255,0.04)' : 'linear-gradient(135deg,#dbeafe,#f1f5f9)' }}>
+                        <div className="w-full h-full flex items-center justify-center" style={{ background: immersive ? 'rgba(255,255,255,0.04)' : 'linear-gradient(135deg, var(--brand-tint,#dbeafe), #f1f5f9)' }}>
                             <Building2 className="w-4 h-4" style={{ color: immersive ? IM_DIM : '#94a3b8' }} />
                         </div>
                     )}
