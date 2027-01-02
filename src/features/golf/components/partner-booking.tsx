@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { cn } from '@/shared/lib/cn';
+import { buttonVariants } from '@/shared/components/ui/button';
 import { trackReferralLinkClicked } from '@/features/referrals/lib/analytics';
 import { partnerRedirectHref } from '@/features/referrals/lib/partners';
 import type { CoursePartner } from '@/features/golf/types';
@@ -37,10 +38,7 @@ export function BookOnPartner({ partner, city, date, className }: {
                 checkIn:   date ?? null,
                 checkOut:  null,
             })}
-            className={cn(
-                'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[filter] duration-150 hover:brightness-110',
-                className,
-            )}
+            className={cn(buttonVariants({ variant: 'brand' }), 'h-12 px-7', className)}
         >
             {t('book', { partner: partner.name })} <ArrowUpRight size={16} aria-hidden />
             <span className="sr-only">{t('newTab')}</span>

@@ -14,6 +14,8 @@ const buttonVariants = cva(
                 secondary:   'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20',
                 ghost:       'hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white',
                 link:        'text-blue-600 underline-offset-4 hover:underline dark:text-blue-400',
+                /** The site's main call to action: the blue-to-cyan pill on the header, search and booking buttons. */
+                brand:       'rounded-full bg-linear-to-r from-blue-600 to-cyan-500 font-semibold text-white shadow-lg shadow-blue-600/30 hover:brightness-110',
             },
             size: {
                 default: 'h-11 px-6',
