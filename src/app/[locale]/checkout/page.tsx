@@ -549,7 +549,7 @@ function CheckoutContent() {
     const [held, setHeld] = useState<{ amount: number; currency: string; fare: number; serviceFee: number } | null>(null);
 
     // The phone boxes start on the brand's own country: Korea for AirangGo, the Philippines for CheapestGo.
-    const { defaultDialCode } = useBrandProfile();
+    const { accent, defaultDialCode } = useBrandProfile();
     // Hotel guest form — passenger 1 is the booking holder
     const [guest, setGuest]             = useState<GuestInfo>({ firstName: '', lastName: '', email: '', phone: '', phoneCode: defaultDialCode });
 
@@ -1456,7 +1456,7 @@ function CheckoutContent() {
                                         payment_intent fetch and the card form never appeared.
                                         Remounting on a new secret is the documented way, and the
                                         golf flow has done it since it shipped. */}
-                                    <Elements key={clientSecret} stripe={getStripe()} options={{ clientSecret, appearance: stripeAppearance(palette, theme) }}>
+                                    <Elements key={clientSecret} stripe={getStripe()} options={{ clientSecret, appearance: stripeAppearance(palette, theme, false, accent) }}>
                                         <StripePaymentForm
                                             onSuccess={handleStripeSuccess}
                                             onError={handleStripeError}
@@ -1715,7 +1715,7 @@ function CheckoutContent() {
                         {/* Keyed on the secret, for the same reason as the flight form above: an
                             Elements instance keeps the intent it mounted with. */}
                         {step === 'payment' && hotelState.clientSecret && (
-                            <Elements key={hotelState.clientSecret} stripe={getStripe()} options={{ clientSecret: hotelState.clientSecret, appearance: stripeAppearance(palette, theme) }}>
+                            <Elements key={hotelState.clientSecret} stripe={getStripe()} options={{ clientSecret: hotelState.clientSecret, appearance: stripeAppearance(palette, theme, false, accent) }}>
                                 <StripePaymentForm
                                     onSuccess={handleStripeSuccess}
                                     onError={handleStripeError}

@@ -163,7 +163,7 @@ export function SearchForm() {
                 <motion.div
                     className="absolute -inset-[3px] pointer-events-none z-0 rounded-2xl blur-sm"
                     style={{
-                        background: 'linear-gradient(135deg, rgba(37,99,235,0.9), rgba(34,211,238,0.8), rgba(139,92,246,0.6), rgba(34,211,238,0.8), rgba(37,99,235,0.9))',
+                        background: 'linear-gradient(135deg, rgba(var(--brand-rgb,37,99,235),0.9), rgba(var(--brand-glow-rgb,34,211,238),0.8), rgba(139,92,246,0.6), rgba(var(--brand-glow-rgb,34,211,238),0.8), rgba(var(--brand-rgb,37,99,235),0.9))',
                         backgroundSize: '300% 300%',
                     }}
                     animate={{
@@ -174,7 +174,7 @@ export function SearchForm() {
                 />
                 <div
                     className="relative z-10 bg-white dark:bg-[#0f172a] rounded-2xl p-2"
-                    style={{ boxShadow: '0 8px 32px rgba(37,99,235,0.10), 0 2px 8px rgba(0,0,0,0.06)' }}
+                    style={{ boxShadow: '0 8px 32px rgba(var(--brand-rgb,37,99,235),0.10), 0 2px 8px rgba(0,0,0,0.06)' }}
                 >
                 {searchMode === 'hotels' && (
                     <div className="flex flex-col sm:flex-row bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-white/5 overflow-visible">

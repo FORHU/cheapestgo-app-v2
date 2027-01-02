@@ -220,7 +220,7 @@ function WayChoice({ way, onPick }: { way: LoungeWay; onPick: (way: LoungeWay) =
                         style={{
                             display: 'block', width: '100%', textAlign: 'left', padding: '10px', border: 'none', cursor: 'pointer',
                             color: '#f1f5f9', fontFamily: 'var(--font-sans)', borderRadius: '14px',
-                            background: way === o.value ? 'rgba(96,165,250,0.16)' : 'transparent',
+                            background: way === o.value ? 'rgba(var(--brand-accent-rgb,96,165,250),0.16)' : 'transparent',
                         }}
                     >
                         <div style={{ fontWeight: 600, fontSize: '14px' }}>{o.title}</div>

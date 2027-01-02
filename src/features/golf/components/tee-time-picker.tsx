@@ -31,7 +31,7 @@ const PARTY = [1, 2, 3, 4];
 const PERIOD_ICON = { morning: Sunrise, afternoon: Sun, twilight: Moon } as const;
 
 /** A chosen party size, day or time: the brand's gradient, as every chosen control on v2 is. */
-const CHOSEN = 'border-transparent bg-linear-to-r from-blue-600 to-cyan-500 text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.6)]';
+const CHOSEN = 'border-transparent bg-linear-to-r from-blue-600 to-cyan-500 text-white shadow-[0_8px_20px_-8px_rgba(var(--brand-rgb,37,99,235),.6)]';
 const IDLE = 'border-slate-200 text-slate-800 hover:border-slate-400 dark:border-white/10 dark:text-slate-100 dark:hover:border-white/30';
 /** A partner's tee time: shown, not picked (spec 2026-12-29-golf-deemples-only §5), so it has no hover. */
 const STILL = 'border-slate-200 text-slate-800 dark:border-white/10 dark:text-slate-100';

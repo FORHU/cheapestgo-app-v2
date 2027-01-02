@@ -631,7 +631,7 @@ export function StepSearch({ mode, picks = [] }: {
                             style={{
                                 width: '100%', maxWidth: '640px', borderRadius: '18px', overflow: 'hidden',
                                 background: 'rgba(2,6,23,.45)', backdropFilter: 'var(--search-backdrop, blur(24px))', WebkitBackdropFilter: 'var(--search-backdrop, blur(24px))',
-                                border: `1px solid ${query || shake ? 'rgba(96,165,250,.55)' : BRAND.glassBorder}`,
+                                border: `1px solid ${query || shake ? 'rgba(var(--brand-accent-rgb,96,165,250),.55)' : BRAND.glassBorder}`,
                                 boxShadow: '0 24px 48px -12px rgba(0,0,0,.45)',
                             }}
                         >
@@ -915,7 +915,7 @@ export function StepSearch({ mode, picks = [] }: {
                     style={{
                         position: 'relative', height: 'var(--ss-btn-h,52px)', padding: 'var(--ss-next-pad,0 26px)', borderRadius: '9999px',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', border: 'none', background: FILL, color: '#fff',
-                        boxShadow: '0 16px 30px -10px rgba(37,99,235,.55)', fontWeight: 700, fontSize: '15px',
+                        boxShadow: '0 16px 30px -10px rgba(var(--brand-rgb,37,99,235),.55)', fontWeight: 700, fontSize: '15px',
                         cursor: searching ? 'progress' : 'pointer', fontFamily: 'var(--font-sans)',
                     }}
                 >

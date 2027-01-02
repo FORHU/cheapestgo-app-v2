@@ -368,7 +368,7 @@ describe('the form, in the brand\'s look', () => {
         // The gradient, blue-600 → cyan-500, is the focused field's ring — a rule jsdom keeps but
         // does not apply, so it is read from the page's stylesheet.
         const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('');
-        expect(css).toMatch(/\.cg-field:focus,\.cg-phone:focus-within\{[^}]*linear-gradient\(90deg,#2563eb 0%,#06b6d4 100%\)\) border-box/);
+        expect(css).toMatch(/\.cg-field:focus,\.cg-phone:focus-within\{[^}]*linear-gradient\(90deg,var\(--brand-from,#2563eb\) 0%,var\(--brand-to,#06b6d4\) 100%\)\) border-box/);
     });
 
     it('keeps a red edge on a field that is wrong', async () => {

@@ -4,6 +4,7 @@ import localFont from 'next/font/local';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ClientMonitoring } from './client-monitoring';
 import './globals.css';
+import './brand-shopro.css';
 import { Providers } from '@/shared/components/providers';
 import { AuthListener } from '@/shared/auth/AuthListener';
 import { ExchangeRateListener } from '@/shared/components/ExchangeRateListener';
@@ -153,9 +154,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // not, so `HtmlLang` keeps `lang` current from there.
     const locale = await getLocale();
     const brand = await getBrandName();
+    // What brand-shopro.css hangs on. Absent, not "blue", for the site's own colours.
+    const { accent } = brandProfile(brand);
 
     return (
-        <html lang={locale} suppressHydrationWarning>
+        <html lang={locale} data-accent={accent === 'shopro' ? accent : undefined} suppressHydrationWarning>
             <body className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} ${fredoka.variable} ${openSans.variable} font-sans`}>
                 <ClientMonitoring />
                 {/* Puts the saved theme on <html> before the first paint.

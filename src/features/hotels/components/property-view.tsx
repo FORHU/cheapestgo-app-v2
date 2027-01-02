@@ -811,7 +811,7 @@ function PropertyContent({ initialContent }: PropertyProps) {
                             borderRadius: 100, border: 'none',
                             background: ACCENT, color: '#fff', fontWeight: 700,
                             cursor: 'pointer', whiteSpace: 'nowrap',
-                            boxShadow: '0 20px 46px -12px rgba(37,99,235,.55)',
+                            boxShadow: '0 20px 46px -12px rgba(var(--brand-rgb,37,99,235),.55)',
                         }}
                     >
                         {tAll('landing.hero.checkOut')}

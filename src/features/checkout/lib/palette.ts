@@ -6,7 +6,8 @@ import { BRAND, brandTheme } from '@/shared/lib/palette';
 
 /**
  * The checkout's accent: the brand's blue (blue-500), as a solid colour — for text, icons,
- * rules and the `${ACCENT}14` tints the notices use. Readable on both grounds.
+ * and rules. Readable on both grounds. A CSS variable with that blue as its fallback, so a tint of
+ * it is `BRAND.primaryTint`, not two more digits on the end.
  */
 export const ACCENT = BRAND.primary;
 /** The brand gradient, blue-600 → cyan-500: what fills the main action and the current step,

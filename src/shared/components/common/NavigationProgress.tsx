@@ -109,7 +109,7 @@ export function NavigationProgress() {
             style={{
                 top: 'env(safe-area-inset-top, 0px)',
                 background: BRAND.gradient,
-                boxShadow: '0 0 8px rgba(37,99,235,0.45)',
+                boxShadow: '0 0 8px rgba(var(--brand-rgb,37,99,235),0.45)',
                 ...(lessMotion ? STILL : STYLE)[bar],
             }}
         />

@@ -79,7 +79,7 @@ export function ImmersiveSearchBar({
             <style>{`
                 @keyframes immSbSpin   { to { transform: rotate(360deg); } }
                 @keyframes immSbShake  { 10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(3px)} 30%,50%,70%{transform:translateX(-5px)} 40%,60%{transform:translateX(5px)} }
-                @keyframes immSbPulse  { 0%,100%{box-shadow:0 16px 30px -10px rgba(37,99,235,.55),0 0 0 0 rgba(96,165,250,.45)} 50%{box-shadow:0 16px 30px -10px rgba(37,99,235,.55),0 0 0 10px rgba(96,165,250,0)} }
+                @keyframes immSbPulse  { 0%,100%{box-shadow:0 16px 30px -10px rgba(var(--brand-rgb,37,99,235),.55),0 0 0 0 rgba(var(--brand-accent-rgb,96,165,250),.45)} 50%{box-shadow:0 16px 30px -10px rgba(var(--brand-rgb,37,99,235),.55),0 0 0 10px rgba(var(--brand-accent-rgb,96,165,250),0)} }
                 @keyframes immSbHint   { 0%,100%{opacity:.92} 50%{opacity:.45} }
                 @keyframes immSbBounce { 0%,40%,100%{transform:translateY(0)} 12%{transform:translateY(-7px)} 24%{transform:translateY(0)} 32%{transform:translateY(-3px)} }
                 @keyframes immSbSheen  { from{transform:translateX(-100%)} to{transform:translateX(100%)} }
@@ -157,7 +157,7 @@ export function ImmersiveSearchBar({
                                         cursor: 'pointer', fontFamily: 'var(--font-sans)',
                                         background: mode === m ? BRAND.gradient : 'transparent',
                                         color:      mode === m ? '#fff' : 'rgba(255,255,255,.85)',
-                                        boxShadow:  mode === m ? '0 6px 18px -6px rgba(37,99,235,.65)' : 'none',
+                                        boxShadow:  mode === m ? '0 6px 18px -6px rgba(var(--brand-rgb,37,99,235),.65)' : 'none',
                                         transition: 'color .2s,box-shadow .2s',
                                         textTransform: 'capitalize',
                                     }}

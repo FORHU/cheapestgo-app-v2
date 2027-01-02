@@ -142,7 +142,7 @@ export function categoryToBg(cat: string) {
     if (c.includes('museum') || c.includes('tourist') || c.includes('landmark') || c.includes('attraction')) return 'from-indigo-700 to-indigo-950';
     if (c.includes('shop') || c.includes('market') || c.includes('supermarket')) return 'from-pink-700 to-pink-950';
     if (c.includes('transit') || c.includes('station') || c.includes('bus') || c.includes('train')) return 'from-slate-600 to-slate-900';
-    if (c.includes('hospital') || c.includes('pharmacy') || c.includes('medical')) return 'from-blue-700 to-blue-950';
+    if (c.includes('hospital') || c.includes('pharmacy') || c.includes('medical')) return 'keep-blue from-blue-700 to-blue-950';
     return 'from-slate-700 to-slate-950';
 }
 
