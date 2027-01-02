@@ -12,7 +12,7 @@ const PAGES = [
     ['flight-results', '/flights/search?origin=ICN&destination=NRT&depart=2027-02-10&tripType=one-way&adults=1&cabin=economy'],
     ['hotel-results', `/search?${stay}&view=list&lat=37.56&lng=126.98`],
     ['property', `/property/h1?${stay}`, { full: true }],
-    ['checkout-flight', `/checkout?${flight}`], ['checkout-hotel', `/checkout?${hotel}`],
+    ['checkout-flight', `/checkout?${flight}`, { full: true }], ['checkout-hotel', `/checkout?${hotel}`, { full: true }],
     ['account', '/account', { auth: true }], ['trips', '/trips', { auth: true }], ['help', '/help'], ['about', '/about'],
 ];
 const VIEWS = [['desktop', 1440, 900], ['phone', 390, 844]];

@@ -25,7 +25,7 @@ const bookings = [flightBooking('f1', 'confirmed'), flightBooking('f2', 'refund_
 createServer(async (req, res) => {
     const path = new URL(req.url, 'http://x').pathname.replace('/api/v2', '');
     const origin = req.headers.origin;
-    const head = { 'access-control-allow-origin': origin ?? '*', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type,x-correlation-id,x-request-id', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE' };
+    const head = { 'access-control-allow-origin': origin ?? '*', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': req.headers['access-control-request-headers'] ?? 'content-type', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE' };
     const send = (code, body) => { res.writeHead(code, { ...head, 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
     if (req.method === 'OPTIONS') { res.writeHead(204, head); return res.end(); }
     const signedIn = /access_token=/.test(req.headers.cookie ?? '');
@@ -38,6 +38,7 @@ createServer(async (req, res) => {
         return res.end(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
     }
     if (path.startsWith('/hotels/property/')) return send(200, property);
+    if (path.endsWith('/hotels/prebook')) return send(200, { success: true, data: { prebookId: 'pb1', boardCode: 'BB', display: { currency: 'USD', subtotal: 300, taxes: 30, total: 330, serviceFee: 0, chargedTotal: 330, converted: false } } });
     if (path === '/hotels/count') return send(200, { count: 120 });
     if (path === '/bookings') return send(200, { success: true, data: bookings });
     if (path === '/exchange-rates') return send(200, { success: true, rates: { USD: 1, KRW: 1400, PHP: 58, EUR: .9, JPY: 150 } });
